@@ -10,6 +10,7 @@ set(HEADERS_TO_INSTALL
   bitreader.h
   bufferref.h
   bytereader.h
+  demuxer.h
   error.h
   packet.h
   rational.h
@@ -20,6 +21,7 @@ add_library(
   ${HEADERS_TO_INSTALL}
   bufferref.cpp
   bytereader.cpp
+  demuxer.cpp
   packet.cpp
   )
 
