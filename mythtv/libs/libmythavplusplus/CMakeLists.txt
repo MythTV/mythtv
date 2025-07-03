@@ -12,6 +12,7 @@ set(HEADERS_TO_INSTALL
   bytereader.h
   demuxer.h
   error.h
+  input.h
   packet.h
   rational.h
   )
@@ -22,6 +23,7 @@ add_library(
   bufferref.cpp
   bytereader.cpp
   demuxer.cpp
+  input.cpp
   packet.cpp
   )
 

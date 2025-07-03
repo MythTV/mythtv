@@ -37,6 +37,7 @@ HEADERS_TO_INSTALL += bufferref.h
 HEADERS_TO_INSTALL += bytereader.h
 HEADERS_TO_INSTALL += demuxer.h
 HEADERS_TO_INSTALL += error.h
+HEADERS_TO_INSTALL += input.h
 HEADERS_TO_INSTALL += packet.h
 HEADERS_TO_INSTALL += rational.h
 
@@ -45,6 +46,7 @@ HEADERS += HEADERS_TO_INSTALL
 SOURCES += bufferref.cpp
 SOURCES += bytereader.cpp
 SOURCES += demuxer.cpp
+SOURCES += input.cpp
 SOURCES += packet.cpp
 
 inc.path = $${PREFIX}/include/mythtv/libmythavplusplus/
