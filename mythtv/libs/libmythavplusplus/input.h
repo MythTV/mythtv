@@ -30,8 +30,12 @@ For more information, please refer to <https://unlicense.org>
 #ifndef AV_PLUS_PLUS_INPUT_H
 #define AV_PLUS_PLUS_INPUT_H
 
+#include <QMap>
+#include <QString>
+
 #include "libavplusplusexport.h"
 #include "demuxer.h"
+#include "error.h"
 
 namespace AVpp
 {
@@ -42,6 +46,17 @@ class AVPP_PUBLIC Input
 {
   public:
     Input() = default;
+
+    /**
+    @param[in] url Pathname of file to open.
+    @param[out] posMap Map with frame number as key and byte position in stream as value.
+    @param[out] durMap Map with frame number as key and time from start in milliseconds
+        as value.
+    @return An AVERROR code if < 0 or the total number of frames.
+    */
+    static Error BuildKeyframeIndex(const QString& url,
+                                    QMap<long long, long long>& posMap,
+                                    QMap<long long, long long>& durMap);
 
   private:
     Demuxer m_demuxer;

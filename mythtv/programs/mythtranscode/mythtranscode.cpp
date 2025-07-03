@@ -23,6 +23,7 @@
 #include "libmythbase/mythtranslation.h"
 #include "libmythbase/mythversion.h"
 #include "libmythbase/remotefile.h"
+#include "libmythavplusplus/input.h"
 #include "libmythtv/jobqueue.h"
 #include "libmythtv/programinfo.h"
 #include "libmythtv/recordinginfo.h"
@@ -70,25 +71,24 @@ static void UpdatePositionMap(frm_pos_map_t &posMap, frm_pos_map_t &durMap, cons
     }
 }
 
-static int BuildKeyframeIndex(MPEG2fixup *m2f, const QString &infile,
+static int BuildKeyframeIndex(const QString &infile,
                        frm_pos_map_t &posMap, frm_pos_map_t &durMap, int jobID)
 {
-    if (!m2f)
-        return 0;
-
     if (jobID < 0 || JobQueue::GetJobCmd(jobID) != JOB_STOP)
     {
         if (jobID >= 0)
             JobQueue::ChangeJobComment(jobID,
                                        QObject::tr("Generating Keyframe Index"));
-        int err = m2f->BuildKeyframeIndex(infile, posMap, durMap);
-        if (err)
-            return err;
+        AVpp::Error err {AVpp::Input::BuildKeyframeIndex(infile, posMap, durMap)};
+        if (err.isError())
+        {
+            return GENERIC_EXIT_NOT_OK;
+        }
         if (jobID >= 0)
             JobQueue::ChangeJobComment(jobID,
                                        QObject::tr("Transcode Completed"));
     }
-    return 0;
+    return REENCODE_OK;
 }
 
 static void UpdateJobQueue(float percent_done)
@@ -605,23 +605,11 @@ int main(int argc, char *argv[])
            check_func = &CheckJobQueue;
         }
 
-        auto *m2f = new MPEG2fixup(infile, outfile,
-                                         &deleteMap, nullptr, false, false, 20,
-                                         showprogress, otype, update_func,
-                                         check_func);
-
-        if (cmdline.toBool("allaudio"))
-        {
-            m2f->SetAllAudio(true);
-        }
-
         if (build_index)
         {
-            int err = BuildKeyframeIndex(m2f, infile, posMap, durMap, jobID);
+            int err = BuildKeyframeIndex(infile, posMap, durMap, jobID);
             if (err)
             {
-                delete m2f;
-                m2f = nullptr;
                 return err;
             }
             if (update_index)
@@ -631,10 +619,19 @@ int main(int argc, char *argv[])
         }
         else
         {
+            auto *m2f = new MPEG2fixup(infile, outfile,
+                                    &deleteMap, nullptr, false, false, 20,
+                                    showprogress, otype, update_func,
+                                    check_func);
+
+            if (cmdline.toBool("allaudio"))
+            {
+                m2f->SetAllAudio(true);
+            }
             result = m2f->Start();
             if (result == REENCODE_OK)
             {
-                result = BuildKeyframeIndex(m2f, outfile, posMap, durMap, jobID);
+                result = BuildKeyframeIndex(outfile, posMap, durMap, jobID);
                 if (result == REENCODE_OK)
                 {
                     if (update_index)
@@ -657,9 +654,9 @@ int main(int argc, char *argv[])
                 }
                 recFile->Save();
             }
+            delete m2f;
+            m2f = nullptr;
         }
-        delete m2f;
-        m2f = nullptr;
     }
 
     if (result == REENCODE_OK)

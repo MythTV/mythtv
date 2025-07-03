@@ -28,3 +28,70 @@ For more information, please refer to <https://unlicense.org>
 */
 
 #include "input.h"
+
+#include <chrono>
+using namespace std::chrono_literals;
+using std::chrono::duration_cast;
+#include <string_view>
+using namespace std::string_view_literals;
+
+#include "libmythbase/mythlogging.h"
+
+namespace AVpp
+{
+
+Error Input::BuildKeyframeIndex(const QString &file,
+                                QMap<long long, long long> &posMap,
+                                QMap<long long, long long> &durMap)
+{
+    LOG(VB_GENERAL, LOG_INFO, "Generating keyframe index");
+
+    Demuxer input;
+    Error ret = input.open(file.toLocal8Bit().constData());
+    if (ret.isError())
+    {
+        return ret;
+    }
+
+    if (input.is_format("mkv"sv))
+    {
+        LOG(VB_GENERAL, LOG_INFO, "Seek tables are not required for MKV");
+        return Error{AVERROR(EINVAL)};
+    }
+
+    Packet packet;
+    if (!packet.has_packet())
+    {
+        return Error{AVERROR(ENOMEM)};
+    }
+
+    ret = input.find_best_stream(AVMEDIA_TYPE_VIDEO);
+    if (ret.isError())
+    {
+        LOG(VB_PLAYBACK, LOG_INFO, "No video track found/selected.");
+        return ret;
+    }
+    int stream_index = ret.value();
+    int frame_number = 0;
+    std::chrono::nanoseconds duration {0ns};
+    while (!input.read_frame(packet).isError())
+    {
+        if (packet.is_stream_index(stream_index))
+        {
+            if (packet.has_flags(AV_PKT_FLAG_KEY))
+            {
+                posMap[frame_number] = packet.get_position();
+                durMap[frame_number] =
+                    duration_cast<std::chrono::milliseconds>(duration).count();
+            }
+            duration += packet.get_duration_ns(input.get_stream(stream_index));
+            frame_number++;
+        }
+    }
+
+    LOG(VB_GENERAL, LOG_NOTICE, "Keyframe index generated");
+
+    return Error{frame_number};
+}
+
+} // namespace AVpp
