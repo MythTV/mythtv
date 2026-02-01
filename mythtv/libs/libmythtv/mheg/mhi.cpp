@@ -1921,10 +1921,9 @@ void MHIBitmap::CreateFromMPEG(const unsigned char *data, int length)
             len = 0;
         if (len < 0) // Error
         {
-            std::string error;
             LOG(VB_GENERAL, LOG_ERR,
                 QString("[mhi] video decode error: %1 (%2)")
-                .arg(av_make_error_stdstring(error, len))
+                .arg(QString::fromStdString(MythAVError{len}.toString()))
                 .arg(gotPicture));
             return;
         }

@@ -107,7 +107,6 @@ add_library(
   metadataimagehelper.h
   mythavbufferref.cpp
   mythavbufferref.h
-  mythaverror.cpp
   mythaverror.h
   mythavframe.h
   mythavrational.h

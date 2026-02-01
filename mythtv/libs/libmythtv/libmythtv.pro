@@ -164,7 +164,6 @@ SOURCES += io/mythopticalbuffer.cpp
 SOURCES += metadataimagehelper.cpp
 SOURCES += mythframe.cpp
 SOURCES += mythavbufferref.cpp
-SOURCES += mythaverror.cpp
 SOURCES += mythavutil.cpp
 SOURCES += programinfo.cpp
 SOURCES += programinforemoteutil.cpp

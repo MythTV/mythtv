@@ -545,7 +545,7 @@ MythStreamInfoList::MythStreamInfoList(const QString& filename)
                 m_errorMsg = "File could not be opened";
                 break;
             default:
-                m_errorMsg = QString::fromStdString(av_make_error_stdstring_unknown(m_errorCode));
+                m_errorMsg = QString::fromStdString(MythAVError{m_errorCode}.toString());
         }
         LOG(VB_GENERAL, LOG_ERR,
             QString("MythStreamInfoList failed for %1. Error code:%2 Message:%3")

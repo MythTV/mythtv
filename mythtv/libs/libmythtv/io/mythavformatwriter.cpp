@@ -240,9 +240,8 @@ int MythAVFormatWriter::WriteVideoFrame(MythVideoFrame *Frame)
 
     if (ret < 0)
     {
-        std::string error;
         LOG(VB_GENERAL, LOG_ERR, LOC + QString("video encode error: %1 (%2)")
-            .arg(av_make_error_stdstring(error, ret)).arg(got_packet));
+            .arg(QString::fromStdString(MythAVError{ret}.toString())).arg(got_packet));
         av_packet_free(&pkt);
         return ret;
     }
@@ -350,9 +349,8 @@ int MythAVFormatWriter::WriteAudioFrame(unsigned char *Buffer, int /*FrameNumber
 
     if (ret < 0)
     {
-        std::string error;
         LOG(VB_GENERAL, LOG_ERR, LOC + QString("audio encode error: %1 (%2)")
-            .arg(av_make_error_stdstring(error, ret)).arg(got_packet));
+            .arg(QString::fromStdString(MythAVError{ret}.toString())).arg(got_packet));
         av_packet_free(&pkt);
         return ret;
     }

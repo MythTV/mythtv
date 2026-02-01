@@ -592,7 +592,7 @@ bool AvFormatDecoder::do_av_seek(long long desiredFrame, bool discardFrames, int
             QString("av_seek_frame(m_ic, -1, %1, 0b%2) error: %3").arg(
                 QString::number(ts),
                 QString::number(flags, 2),
-                QString::fromStdString(av_make_error_stdstring(ret))
+                QString::fromStdString(MythAVError{ret}.toString())
                 )
             );
         return false;
@@ -919,9 +919,8 @@ int AvFormatDecoder::OpenFile(MythMediaBuffer *Buffer, bool novideo,
             err = avformat_open_input(&m_ic, filename, fmt, nullptr);
             if (err < 0)
             {
-                std::string error;
                 LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Failed to open input ('%1')")
-                    .arg(av_make_error_stdstring(error, err)));
+                    .arg(QString::fromStdString(MythAVError{err}.toString())));
 
                 // note - m_ic (AVFormatContext) is freed on failure
                 if (retries > 2)
@@ -2457,13 +2456,12 @@ bool AvFormatDecoder::OpenAVCodec(AVCodecContext *avctx, const AVCodec *codec)
     m_avCodecLock.unlock();
     if (ret < 0)
     {
-        std::string error;
         LOG(VB_GENERAL, LOG_ERR, LOC +
             QString("Could not open codec 0x%1, id(%2) type(%3) "
                     "ignoring. reason %4").arg((uint64_t)avctx,0,16)
             .arg(avcodec_get_name(avctx->codec_id),
                  AVMediaTypeToString(avctx->codec_type),
-                 av_make_error_stdstring(error, ret)));
+                 QString::fromStdString(MythAVError{ret}.toString())));
         return false;
     }
 
@@ -3422,7 +3420,7 @@ int AvFormatDecoder::receiveVideoFrame(AVCodecContext* codecContext, AVStream *s
     {
         LOG(VB_GENERAL, LOG_ERR, LOC +
             QString("video avcodec_receive_frame error: %1 (%2)")
-            .arg(QString::fromStdString(av_make_error_stdstring(ret)), QString::number(ret))
+            .arg(QString::fromStdString(MythAVError{ret}.toString()), QString::number(ret))
             );
         incrementAVErrorCount(ret, codecContext);
     }
@@ -3448,7 +3446,7 @@ int AvFormatDecoder::ProcessVideoPacket(AVCodecContext* context, AVPacket *pkt)
     {
         LOG(VB_GENERAL, LOG_ERR, LOC +
             QString("video avcodec_send_packet error: %1 (%2)")
-            .arg(QString::fromStdString(av_make_error_stdstring(ret)), QString::number(ret))
+            .arg(QString::fromStdString(MythAVError{ret}.toString()), QString::number(ret))
             );
         incrementAVErrorCount(ret, context);
     }
@@ -4870,7 +4868,7 @@ bool AvFormatDecoder::GetFrame(DecodeType decodetype, bool &Retry)
                 else
                 {
                     LOG(VB_GENERAL, LOG_ERR, QString("decoding error %1 (%2)")
-                        .arg(QString::fromStdString(av_make_error_stdstring_unknown(retval)),
+                        .arg(QString::fromStdString(MythAVError{retval}.toString()),
                             QString::number(retval)));
                 }
                 return false;

@@ -260,8 +260,6 @@ int TextSubtitleParser::ReadNextSubtitle(void)
 
 void TextSubtitleParser::LoadSubtitles(bool inBackground)
 {
-    std::string errbuf;
-
     if (inBackground)
     {
         if (!SubtitleLoadHelper::IsLoading(m_target))
@@ -346,7 +344,7 @@ void TextSubtitleParser::LoadSubtitles(bool inBackground)
                                      &read_packet, nullptr, &seek_packet);
     if (int ret = avformat_open_input(&m_fmtCtx, nullptr, nullptr, nullptr); ret < 0) {
         LOG(VB_VBI, LOG_INFO, QString("Couldn't open input context %1")
-            .arg(av_make_error_stdstring(errbuf,ret)));
+            .arg(QString::fromStdString(MythAVError{ret}.toString())));
         // FFmpeg frees context on error.
         return;
     }
@@ -359,7 +357,7 @@ void TextSubtitleParser::LoadSubtitles(bool inBackground)
         int stream_num = av_find_best_stream(m_fmtCtx, AVMEDIA_TYPE_SUBTITLE, -1, -1, &codec, 0);
         if (stream_num < 0) {
             LOG(VB_VBI, LOG_INFO, QString("Couldn't find subtitle stream. %1")
-                .arg(av_make_error_stdstring(errbuf,stream_num)));
+                .arg(QString::fromStdString(MythAVError{stream_num}.toString())));
             avformat_free_context(m_fmtCtx);
             return;
         }

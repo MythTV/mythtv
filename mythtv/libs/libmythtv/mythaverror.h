@@ -1,60 +1,71 @@
-/*
- *  Copyright (c) David Hampton 2020
- *
- *   This program is free software; you can redistribute it and/or modify
- *   it under the terms of the GNU General Public License as published by
- *   the Free Software Foundation; either version 2 of the License, or
- *   (at your option) any later version.
- *
- *   This program is distributed in the hope that it will be useful,
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *   GNU General Public License for more details.
- *
- *   You should have received a copy of the GNU General Public License
- *   along with this program; if not, write to the Free Software
- *   Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA
- */
+// SPDX-License-Identifier: Unlicense
+// Created by Scott Theisen, 2026
+/* The Unlicense
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <https://unlicense.org>
+*/
 
 #ifndef MYTHAVERROR_H
 #define MYTHAVERROR_H
 
 #include <string>
-#include "mythtvexp.h"
 
 extern "C" {
 #include "libavutil/error.h"
 }
 
-MTV_PUBLIC int av_strerror_stdstring (int errnum, std::string &errbuf);
-MTV_PUBLIC char *av_make_error_stdstring(std::string &errbuf, int errnum);
-/**
-A C++ equivalent to av_make_error_string() which does not need an input buffer,
-similar to FFmpeg's av_err2str() macro.
+#include "mythtvexp.h"
+
+/** @brief MythAVError wraps the `int` return values of FFmpeg's functions.
+MythAVError wraps the `int` return values of FFmpeg's functions, which provides
+greater context for the meaning of the `int` and allows creating methods to
+conviniently interact with an AVERROR.
 */
-MTV_PUBLIC inline std::string av_make_error_stdstring(int errnum)
+class MTV_PUBLIC MythAVError
 {
-    auto errbuf = std::string(AV_ERROR_MAX_STRING_SIZE, '\0'); // must use () to select correct constructor
-    av_strerror(errnum, errbuf.data(), errbuf.size());
-    errbuf.resize(errbuf.find('\0'));
-    return errbuf;
-}
-/**
-@return the string returned by av_str_error() if it succeeded, otherwise returns
-        "UNKNOWN" instead of av_str_error()'s generic message which indicates
-        the input errnum.
-*/
-MTV_PUBLIC inline std::string av_make_error_stdstring_unknown(int errnum)
-{
-    using namespace std::string_literals;
-    auto errbuf = std::string(AV_ERROR_MAX_STRING_SIZE, '\0'); // must use () to select correct constructor
-    int rc = av_strerror(errnum, errbuf.data(), errbuf.size());
-    if (rc == 0)
+  public:
+    explicit MythAVError(int error) : m_error(error) {}
+
+    int  value()    const { return m_error; }
+    bool isError()  const { return m_error <  0; }
+    bool isEAGAIN() const { return m_error == AVERROR(EAGAIN); }
+    bool isEOF()    const { return m_error == AVERROR_EOF; }
+    /**
+    A C++ equivalent to av_make_error_string() which does not need an input
+    buffer, similar to FFmpeg's av_err2str() macro.
+    */
+    std::string toString() const
     {
+        // must use () to select correct constructor
+        auto errbuf = std::string(AV_ERROR_MAX_STRING_SIZE, '\0');
+        av_strerror(m_error, errbuf.data(), errbuf.size());
         errbuf.resize(errbuf.find('\0'));
         return errbuf;
     }
-    return "UNKNOWN"s;
-}
+  private:
+    int m_error {0};
+};
 
 #endif // MYTHAVERROR_H

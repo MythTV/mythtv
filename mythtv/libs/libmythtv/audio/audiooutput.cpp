@@ -610,10 +610,9 @@ int AudioOutput::DecodeAudio(AVCodecContext *ctx,
     }
     else if (ret < 0)
     {
-        std::string error;
         LOG(VB_AUDIO, LOG_ERR, LOC +
             QString("audio decode error: %1 (%2)")
-            .arg(av_make_error_stdstring(error, ret))
+            .arg(QString::fromStdString(MythAVError{ret}.toString()))
             .arg(got_frame));
         return ret;
     }
