@@ -29,7 +29,7 @@ using namespace std::chrono_literals;
 #include "libmythbase/mythcorecontext.h"
 #include "libmythbase/mythdate.h"
 #include "libmythbase/mythlogging.h"
-#include "libmythtv/mythavrational.h"
+#include "libmythavplusplus/mythavrational.h"
 
 extern "C" {
 #include "libavutil/cpu.h"

@@ -25,7 +25,7 @@
 #include "libmythbase/mythcorecontext.h"
 #include "libmythbase/mythlogging.h"
 #include "libmythbase/remotefile.h"
-#include "libmythtv/mythaverror.h"
+#include "libmythavplusplus/mythaverror.h"
 
 #include "captions/textsubtitleparser.h"
 #include "captions/subtitlereader.h"

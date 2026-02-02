@@ -12,10 +12,10 @@ extern "C" {
 // MythTV headers
 #include "libmythbase/compat.h"
 #include "libmythbase/mythlogging.h"
+#include "libmythavplusplus/mythaverror.h"
 
 #include "audiooutputdigitalencoder.h"
 #include "audioconvert.h"
-#include "libmythtv/mythaverror.h"
 
 #define LOC QString("DEnc: ")
 

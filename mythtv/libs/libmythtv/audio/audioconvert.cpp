@@ -37,9 +37,9 @@ extern "C" {
 #include <QtProcessorDetection>
 #endif
 
+#include "libmythavplusplus/mythaverror.h"
 #include "libmythbase/mythlogging.h"
 
-#include "libmythtv/mythaverror.h"
 #include "libmythtv/sse2.h"
 
 #define LOC QString("AudioConvert: ")

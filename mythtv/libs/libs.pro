@@ -9,9 +9,11 @@ using_mheg:SUBDIRS += libmythfreemheg
 !contains( CONFIG_LIBMPEG2EXTERNAL, yes):SUBDIRS += libmythmpeg2
 
 # Libraries with dependencies
+SUBDIRS += libmythavplusplus
 SUBDIRS += libmythui libmythupnp
 LIBMYTHTVDEPS = $$SUBDIRS
 
+libmythavplusplus.depends = libmythbase
 libmythui.depends = libmythbase
 libmythupnp.depends = libmythbase
 libmyth.depends =  libmythbase libmythui libmythupnp

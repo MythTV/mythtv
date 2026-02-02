@@ -74,11 +74,12 @@ enum V4L2_MPEG_LINE_TYPES : std::uint8_t {
 #endif
 
 // MythTV headers
+#include "libmythavplusplus/mythavbufferref.h"
+#include "libmythavplusplus/mythaverror.h"
+#include "libmythavplusplus/mythavrational.h"
 #include "libmythtv/audio/audiooutput.h"
 #include "libmythtv/audio/audiooutputsettings.h"
-#include "libmythtv/mythaverror.h"
 #include "libmythtv/mythavframe.h"
-#include "libmythtv/mythavrational.h"
 #include "libmythbase/iso639.h"
 #include "libmythbase/lcddevice.h"
 #include "libmythbase/mythchrono.h"
@@ -104,7 +105,6 @@ enum V4L2_MPEG_LINE_TYPES : std::uint8_t {
 #include "mpeg/dvbdescriptors.h"
 #include "mpeg/mpegtables.h"
 #include "bytereader.h"
-#include "mythavbufferref.h"
 #include "mythavutil.h"
 #include "mythframe.h"
 #include "mythhdrvideometadata.h"

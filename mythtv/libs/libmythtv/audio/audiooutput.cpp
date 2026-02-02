@@ -51,8 +51,9 @@
 extern "C" {
 #include "libavcodec/avcodec.h"  // to get codec id
 }
+#include "libmythavplusplus/mythaverror.h"
+
 #include "audioconvert.h"
-#include "libmythtv/mythaverror.h"
 #include "pink.h"
 
 #define LOC QString("AO: ")

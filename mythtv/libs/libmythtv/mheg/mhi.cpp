@@ -18,7 +18,7 @@
 #include <deque>                        // for _Deque_iterator, operator!=
 
 #include "libmythbase/mythconfig.h"
-#include "libmythtv/mythaverror.h"
+#include "libmythavplusplus/mythaverror.h"
 #include "libmythtv/mythavframe.h"
 #include "libmythbase/mthread.h"        // for MThread
 #include "libmythbase/mythcorecontext.h"// for MythCoreContext, etc

@@ -26,8 +26,8 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 For more information, please refer to <https://unlicense.org>
 */
-#ifndef LIBMYTHTV_MYTHAVBUFFERREF_H
-#define LIBMYTHTV_MYTHAVBUFFERREF_H
+#ifndef AV_PLUS_PLUS_BUFFERREF_H
+#define AV_PLUS_PLUS_BUFFERREF_H
 
 #include <utility>
 
@@ -36,6 +36,8 @@ extern "C" {
 #include "libavutil/buffer.h"
 }
 
+#include "libavplusplusexport.h"
+
 /**
 @brief C++ wrapper for AVBufferRef.
 
@@ -43,7 +45,7 @@ Using this avoids littering the code with manual memory management.
 
 You must verify that the instance has_buffer() before calling any other function.
 */
-class MythAVBufferRef {
+class AVPP_PUBLIC MythAVBufferRef {
   public:
     /**
     @param buf The AVBufferRef* to reference, may be NULL.
@@ -86,4 +88,4 @@ class MythAVBufferRef {
     AVBufferRef* m_buffer {nullptr};
 };
 
-#endif // LIBMYTHTV_MYTHAVBUFFERREF_H
+#endif // AV_PLUS_PLUS_BUFFERREF_H

@@ -28,8 +28,8 @@
 #include <QString>
 
 #include "libmythbase/compat.h" // for uint on Darwin, MinGW
+#include "libmythavplusplus/mythavrational.h"
 
-#include "libmythtv/mythavrational.h"
 #include "libmythtv/scantype.h"
 
 class BitReader;

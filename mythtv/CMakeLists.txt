@@ -261,6 +261,7 @@ add_subdirectory(bindings)
 #
 set_target_properties(
   myth
+  mythavplusplus
   mythbase
   mythmetadata
   mythmpeg2

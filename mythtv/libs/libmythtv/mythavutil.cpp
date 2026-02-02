@@ -16,7 +16,7 @@
 #endif
 
 // MythTV
-#include "mythaverror.h"
+#include "libmythavplusplus/mythaverror.h"
 #include "libmythbase/mythconfig.h"
 #include "libmythbase/mythlogging.h"
 #include "mythdeinterlacer.h"

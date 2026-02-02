@@ -32,6 +32,7 @@ LIBS += -lmythswresample-$$LIBVERSION
 LIBS += -lmythavutil-$$LIBVERSION
 LIBS += -lmythavcodec-$$LIBVERSION
 LIBS += -lmythavfilter-$$LIBVERSION
+LIBS += -L../../libs/libmythavplusplus -lmythavplusplus-$$LIBVERSION
 LIBS += -lmythtv-$$LIBVERSION
 LIBS += -lmythupnp-$$LIBVERSION
 LIBS += -lmythbase-$$LIBVERSION

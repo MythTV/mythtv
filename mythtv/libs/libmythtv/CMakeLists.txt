@@ -105,11 +105,7 @@ add_library(
   livetvchain.h
   metadataimagehelper.cpp
   metadataimagehelper.h
-  mythavbufferref.cpp
-  mythavbufferref.h
-  mythaverror.h
   mythavframe.h
-  mythavrational.h
   mythavutil.cpp
   mythavutil.h
   mythframe.cpp
@@ -382,6 +378,7 @@ target_link_libraries(
          PkgConfig::LIBCRYPTO
          PkgConfig::SoundTouch
          PkgConfig::MythDvdNav
+         mythavplusplus
          mythbluray
          mythbase
          mythui
@@ -442,7 +439,6 @@ endif()
 
 set(HEADERS_TO_INSTALL1
     metadataimagehelper.h
-    mythaverror.h
     mythavframe.h
     mythavutil.h
     mythframe.h

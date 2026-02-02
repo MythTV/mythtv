@@ -26,8 +26,8 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 For more information, please refer to <https://unlicense.org>
 */
-#ifndef MYTH_AV_RATIONAL_H
-#define MYTH_AV_RATIONAL_H
+#ifndef AV_PLUS_PLUS_RATIONAL_H
+#define AV_PLUS_PLUS_RATIONAL_H
 
 extern "C"
 {
@@ -36,10 +36,12 @@ extern "C"
 
 #include <QString>
 
+#include "libavplusplusexport.h"
+
 /**
 C++ wrapper for FFmpeg libavutil AVRational.
 */
-class MythAVRational
+class AVPP_PUBLIC MythAVRational
 {
   public:
     explicit MythAVRational(int n = 0, int d = 1) : m_q({.num=n, .den=d}) {}
@@ -125,4 +127,4 @@ inline MythAVRational& MythAVRational::operator+=(MythAVRational rhs) { return *
 inline MythAVRational& MythAVRational::operator-=(MythAVRational rhs) { return *this = operator-(*this, rhs); }
 inline MythAVRational& MythAVRational::operator*=(MythAVRational rhs) { return *this = operator*(*this, rhs); }
 inline MythAVRational& MythAVRational::operator/=(MythAVRational rhs) { return *this = operator/(*this, rhs); }
-#endif // MYTH_AV_RATIONAL_H
+#endif // AV_PLUS_PLUS_RATIONAL_H

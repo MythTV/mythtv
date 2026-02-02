@@ -13,9 +13,9 @@
 #include <QMap>
 
 #include "libmythbase/mythtimer.h"
+#include "libmythavplusplus/mythavrational.h"
 
 #include "libmythtv/mythtvexp.h"
-#include "libmythtv/mythavrational.h"
 #include "libmythtv/programtypes.h" // for MarkTypes, frm_pos_map_t
 #include "libmythtv/recordingfile.h"
 #include "libmythtv/recordingquality.h"
