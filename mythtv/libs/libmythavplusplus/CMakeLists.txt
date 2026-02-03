@@ -7,15 +7,15 @@ endif()
 
 set(HEADERS_TO_INSTALL
   libavplusplusexport.h
-  mythavbufferref.h
-  mythaverror.h
-  mythavrational.h
+  bufferref.h
+  error.h
+  rational.h
   )
 
 add_library(
   mythavplusplus
   ${HEADERS_TO_INSTALL}
-  mythavbufferref.cpp
+  bufferref.cpp
   )
 
 target_compile_definitions(mythavplusplus PRIVATE AVPP_API)

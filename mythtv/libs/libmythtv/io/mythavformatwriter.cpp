@@ -24,7 +24,7 @@
 
 // MythTV
 #include "libmythbase/mythconfig.h"
-#include "libmythavplusplus/mythaverror.h"
+#include "libmythavplusplus/error.h"
 #include "libmythtv/audio/audioconvert.h"
 #include "libmythbase/mythlogging.h"
 #include "mythavutil.h"
@@ -241,7 +241,7 @@ int MythAVFormatWriter::WriteVideoFrame(MythVideoFrame *Frame)
     if (ret < 0)
     {
         LOG(VB_GENERAL, LOG_ERR, LOC + QString("video encode error: %1 (%2)")
-            .arg(QString::fromStdString(MythAVError{ret}.toString())).arg(got_packet));
+            .arg(QString::fromStdString(AVpp::Error{ret}.toString())).arg(got_packet));
         av_packet_free(&pkt);
         return ret;
     }
@@ -350,7 +350,7 @@ int MythAVFormatWriter::WriteAudioFrame(unsigned char *Buffer, int /*FrameNumber
     if (ret < 0)
     {
         LOG(VB_GENERAL, LOG_ERR, LOC + QString("audio encode error: %1 (%2)")
-            .arg(QString::fromStdString(MythAVError{ret}.toString())).arg(got_packet));
+            .arg(QString::fromStdString(AVpp::Error{ret}.toString())).arg(got_packet));
         av_packet_free(&pkt);
         return ret;
     }

@@ -403,10 +403,10 @@ void H2645Parser::vui_parameters(BitReader& br, bool hevc)
 uint H2645Parser::aspectRatio(void) const
 {
 
-    MythAVRational aspect {0};
+    AVpp::Rational aspect {0};
 
     if (m_picHeight)
-        aspect = MythAVRational(pictureWidthCropped(), pictureHeightCropped());
+        aspect = AVpp::Rational(pictureWidthCropped(), pictureHeightCropped());
 
     switch (m_aspectRatioIdc)
     {
@@ -415,79 +415,79 @@ uint H2645Parser::aspectRatio(void) const
             break;
         case 2:
             // 12:11
-            aspect *= MythAVRational(12, 11);
+            aspect *= AVpp::Rational(12, 11);
             break;
         case 3:
             // 10:11
-            aspect *= MythAVRational(10, 11);
+            aspect *= AVpp::Rational(10, 11);
             break;
         case 4:
             // 16:11
-            aspect *= MythAVRational(16, 11);
+            aspect *= AVpp::Rational(16, 11);
             break;
         case 5:
             // 40:33
-            aspect *= MythAVRational(40, 33);
+            aspect *= AVpp::Rational(40, 33);
             break;
         case 6:
             // 24:11
-            aspect *= MythAVRational(24, 11);
+            aspect *= AVpp::Rational(24, 11);
             break;
         case 7:
             // 20:11
-            aspect *= MythAVRational(20, 11);
+            aspect *= AVpp::Rational(20, 11);
             break;
         case 8:
             // 32:11
-            aspect *= MythAVRational(32, 11);
+            aspect *= AVpp::Rational(32, 11);
             break;
         case 9:
             // 80:33
-            aspect *= MythAVRational(80, 33);
+            aspect *= AVpp::Rational(80, 33);
             break;
         case 10:
             // 18:11
-            aspect *= MythAVRational(18, 11);
+            aspect *= AVpp::Rational(18, 11);
             break;
         case 11:
             // 15:11
-            aspect *= MythAVRational(15, 11);
+            aspect *= AVpp::Rational(15, 11);
             break;
         case 12:
             // 64:33
-            aspect *= MythAVRational(64, 33);
+            aspect *= AVpp::Rational(64, 33);
             break;
         case 13:
             // 160:99
-            aspect *= MythAVRational(160, 99);
+            aspect *= AVpp::Rational(160, 99);
             break;
         case 14:
             // 4:3
-            aspect *= MythAVRational(4, 3);
+            aspect *= AVpp::Rational(4, 3);
             break;
         case 15:
             // 3:2
-            aspect *= MythAVRational(3, 2);
+            aspect *= AVpp::Rational(3, 2);
             break;
         case 16:
             // 2:1
-            aspect *= MythAVRational(2, 1);
+            aspect *= AVpp::Rational(2, 1);
             break;
         case kExtendedSar:
             if (m_sarHeight)
-                aspect *= MythAVRational(m_sarWidth, m_sarHeight);
+                aspect *= AVpp::Rational(m_sarWidth, m_sarHeight);
             else
-                aspect = MythAVRational(0);
+                aspect = AVpp::Rational(0);
             break;
     }
 
-    if (aspect == MythAVRational(0))
+    if (aspect == AVpp::Rational(0))
         return 0;
-    if (aspect == MythAVRational(4, 3))  // 1.3333333333333333
+    if (aspect == AVpp::Rational(4, 3))  // 1.3333333333333333
         return 2;
-    if (aspect == MythAVRational(16, 9)) // 1.7777777777777777
+    if (aspect == AVpp::Rational(16, 9)) // 1.7777777777777777
         return 3;
-    if (aspect == MythAVRational(221, 100)) // 2.21
+    if (aspect == AVpp::Rational(221, 100)) // 2.21
         return 4;
 
     return aspect.toFixed(1000000);

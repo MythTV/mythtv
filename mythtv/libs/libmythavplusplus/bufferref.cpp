@@ -26,11 +26,14 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 For more information, please refer to <https://unlicense.org>
 */
-#include "mythavbufferref.h"
+#include "bufferref.h"
 
 #include "libmythbase/mythlogging.h"
 
-AVBufferRef* MythAVBufferRef::ref(const AVBufferRef* buf)
+namespace AVpp
+{
+
+AVBufferRef* BufferRef::ref(const AVBufferRef* buf)
 {
     if (buf == nullptr)
     {
@@ -43,3 +46,5 @@ AVBufferRef* MythAVBufferRef::ref(const AVBufferRef* buf)
     }
     return reference;
 }
+
+} // namespace AVpp

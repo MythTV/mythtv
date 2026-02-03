@@ -37,7 +37,7 @@ extern "C" {
 #include <QtProcessorDetection>
 #endif
 
-#include "libmythavplusplus/mythaverror.h"
+#include "libmythavplusplus/error.h"
 #include "libmythbase/mythlogging.h"
 
 #include "libmythtv/sse2.h"
@@ -566,7 +566,7 @@ public:
         {
             LOG(VB_AUDIO, LOG_ERR, LOC +
                 QString("error allocating resampler context (%1)")
-                .arg(QString::fromStdString(MythAVError{ret}.toString())));
+                .arg(QString::fromStdString(AVpp::Error{ret}.toString())));
             return;
         }
         /* initialize the resampling context */
@@ -575,7 +575,7 @@ public:
         {
             LOG(VB_AUDIO, LOG_ERR, LOC +
                 QString("error initializing resampler context (%1)")
-                .arg(QString::fromStdString(MythAVError{ret}.toString())));
+                .arg(QString::fromStdString(AVpp::Error{ret}.toString())));
             swr_free(&m_swr);
             return;
         }

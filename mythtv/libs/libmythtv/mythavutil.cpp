@@ -16,7 +16,7 @@
 #endif
 
 // MythTV
-#include "libmythavplusplus/mythaverror.h"
+#include "libmythavplusplus/error.h"
 #include "libmythbase/mythconfig.h"
 #include "libmythbase/mythlogging.h"
 #include "mythdeinterlacer.h"
@@ -545,7 +545,7 @@ MythStreamInfoList::MythStreamInfoList(const QString& filename)
                 m_errorMsg = "File could not be opened";
                 break;
             default:
-                m_errorMsg = QString::fromStdString(MythAVError{m_errorCode}.toString());
+                m_errorMsg = QString::fromStdString(AVpp::Error{m_errorCode}.toString());
         }
         LOG(VB_GENERAL, LOG_ERR,
             QString("MythStreamInfoList failed for %1. Error code:%2 Message:%3")

@@ -29,7 +29,7 @@ using namespace std::chrono_literals;
 #include "libmythbase/mythcorecontext.h"
 #include "libmythbase/mythdate.h"
 #include "libmythbase/mythlogging.h"
-#include "libmythavplusplus/mythavrational.h"
+#include "libmythavplusplus/rational.h"
 
 extern "C" {
 #include "libavutil/cpu.h"
@@ -2955,11 +2955,11 @@ int MPEG2fixup::BuildKeyframeIndex(const QString &file,
             // The ffmpeg libraries represent a frame interval of a
             // 59.94fps video as 1501/90000 seconds, when it should
             // actually be 1501.5/90000 seconds.
-            MythAVRational pkt_dur {static_cast<int>(pkt->duration)};
-            pkt_dur *= MythAVRational(m_inputFC->streams[pkt->stream_index]->time_base);
-            if (pkt_dur == MythAVRational(1501, 90000))
+            AVpp::Rational pkt_dur {static_cast<int>(pkt->duration)};
+            pkt_dur *= AVpp::Rational(m_inputFC->streams[pkt->stream_index]->time_base);
+            if (pkt_dur == AVpp::Rational(1501, 90000))
             {
-                pkt_dur = MythAVRational(1001, 60000); // 1501.5/90000
+                pkt_dur = AVpp::Rational(1001, 60000); // 1501.5/90000
             }
             constexpr std::chrono::nanoseconds k_s_in_ns {1s};
             duration += std::chrono::nanoseconds{pkt_dur.toFixed(k_s_in_ns.count())};

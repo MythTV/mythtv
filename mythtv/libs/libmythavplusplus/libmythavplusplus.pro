@@ -32,13 +32,13 @@ LIBS += -L../../external/FFmpeg/libavfilter -lmythavfilter-$${LIBVERSION}
 #QMAKE_EXTRA_TARGETS += test_distclean distclean
 
 HEADERS_TO_INSTALL = libavplusplusexport.h
-HEADERS_TO_INSTALL += mythavbufferref.h
-HEADERS_TO_INSTALL += mythaverror.h
-HEADERS_TO_INSTALL += mythavrational.h
+HEADERS_TO_INSTALL += bufferref.h
+HEADERS_TO_INSTALL += error.h
+HEADERS_TO_INSTALL += rational.h
 
 HEADERS += HEADERS_TO_INSTALL
 
-SOURCES += mythavbufferref.cpp
+SOURCES += bufferref.cpp
 
 inc.path = $${PREFIX}/include/mythtv/libmythavplusplus/
 inc.files = HEADERS_TO_INSTALL

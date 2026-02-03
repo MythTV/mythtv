@@ -38,6 +38,9 @@ extern "C" {
 
 #include "libavplusplusexport.h"
 
+namespace AVpp
+{
+
 /**
 @brief C++ wrapper for AVBufferRef.
 
@@ -45,34 +48,34 @@ Using this avoids littering the code with manual memory management.
 
 You must verify that the instance has_buffer() before calling any other function.
 */
-class AVPP_PUBLIC MythAVBufferRef {
+class AVPP_PUBLIC BufferRef {
   public:
     /**
     @param buf The AVBufferRef* to reference, may be NULL.
     */
-    explicit MythAVBufferRef(const AVBufferRef* buf = nullptr) : m_buffer(ref(buf)) {}
-    ~MythAVBufferRef() { unref(); }
+    explicit BufferRef(const AVBufferRef* buf = nullptr) : m_buffer(ref(buf)) {}
+    ~BufferRef() { unref(); }
 
     // Copy constructor
-    MythAVBufferRef(const MythAVBufferRef& other) : MythAVBufferRef(other.m_buffer) {}
+    BufferRef(const BufferRef& other) : BufferRef(other.m_buffer) {}
     // Move constructor
-    MythAVBufferRef(MythAVBufferRef&& other) noexcept : MythAVBufferRef() { swap(*this, other); }
+    BufferRef(BufferRef&& other) noexcept : BufferRef() { swap(*this, other); }
     // Copy assignment operator
-    MythAVBufferRef& operator=(MythAVBufferRef other)
+    BufferRef& operator=(BufferRef other)
     {
         swap(*this, other);
         return *this;
     }
     // Move assignment operator
-    MythAVBufferRef& operator=(MythAVBufferRef&& other) noexcept
+    BufferRef& operator=(BufferRef&& other) noexcept
     {
         // release resources held by this, but prevent suicide on self-assignment
-        MythAVBufferRef tmp {std::move(other)};
+        BufferRef tmp {std::move(other)};
         swap(*this, tmp);
         return *this;
     }
 
-    friend void swap(MythAVBufferRef& a, MythAVBufferRef& b) noexcept
+    friend void swap(BufferRef& a, BufferRef& b) noexcept
     {
         std::swap(a.m_buffer, b.m_buffer);
     }
@@ -88,4 +91,5 @@ class AVPP_PUBLIC MythAVBufferRef {
     AVBufferRef* m_buffer {nullptr};
 };
 
+} // namespace AVpp
 #endif // AV_PLUS_PLUS_BUFFERREF_H

@@ -51,7 +51,7 @@
 extern "C" {
 #include "libavcodec/avcodec.h"  // to get codec id
 }
-#include "libmythavplusplus/mythaverror.h"
+#include "libmythavplusplus/error.h"
 
 #include "audioconvert.h"
 #include "pink.h"
@@ -613,7 +613,7 @@ int AudioOutput::DecodeAudio(AVCodecContext *ctx,
     {
         LOG(VB_AUDIO, LOG_ERR, LOC +
             QString("audio decode error: %1 (%2)")
-            .arg(QString::fromStdString(MythAVError{ret}.toString()))
+            .arg(QString::fromStdString(AVpp::Error{ret}.toString()))
             .arg(got_frame));
         return ret;
     }

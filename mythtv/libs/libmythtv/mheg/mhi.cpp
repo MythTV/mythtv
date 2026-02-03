@@ -18,7 +18,7 @@
 #include <deque>                        // for _Deque_iterator, operator!=
 
 #include "libmythbase/mythconfig.h"
-#include "libmythavplusplus/mythaverror.h"
+#include "libmythavplusplus/error.h"
 #include "libmythtv/mythavframe.h"
 #include "libmythbase/mthread.h"        // for MThread
 #include "libmythbase/mythcorecontext.h"// for MythCoreContext, etc
@@ -1923,7 +1923,7 @@ void MHIBitmap::CreateFromMPEG(const unsigned char *data, int length)
         {
             LOG(VB_GENERAL, LOG_ERR,
                 QString("[mhi] video decode error: %1 (%2)")
-                .arg(QString::fromStdString(MythAVError{len}.toString()))
+                .arg(QString::fromStdString(AVpp::Error{len}.toString()))
                 .arg(gotPicture));
             return;
         }

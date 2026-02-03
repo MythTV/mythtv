@@ -253,7 +253,7 @@ class HEVCParser : public H2645Parser
     uint pictureHeightCropped(void) const override;
 
     field_type getFieldType(void) const override { return FRAME; }
-    MythAVRational getFrameRate() const override;
+    AVpp::Rational getFrameRate() const override;
 
   protected:
     bool newAU(void);

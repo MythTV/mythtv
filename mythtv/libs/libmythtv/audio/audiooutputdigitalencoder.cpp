@@ -12,7 +12,7 @@ extern "C" {
 // MythTV headers
 #include "libmythbase/compat.h"
 #include "libmythbase/mythlogging.h"
-#include "libmythavplusplus/mythaverror.h"
+#include "libmythavplusplus/error.h"
 
 #include "audiooutputdigitalencoder.h"
 #include "audioconvert.h"
@@ -288,7 +288,7 @@ int AudioOutputDigitalEncoder::Encode(void *input, int len, AudioFormat format)
         {
             LOG(VB_GENERAL, LOG_ERR, LOC +
                 QString("audio encode error: %1 (%2)")
-                .arg(QString::fromStdString(MythAVError{ret}.toString()))
+                .arg(QString::fromStdString(AVpp::Error{ret}.toString()))
                 .arg(got_packet));
             av_packet_free(&pkt);
             return ret;

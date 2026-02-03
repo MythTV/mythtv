@@ -38,15 +38,18 @@ extern "C" {
 
 #include "libavplusplusexport.h"
 
-/** @brief MythAVError wraps the `int` return values of FFmpeg's functions.
-MythAVError wraps the `int` return values of FFmpeg's functions, which provides
+namespace AVpp
+{
+
+/** @brief AVpp::Error wraps the `int` return values of FFmpeg's functions.
+AVpp::Error wraps the `int` return values of FFmpeg's functions, which provides
 greater context for the meaning of the `int` and allows creating methods to
 conviniently interact with an AVERROR.
 */
-class AVPP_PUBLIC MythAVError
+class AVPP_PUBLIC Error
 {
   public:
-    explicit MythAVError(int error) : m_error(error) {}
+    explicit Error(int error) : m_error(error) {}
 
     int  value()    const { return m_error; }
     bool isError()  const { return m_error <  0; }
@@ -68,4 +71,5 @@ class AVPP_PUBLIC MythAVError
     int m_error {0};
 };
 
+} // namespace AVpp
 #endif // AV_PLUS_PLUS_ERROR_H

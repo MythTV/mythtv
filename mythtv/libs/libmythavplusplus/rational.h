@@ -38,23 +38,26 @@ extern "C"
 
 #include "libavplusplusexport.h"
 
+namespace AVpp
+{
+
 /**
 C++ wrapper for FFmpeg libavutil AVRational.
 */
-class AVPP_PUBLIC MythAVRational
+class AVPP_PUBLIC Rational
 {
   public:
-    explicit MythAVRational(int n = 0, int d = 1) : m_q({.num=n, .den=d}) {}
-    explicit MythAVRational(AVRational q) : m_q(q) {}
+    explicit Rational(int n = 0, int d = 1) : m_q({.num = n, .den = d}) {}
+    explicit Rational(AVRational q) : m_q(q) {}
     /**
-    @brief Convert a double to a MythAVRational.
+    @brief Convert a double to a Rational.
 
     @note This is not an overload of the constructor since that would create
           calls to ambiguous overloads.
     */
-    static MythAVRational fromDouble(double d, int64_t max)
+    static Rational fromDouble(double d, int64_t max)
     {
-        return MythAVRational(av_d2q(d, max));
+        return Rational(av_d2q(d, max));
     }
 
     AVRational get_q() const { return m_q; }
@@ -73,58 +76,59 @@ class AVPP_PUBLIC MythAVRational
     /// @return True, if the denominator is not zero; 0/0 is indeterminate and x/0 is undefined.
     bool isValid() const { return m_q.den != 0; }
 
-    [[nodiscard]] MythAVRational reduce(int64_t max) const
+    [[nodiscard]] Rational reduce(int64_t max) const
     {
         bool ignore {false};
         return reduce(max, ignore);
     }
-    [[nodiscard]] MythAVRational reduce(int64_t max, bool& exact) const
+    [[nodiscard]] Rational reduce(int64_t max, bool& exact) const
     {
-        MythAVRational q;
+        Rational q;
         exact = av_reduce(&q.m_q.num, &q.m_q.den, m_q.num, m_q.den, max);
         return q;
     }
-    [[nodiscard]] MythAVRational invert() const { return MythAVRational(av_inv_q(m_q)); }
+    [[nodiscard]] Rational invert() const { return Rational(av_inv_q(m_q)); }
 
-    static int cmp(MythAVRational a, MythAVRational b) { return av_cmp_q(a.m_q, b.m_q); }
+    static int cmp(Rational a, Rational b) { return av_cmp_q(a.m_q, b.m_q); }
 
-    MythAVRational& operator+=(MythAVRational rhs);
-    MythAVRational& operator-=(MythAVRational rhs);
-    MythAVRational& operator*=(MythAVRational rhs);
-    MythAVRational& operator/=(MythAVRational rhs);
+    Rational& operator+=(Rational rhs);
+    Rational& operator-=(Rational rhs);
+    Rational& operator*=(Rational rhs);
+    Rational& operator/=(Rational rhs);
   private:
     AVRational m_q {.num = 0, .den = 1};
 };
 
-inline bool operator==(MythAVRational lhs, MythAVRational rhs) { return MythAVRational::cmp(lhs, rhs) == 0; }
-inline bool operator!=(MythAVRational lhs, MythAVRational rhs) { return MythAVRational::cmp(lhs, rhs) != 0; }
-inline bool operator< (MythAVRational lhs, MythAVRational rhs) { return MythAVRational::cmp(lhs, rhs) <  0; }
-inline bool operator> (MythAVRational lhs, MythAVRational rhs) { return MythAVRational::cmp(lhs, rhs) >  0; }
-inline bool operator<=(MythAVRational lhs, MythAVRational rhs) { return MythAVRational::cmp(lhs, rhs) <= 0; }
-inline bool operator>=(MythAVRational lhs, MythAVRational rhs) { return MythAVRational::cmp(lhs, rhs) >= 0; }
+inline bool operator==(Rational lhs, Rational rhs) { return Rational::cmp(lhs, rhs) == 0; }
+inline bool operator!=(Rational lhs, Rational rhs) { return Rational::cmp(lhs, rhs) != 0; }
+inline bool operator< (Rational lhs, Rational rhs) { return Rational::cmp(lhs, rhs) <  0; }
+inline bool operator> (Rational lhs, Rational rhs) { return Rational::cmp(lhs, rhs) >  0; }
+inline bool operator<=(Rational lhs, Rational rhs) { return Rational::cmp(lhs, rhs) <= 0; }
+inline bool operator>=(Rational lhs, Rational rhs) { return Rational::cmp(lhs, rhs) >= 0; }
 
-inline MythAVRational operator+(MythAVRational lhs, MythAVRational rhs)
+inline Rational operator+(Rational lhs, Rational rhs)
 {
-    return MythAVRational(av_add_q(lhs.get_q(), rhs.get_q()));
+    return Rational(av_add_q(lhs.get_q(), rhs.get_q()));
 }
 
-inline MythAVRational operator-(MythAVRational lhs, MythAVRational rhs)
+inline Rational operator-(Rational lhs, Rational rhs)
 {
-    return MythAVRational(av_sub_q(lhs.get_q(), rhs.get_q()));
+    return Rational(av_sub_q(lhs.get_q(), rhs.get_q()));
 }
 
-inline MythAVRational operator*(MythAVRational lhs, MythAVRational rhs)
+inline Rational operator*(Rational lhs, Rational rhs)
 {
-    return MythAVRational(av_mul_q(lhs.get_q(), rhs.get_q()));
+    return Rational(av_mul_q(lhs.get_q(), rhs.get_q()));
 }
 
-inline MythAVRational operator/(MythAVRational lhs, MythAVRational rhs)
+inline Rational operator/(Rational lhs, Rational rhs)
 {
-    return MythAVRational(av_div_q(lhs.get_q(), rhs.get_q()));
+    return Rational(av_div_q(lhs.get_q(), rhs.get_q()));
 }
 
-inline MythAVRational& MythAVRational::operator+=(MythAVRational rhs) { return *this = operator+(*this, rhs); }
-inline MythAVRational& MythAVRational::operator-=(MythAVRational rhs) { return *this = operator-(*this, rhs); }
-inline MythAVRational& MythAVRational::operator*=(MythAVRational rhs) { return *this = operator*(*this, rhs); }
-inline MythAVRational& MythAVRational::operator/=(MythAVRational rhs) { return *this = operator/(*this, rhs); }
+inline Rational& Rational::operator+=(Rational rhs) { return *this = operator+(*this, rhs); }
+inline Rational& Rational::operator-=(Rational rhs) { return *this = operator-(*this, rhs); }
+inline Rational& Rational::operator*=(Rational rhs) { return *this = operator*(*this, rhs); }
+inline Rational& Rational::operator/=(Rational rhs) { return *this = operator/(*this, rhs); }
+} // namespace AVpp
 #endif // AV_PLUS_PLUS_RATIONAL_H

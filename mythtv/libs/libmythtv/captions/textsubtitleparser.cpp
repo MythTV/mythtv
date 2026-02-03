@@ -25,7 +25,7 @@
 #include "libmythbase/mythcorecontext.h"
 #include "libmythbase/mythlogging.h"
 #include "libmythbase/remotefile.h"
-#include "libmythavplusplus/mythaverror.h"
+#include "libmythavplusplus/error.h"
 
 #include "captions/textsubtitleparser.h"
 #include "captions/subtitlereader.h"
@@ -344,7 +344,7 @@ void TextSubtitleParser::LoadSubtitles(bool inBackground)
                                      &read_packet, nullptr, &seek_packet);
     if (int ret = avformat_open_input(&m_fmtCtx, nullptr, nullptr, nullptr); ret < 0) {
         LOG(VB_VBI, LOG_INFO, QString("Couldn't open input context %1")
-            .arg(QString::fromStdString(MythAVError{ret}.toString())));
+            .arg(QString::fromStdString(AVpp::Error{ret}.toString())));
         // FFmpeg frees context on error.
         return;
     }
@@ -357,7 +357,7 @@ void TextSubtitleParser::LoadSubtitles(bool inBackground)
         int stream_num = av_find_best_stream(m_fmtCtx, AVMEDIA_TYPE_SUBTITLE, -1, -1, &codec, 0);
         if (stream_num < 0) {
             LOG(VB_VBI, LOG_INFO, QString("Couldn't find subtitle stream. %1")
-                .arg(QString::fromStdString(MythAVError{stream_num}.toString())));
+                .arg(QString::fromStdString(AVpp::Error{stream_num}.toString())));
             avformat_free_context(m_fmtCtx);
             return;
         }
