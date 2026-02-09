@@ -31,6 +31,12 @@ libmythmetadata.depends = $$LIBMYTHTVDEPS libmythtv
 SUBDIRS += libmythprotoserver
 libmythprotoserver.depends = $$LIBMYTHTVDEPS libmythtv
 
+# unit tests libmythavplusplus
+libmythavplusplus-test.depends = sub-libmythavplusplus
+libmythavplusplus-test.target = buildtestmythavplusplus
+libmythavplusplus-test.commands = cd libmythavplusplus/test && $(QMAKE) && $(MAKE)
+unix:QMAKE_EXTRA_TARGETS += libmythavplusplus-test
+
 # unit tests libmythbase
 libmythbase-test.depends = sub-libmythbase
 libmythbase-test.target = buildtestmythbase
@@ -56,6 +62,7 @@ libmythmetadata-test.commands = cd libmythmetadata/test && $(QMAKE) && $(MAKE)
 unix:QMAKE_EXTRA_TARGETS += libmythmetadata-test
 
 unittest.depends = libmythbase-test libmythui-test libmythtv-test libmythmetadata-test
+unittest.depends += libmythavplusplus-test
 unittest.target = test
 unittest.commands = ../programs/scripts/unittests.sh
 unix:QMAKE_EXTRA_TARGETS += unittest

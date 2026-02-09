@@ -2,12 +2,14 @@
 # Created by Scott Theisen, 2026
 
 if(BUILD_TESTING)
-#  add_subdirectory(test)
+  add_subdirectory(test)
 endif()
 
 set(HEADERS_TO_INSTALL
   libavplusplusexport.h
+  bitreader.h
   bufferref.h
+  bytereader.h
   error.h
   rational.h
   )
@@ -16,6 +18,7 @@ add_library(
   mythavplusplus
   ${HEADERS_TO_INSTALL}
   bufferref.cpp
+  bytereader.cpp
   )
 
 target_compile_definitions(mythavplusplus PRIVATE AVPP_API)

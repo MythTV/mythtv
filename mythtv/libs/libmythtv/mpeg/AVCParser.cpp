@@ -7,8 +7,8 @@
 #include <cmath>
 #include <strings.h>
 
-#include "bitreader.h"
-#include "bytereader.h"
+#include "libmythavplusplus/bitreader.h"
+#include "libmythavplusplus/bytereader.h"
 
 /*
   Most of the comments below were cut&paste from ITU-T Rec. H.264

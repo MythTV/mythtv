@@ -60,9 +60,6 @@ add_library(
   audio/spdifencoder.cpp
   audio/volumebase.cpp
   ${LIBMYTHTV_HEADERS}
-  bitreader.h
-  bytereader.cpp
-  bytereader.h
   captions/cc608decoder.cpp
   captions/cc608decoder.h
   captions/cc608reader.cpp

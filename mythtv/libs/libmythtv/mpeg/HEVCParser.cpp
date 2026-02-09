@@ -8,8 +8,8 @@
 #include <cstring>
 #include <strings.h>
 
-#include "bitreader.h"
-#include "bytereader.h"
+#include "libmythavplusplus/bitreader.h"
+#include "libmythavplusplus/bytereader.h"
 
 static const QString LOC { QStringLiteral("HEVCParser ") };
 

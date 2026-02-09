@@ -3,7 +3,7 @@
 #include <iostream>
 
 #include "libmythbase/mythlogging.h"
-#include "bitreader.h"
+#include "libmythavplusplus/bitreader.h"
 
 #include <strings.h>
 

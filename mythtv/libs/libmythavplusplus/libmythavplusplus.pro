@@ -24,21 +24,24 @@ LIBS += -L../../external/FFmpeg/libavfilter -lmythavfilter-$${LIBVERSION}
 
 #LIBS += $$EXTRA_LIBS $$LATE_LIBS
 
-#test_clean.commands = -cd test/ && $(MAKE) -f Makefile clean
-#clean.depends = test_clean
-#QMAKE_EXTRA_TARGETS += test_clean clean
-#test_distclean.commands = -cd test/ && $(MAKE) -f Makefile distclean
-#distclean.depends = test_distclean
-#QMAKE_EXTRA_TARGETS += test_distclean distclean
+test_clean.commands = -cd test/ && $(MAKE) -f Makefile clean
+clean.depends = test_clean
+QMAKE_EXTRA_TARGETS += test_clean clean
+test_distclean.commands = -cd test/ && $(MAKE) -f Makefile distclean
+distclean.depends = test_distclean
+QMAKE_EXTRA_TARGETS += test_distclean distclean
 
 HEADERS_TO_INSTALL = libavplusplusexport.h
+HEADERS_TO_INSTALL += bitreader.h
 HEADERS_TO_INSTALL += bufferref.h
+HEADERS_TO_INSTALL += bytereader.h
 HEADERS_TO_INSTALL += error.h
 HEADERS_TO_INSTALL += rational.h
 
 HEADERS += HEADERS_TO_INSTALL
 
 SOURCES += bufferref.cpp
+SOURCES += bytereader.cpp
 
 inc.path = $${PREFIX}/include/mythtv/libmythavplusplus/
 inc.files = HEADERS_TO_INSTALL

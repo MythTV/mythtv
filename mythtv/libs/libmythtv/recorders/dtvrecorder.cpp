@@ -18,13 +18,13 @@
  *   Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA
  */
 
+#include "libmythavplusplus/bytereader.h"
 #include "libmythbase/mythcorecontext.h"
 #include "libmythbase/mythlogging.h"
 #ifndef __cpp_size_t_suffix
 #include "libmythbase/sizetliteral.h"
 #endif
 
-#include "bytereader.h"
 #include "dtvrecorder.h"
 #include "io/mythmediabuffer.h"
 #include "mpeg/AVCParser.h"
