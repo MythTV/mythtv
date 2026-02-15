@@ -80,10 +80,10 @@ class AVPP_PUBLIC BufferRef {
         std::swap(a.m_buffer, b.m_buffer);
     }
 
-    bool has_buffer()       { return m_buffer != nullptr; }
+    bool has_buffer() const      { return m_buffer != nullptr; }
 
-    const uint8_t*  data()  { return m_buffer->data; }
-    size_t          size()  { return m_buffer->size; }
+    const uint8_t*  data() const { return m_buffer->data; }
+    size_t          size() const { return m_buffer->size; }
   private:
     static AVBufferRef* ref(const AVBufferRef* buf);
     void unref() { av_buffer_unref(&m_buffer); }
