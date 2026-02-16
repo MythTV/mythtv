@@ -11,6 +11,7 @@ set(HEADERS_TO_INSTALL
   bufferref.h
   bytereader.h
   error.h
+  packet.h
   rational.h
   )
 
@@ -19,6 +20,7 @@ add_library(
   ${HEADERS_TO_INSTALL}
   bufferref.cpp
   bytereader.cpp
+  packet.cpp
   )
 
 target_compile_definitions(mythavplusplus PRIVATE AVPP_API)

@@ -36,12 +36,14 @@ HEADERS_TO_INSTALL += bitreader.h
 HEADERS_TO_INSTALL += bufferref.h
 HEADERS_TO_INSTALL += bytereader.h
 HEADERS_TO_INSTALL += error.h
+HEADERS_TO_INSTALL += packet.h
 HEADERS_TO_INSTALL += rational.h
 
 HEADERS += HEADERS_TO_INSTALL
 
 SOURCES += bufferref.cpp
 SOURCES += bytereader.cpp
+SOURCES += packet.cpp
 
 inc.path = $${PREFIX}/include/mythtv/libmythavplusplus/
 inc.files = HEADERS_TO_INSTALL
