@@ -1542,6 +1542,7 @@ HAVE_LIST="
     bdj_j2me
     iomainport
     libudev
+    libplacebo
     vaapi_drm
     vaapi_glx
     vaapi_x11
@@ -1614,6 +1615,7 @@ MYTHTV_CONFIG_LIST='
     drm
     drm_video
     force_loglong
+    libplacebo
 '
 
 MYTHTV_LIST='
@@ -5146,6 +5148,20 @@ elif disabled ai_commflag; then
     ai_commflag_missing="disabled on command line"
 fi
 
+# Check for libplacebo support
+if enabled frontend; then
+    check_pkg_config libplacebo "libplacebo" "libplacebo/log.h" pl_log_create || disable libplacebo
+
+    if enabled libplacebo; then
+        if ! pkg-config --atleast-version=7 libplacebo; then
+            echo "libplacebo version is too old! Requires API version >= 7."
+            disable libplacebo
+        fi
+    fi
+else
+    disable libplacebo
+fi
+
 if enabled systemd_notify ; then
     if check_pkg_config systemd_notify libsystemd-daemon systemd/sd-daemon.h sd_notify ; then
         require_pkg_config systemd_notify libsystemd-daemon systemd/sd-daemon.h sd_notify
@@ -6093,6 +6109,7 @@ if enabled frontend; then
   if enabled drm; then
     echo "DRM Qt integration        ${qtprivateheaders-no}"
   fi
+  echo "libplacebo support        ${libplacebo-no}"
   echo "Video4Linux codecs        ${v4l2-no} (DRM ${v4l2prime-no})"
   echo "MMAL decoder support      ${mmal-no}"
   echo "OpenGL                    ${opengl-no} (OpenGLES ${opengles-no})"

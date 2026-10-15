@@ -23,27 +23,36 @@ class MythVideoTextureOpenGL : public MythGLTexture
 {
   public:
     explicit MythVideoTextureOpenGL(GLuint Texture);
-    static std::vector<MythVideoTextureOpenGL*> CreateTextures(MythRenderOpenGL* Context,
-                                                               VideoFrameType Type,
-                                                               VideoFrameType Format,
-                                                               std::vector<QSize> Sizes,
-                                                               GLenum Target = QOpenGLTexture::Target2D);
-    static void UpdateTextures(MythRenderOpenGL* Context, const MythVideoFrame *Frame,
+    static std::vector<MythVideoTextureOpenGL*>
+      CreateTextures(MythRenderOpenGL* Context,
+                     VideoFrameType Type,
+                     VideoFrameType Format,
+                     std::vector<QSize> Sizes,
+                     GLenum Target = QOpenGLTexture::Target2D);
+    static void UpdateTextures(MythRenderOpenGL* Context,
+                               const MythVideoFrame *Frame,
                                const std::vector<MythVideoTextureOpenGL*> &Textures);
-    static void DeleteTexture (MythRenderOpenGL* Context, MythVideoTextureOpenGL *Texture);
-    static void DeleteTextures(MythRenderOpenGL* Context, std::vector<MythVideoTextureOpenGL*> &Textures);
-    static void SetTextureFilters(MythRenderOpenGL* Context, const std::vector<MythVideoTextureOpenGL*> &Textures,
+    static void DeleteTexture (MythRenderOpenGL* Context,
+                               MythVideoTextureOpenGL *Texture);
+    static void DeleteTextures(MythRenderOpenGL* Context,
+                               std::vector<MythVideoTextureOpenGL*> &Textures);
+    static void SetTextureFilters(MythRenderOpenGL* Context,
+                                  const std::vector<MythVideoTextureOpenGL*> &Textures,
                                   QOpenGLTexture::Filter Filter,
                                   QOpenGLTexture::WrapMode Wrap = QOpenGLTexture::ClampToEdge);
-    static MythVideoTextureOpenGL* CreateTexture(MythRenderOpenGL *Context, QSize Size,
-                                                 GLenum Target = QOpenGLTexture::Target2D,
-                                                 QOpenGLTexture::PixelType PixelType = QOpenGLTexture::UInt8,
-                                                 QOpenGLTexture::PixelFormat PixelFormat = QOpenGLTexture::RGBA,
-                                                 QOpenGLTexture::TextureFormat Format = QOpenGLTexture::NoFormat,
-                                                 QOpenGLTexture::Filter Filter = QOpenGLTexture::Linear,
-                                                 QOpenGLTexture::WrapMode Wrap = QOpenGLTexture::ClampToEdge);
-    static VideoFramebuffer CreateVideoFrameBuffer(MythRenderOpenGL* Context, VideoFrameType OutputType,
-                                                   QSize Size, bool HighPrecision = true);
+    static MythVideoTextureOpenGL*
+      CreateTexture(MythRenderOpenGL *Context,
+                    QSize Size,
+                    GLenum Target = QOpenGLTexture::Target2D,
+                    QOpenGLTexture::PixelType PixelType = QOpenGLTexture::UInt8,
+                    QOpenGLTexture::PixelFormat PixelFormat = QOpenGLTexture::RGBA,
+                    QOpenGLTexture::TextureFormat Format = QOpenGLTexture::NoFormat,
+                    QOpenGLTexture::Filter Filter = QOpenGLTexture::Linear,
+                    QOpenGLTexture::WrapMode Wrap = QOpenGLTexture::ClampToEdge);
+    static VideoFramebuffer CreateVideoFrameBuffer(MythRenderOpenGL* Context,
+                                                   VideoFrameType OutputType,
+                                                   QSize Size,
+                                                   bool HighPrecision = true);
    ~MythVideoTextureOpenGL() override = default;
 
   public:
@@ -63,18 +72,23 @@ class MythVideoTextureOpenGL : public MythGLTexture
     explicit MythVideoTextureOpenGL(QOpenGLTexture* Texture);
 
   private:
-    static std::vector<MythVideoTextureOpenGL*> CreateHardwareTextures(MythRenderOpenGL* Context,
-                                                                       VideoFrameType Type, VideoFrameType Format,
-                                                                       std::vector<QSize> Sizes, GLenum Target);
-    static std::vector<MythVideoTextureOpenGL*> CreateSoftwareTextures(MythRenderOpenGL* Context,
-                                                                       VideoFrameType Type, VideoFrameType Format,
-                                                                       std::vector<QSize> Sizes, GLenum Target);
+    static std::vector<MythVideoTextureOpenGL*>
+      CreateHardwareTextures(MythRenderOpenGL* Context,
+                             VideoFrameType Type, VideoFrameType Format,
+                             std::vector<QSize> Sizes, GLenum Target);
+    static std::vector<MythVideoTextureOpenGL*>
+      CreateSoftwareTextures(MythRenderOpenGL* Context,
+                             VideoFrameType Type, VideoFrameType Format,
+                             std::vector<QSize> Sizes, GLenum Target);
 
     Q_DISABLE_COPY(MythVideoTextureOpenGL)
-    static void YV12ToYV12   (MythRenderOpenGL *Context, const MythVideoFrame *Frame,
+    static void YV12ToYV12   (MythRenderOpenGL *Context,
+                              const MythVideoFrame *Frame,
                               MythVideoTextureOpenGL* Texture, uint Plane);
-    static void YV12ToYUYV   (const MythVideoFrame *Frame, MythVideoTextureOpenGL* Texture);
-    static void NV12ToNV12   (MythRenderOpenGL *Context, const MythVideoFrame *Frame,
+    static void YV12ToYUYV   (const MythVideoFrame *Frame,
+                              MythVideoTextureOpenGL* Texture);
+    static void NV12ToNV12   (MythRenderOpenGL *Context,
+                              const MythVideoFrame *Frame,
                               MythVideoTextureOpenGL* Texture, uint Plane);
     static bool CreateBuffer (MythVideoTextureOpenGL* Texture, int Size);
 };

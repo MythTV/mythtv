@@ -184,7 +184,8 @@ class MTV_PUBLIC MythPlayer : public QObject
     // Decoder stuff..
     MythVideoFrame *GetNextVideoFrame(void);
     void DeLimboFrame(MythVideoFrame *frame);
-    virtual void ReleaseNextVideoFrame(MythVideoFrame *buffer, std::chrono::milliseconds timecode,
+    virtual void ReleaseNextVideoFrame(MythVideoFrame *buffer,
+                                       std::chrono::milliseconds timecode,
                                        bool wrap = true);
     void DiscardVideoFrame(MythVideoFrame *buffer);
     void DiscardVideoFrames(bool KeyFrame, bool Flushed);

@@ -34,7 +34,8 @@ class MythOpenGLInterop : public MythInteropGPU
             MythVideoFrame *Frame, FrameScanType Scan);
 
   protected:
-    MythOpenGLInterop(MythRenderOpenGL *Context, InteropType Type, MythPlayerUI* Player = nullptr);
+    MythOpenGLInterop(MythRenderOpenGL *Context, InteropType Type,
+                      MythPlayerUI* Player = nullptr);
     virtual void DeleteTextures ();
 
   protected:

@@ -12,11 +12,15 @@ struct CudaFunctions;
 class MythNVDECInterop : public MythOpenGLInterop
 {
   public:
-    static void GetNVDECTypes(MythRenderOpenGL* Render, MythInteropGPU::InteropMap& Types);
-    static MythNVDECInterop* CreateNVDEC(MythPlayerUI* Player, MythRenderOpenGL* Context);
-    static bool CreateCUDAContext(MythRenderOpenGL* GLContext, CudaFunctions*& CudaFuncs,
+    static void GetNVDECTypes(MythRenderOpenGL* Render,
+                              MythInteropGPU::InteropMap& Types);
+    static MythNVDECInterop* CreateNVDEC(MythPlayerUI* Player,
+                                         MythRenderOpenGL* Context);
+    static bool CreateCUDAContext(MythRenderOpenGL* GLContext,
+                                  CudaFunctions*& CudaFuncs,
                                   CUcontext& CudaContext);
-    static void CleanupContext(MythRenderOpenGL* GLContext, CudaFunctions*& CudaFuncs,
+    static void CleanupContext(MythRenderOpenGL* GLContext,
+                               CudaFunctions*& CudaFuncs,
                                CUcontext& CudaContext);
 
     bool IsValid();
@@ -34,7 +38,8 @@ class MythNVDECInterop : public MythOpenGLInterop
   private:
     bool           InitialiseCuda();
     void           RotateReferenceFrames(CUdeviceptr Buffer);
-    static bool    CreateCUDAPriv(MythRenderOpenGL* GLContext, CudaFunctions*& CudaFuncs,
+    static bool    CreateCUDAPriv(MythRenderOpenGL* GLContext,
+                                  CudaFunctions*& CudaFuncs,
                                   CUcontext& CudaContext, bool& Retry);
     CUcontext      m_cudaContext {};
     CudaFunctions* m_cudaFuncs { nullptr };
