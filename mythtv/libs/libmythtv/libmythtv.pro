@@ -667,6 +667,12 @@ using_frontend {
         SOURCES += opengl/mythopengltonemap.cpp
         SOURCES += visualisations/videovisualcircles.cpp
 
+        using_libplacebo {
+            SOURCES += opengl/mythopenglplacebovideo.cpp
+            HEADERS += opengl/mythopenglplacebovideo.h
+            LIBS    += -lplacebo
+#            DEFINES += PL_LIBAV_IMPLEMENTATION=0
+        }
 
         using_vaapi {
             HEADERS += opengl/mythvaapiinterop.h

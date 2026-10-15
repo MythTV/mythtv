@@ -43,13 +43,19 @@ void MythVideoOutputGPU::GetRenderOptions([[ maybe_unused ]] RenderOptions& Opti
 #endif
 }
 
-MythVideoOutputGPU *MythVideoOutputGPU::Create(MythMainWindow* MainWindow, MythRender* Render,
-                                               MythPainter* Painter, MythDisplay* MDisplay,
+MythVideoOutputGPU *MythVideoOutputGPU::Create(MythMainWindow* MainWindow,
+                                               MythRender* Render,
+                                               MythPainter* Painter,
+                                               MythDisplay* MDisplay,
                                                const QString& Decoder,
-                                               MythCodecID CodecID,       const QSize VideoDim,
-                                               const QSize VideoDispDim,  float VideoAspect,
-                                               float FrameRate,           uint  PlayerFlags,
-                                               const QString& Codec,      int ReferenceFrames,
+                                               MythCodecID CodecID,
+                                               const QSize VideoDim,
+                                               const QSize VideoDispDim,
+                                               float VideoAspect,
+                                               float FrameRate,
+                                               uint  PlayerFlags,
+                                               const QString& Codec,
+                                               int ReferenceFrames,
                                                const VideoFrameTypes*& RenderFormats)
 {
     if (!(MainWindow && Render && Painter && MDisplay))
@@ -87,7 +93,8 @@ MythVideoOutputGPU *MythVideoOutputGPU::Create(MythMainWindow* MainWindow, MythR
         renderers += MythVideoOutputVulkan::GetAllowedRenderers(CodecID);
 #endif
 
-    LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Allowed renderers for %1 %2 (Decoder: %3): '%4'")
+    LOG(VB_PLAYBACK, LOG_INFO, LOC +
+        QString("Allowed renderers for %1 %2 (Decoder: %3): '%4'")
         .arg(get_encoding_type(CodecID),
              get_decoder_name(CodecID),
              Decoder,
@@ -104,14 +111,16 @@ MythVideoOutputGPU *MythVideoOutputGPU::Create(MythMainWindow* MainWindow, MythR
     {
         videoprofile->SetInput(VideoDispDim, FrameRate, Codec);
         QString tmp = videoprofile->GetVideoRenderer();
-        if (videoprofile->IsDecoderCompatible(Decoder) && renderers.contains(tmp))
+        if (videoprofile->IsDecoderCompatible(Decoder) &&
+            renderers.contains(tmp))
         {
             renderer = tmp;
             LOG(VB_PLAYBACK, LOG_INFO, LOC + "Preferred renderer: " + renderer);
         }
         else
         {
-            LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("No preferred renderer for decoder '%1' - profile renderer: '%2'")
+            LOG(VB_PLAYBACK, LOG_INFO, LOC +
+                QString("No preferred renderer for decoder '%1' - profile renderer: '%2'")
                 .arg(Decoder, tmp));
         }
     }
@@ -130,14 +139,17 @@ MythVideoOutputGPU *MythVideoOutputGPU::Create(MythMainWindow* MainWindow, MythR
         if (Render->Type() == kRenderVulkan)
             fallback = VULKAN_RENDERER;
 #endif
-        LOG(VB_GENERAL, LOG_WARNING, LOC + "No renderer found. This should not happen!.");
-        LOG(VB_GENERAL, LOG_WARNING, LOC + QString("Falling back to '%1'").arg(fallback));
+        LOG(VB_GENERAL, LOG_WARNING, LOC +
+            "No renderer found. This should not happen!.");
+        LOG(VB_GENERAL, LOG_WARNING, LOC +
+            QString("Falling back to '%1'").arg(fallback));
         renderer = fallback;
     }
 
     while (!renderers.empty())
     {
-        LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Trying video renderer: '%1'").arg(renderer));
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("Trying video renderer: '%1'").arg(renderer));
         int index = renderers.indexOf(renderer);
         if (index >= 0)
             renderers.removeAt(index);
@@ -174,7 +186,8 @@ MythVideoOutputGPU *MythVideoOutputGPU::Create(MythMainWindow* MainWindow, MythR
         {
             video->SetVideoFrameRate(FrameRate);
             video->SetReferenceFrames(ReferenceFrames);
-            if (video->Init(VideoDim, VideoDispDim, VideoAspect, MainWindow->GetUIScreenRect(), CodecID))
+            if (video->Init(VideoDim, VideoDispDim, VideoAspect,
+                            MainWindow->GetUIScreenRect(), CodecID))
             {
                 video->SetVideoScalingAllowed(true);
                 RenderFormats = video->m_renderFormats;
@@ -186,7 +199,8 @@ MythVideoOutputGPU *MythVideoOutputGPU::Create(MythMainWindow* MainWindow, MythR
         renderer = MythVideoProfile::GetBestVideoRenderer(renderers);
     }
 
-    LOG(VB_GENERAL, LOG_ERR, LOC + "Not compiled with any useable video output method.");
+    LOG(VB_GENERAL, LOG_ERR, LOC +
+        "Not compiled with any useable video output method.");
     return nullptr;
 }
 
@@ -214,13 +228,16 @@ VideoFrameType MythVideoOutputGPU::FrameTypeForCodec(MythCodecID CodecId)
  * \sa MythVideoOutputOpenGL
  * \sa MythVideoOutputVulkan
  */
-MythVideoOutputGPU::MythVideoOutputGPU(MythMainWindow* MainWindow, MythRender* Render,
-                                       MythPainterGPU* Painter, MythDisplay* MDisplay,
-                                       MythVideoProfilePtr VideoProfile, QString& Profile)
-  : m_mainWindow(MainWindow),
-    m_render(Render),
-    m_painter(Painter),
-    m_profile(std::move(Profile))
+MythVideoOutputGPU::MythVideoOutputGPU(MythMainWindow* MainWindow,
+                                       MythRender* Render,
+                                       MythPainterGPU* Painter,
+                                       MythDisplay* MDisplay,
+                                       MythVideoProfilePtr VideoProfile,
+                                       QString& Profile)
+  : m_mainWindow(MainWindow)
+  , m_render(Render)
+  , m_painter(Painter)
+  , m_profile(std::move(Profile))
 {
     if (!(m_mainWindow && m_render && m_painter && MDisplay))
     {
@@ -233,9 +250,10 @@ MythVideoOutputGPU::MythVideoOutputGPU(MythMainWindow* MainWindow, MythRender* R
     SetDisplay(MDisplay);
     m_painter->SetViewControl(MythPainterGPU::None);
 
-    // If our rendering context is overlaid on top of a video plane, we need transparency
-    // and we need to ensure we are clearing the entire framebuffer.
-    // Note: an alpha of zero is probably safe to use everywhere. tbc.
+    // If our rendering context is overlaid on top of a video plane,
+    // we need transparency and we need to ensure we are clearing the
+    // entire framebuffer.  Note: an alpha of zero is probably safe to
+    // use everywhere. tbc.
     if (m_display->IsPlanar())
     {
         m_clearAlpha = 0;
@@ -244,17 +262,21 @@ MythVideoOutputGPU::MythVideoOutputGPU(MythMainWindow* MainWindow, MythRender* R
 
     m_hdrTracker = MythHDRTracker::Create(MDisplay);
 
-    connect(this, &MythVideoOutputGPU::RefreshState,   this, &MythVideoOutputGPU::DoRefreshState);
-    connect(this, &MythVideoOutputGPU::DoRefreshState, this, &MythVideoOutputGPU::RefreshVideoBoundsState);
+    connect(this, &MythVideoOutputGPU::RefreshState,
+            this, &MythVideoOutputGPU::DoRefreshState);
+    connect(this, &MythVideoOutputGPU::DoRefreshState,
+            this, &MythVideoOutputGPU::RefreshVideoBoundsState);
     connect(this, &MythVideoOutputGPU::DoRefreshState,
             &m_videoColourSpace, &MythVideoColourSpace::RefreshState);
     connect(this, &MythVideoOutputGPU::ChangePictureAttribute,
             &m_videoColourSpace, &MythVideoColourSpace::ChangePictureAttribute);
     connect(&m_videoColourSpace, &MythVideoColourSpace::PictureAttributeChanged,
             this, &MythVideoOutputGPU::PictureAttributeChanged);
-    connect(&m_videoColourSpace, &MythVideoColourSpace::SupportedAttributesChanged,
+    connect(&m_videoColourSpace,
+            &MythVideoColourSpace::SupportedAttributesChanged,
             this, &MythVideoOutputGPU::SupportedAttributesChanged);
-    connect(&m_videoColourSpace, &MythVideoColourSpace::PictureAttributesUpdated,
+    connect(&m_videoColourSpace,
+            &MythVideoColourSpace::PictureAttributesUpdated,
             this, &MythVideoOutputGPU::PictureAttributesUpdated);
 }
 
@@ -265,7 +287,8 @@ MythVideoOutputGPU::~MythVideoOutputGPU()
     MythVideoOutputGPU::DestroyBuffers();
     delete m_video;
     if (m_painter)
-        m_painter->SetViewControl(MythPainterGPU::Viewport | MythPainterGPU::Framebuffer);
+        m_painter->SetViewControl(MythPainterGPU::Viewport |
+                                  MythPainterGPU::Framebuffer);
     if (m_render)
         m_render->DecrRef();
 }
@@ -294,14 +317,17 @@ void MythVideoOutputGPU::SetVideoFrameRate(float NewRate)
     if (qFuzzyCompare(m_videoProfile->GetOutput() + 1.0F, NewRate + 1.0F))
         return;
 
-    LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Video frame rate changed: %1->%2")
-        .arg(static_cast<double>(m_videoProfile->GetOutput())).arg(static_cast<double>(NewRate)));
+    LOG(VB_PLAYBACK, LOG_INFO, LOC +
+        QString("Video frame rate changed: %1->%2")
+        .arg(static_cast<double>(m_videoProfile->GetOutput()))
+        .arg(static_cast<double>(NewRate)));
     m_videoProfile->SetOutput(NewRate);
     m_newFrameRate = true;
 }
 
 bool MythVideoOutputGPU::Init(const QSize VideoDim, const QSize VideoDispDim,
-                              float Aspect, const QRect DisplayVisibleRect, MythCodecID CodecId)
+                              float Aspect, const QRect DisplayVisibleRect,
+                              MythCodecID CodecId)
 {
     // if we are the main video player then free up as much video memory
     // as possible at startup
@@ -309,11 +335,12 @@ bool MythVideoOutputGPU::Init(const QSize VideoDim, const QSize VideoDispDim,
         m_painter->FreeResources();
 
     // Default initialisation - mainly MythVideoBounds
-    if (!MythVideoOutput::Init(VideoDim, VideoDispDim, Aspect, DisplayVisibleRect, CodecId))
+    if (!MythVideoOutput::Init(VideoDim, VideoDispDim, Aspect,
+                               DisplayVisibleRect, CodecId))
         return false;
 
     // Ensure any new profile preferences are handled after a stream change
-    if (m_videoProfile)
+    if (m_video && m_videoProfile)
         m_video->SetProfile(m_videoProfile->GetVideoRenderer());
 
     // Set default support for picture attributes
@@ -341,7 +368,7 @@ bool MythVideoOutputGPU::Init(const QSize VideoDim, const QSize VideoDispDim,
     }
 
     // Reset OpenGLVideo
-    if (m_video->IsValid())
+    if (m_video && m_video->IsValid())
         m_video->ResetFrameFormat();
 
     return true;
@@ -349,15 +376,16 @@ bool MythVideoOutputGPU::Init(const QSize VideoDim, const QSize VideoDispDim,
 
 /*! \brief Discard video frames
  *
- * If Flushed is true, the decoder will probably reset the hardware decoder in
- * use and we need to release any hardware pause frames so the decoder is released
- * before a new one is created.
+ * If Flushed is true, the decoder will probably reset the hardware
+ * decoder in use and we need to release any hardware pause frames so
+ * the decoder is released before a new one is created.
 */
 void MythVideoOutputGPU::DiscardFrames(bool KeyFrame, bool Flushed)
 {
     if (Flushed)
     {
-        LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("(%1): %2").arg(KeyFrame).arg(m_videoBuffers.GetStatus()));
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("(%1): %2").arg(KeyFrame).arg(m_videoBuffers.GetStatus()));
         m_videoBuffers.DiscardPauseFrames();
     }
     MythVideoOutput::DiscardFrames(KeyFrame, Flushed);
@@ -414,25 +442,36 @@ bool MythVideoOutputGPU::CreateBuffers(MythCodecID CodecID, QSize Size)
     if (codec_is_copyback(CodecID))
     {
         m_videoBuffers.Init(VideoBuffers::GetNumBuffers(FMT_NONE), 1, 4, 2);
-        return m_videoBuffers.CreateBuffers(FMT_YV12, Size.width(), Size.height(), m_renderFormats);
+        return m_videoBuffers.CreateBuffers(FMT_YV12, Size.width(),
+                                            Size.height(), m_renderFormats);
     }
 
     if (codec_is_mediacodec(CodecID))
-        return m_videoBuffers.CreateBuffers(FMT_MEDIACODEC, m_renderFormats, Size, 1, 2, 2);
+        return m_videoBuffers.CreateBuffers(FMT_MEDIACODEC,
+                                            m_renderFormats, Size, 1, 2, 2);
     if (codec_is_vaapi(CodecID))
-        return m_videoBuffers.CreateBuffers(FMT_VAAPI, m_renderFormats, Size, 2, 1, 4, m_maxReferenceFrames);
+        return m_videoBuffers.CreateBuffers(FMT_VAAPI, m_renderFormats,
+                                            Size, 2, 1, 4,
+                                            m_maxReferenceFrames);
     if (codec_is_vtb(CodecID))
-        return m_videoBuffers.CreateBuffers(FMT_VTB, m_renderFormats, Size, 1, 4, 2);
+        return m_videoBuffers.CreateBuffers(FMT_VTB, m_renderFormats,
+                                            Size, 1, 4, 2);
     if (codec_is_vdpau(CodecID))
-        return m_videoBuffers.CreateBuffers(FMT_VDPAU, m_renderFormats, Size, 2, 1, 4, m_maxReferenceFrames);
+        return m_videoBuffers.CreateBuffers(FMT_VDPAU, m_renderFormats,
+                                            Size, 2, 1, 4,
+                                            m_maxReferenceFrames);
     if (codec_is_nvdec(CodecID))
-        return m_videoBuffers.CreateBuffers(FMT_NVDEC, m_renderFormats, Size, 2, 1, 4);
+        return m_videoBuffers.CreateBuffers(FMT_NVDEC, m_renderFormats,
+                                            Size, 2, 1, 4);
     if (codec_is_mmal(CodecID))
-        return m_videoBuffers.CreateBuffers(FMT_MMAL, m_renderFormats, Size, 2, 1, 4);
+        return m_videoBuffers.CreateBuffers(FMT_MMAL, m_renderFormats,
+                                            Size, 2, 1, 4);
     if (codec_is_v4l2(CodecID) || codec_is_drmprime(CodecID))
-        return m_videoBuffers.CreateBuffers(FMT_DRMPRIME, m_renderFormats, Size, 2, 1, 4);
+        return m_videoBuffers.CreateBuffers(FMT_DRMPRIME, m_renderFormats,
+                                            Size, 2, 1, 4);
 
-    return m_videoBuffers.CreateBuffers(FMT_YV12, m_renderFormats, Size, 1, 8, 4, m_maxReferenceFrames);
+    return m_videoBuffers.CreateBuffers(FMT_YV12, m_renderFormats,
+                                        Size, 1, 8, 4, m_maxReferenceFrames);
 }
 
 void MythVideoOutputGPU::DestroyBuffers()
@@ -459,15 +498,17 @@ bool MythVideoOutputGPU::InputChanged(QSize VideoDim, QSize VideoDispDim,
 
     if (m_newCodecId != kCodec_NONE)
     {
-        // InputChanged has been called twice in quick succession without a call to ProcessFrame
+        // InputChanged has been called twice in quick succession
+        // without a call to ProcessFrame
         currentvideodim = m_newVideoDim;
         currentvideodispdim = m_newVideoDispDim;
         currentcodec = m_newCodecId;
         currentaspect = m_newAspect;
     }
 
-    LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Video changed: %1x%2 (%3x%4) '%5' (Aspect %6 Refs %13)"
-                                             "-> %7x%8 (%9x%10) '%11' (Aspect %12 Refs %14)")
+    LOG(VB_PLAYBACK, LOG_INFO, LOC +
+        QString("Video changed: %1x%2 (%3x%4) '%5' (Aspect %6 Refs %13)"
+                "-> %7x%8 (%9x%10) '%11' (Aspect %12 Refs %14)")
         .arg(currentvideodispdim.width()).arg(currentvideodispdim.height())
         .arg(currentvideodim.width()).arg(currentvideodim.height())
         .arg(toString(currentcodec)).arg(static_cast<double>(currentaspect))
@@ -487,14 +528,16 @@ bool MythVideoOutputGPU::InputChanged(QSize VideoDim, QSize VideoDispDim,
         return true;
     }
 
-    // N.B. We no longer check for interop support for the new codec as it is a
-    // poor substitute for a full check of decoder capabilities etc. Better to let
-    // hardware decoding fail if necessary - which should at least fallback to
-    // software decoding rather than bailing out here.
+    // N.B. We no longer check for interop support for the new codec
+    // as it is a poor substitute for a full check of decoder
+    // capabilities etc. Better to let hardware decoding fail if
+    // necessary - which should at least fallback to software decoding
+    // rather than bailing out here.
 
     // delete and recreate the buffers and flag that the input has changed
     m_maxReferenceFrames = ReferenceFrames;
-    m_buffersCreated = m_videoBuffers.DiscardAndRecreate(CodecId, VideoDim, m_maxReferenceFrames);
+    m_buffersCreated = m_videoBuffers.DiscardAndRecreate(CodecId, VideoDim,
+                                                         m_maxReferenceFrames);
     if (!m_buffersCreated)
         return false;
 
@@ -518,13 +561,13 @@ bool MythVideoOutputGPU::ProcessInputChange()
             EmbedPlayback(false, {});
         }
 
-        // Note - we don't call the default VideoOutput::InputChanged method as
-        // the OpenGL implementation is asynchronous.
-        // So we need to update the video display profile here. It is a little
-        // circular as we need to set the video dimensions first which are then
-        // reset in Init.
-        // All told needs a cleanup - not least because the use of codecName appears
-        // to be inconsistent.
+        // Note - we don't call the default VideoOutput::InputChanged
+        // method as the OpenGL implementation is asynchronous.  So we
+        // need to update the video display profile here. It is a
+        // little circular as we need to set the video dimensions
+        // first which are then reset in Init.
+        // All told needs a cleanup - not least because the use of
+        // codecName appears to be inconsistent.
         SourceChanged(m_newVideoDim, m_newVideoDispDim, m_newAspect);
         AVCodecID avCodecId = myth2av_codecid(m_newCodecId);
         const AVCodec* codec = avcodec_find_decoder(avCodecId);
@@ -544,15 +587,16 @@ bool MythVideoOutputGPU::ProcessInputChange()
             EmbedPlayback(true, oldrect);
 
         // Update deinterlacers for any input change
-        SetDeinterlacing(m_deinterlacing, m_deinterlacing2X, m_forcedDeinterlacer);
+        SetDeinterlacing(m_deinterlacing, m_deinterlacing2X,
+                         m_forcedDeinterlacer);
 
         if (!ok)
             return false;
     }
     else if (m_newFrameRate)
     {
-        // If we are switching mode purely for a refresh rate change, then there
-        // is no need to recreate buffers etc etc
+        // If we are switching mode purely for a refresh rate change,
+        // then there is no need to recreate buffers etc etc
         ResizeForVideo();
         m_newFrameRate = false;
     }
@@ -562,8 +606,9 @@ bool MythVideoOutputGPU::ProcessInputChange()
 
 /*! \brief Initialise display measurement
  *
- * The sole intent here is to ensure that MythVideoBounds has the correct aspect
- * ratio when it calculates the video display rectangle.
+ * The sole intent here is to ensure that MythVideoBounds has the
+ * correct aspect ratio when it calculates the video display
+ * rectangle.
 */
 void MythVideoOutputGPU::InitDisplayMeasurements()
 {
@@ -572,9 +617,12 @@ void MythVideoOutputGPU::InitDisplayMeasurements()
 
     // Retrieve the display aspect ratio.
     // This will be, in priority order:-
-    // - aspect ratio override when using resolution/mode switching (if not 'Default')
-    // - aspect ratio override for setups where detection does not work/is broken (multiscreen, broken EDID etc)
-    // - aspect ratio based on detected physical size (this should be the common/default value)
+    // - aspect ratio override when using resolution/mode switching
+    //   (if not 'Default')
+    // - aspect ratio override for setups where detection does not
+    //   work/is broken (multiscreen, broken EDID etc)
+    // - aspect ratio based on detected physical size (this should be
+    //   the common/default value)
     // - aspect ratio fallback using screen resolution
     // - 16:9
     QString source;
@@ -591,10 +639,13 @@ void MythVideoOutputGPU::InitDisplayMeasurements()
     if (!window.isEmpty() && !screen.isEmpty() && window != screen)
     {
         displayaspect = m_display->GetAspectRatio(source, true);
-        double screenaspect = screen.width() / static_cast<double>(screen.height());
-        double windowaspect = window.width() / static_cast<double>(window.height());
+        double screenaspect = screen.width() /
+                              static_cast<double>(screen.height());
+        double windowaspect = window.width() /
+                              static_cast<double>(window.height());
         displayaspect = displayaspect * (1.0 / screenaspect) * windowaspect;
-        LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Window aspect ratio: %1").arg(displayaspect));
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("Window aspect ratio: %1").arg(displayaspect));
     }
 
     SetDisplayAspect(static_cast<float>(displayaspect));
@@ -632,7 +683,8 @@ void MythVideoOutputGPU::RenderFrame(MythVideoFrame *Frame, FrameScanType Scan)
     if (Frame)
     {
         m_framesPlayed = Frame->m_frameNumber + 1;
-        topfieldfirst = Frame->m_interlacedReverse ? !Frame->m_topFieldFirst : Frame->m_topFieldFirst;
+        topfieldfirst = Frame->m_interlacedReverse
+                        ? !Frame->m_topFieldFirst : Frame->m_topFieldFirst;
         dummy = Frame->m_dummy;
     }
     else
@@ -659,7 +711,8 @@ void MythVideoOutputGPU::RenderFrame(MythVideoFrame *Frame, FrameScanType Scan)
     }
 
     // Video
-    // N.B. dummy streams need the viewport updated in case we have resized the window (i.e. LiveTV)
+    // N.B. dummy streams need the viewport updated in case we have
+    // resized the window (i.e. LiveTV)
     if (m_video && !dummy)
         m_video->RenderFrame(Frame, topfieldfirst, Scan, GetStereoOverride());
     else if (dummy)
@@ -679,7 +732,8 @@ void MythVideoOutputGPU::UpdatePauseFrame(FrameScanType Scan)
         }
         else
         {
-            Scan = (is_interlaced(Scan) && !used->m_alreadyDeinterlaced) ? kScan_Interlaced : kScan_Progressive;
+            Scan = (is_interlaced(Scan) && !used->m_alreadyDeinterlaced)
+                   ? kScan_Interlaced : kScan_Progressive;
             m_deinterlacer.Filter(used, Scan, m_videoProfile.get(), true);
             if (m_video)
                 m_video->PrepareFrame(used, Scan);
@@ -765,7 +819,8 @@ void MythVideoOutputGPU::ResizeForVideo(QSize Size)
         if (fullscreen)
         {
             QSize size = m_display->GetResolution();
-            QRect display_visible_rect = QRect(m_mainWindow->geometry().topLeft(), size);
+            QRect display_visible_rect = QRect(m_mainWindow->geometry()
+                                               .topLeft(), size);
             if (hide)
             {
                 m_mainWindow->Show();

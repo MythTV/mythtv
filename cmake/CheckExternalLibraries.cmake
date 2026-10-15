@@ -508,3 +508,8 @@ if(ENABLE_VALGRIND)
   pkg_check_modules(VALGRIND "valgrind" IMPORTED_TARGET)
   set(CONFIG_VALGRIND ${VALGRIND_FOUND})
 endif()
+
+pkg_check_modules(libplacebo "libplacebo>=7" IMPORTED_TARGET)
+add_build_config(PkgConfig::libplacebo "libplacebo")
+set(CONFIG_LIBPLACEBO ${libplacebo_FOUND})
+set(HAVE_LIBPLACEBO ${libplacebo_FOUND})

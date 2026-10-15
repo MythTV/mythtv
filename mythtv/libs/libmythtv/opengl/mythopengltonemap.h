@@ -14,10 +14,12 @@ class MythOpenGLTonemap : public QObject
     Q_OBJECT
 
   public:
-    MythOpenGLTonemap(MythRenderOpenGL* Render, MythVideoColourSpace* ColourSpace);
+    MythOpenGLTonemap(MythRenderOpenGL* Render,
+                      MythVideoColourSpace* ColourSpace);
    ~MythOpenGLTonemap() override;
 
-    MythVideoTextureOpenGL* Map(std::vector<MythVideoTextureOpenGL*>& Inputs, QSize DisplaySize);
+    MythVideoTextureOpenGL* Map(std::vector<MythVideoTextureOpenGL*>& Inputs,
+                                QSize DisplaySize);
     MythVideoTextureOpenGL* GetTexture();
 
   public slots:
@@ -29,6 +31,7 @@ class MythOpenGLTonemap : public QObject
     bool CreateShader(size_t InputSize, VideoFrameType Type, QSize Size);
     bool CreateTexture(QSize Size);
 
+    bool                   m_primariesChanged { false };
     MythRenderOpenGL*      m_render       { nullptr  };
     QOpenGLExtraFunctions* m_extra        { nullptr  };
     MythVideoColourSpace*  m_colourSpace  { nullptr  };

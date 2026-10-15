@@ -37,13 +37,18 @@ class MythOpenGLVideo : public MythVideoGPU
     static QString        TypeToProfile(VideoFrameType Type);
 
     MythOpenGLVideo(MythRenderOpenGL* Render, MythVideoColourSpace* ColourSpace,
-                    MythVideoBounds* Bounds, const MythVideoProfilePtr& VideoProfile, const QString &Profile);
+                    MythVideoBounds* Bounds,
+                    const MythVideoProfilePtr& VideoProfile,
+                    const QString &Profile);
     ~MythOpenGLVideo() override;
 
     void    StartFrame       () override {}
-    void    PrepareFrame     (MythVideoFrame* Frame, FrameScanType Scan = kScan_Progressive) override;
-    void    RenderFrame      (MythVideoFrame* Frame, bool TopFieldFirst, FrameScanType Scan,
-                              StereoscopicMode StereoOverride, bool DrawBorder = false) override;
+    void    PrepareFrame     (MythVideoFrame* Frame,
+                              FrameScanType Scan = kScan_Progressive) override;
+    void    RenderFrame      (MythVideoFrame* Frame, bool TopFieldFirst,
+                              FrameScanType Scan,
+                              StereoscopicMode StereoOverride,
+                              bool DrawBorder = false) override;
     void    EndFrame         () override {}
     QString GetProfile       () const override;
     void    ResetFrameFormat () override;
@@ -56,13 +61,17 @@ class MythOpenGLVideo : public MythVideoGPU
     void    ColourSpaceUpdate(bool PrimariesChanged) override;
 
   private:
-    bool    SetupFrameFormat (VideoFrameType InputType, VideoFrameType OutputType,
+    bool    SetupFrameFormat (VideoFrameType InputType,
+                              VideoFrameType OutputType,
                               QSize Size, GLenum TextureTarget);
-    bool    CreateVideoShader(VideoShaderType Type, MythDeintType Deint = DEINT_NONE);
-    void    BindTextures     (bool Deinterlacing, std::vector<MythVideoTextureOpenGL*>& Current,
+    bool    CreateVideoShader(VideoShaderType Type,
+                              MythDeintType Deint = DEINT_NONE);
+    void    BindTextures     (bool Deinterlacing,
+                              std::vector<MythVideoTextureOpenGL*>& Current,
                               std::vector<MythGLTexture*>& Textures);
     bool    AddDeinterlacer  (const MythVideoFrame* Frame,  FrameScanType Scan,
-                              MythDeintType Filter = DEINT_SHADER, bool CreateReferences = true);
+                              MythDeintType Filter = DEINT_SHADER,
+                              bool CreateReferences = true);
     void    CleanupDeinterlacers();
     void    SetupBicubic(VideoResizing& Resize);
 

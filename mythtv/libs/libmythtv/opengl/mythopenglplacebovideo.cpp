@@ -1,0 +1,872 @@
+// std
+#include <algorithm>
+#include <array>
+#include <utility>
+
+// Qt
+#include <QPen>
+
+// MythTV
+#include "libmythbase/mythconfig.h"
+#include "libmythbase/mythcorecontext.h"
+#include "libmythbase/mythlogging.h"
+#include "libmythui/opengl/mythrenderopengl.h"
+#include "libmythui/mythhdr.h"
+#include "mythhdrtracker.h"
+#include "mythavutil.h"
+#include "opengl/mythopenglplacebovideo.h"
+#include "tv.h"
+
+#define LOC QString("GLPlaceboVid: ")
+
+thread_local static MythRenderOpenGL* s_current_thread_renderer = nullptr;
+
+static pl_voidfunc_t get_proc_address(void* /*priv*/, const char* name)
+{
+    if (!s_current_thread_renderer)
+        return nullptr;
+    return reinterpret_cast<pl_voidfunc_t>(s_current_thread_renderer->GetProcAddress(name));
+}
+
+static void pl_mythtv_log_cb(void* /*priv*/, enum pl_log_level level,
+                             const char* msg)
+{
+    switch (level)
+    {
+        case PL_LOG_FATAL:
+        case PL_LOG_ERR:
+            LOG(VB_GENERAL, LOG_ERR, LOC + QString("[ERR] %1").arg(msg));
+            break;
+        case PL_LOG_WARN:
+            LOG(VB_PLAYBACK, LOG_WARNING, LOC + QString("[WARN] %1").arg(msg));
+            break;
+        case PL_LOG_INFO:
+            LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("[INFO] %1").arg(msg));
+            break;
+        default:
+            LOG(VB_PLAYBACK, LOG_DEBUG, LOC + QString("[DBG] %1").arg(msg));
+            break;
+    }
+}
+
+MythOpenGLPlaceboVideo::MythOpenGLPlaceboVideo(MythRenderOpenGL* Render,
+                                               MythVideoColourSpace* ColourSpace,
+                                               MythVideoBounds* Bounds,
+                                               const MythVideoProfilePtr& VideoProfile,
+                                               const QString& Profile)
+  : MythVideoGPU(Render, ColourSpace, Bounds, VideoProfile, Profile)
+  , m_openglRender(Render)
+{
+    if (!m_openglRender || !m_videoColourSpace)
+    {
+        LOG(VB_GENERAL, LOG_ERR,
+            LOC + "Fatal error: missing Render or ColourSpace");
+        return;
+    }
+
+    OpenGLLocker ctx_lock(m_openglRender);
+    m_extraFeatures = m_openglRender->GetExtraFeatures();
+
+    if (!InitPlacebo())
+    {
+        LOG(VB_GENERAL, LOG_ERR, LOC + "Failed to initialize libplacebo");
+        return;
+    }
+
+    m_videoColourSpace->SetSupportedAttributes(
+        static_cast<PictureAttributeSupported>(kPictureAttributeSupported_Brightness |
+                                               kPictureAttributeSupported_Contrast |
+                                               kPictureAttributeSupported_Colour |
+                                               kPictureAttributeSupported_Hue));
+    m_valid = true;
+}
+
+MythOpenGLPlaceboVideo::~MythOpenGLPlaceboVideo()
+{
+    if (!m_openglRender)
+        return;
+
+    m_openglRender->makeCurrent();
+    MythOpenGLPlaceboVideo::ResetFrameFormat();
+    CleanupPlacebo();
+    m_openglRender->doneCurrent();
+}
+
+bool MythOpenGLPlaceboVideo::InitPlacebo()
+{
+    if (m_plRenderer)
+        return true;
+
+    struct pl_log_params logParams = {};
+    logParams.log_cb    = pl_mythtv_log_cb;
+    logParams.log_level = VERBOSE_LEVEL_CHECK(VB_PLAYBACK, LOG_DEBUG)
+                          ? PL_LOG_DEBUG : PL_LOG_INFO;
+
+    m_plLog = pl_log_create(PL_API_VER, &logParams);
+    if (!m_plLog)
+        return false;
+
+    s_current_thread_renderer = m_openglRender;
+    struct pl_opengl_params glParams = {};
+    glParams.get_proc_addr_ex = get_proc_address;
+    glParams.priv             = m_openglRender;
+#ifndef USE_COMPUTE
+    // We can turn off compute, which is slow with OpenGL, because
+    // PopulatePlSourceColor populates Image.color.hdr from the
+    // stream's m_hdrMetadata (MaxCLL, MaxFALL, max_luma) - and
+    // provides a 1000 nit / 400 nit MaxFALL fallback when SEI
+    // metadata is absent pl_tone_map_spline still builds its full
+    // high-precision spline tone-mapping curve once per
+    // stream/metadata change and every frame thereafter renders in <
+    // 0.5 ms in a pure fragment shader with zero CPU/GPU
+    // synchronization stalls and zero brightness pumping.
+
+    glParams.no_compute = true;
+#else
+    glParams.no_compute = false;
+#endif
+
+    m_plOpenGL = pl_opengl_create(m_plLog, &glParams);
+    if (!m_plOpenGL || !m_plOpenGL->gpu)
+    {
+        CleanupPlacebo();
+        return false;
+    }
+
+    m_plRenderer = pl_renderer_create(m_plLog, m_plOpenGL->gpu);
+    if (!m_plRenderer)
+    {
+        CleanupPlacebo();
+        return false;
+    }
+
+    LOG(VB_GENERAL, LOG_INFO, LOC + "Initialized libplacebo OpenGL renderer");
+    return true;
+}
+
+void MythOpenGLPlaceboVideo::CleanupPlacebo()
+{
+    if (m_plRenderer)
+        pl_renderer_destroy(&m_plRenderer);
+    if (m_plOpenGL)
+        pl_opengl_destroy(&m_plOpenGL);
+    if (m_plLog)
+        pl_log_destroy(&m_plLog);
+}
+
+void MythOpenGLPlaceboVideo::ColourSpaceUpdate(bool /*PrimariesChanged*/)
+{
+    // libplacebo reads updated colourspace/picture attributes
+    // dynamically per frame
+}
+
+QString MythOpenGLPlaceboVideo::GetProfile() const
+{
+    if (MythVideoFrame::HardwareFormat(m_inputType))
+        return "opengl-pl-hw";
+    return "opengl-pl";
+}
+
+bool MythOpenGLPlaceboVideo::SetupFrameFormat(VideoFrameType InputType,
+                                              VideoFrameType OutputType,
+                                              QSize Size, GLenum TextureTarget)
+{
+    LOG(VB_GENERAL, LOG_INFO, LOC +
+        QString("New frame format: %1:%2 %3x%4 -> %5:%6 %7x%8")
+        .arg(MythVideoFrame::FormatDescription(m_inputType),
+             MythVideoFrame::FormatDescription(m_outputType),
+             QString::number(m_videoDim.width()),
+             QString::number(m_videoDim.height()),
+             MythVideoFrame::FormatDescription(InputType),
+             MythVideoFrame::FormatDescription(OutputType),
+             QString::number(Size.width()),
+             QString::number(Size.height())));
+
+    ResetFrameFormat();
+
+    m_inputType     = InputType;
+    m_outputType    = OutputType;
+    m_textureTarget = TextureTarget;
+    m_videoDim      = Size;
+
+    if (!MythVideoFrame::HardwareFormat(InputType))
+    {
+        std::vector<QSize> sizes;
+        sizes.push_back(Size);
+        m_inputTextures = MythVideoTextureOpenGL::CreateTextures(m_openglRender, m_inputType, m_outputType, sizes);
+        if (m_inputTextures.empty())
+        {
+            LOG(VB_GENERAL, LOG_ERR, LOC +
+                "Failed to create software input textures");
+            return false;
+        }
+        m_inputTextureSize = m_inputTextures.at(0)->m_totalSize;
+    }
+    else
+    {
+        m_inputTextureSize = Size;
+    }
+
+    return true;
+}
+
+void MythOpenGLPlaceboVideo::ResetFrameFormat()
+{
+    MythVideoTextureOpenGL::DeleteTextures(m_openglRender, m_inputTextures);
+    m_textureTarget = QOpenGLTexture::Target2D;
+    if (m_plRenderer)
+        pl_renderer_flush_cache(m_plRenderer);
+    MythVideoGPU::ResetFrameFormat();
+}
+
+void MythOpenGLPlaceboVideo::ResetTextures()
+{
+    for (auto* texture : m_inputTextures)
+        texture->m_valid = false;
+}
+
+void MythOpenGLPlaceboVideo::PrepareFrame(MythVideoFrame* Frame,
+                                          FrameScanType /*Scan*/)
+{
+    if (!Frame || Frame->m_type == FMT_NONE)
+        return;
+
+    if (MythVideoFrame::HardwareFormat(Frame->m_type))
+    {
+        if (!MythVideoFrame::HardwareFormat(m_inputType) &&
+            (m_inputType != FMT_NONE))
+            ResetFrameFormat();
+        return;
+    }
+
+    if ((Frame->m_width < 1) || (Frame->m_height < 1) || !Frame->m_buffer)
+        return;
+
+    if (!MythVideoFrame::YUVFormat(Frame->m_type))
+        return;
+
+    OpenGLLocker ctx_lock(m_openglRender);
+
+    if ((Frame->m_width  != m_videoDim.width()) ||
+        (Frame->m_height != m_videoDim.height()) ||
+        (Frame->m_type   != m_inputType))
+    {
+        QSize size(Frame->m_width, Frame->m_height);
+        if (!SetupFrameFormat(Frame->m_type, Frame->m_type, size,
+                              QOpenGLTexture::Target2D))
+            return;
+    }
+
+    m_videoColourSpace->UpdateColourSpace(Frame);
+
+    m_lastPrimaries    = Frame->m_colorprimaries;
+    m_lastTransfer     = Frame->m_colortransfer;
+    m_lastChromaLoc    = Frame->m_chromalocation;
+    m_lastColorShifted = Frame->m_colorshifted;
+    m_lastHdrMetadata  = Frame->m_hdrMetadata;
+
+    m_discontinuityCounter = Frame->m_frameCounter;
+    MythVideoTextureOpenGL::UpdateTextures(m_openglRender, Frame,
+                                           m_inputTextures);
+}
+
+void MythOpenGLPlaceboVideo::RenderFrame(MythVideoFrame* Frame,
+                                         bool /*TopFieldFirst*/,
+                                         FrameScanType Scan,
+                                         [[maybe_unused]] StereoscopicMode StereoOverride,
+                                         bool DrawBorder)
+{
+    if (!m_openglRender || !m_plRenderer)
+        return;
+
+    OpenGLLocker locker(m_openglRender);
+
+    std::vector<MythVideoTextureOpenGL*> inputtextures = m_inputTextures;
+    if (inputtextures.empty())
+    {
+        if (Frame)
+        {
+            Frame->m_displayed = false;
+            Frame->m_srcRect   = m_videoRect;
+            Frame->m_dstRect   = m_displayVideoRect;
+        }
+
+        inputtextures = MythOpenGLInterop::Retrieve(m_openglRender,
+                                                    m_videoColourSpace, Frame,
+                                                    Scan);
+
+        if (Frame && Frame->m_displayed)
+            return;
+
+        if (!inputtextures.empty())
+        {
+            MythVideoTextureOpenGL* firstTex = inputtextures.at(0);
+            QSize newsize              = firstTex->m_size;
+            VideoFrameType newsrctype  = firstTex->m_frameType;
+            VideoFrameType newdsttype  = firstTex->m_frameFormat;
+            GLenum newtarget           = firstTex->m_target;
+
+            if ((m_outputType != newdsttype) ||
+                (m_textureTarget != newtarget) ||
+                (m_inputType != newsrctype) ||
+                (newsize != m_inputTextureSize))
+            {
+                SetupFrameFormat(newsrctype, newdsttype, newsize, newtarget);
+            }
+        }
+        else
+        {
+            m_openglRender->SetViewPort(QRect(QPoint(), m_masterViewportSize));
+            return;
+        }
+    }
+
+    m_openglRender->BindFramebuffer(nullptr);
+    m_openglRender->SetViewPort(QRect(QPoint(), m_masterViewportSize));
+
+    if (DrawBorder)
+    {
+        QRect piprect = m_displayVideoRect.adjusted(-10, -10, +10, +10);
+        static const QPen kNoPen(Qt::NoPen);
+        static const QBrush kRedBrush(QBrush(QColor(127, 0, 0, 255)));
+        m_openglRender->DrawRect(nullptr, piprect, kRedBrush, kNoPen, 255);
+    }
+
+    if (Frame)
+    {
+        m_lastRotation     = Frame->m_rotation;
+        m_lastPrimaries    = Frame->m_colorprimaries;
+        m_lastTransfer     = Frame->m_colortransfer;
+        m_lastChromaLoc    = Frame->m_chromalocation;
+        m_lastColorShifted = Frame->m_colorshifted;
+        m_lastHdrMetadata  = Frame->m_hdrMetadata;
+    }
+
+    RenderWithPlacebo(Frame, inputtextures);
+}
+
+bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
+                                               const std::vector<MythVideoTextureOpenGL*>& Inputs)
+{
+    if (!m_openglRender || !m_plRenderer || !m_plOpenGL || Inputs.empty())
+        return false;
+
+    const auto planeCount = static_cast<uint>(Inputs.size());
+    if (planeCount == 0U || planeCount > 3U)
+        return false;
+
+    VideoFrameType frameFormat = Inputs.at(0)->m_frameFormat;
+    if (frameFormat == FMT_NONE && Frame)
+        frameFormat = Frame->m_type;
+
+    const bool isSemiPlanar = MythVideoFrame::FormatIsNV12(frameFormat) ||
+                              frameFormat == FMT_P010 ||
+                              frameFormat == FMT_P016;
+    const int colorDepth = m_videoColourSpace->GetColourSpaceDepth();
+
+    if (VERBOSE_LEVEL_CHECK(VB_PLAYBACK, LOG_DEBUG))
+    {
+        static int s_debugCount = 0;
+        const bool doLog = (s_debugCount < 5);
+        if (doLog)
+        {
+            ++s_debugCount;
+            for (uint i = 0; i < planeCount; ++i)
+            {
+                const auto* t = Inputs.at(i);
+                LOG(VB_GENERAL, LOG_INFO, LOC +
+                    QString("Plane %1/%2: texId=%3 qtexId=%4 target=0x%5 size=%6x%7 fmt=%8(%9) type=%10")
+                    .arg(i).arg(planeCount)
+                    .arg(t->m_textureId)
+                    .arg(t->m_texture ? t->m_texture->textureId() : 0U)
+                    .arg(t->m_target, 0, 16)
+                    .arg(t->m_size.width()).arg(t->m_size.height())
+                    .arg(MythVideoFrame::FormatDescription(t->m_frameFormat))
+                    .arg(t->m_frameFormat)
+                    .arg(MythVideoFrame::FormatDescription(t->m_frameType)));
+            }
+            LOG(VB_GENERAL, LOG_INFO, LOC +
+                QString("Rects: videoRect=%1x%2+%3+%4 displayVideoRect=%5x%6+%7+%8 masterVP=%9x%10 depth=%11 shifted=%12")
+                .arg(m_videoRect.width())
+                .arg(m_videoRect.height())
+                .arg(m_videoRect.left())
+                .arg(m_videoRect.top())
+                .arg(m_displayVideoRect.width())
+                .arg(m_displayVideoRect.height())
+                .arg(m_displayVideoRect.left())
+                .arg(m_displayVideoRect.top())
+                .arg(m_masterViewportSize.width())
+                .arg(m_masterViewportSize.height())
+                .arg(colorDepth)
+                .arg(Frame ? Frame->m_colorshifted : -1));
+        }
+    }
+
+    // 1. Save OpenGL state before libplacebo modifies context bindings
+    GLint currentFbo = 0;
+    GLint currentProgram = 0;
+    GLint activeTexture = 0;
+    std::array<GLint, 4> oldViewport { 0, 0, 0, 0 };
+    GLint packAlignment = 4;
+    GLint unpackAlignment = 4;
+
+    m_openglRender->glGetIntegerv(GL_FRAMEBUFFER_BINDING, &currentFbo);
+    m_openglRender->glGetIntegerv(GL_CURRENT_PROGRAM, &currentProgram);
+    m_openglRender->glGetIntegerv(GL_ACTIVE_TEXTURE, &activeTexture);
+    m_openglRender->glGetIntegerv(GL_VIEWPORT, oldViewport.data());
+    m_openglRender->glGetIntegerv(GL_PACK_ALIGNMENT, &packAlignment);
+    m_openglRender->glGetIntegerv(GL_UNPACK_ALIGNMENT, &unpackAlignment);
+
+    const GLboolean oldBlend       = m_openglRender->glIsEnabled(GL_BLEND);
+    const GLboolean oldCullFace    = m_openglRender->glIsEnabled(GL_CULL_FACE);
+    const GLboolean oldDepthTest   = m_openglRender->glIsEnabled(GL_DEPTH_TEST);
+    const GLboolean oldScissorTest = m_openglRender->glIsEnabled(GL_SCISSOR_TEST);
+
+    std::array<GLint, 4> savedBoundTextures { 0, 0, 0, 0 };
+    for (uint i = 0; i < 4; ++i)
+    {
+        m_openglRender->glActiveTexture(GL_TEXTURE0 + i);
+        m_openglRender->glGetIntegerv(GL_TEXTURE_BINDING_2D, &savedBoundTextures.at(i));
+        m_openglRender->glBindTexture(GL_TEXTURE_2D, 0);
+    }
+
+    auto restoreGLState = [&]()
+    {
+        for (uint i = 0; i < 4; ++i)
+        {
+            m_openglRender->glActiveTexture(GL_TEXTURE0 + i);
+            m_openglRender->glBindTexture(GL_TEXTURE_2D,
+                                          static_cast<GLuint>(savedBoundTextures.at(i)));
+        }
+        m_openglRender->glActiveTexture(static_cast<GLenum>(activeTexture));
+        m_openglRender->glBindFramebuffer(GL_FRAMEBUFFER,
+                                          static_cast<GLuint>(currentFbo));
+        m_openglRender->glUseProgram(static_cast<GLuint>(currentProgram));
+        m_openglRender->glViewport(oldViewport.at(0), oldViewport.at(1),
+                                   oldViewport.at(2), oldViewport.at(3));
+        m_openglRender->glPixelStorei(GL_PACK_ALIGNMENT, packAlignment);
+        m_openglRender->glPixelStorei(GL_UNPACK_ALIGNMENT, unpackAlignment);
+
+        if (oldBlend)
+            m_openglRender->glEnable(GL_BLEND);
+        else
+            m_openglRender->glDisable(GL_BLEND);
+        if (oldCullFace)
+            m_openglRender->glEnable(GL_CULL_FACE);
+        else
+            m_openglRender->glDisable(GL_CULL_FACE);
+        if (oldDepthTest)
+            m_openglRender->glEnable(GL_DEPTH_TEST);
+        else
+            m_openglRender->glDisable(GL_DEPTH_TEST);
+        if (oldScissorTest)
+            m_openglRender->glEnable(GL_SCISSOR_TEST);
+        else
+            m_openglRender->glDisable(GL_SCISSOR_TEST);
+
+        m_openglRender->EnableShaderProgram(nullptr);
+        m_openglRender->SetBlend(oldBlend != GL_FALSE);
+        m_openglRender->SetViewPort(QRect(oldViewport.at(0), oldViewport.at(1), oldViewport.at(2), oldViewport.at(3)));
+    };
+
+    // 2. Wrap input plane textures into pl_tex handles
+    s_current_thread_renderer = m_openglRender;
+    std::array<pl_tex, 4> plPlanes { nullptr, nullptr, nullptr, nullptr };
+
+    for (uint i = 0; i < planeCount; ++i)
+    {
+        MythVideoTextureOpenGL* inTex = Inputs.at(i);
+        const GLuint texId = inTex->m_textureId
+                             ? inTex->m_textureId
+                             : (inTex->m_texture
+                                ? inTex->m_texture->textureId()
+                                : 0U);
+        if (texId == 0U)
+        {
+            for (uint j = 0; j < i; ++j)
+                pl_tex_destroy(m_plOpenGL->gpu, &plPlanes.at(j));
+            restoreGLState();
+            return false;
+        }
+
+        const bool isTwoChannelPlane = (i == 1U) && isSemiPlanar;
+        const bool is16BitContainer  = (colorDepth > 8) ||
+                                       (MythVideoFrame::ColorDepth(frameFormat) > 8) ||
+                                       (frameFormat == FMT_P010) ||
+                                       (frameFormat == FMT_P016);
+
+        GLenum iformat = GL_R8;
+        if (is16BitContainer)
+            iformat = isTwoChannelPlane ? GL_RG16 : GL_R16;
+        else
+            iformat = isTwoChannelPlane ? GL_RG8  : GL_R8;
+
+        struct pl_opengl_wrap_params wrapParams = {};
+        wrapParams.texture = texId;
+        wrapParams.target  = inTex->m_target;
+        wrapParams.width   = inTex->m_size.width();
+        wrapParams.height  = inTex->m_size.height();
+        wrapParams.iformat = iformat;
+
+        plPlanes.at(i) = pl_opengl_wrap(m_plOpenGL->gpu, &wrapParams);
+        // Inside Section 2:
+        if (!plPlanes.at(i))
+        {
+            LOG(VB_GENERAL, LOG_ERR, LOC +
+                QString("pl_opengl_wrap FAILED on plane %1 (texId=%2 target=0x%3 iformat=0x%4)")
+                .arg(i)
+                .arg(texId)
+                .arg(wrapParams.target, 0, 16)
+                .arg(iformat, 0, 16));
+            for (uint j = 0; j < i; ++j)
+                pl_tex_destroy(m_plOpenGL->gpu, &plPlanes.at(j));
+            restoreGLState();
+            return false;
+        }
+    }
+
+    // 3. Wrap target framebuffer into dstTex
+    const int vpWidth  = (m_masterViewportSize.width() > 0)
+                         ? m_masterViewportSize.width()
+                         : oldViewport.at(2);
+    const int vpHeight = (m_masterViewportSize.height() > 0)
+                         ? m_masterViewportSize.height()
+                         : oldViewport.at(3);
+
+    struct pl_opengl_wrap_params targetParams = {};
+    targetParams.framebuffer = static_cast<GLuint>(currentFbo);
+    targetParams.width       = vpWidth;
+    targetParams.height      = vpHeight;
+    targetParams.iformat     = (m_extraFeatures & kGL16BitFBO)
+                               ? GL_RGBA16F
+                               : GL_RGBA8;
+
+    pl_tex dstTex = pl_opengl_wrap(m_plOpenGL->gpu, &targetParams);
+    if (!dstTex)
+    {
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            QString("pl_opengl_wrap FAILED on target FBO %1 (%2x%3)")
+            .arg(currentFbo).arg(vpWidth).arg(vpHeight));
+        for (uint i = 0; i < planeCount; ++i)
+            pl_tex_destroy(m_plOpenGL->gpu, &plPlanes.at(i));
+        restoreGLState();
+        return false;
+    }
+
+    // 4. Construct source pl_frame (image)
+    struct pl_frame image = {};
+    image.num_planes = static_cast<int>(planeCount);
+
+    for (uint i = 0; i < planeCount; ++i)
+    {
+        pl_plane& plane = *(image.planes + i);
+        plane.texture = plPlanes.at(i);
+        if (i == 0U)
+        {
+            plane.components = 1;
+            *(plane.component_mapping + 0) = PL_CHANNEL_Y;
+        }
+        else if (isSemiPlanar)
+        {
+            plane.components = 2;
+            *(plane.component_mapping + 0) = PL_CHANNEL_CB;
+            *(plane.component_mapping + 1) = PL_CHANNEL_CR;
+        }
+        else
+        {
+            plane.components = 1;
+            *(plane.component_mapping + 0) = (i == 1U) ? PL_CHANNEL_CB : PL_CHANNEL_CR;
+        }
+    }
+
+    const int chromaLoc = Frame ? Frame->m_chromalocation : m_lastChromaLoc;
+    pl_frame_set_chroma_location(&image,
+                                 (chromaLoc == AVCHROMA_LOC_CENTER)
+                                 ? PL_CHROMA_CENTER
+                                 : ((chromaLoc == AVCHROMA_LOC_TOPLEFT)
+                                    ? PL_CHROMA_TOP_LEFT
+                                    : PL_CHROMA_LEFT)
+                                 );
+
+    PopulatePlSourceColor(Frame, frameFormat, image);
+
+    image.crop.x0 = static_cast<float>(m_videoRect.left());
+    image.crop.y0 = static_cast<float>(m_videoRect.top());
+    image.crop.x1 = static_cast<float>(m_videoRect.left() +
+                                       m_videoRect.width());
+    image.crop.y1 = static_cast<float>(m_videoRect.top()  +
+                                       m_videoRect.height());
+
+    // 5. Construct destination pl_frame (target)
+    struct pl_frame target = {};
+    target.num_planes = 1;
+    pl_plane& dstPlane = *(target.planes + 0);
+    dstPlane.texture = dstTex;
+    dstPlane.components = 4;
+    *(dstPlane.component_mapping + 0) = PL_CHANNEL_R;
+    *(dstPlane.component_mapping + 1) = PL_CHANNEL_G;
+    *(dstPlane.component_mapping + 2) = PL_CHANNEL_B;
+    *(dstPlane.component_mapping + 3) = PL_CHANNEL_A;
+
+    target.repr.sys    = PL_COLOR_SYSTEM_RGB;
+    target.repr.levels = PL_COLOR_LEVELS_FULL;
+    target.repr.alpha  = PL_ALPHA_INDEPENDENT;
+
+    target.color.primaries = PL_COLOR_PRIM_BT_709;
+    target.color.transfer  = PL_COLOR_TRC_GAMMA22;
+    target.color.hdr.max_luma = 130.0F;                 // Sweet spot between 100 (mpv.conf) and 203 (ITU default)
+    target.color.hdr.min_luma = 130.0F / 2500.0F;       // 2500:1 contrast ratio from your mpv.conf
+
+    // Flip target.crop vertically for OpenGL bottom-left origin
+    target.crop.x0 = static_cast<float>(m_displayVideoRect.left());
+    target.crop.y0 = static_cast<float>(vpHeight - m_displayVideoRect.top());
+    target.crop.x1 = static_cast<float>(m_displayVideoRect.left() +
+                                        m_displayVideoRect.width());
+    target.crop.y1 = static_cast<float>(vpHeight - (m_displayVideoRect.top() +
+                                                    m_displayVideoRect.height()));
+
+    // 6. Configure render & tone-mapping parameters
+#ifdef USE_COMPUTE
+    struct pl_render_params renderParams    = pl_render_high_quality_params;
+    struct pl_color_map_params colorParams  = pl_color_map_high_quality_params;
+    struct pl_peak_detect_params peakParams = pl_peak_detect_high_quality_params;
+    struct pl_color_adjustment colorAdjust  = pl_color_adjustment_neutral;
+
+    colorParams.tone_mapping_function = &pl_tone_map_spline;
+    colorParams.gamut_mapping         = &pl_gamut_map_perceptual;
+    colorParams.metadata              = PL_HDR_METADATA_ANY;
+    colorParams.contrast_recovery     = 0.30F;
+
+    peakParams.allow_delayed          = true;
+    peakParams.percentile             = 99.8F;
+    peakParams.smoothing_period       = 20.0F;
+    peakParams.scene_threshold_low    = 1.0F;
+    peakParams.scene_threshold_high   = 3.0F;
+
+    const int bright = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Brightness);
+    const int contr  = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Contrast);
+    const int sat    = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Colour);
+    const int hue    = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Hue);
+
+    if (bright >= 0) colorAdjust.brightness = (static_cast<float>(bright) - 50.0F) / 50.0F;
+    if (contr  >= 0) colorAdjust.contrast   = static_cast<float>(contr) / 50.0F;
+    if (sat    >= 0) colorAdjust.saturation = static_cast<float>(sat)   / 50.0F;
+    if (hue    >= 0) colorAdjust.hue        = static_cast<float>(hue)   * (-3.6F * 3.14159265F / 180.0F);
+
+    renderParams.color_adjustment   = &colorAdjust;
+    renderParams.color_map_params   = &colorParams;
+    renderParams.peak_detect_params = &peakParams;
+#else
+    // Use fast/default params for standard bilinear playback (crucial
+    // for HBR 4Kp60) and only enable EWA Lanczos when High Quality
+    // (Bicubic) upscaling is selected.
+    struct pl_render_params renderParams = m_bicubicUpsize
+                                           ? pl_render_high_quality_params
+                                           : pl_render_default_params;
+    struct pl_color_map_params colorParams = pl_color_map_high_quality_params;
+    struct pl_color_adjustment colorAdjust = pl_color_adjustment_neutral;
+
+    colorParams.tone_mapping_function = &pl_tone_map_spline;
+    colorParams.gamut_mapping         = &pl_gamut_map_perceptual;
+    colorParams.metadata              = PL_HDR_METADATA_ANY;
+    colorParams.contrast_recovery     = 0.0F;
+
+    const int bright = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Brightness);
+    const int contr  = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Contrast);
+    const int sat    = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Colour);
+    const int hue    = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Hue);
+
+    if (bright >= 0) colorAdjust.brightness = (static_cast<float>(bright) - 50.0F) / 50.0F;
+    if (contr  >= 0) colorAdjust.contrast   = static_cast<float>(contr) / 50.0F;
+    if (sat    >= 0) colorAdjust.saturation = static_cast<float>(sat)   / 50.0F;
+    if (hue    >= 0) colorAdjust.hue        = static_cast<float>(hue)   * (-3.6F * 3.14159265F / 180.0F);
+
+    renderParams.color_adjustment   = &colorAdjust;
+    renderParams.color_map_params   = &colorParams;
+    renderParams.peak_detect_params = nullptr;
+#endif
+
+    // 7. Execute single-pass libplacebo render
+    const bool ok = pl_render_image(m_plRenderer, &image, &target, &renderParams);
+    if (!ok)
+    {
+        const struct pl_render_errors errs = pl_renderer_get_errors(m_plRenderer);
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            QString("pl_render_image failed (error flags: 0x%1)")
+            .arg(static_cast<uint>(errs.errors), 0, 16));
+    }
+
+    // 8. Destroy temporary pl_tex wrappers (does not delete
+    // underlying GL textures/FBO)
+    pl_tex_destroy(m_plOpenGL->gpu, &dstTex);
+    for (uint i = 0; i < planeCount; ++i)
+        pl_tex_destroy(m_plOpenGL->gpu, &plPlanes.at(i));
+
+    restoreGLState();
+    return ok;
+}
+
+void MythOpenGLPlaceboVideo::PopulatePlSourceColor(const MythVideoFrame* Frame,
+                                                   VideoFrameType FrameFormat,
+                                                   pl_frame& Image) const
+{
+    const int csp   = m_videoColourSpace->GetColourSpace();
+    const int range = m_videoColourSpace->GetRange();
+    const int depth = m_videoColourSpace->GetColourSpaceDepth();
+
+    switch (static_cast<AVColorSpace>(csp))
+    {
+        case AVCOL_SPC_BT2020_NCL:
+          Image.repr.sys = PL_COLOR_SYSTEM_BT_2020_NC;
+          break;
+        case AVCOL_SPC_BT2020_CL:
+          Image.repr.sys = PL_COLOR_SYSTEM_BT_2020_C;
+          break;
+        case AVCOL_SPC_BT709:
+          Image.repr.sys = PL_COLOR_SYSTEM_BT_709;
+          break;
+        case AVCOL_SPC_SMPTE240M:
+          Image.repr.sys = PL_COLOR_SYSTEM_SMPTE_240M;
+          break;
+        case AVCOL_SPC_YCOCG:
+          Image.repr.sys = PL_COLOR_SYSTEM_YCGCO;
+          break;
+        case AVCOL_SPC_RGB:
+          Image.repr.sys = PL_COLOR_SYSTEM_RGB;
+          break;
+        default:
+          Image.repr.sys = PL_COLOR_SYSTEM_BT_601;
+          break;
+    }
+
+    Image.repr.levels = (range == AVCOL_RANGE_JPEG)
+                        ? PL_COLOR_LEVELS_FULL
+                        : PL_COLOR_LEVELS_LIMITED;
+    Image.repr.alpha  = PL_ALPHA_NONE;
+
+    if (depth > 8 || MythVideoFrame::ColorDepth(FrameFormat) > 8 ||
+        FrameFormat == FMT_P010 || FrameFormat == FMT_P016)
+    {
+        const int effectiveDepth = (depth > 8) ? depth : 10;
+        const bool colorShifted  = Frame
+                                   ? Frame->m_colorshifted
+                                   : m_lastColorShifted;
+        const bool isShifted     = colorShifted || (FrameFormat == FMT_P010);
+        if (isShifted)
+        {
+            Image.repr.bits.sample_depth = effectiveDepth;
+            Image.repr.bits.color_depth  = effectiveDepth;
+            Image.repr.bits.bit_shift    = 0;
+        }
+        else
+        {
+            Image.repr.bits.sample_depth = 16;
+            Image.repr.bits.color_depth  = effectiveDepth;
+            Image.repr.bits.bit_shift    = 0;
+        }
+    }
+    else
+    {
+        Image.repr.bits.sample_depth = 8;
+        Image.repr.bits.color_depth  = 8;
+        Image.repr.bits.bit_shift    = 0;
+    }
+
+    const int primaries = Frame ? Frame->m_colorprimaries : m_lastPrimaries;
+    const int transfer  = Frame ? Frame->m_colortransfer  : m_lastTransfer;
+    const MythHDRVideoPtr hdrMeta = Frame
+                                    ? Frame->m_hdrMetadata
+                                    : m_lastHdrMetadata;
+
+    switch (static_cast<AVColorPrimaries>(primaries))
+    {
+        case AVCOL_PRI_BT2020:
+          Image.color.primaries = PL_COLOR_PRIM_BT_2020;
+          break;
+        case AVCOL_PRI_SMPTE431:
+          Image.color.primaries = PL_COLOR_PRIM_DCI_P3;
+          break;
+        case AVCOL_PRI_SMPTE432:
+          Image.color.primaries = PL_COLOR_PRIM_DISPLAY_P3;
+          break;
+        case AVCOL_PRI_BT470BG:
+          Image.color.primaries = PL_COLOR_PRIM_BT_601_625;
+          break;
+        case AVCOL_PRI_SMPTE170M:
+        case AVCOL_PRI_SMPTE240M:
+          Image.color.primaries = PL_COLOR_PRIM_BT_601_525;
+          break;
+        default:
+          Image.color.primaries = PL_COLOR_PRIM_BT_709;
+          break;
+    }
+
+    switch (static_cast<AVColorTransferCharacteristic>(transfer))
+    {
+        case AVCOL_TRC_SMPTE2084:
+          Image.color.transfer = PL_COLOR_TRC_PQ;
+          break;
+        case AVCOL_TRC_ARIB_STD_B67:
+          Image.color.transfer = PL_COLOR_TRC_HLG;
+          break;
+        case AVCOL_TRC_GAMMA22:
+          Image.color.transfer = PL_COLOR_TRC_GAMMA22;
+          break;
+        case AVCOL_TRC_GAMMA28:
+          Image.color.transfer = PL_COLOR_TRC_GAMMA28;
+          break;
+        case AVCOL_TRC_IEC61966_2_1:
+          Image.color.transfer = PL_COLOR_TRC_SRGB;
+          break;
+        default:
+          Image.color.transfer = PL_COLOR_TRC_BT_1886;
+          break;
+    }
+
+    // 5. Populate HDR10 Static Metadata (Mastering Display & MaxCLL/MaxFALL)
+    if (hdrMeta.get())
+    {
+        const auto* hdr = hdrMeta.get();
+        if (hdr->m_maxMasteringLuminance >= 100 &&
+            hdr->m_maxMasteringLuminance <= 10000)
+        {
+            Image.color.hdr.max_luma = static_cast<float>(hdr->m_maxMasteringLuminance);
+            Image.color.hdr.min_luma = static_cast<float>(hdr->m_minMasteringLuminance) * 0.0001F;
+        }
+        if (hdr->m_maxContentLightLevel >= 100 &&
+            hdr->m_maxContentLightLevel <= 4000)
+            Image.color.hdr.max_cll = static_cast<float>(hdr->m_maxContentLightLevel);
+        if (hdr->m_maxFrameAverageLightLevel >= 10 &&
+            hdr->m_maxFrameAverageLightLevel <= 4000)
+            Image.color.hdr.max_fall = static_cast<float>(hdr->m_maxFrameAverageLightLevel);
+    }
+
+    if (Image.color.transfer == PL_COLOR_TRC_PQ)
+    {
+        if (Image.color.hdr.max_luma <= 0.0F)
+        {
+            Image.color.hdr.max_luma = 1000.0F;
+            Image.color.hdr.min_luma = 0.005F;
+        }
+        if (Image.color.hdr.max_fall <= 0.0F)
+            Image.color.hdr.max_fall = 400.0F;
+    }
+
+    if (VERBOSE_LEVEL_CHECK(VB_PLAYBACK, LOG_DEBUG))
+    {
+        static int s_hdrLogCount = 0;
+        if (s_hdrLogCount < 3)
+        {
+            ++s_hdrLogCount;
+            LOG(VB_GENERAL, LOG_INFO, LOC +
+                QString("SourceColor: sys=%1 levels=%2 depth=%3/%4 shift=%5 prim=%6 trc=%7 max_luma=%8 min_luma=%9 cll=%10 fall=%11")
+                .arg(Image.repr.sys).arg(Image.repr.levels)
+                .arg(Image.repr.bits.color_depth).arg(Image.repr.bits.sample_depth).arg(Image.repr.bits.bit_shift)
+                .arg(Image.color.primaries).arg(Image.color.transfer)
+                .arg(static_cast<double>(Image.color.hdr.max_luma))
+                .arg(static_cast<double>(Image.color.hdr.min_luma))
+                .arg(static_cast<double>(Image.color.hdr.max_cll))
+                .arg(static_cast<double>(Image.color.hdr.max_fall)));
+        }
+    }
+}

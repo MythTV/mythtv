@@ -3467,22 +3467,37 @@ bool AvFormatDecoder::ProcessVideoFrame(AVCodecContext* context, AVStream *Strea
 
         if (!m_mythCodecCtx->RetrieveFrame(context, frame, AvFrame))
         {
+            auto targetFmt = static_cast<AVPixelFormat>(AvFrame->format);
+            VideoFrameType targetType = MythAVUtil::PixelFormatToFrameType(targetFmt);
+            if (!MythVideoFrame::YUVFormat(targetType))
+            {
+                targetFmt  = AV_PIX_FMT_YUV420P;
+                targetType = FMT_YV12;
+            }
+
+            if ((frame->m_type != targetType) || (frame->m_width != AvFrame->width) || (frame->m_height != AvFrame->height))
+            {
+                if (!VideoBuffers::ReinitBuffer(frame, targetType, m_videoCodecId, AvFrame->width, AvFrame->height))
+                    return false;
+            }
+
+            frame->m_swPixFmt = targetFmt;
+
             AVFrame tmppicture;
             av_image_fill_arrays(tmppicture.data, tmppicture.linesize,
-                                 frame->m_buffer, AV_PIX_FMT_YUV420P, AvFrame->width,
+                                 frame->m_buffer, targetFmt, AvFrame->width,
                                  AvFrame->height, IMAGE_ALIGN);
-            tmppicture.data[0] = frame->m_buffer + frame->m_offsets[0];
-            tmppicture.data[1] = frame->m_buffer + frame->m_offsets[1];
-            tmppicture.data[2] = frame->m_buffer + frame->m_offsets[2];
-            tmppicture.linesize[0] = frame->m_pitches[0];
-            tmppicture.linesize[1] = frame->m_pitches[1];
-            tmppicture.linesize[2] = frame->m_pitches[2];
+            for (size_t i = 0; i < 3; ++i)
+            {
+                tmppicture.data[i]     = frame->m_buffer + frame->m_offsets[i];
+                tmppicture.linesize[i] = frame->m_pitches[i];
+            }
 
             QSize dim = get_video_dim(*context);
             m_swsCtx = sws_getCachedContext(m_swsCtx, AvFrame->width,
                                         AvFrame->height, static_cast<AVPixelFormat>(AvFrame->format),
                                         AvFrame->width, AvFrame->height,
-                                        AV_PIX_FMT_YUV420P, SWS_FAST_BILINEAR,
+                                        targetFmt, SWS_FAST_BILINEAR,
                                         nullptr, nullptr, nullptr);
             if (!m_swsCtx)
             {
@@ -3639,6 +3654,7 @@ bool AvFormatDecoder::ProcessVideoFrame(AVCodecContext* context, AVStream *Strea
 
     return true;
 }
+
 
 /** \fn AvFormatDecoder::ProcessVBIDataPacket(const AVStream*, const AVPacket*)
  *  \brief Process ivtv proprietary embedded vertical blanking
