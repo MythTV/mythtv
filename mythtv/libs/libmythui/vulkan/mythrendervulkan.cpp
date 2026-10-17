@@ -668,7 +668,7 @@ VkPipeline MythRenderVulkan::CreatePipeline(MythShaderVulkan* Shader,
     // viewport - N.B. static
     VkViewport viewport { };
     viewport.x        = static_cast<float>(Viewport.left());
-    viewport.y        = static_cast<float>(Viewport.left());
+    viewport.y        = static_cast<float>(Viewport.top());
     viewport.width    = static_cast<float>(Viewport.width());
     viewport.height   = static_cast<float>(Viewport.height());
     viewport.minDepth = 0.0F;
@@ -719,17 +719,20 @@ VkPipeline MythRenderVulkan::CreatePipeline(MythShaderVulkan* Shader,
         .alphaToOneEnable      = VK_FALSE,
     };
 
-    // blending - regular alpha blend
-    VkPipelineColorBlendAttachmentState colorblendattachment { };
-    colorblendattachment.blendEnable         = VK_TRUE;
+    // Blending - standard straight-alpha blend matching MythRenderOpenGL
+    VkPipelineColorBlendAttachmentState colorblendattachment{};
+    colorblendattachment.blendEnable = VK_TRUE;
     colorblendattachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
-    colorblendattachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
-    colorblendattachment.colorBlendOp        = VK_BLEND_OP_ADD;
-    colorblendattachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
-    colorblendattachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
-    colorblendattachment.alphaBlendOp        = VK_BLEND_OP_ADD;
-    colorblendattachment.colorWriteMask      = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
-                                               VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+    colorblendattachment.dstColorBlendFactor =
+        VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+    colorblendattachment.colorBlendOp = VK_BLEND_OP_ADD;
+    colorblendattachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+    colorblendattachment.dstAlphaBlendFactor =
+        VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+    colorblendattachment.alphaBlendOp = VK_BLEND_OP_ADD;
+    colorblendattachment.colorWriteMask =
+        VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
+        VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
 
     VkPipelineColorBlendStateCreateInfo colorBlending{};
     colorBlending.sType             = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
