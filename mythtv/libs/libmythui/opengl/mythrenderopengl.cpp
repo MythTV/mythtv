@@ -1134,6 +1134,8 @@ void MythRenderOpenGL::ReleaseResources(void)
 
     if (!m_cachedVBOS.empty())
         LOG(VB_GENERAL, LOG_ERR, LOC + QString(" %1 unexpired VBOs").arg(m_cachedVertices.size()));
+
+    QOpenGLContext::doneCurrent();
 }
 
 QStringList MythRenderOpenGL::GetDescription(void)

@@ -266,6 +266,7 @@ void MythRenderVulkan::DebugVulkan(void)
 void MythRenderVulkan::initSwapChainResources(void)
 {
     LOG(VB_GENERAL, LOG_INFO, LOC + __FUNCTION__);
+    SetViewPort(QRect(QPoint(), m_window->size()));
 }
 
 void MythRenderVulkan::releaseSwapChainResources(void)
@@ -320,11 +321,11 @@ bool MythRenderVulkan::GetFrameStarted(void) const
 
 void MythRenderVulkan::startNextFrame(void)
 {
-    // essentially ignore spontaneous requests
     if (!m_frameExpected)
     {
-        LOG(VB_GENERAL, LOG_INFO, LOC + "Spontaneous frame");
-        m_window->frameReady();
+        LOG(VB_GENERAL, LOG_INFO, LOC + "Handling initial surface configuration frame");
+        BeginFrame();
+        EndFrame();
         return;
     }
 

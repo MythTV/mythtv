@@ -12,19 +12,17 @@ MythPainterWindowOpenGL::MythPainterWindowOpenGL(MythMainWindow *MainWin)
   : MythPainterWindow(MainWin),
     m_parent(MainWin)
 {
+    QCoreApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings);
     setAttribute(Qt::WA_NoSystemBackground);
-    setAttribute(Qt::WA_NativeWindow);
     setAttribute(Qt::WA_DontCreateNativeAncestors);
+    setAttribute(Qt::WA_NativeWindow);
+
     // The eglfs QPA platform works without setting the surface type and
     // can only have one OpenGLSurface, which must be the top level widget
     // (which for us is currently the MythMainWindow).
     if (QGuiApplication::platformName() != "eglfs" && windowHandle() != nullptr)
     {
         windowHandle()->setSurfaceType(QWindow::OpenGLSurface);
-        QWindow* window = MainWin->windowHandle();
-        if (window != nullptr) {
-            window->setSurfaceType(QWindow::OpenGLSurface);
-        }
     }
     winId();
 #ifdef Q_OS_MACOS
