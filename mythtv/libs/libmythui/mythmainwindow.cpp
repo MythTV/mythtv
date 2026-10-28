@@ -640,12 +640,20 @@ void MythMainWindow::LoadQtConfig()
 
 void MythMainWindow::Init(bool MayReInit)
 {
+    QCoreApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings);
+
     LoadQtConfig();
     m_display->SetWidget(nullptr);
     m_priv->m_useDB = ! gCoreContext->GetDB()->SuppressDBMessages();
 
     if (!(MayReInit || m_priv->m_firstinit))
         return;
+
+    if (m_painterWin || m_painter)
+    {
+        LOG(VB_GENERAL, LOG_INFO, "Destroying painter and painter window");
+        MythPainterWindow::DestroyPainters(m_painterWin, m_painter);
+    }
 
     // Set window border based on fullscreen attribute
     Qt::WindowFlags flags = Qt::Window;
@@ -723,12 +731,6 @@ void MythMainWindow::Init(bool MayReInit)
     ShowMouseCursor(false);
 
     move(m_screenRect.topLeft());
-
-    if (m_painterWin || m_painter)
-    {
-        LOG(VB_GENERAL, LOG_INFO, "Destroying painter and painter window");
-        MythPainterWindow::DestroyPainters(m_painterWin, m_painter);
-    }
 
     QString warningmsg = MythPainterWindow::CreatePainters(this, m_painterWin, m_painter);
     if (!warningmsg.isEmpty())
