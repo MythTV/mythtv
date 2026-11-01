@@ -125,6 +125,18 @@ MythCodecID MythNVDECContext::GetSupportedCodec(AVCodecContext **Context,
         if ((config->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX) &&
             (config->device_type == AV_HWDEVICE_TYPE_CUDA))
         {
+            // For HEVC (or progressive-only 720p/UHD resolutions where cuvid's
+            // legacy deinterlacer is unused), use FFmpeg's native decoder with
+            // the nvdec hwaccel so HDR10 SEI side-data (MasteringDisplay and
+            // ContentLightLevel) is preserved on decoded AVFrames.
+            if ((*Context)->codec_id == AV_CODEC_ID_HEVC ||
+                (*Context)->height == 720 || (*Context)->height > 1088)
+            {
+                LOG(VB_PLAYBACK, LOG_INFO, LOC +
+                    QString("NVDEC (native hwaccel) supports decoding %1").arg(desc));
+                return success;
+            }
+
             const AVCodec *codec = avcodec_find_decoder_by_name(name.toLocal8Bit().constData());
             if (codec)
             {
@@ -156,7 +168,22 @@ int MythNVDECContext::InitialiseDecoder(AVCodecContext *Context)
     // Retrieve OpenGL render context
     auto * render = dynamic_cast<MythRenderOpenGL*>(player->GetRender());
     if (!render)
+    {
+        if (player->GetRender() && player->GetRender()->Type() == kRenderVulkan)
+        {
+            AVBufferRef *context =
+                MythCodecContext::CreateDevice(AV_HWDEVICE_TYPE_CUDA, nullptr,
+                                               gCoreContext->GetSetting("NVDECDevice"));
+            if (context)
+            {
+                Context->hw_device_ctx = context;
+                LOG(VB_PLAYBACK, LOG_INFO, LOC +
+                    "Created CUDA device context for Vulkan");
+                return 0;
+            }
+        }
         return -1;
+    }
     OpenGLLocker locker(render);
 
     // Create interop (and CUDA context)
@@ -203,6 +230,8 @@ void MythNVDECContext::InitVideoCodec(AVCodecContext *Context, bool SelectedStre
     {
         Context->get_format = MythNVDECContext::GetFormat;
         DirectRendering = false;
+        if (Context->priv_data)
+            av_opt_set_int(Context->priv_data, "surfaces", 20, 0);
         return;
     }
 
@@ -246,7 +275,8 @@ void MythNVDECContext::SetDeinterlacing(AVCodecContext *Context,
     // and we lose little by enabling deinterlacing. NVDEC will not deinterlace a
     // progressive stream and any CUDA capable video card has memory to spare
     // (assuming it even sets up deinterlacing for a progressive stream)
-    if (Context->height == 720) // 720P
+    // 720p and >1080p (UHD/4K) are never interlaced
+    if (Context->height == 720 || Context->height > 1088)
         return;
 
     MythDeintType deinterlacer = DEINT_NONE;
@@ -645,13 +675,21 @@ const std::vector<MythNVDECContext::MythNVDECCaps> &MythNVDECContext::GetProfile
 
 void MythNVDECContext::InitFramesContext(AVCodecContext *Context)
 {
-    if (!Context)
+    if (!Context || !Context->hw_device_ctx)
         return;
 
     if (m_framesContext)
     {
         auto *frames = reinterpret_cast<AVHWFramesContext*>(m_framesContext->data);
-        if ((frames->sw_format == Context->sw_pix_fmt) && (frames->width == Context->coded_width) &&
+        AVPixelFormat expectedFmt = Context->sw_pix_fmt;
+        if (expectedFmt == AV_PIX_FMT_YUV420P)
+            expectedFmt = AV_PIX_FMT_NV12;
+        else if (expectedFmt == AV_PIX_FMT_YUV420P10)
+            expectedFmt = AV_PIX_FMT_P010;
+        else if (expectedFmt == AV_PIX_FMT_YUV420P12)
+            expectedFmt = AV_PIX_FMT_P016;
+        if ((frames->sw_format == expectedFmt) &&
+            (frames->width == Context->coded_width) &&
             (frames->height == Context->coded_height))
         {
             Context->hw_frames_ctx = av_buffer_ref(m_framesContext);
@@ -659,27 +697,57 @@ void MythNVDECContext::InitFramesContext(AVCodecContext *Context)
         }
     }
 
-    // If this is a 'spontaneous' callback from FFmpeg (i.e. not on a stream change)
-    // then we must release any direct render buffers.
+    // If this is a 'spontaneous' callback from FFmpeg (i.e. not on a
+    // stream change) then we must release any direct render buffers.
     if (codec_is_nvdec(m_codecID) && m_parent->GetPlayer())
         m_parent->GetPlayer()->DiscardVideoFrames(true, true);
 
     av_buffer_unref(&m_framesContext);
 
-    AVBufferRef* framesref = av_hwframe_ctx_alloc(Context->hw_device_ctx);
+    AVBufferRef* framesref = nullptr;
+    if (avcodec_get_hw_frames_parameters(Context, Context->hw_device_ctx,
+                                         AV_PIX_FMT_CUDA, &framesref) < 0 || !framesref)
+    {
+        framesref = av_hwframe_ctx_alloc(Context->hw_device_ctx);
+        if (!framesref)
+            return;
+        auto *frames = reinterpret_cast<AVHWFramesContext*>(framesref->data);
+        frames->format    = AV_PIX_FMT_CUDA;
+        frames->sw_format = (Context->sw_pix_fmt == AV_PIX_FMT_YUV420P10)
+                                ? AV_PIX_FMT_P010
+                                : Context->sw_pix_fmt;
+        frames->width     = Context->coded_width;
+        frames->height    = Context->coded_height;
+    }
+
     auto *frames = reinterpret_cast<AVHWFramesContext*>(framesref->data);
     frames->free = MythCodecContext::FramesContextFinished;
     frames->user_opaque = nullptr;
-    frames->sw_format = Context->sw_pix_fmt;
-    frames->format    = AV_PIX_FMT_CUDA;
-    frames->width     = Context->coded_width;
-    frames->height    = Context->coded_height;
-    if (av_hwframe_ctx_init(framesref) < 0)
+    // Ensure enough decode surfaces for HEVC DPB (16) + MythTV VideoBuffers (20)
+    frames->initial_pool_size = std::max(frames->initial_pool_size + 20, 36);
+
+    int ret = av_hwframe_ctx_init(framesref);
+    if (ret < 0)
     {
+        char errbuf[AV_ERROR_MAX_STRING_SIZE]{};
+        av_strerror(ret, errbuf, sizeof(errbuf));
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            QString("av_hwframe_ctx_init failed (%1): sw_fmt=%2 %3x%4 pool=%5")
+                .arg(errbuf)
+                .arg(av_get_pix_fmt_name(frames->sw_format))
+                .arg(frames->width)
+                .arg(frames->height)
+                .arg(frames->initial_pool_size));
         av_buffer_unref(&framesref);
     }
     else
     {
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("Initialized CUDA frames context: sw_fmt=%1 %2x%3 pool=%4")
+                .arg(av_get_pix_fmt_name(frames->sw_format))
+                .arg(frames->width)
+                .arg(frames->height)
+                .arg(frames->initial_pool_size));
         Context->hw_frames_ctx = framesref;
         m_framesContext = av_buffer_ref(framesref);
         NewHardwareFramesContext();
