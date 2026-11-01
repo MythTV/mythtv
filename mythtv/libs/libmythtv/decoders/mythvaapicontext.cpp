@@ -3,6 +3,8 @@
 
 // Qt
 #include <QCoreApplication>
+#include <QDir>
+#include <QFile>
 #include <QWaitCondition>
 
 // Mythtv
@@ -236,11 +238,31 @@ int MythVAAPIContext::InitialiseContext(AVCodecContext* Context)
     if (!Context || !gCoreContext->IsUIThread())
         return -1;
 
+    // When using the Vulkan renderer, initialize the VAAPI DRM hardware frames
+    // pool via InitialiseContext2 and attach a base MythInteropGPU reference.
+    if (auto* player = GetPlayerUI(Context); player != nullptr)
+    {
+        if (MythRender* baseRender = player->GetRender();
+            baseRender && baseRender->Type() == kRenderVulkan)
+        {
+            int ret = InitialiseContext2(Context);
+            if (ret >= 0 && Context->hw_frames_ctx)
+            {
+                auto* hwFrames = reinterpret_cast<AVHWFramesContext*>(
+                    Context->hw_frames_ctx->data);
+                hwFrames->user_opaque = new MythInteropGPU(
+                    baseRender, MythInteropGPU::DRM_DRMPRIME, player);
+            }
+            return ret;
+        }
+    }
+
     // The interop must have a reference to the ui player so it can be deleted
     // from the main thread.
     MythVAAPIInterop* interop = nullptr;
-    if (auto * player = GetPlayerUI(Context); player != nullptr)
-        if (auto * render = dynamic_cast<MythRenderOpenGL*>(player->GetRender()); render != nullptr)
+    if (auto* player = GetPlayerUI(Context); player != nullptr)
+        if (auto* render = dynamic_cast<MythRenderOpenGL*>(player->GetRender());
+            render != nullptr)
             interop = MythVAAPIInterop::CreateVAAPI(player, render);
 
     if (!interop || !interop->GetDisplay())
@@ -421,6 +443,39 @@ QString MythVAAPIContext::HaveVAAPI(bool ReCheck /*= false*/)
         return s_vendor;
     s_checked = true;
 
+    // On NVIDIA GPUs without an explicit LIBVA_DRIVER_NAME override,
+    // probing VAAPI loads and unloads third-party NVDEC/VDPAU wrapper
+    // drivers (nvidia_drv_video.so / vdpau_drv_video.so) whose dlclose()
+    // can corrupt CUDA/CUVID thread state right before HaveNVDEC() runs.
+    if (qEnvironmentVariableIsEmpty("LIBVA_DRIVER_NAME"))
+    {
+        QDir drmDir("/sys/class/drm");
+        const QStringList renderNodes =
+            drmDir.entryList({"renderD*"}, QDir::Dirs | QDir::NoDotAndDotDot);
+        bool hasNonNvidiaRenderNode = false;
+        for (const QString& node : renderNodes)
+        {
+            QFile vendorFile(drmDir.filePath(node + "/device/vendor"));
+            if (vendorFile.open(QIODevice::ReadOnly))
+            {
+                const QByteArray vendor = vendorFile.readAll().trimmed();
+                if (!vendor.startsWith("0x10de"))
+                {
+                    hasNonNvidiaRenderNode = true;
+                    break;
+                }
+            }
+        }
+        if (!renderNodes.isEmpty() && !hasNonNvidiaRenderNode)
+        {
+            LOG(VB_GENERAL, LOG_INFO, LOC +
+                "Skipping VAAPI probe on NVIDIA-only DRM render node "
+                "(set LIBVA_DRIVER_NAME=nvidia to force)");
+            s_vendor.clear();
+            return s_vendor;
+        }
+    }
+
     auto * context = MythCodecContext::CreateDevice(AV_HWDEVICE_TYPE_VAAPI, nullptr,
                                                     gCoreContext->GetSetting("VAAPIDevice"));
     if (context)
@@ -470,6 +525,9 @@ const VAAPIProfiles& MythVAAPIContext::GetProfiles()
     if (s_initialised)
         return s_profiles;
     s_initialised = true;
+
+    if (HaveVAAPI().isEmpty())
+        return s_profiles;
 
     auto VAToMythProfile = [](VAProfile Profile)
     {

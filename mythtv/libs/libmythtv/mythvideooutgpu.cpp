@@ -137,7 +137,7 @@ MythVideoOutputGPU *MythVideoOutputGPU::Create(MythMainWindow* MainWindow,
 #endif
 #if CONFIG_VULKAN
         if (Render->Type() == kRenderVulkan)
-            fallback = VULKAN_RENDERER;
+            fallback = "vulkan-pl";
 #endif
         LOG(VB_GENERAL, LOG_WARNING, LOC +
             "No renderer found. This should not happen!.");
@@ -174,7 +174,7 @@ MythVideoOutputGPU *MythVideoOutputGPU::Create(MythMainWindow* MainWindow,
         }
 #endif
 #if CONFIG_VULKAN
-        if (!video && renderer.contains(VULKAN_RENDERER))
+        if (!video && renderer.startsWith("vulkan-pl"))
         {
             video = new MythVideoOutputVulkan(MainWindow, vulkanrender,
                                               vulkanpainter, MDisplay,

@@ -206,24 +206,14 @@ if(TARGET Vulkan::Vulkan)
   target_link_libraries(mythtv PUBLIC Vulkan::Vulkan)
   target_sources(
     mythtv
-    PRIVATE vulkan/mythvideovulkan.h
-            vulkan/mythvideooutputvulkan.h
-            vulkan/mythvideotexturevulkan.h
-            vulkan/mythvideoshadersvulkan.h
-            vulkan/mythvideovulkan.cpp
+    PRIVATE vulkan/mythvideooutputvulkan.h
             vulkan/mythvideooutputvulkan.cpp
-            vulkan/mythvideotexturevulkan.cpp
             visualisations/vulkan/mythvisualvulkan.cpp
             visualisations/vulkan/mythvisualcirclesvulkan.cpp
             visualisations/vulkan/mythvisualmonoscopevulkan.cpp
             visualisations/vulkan/mythvisualvulkan.h
             visualisations/vulkan/mythvisualcirclesvulkan.h
             visualisations/vulkan/mythvisualmonoscopevulkan.h)
-endif()
-
-if(TARGET Vulkan::Vulkan OR TARGET any_opengl)
-  target_sources(mythtv PRIVATE visualisations/videovisualmonoscope.cpp
-                                visualisations/videovisualmonoscope.h)
 endif()
 
 if(TARGET any_opengl)
@@ -313,26 +303,35 @@ if(TARGET any_opengl)
             visualisations/videovisualgoom.cpp)
 endif(TARGET any_opengl)
 
+if(TARGET Vulkan::Vulkan OR TARGET any_opengl)
+  target_sources(mythtv PRIVATE visualisations/videovisualmonoscope.cpp
+                                visualisations/videovisualmonoscope.h)
+endif()
+
 if(TARGET PkgConfig::libplacebo)
   message(STATUS "Frontend: Integrating libplacebo video renderer engine.")
 
   target_link_libraries(mythtv PUBLIC PkgConfig::libplacebo)
-
-  # Manually add include directories for libplacebo.
-  target_include_directories(mythtv PRIVATE ${LIBPLACEBO_INCLUDE_DIRS})
+  target_include_directories(mythtv PRIVATE ${libplacebo_INCLUDE_DIRS})
 
   if(TARGET any_opengl)
     target_sources(
       mythtv
-        PRIVATE opengl/mythopenglplacebovideo.cpp
-                opengl/mythopenglplacebovideo.h
-    )
+      PRIVATE opengl/mythopenglplacebovideo.cpp
+              opengl/mythopenglplacebovideo.h)
   endif()
 
-  # Synchronize both configuration flags across the master compilation tree
-  target_compile_definitions(mythtv PUBLIC HAVE_LIBPLACEBO=1 CONFIG_LIBPLACEBO=1 PL_HAVE_OPENGL=1
-                                       PL_HAVE_FFMPEG=1
-                                       PL_LIBAV_IMPLEMENTATION=0)
+  if(TARGET Vulkan::Vulkan)
+    target_sources(
+      mythtv
+      PRIVATE vulkan/mythvulkanplacebovideo.cpp
+              vulkan/mythvulkanplacebovideo.h)
+    target_compile_definitions(mythtv PUBLIC PL_HAVE_VULKAN=1)
+  endif()
+
+  target_compile_definitions(mythtv PUBLIC PL_HAVE_OPENGL=1
+                                           PL_HAVE_FFMPEG=1
+                                           PL_LIBAV_IMPLEMENTATION=0)
 else()
   message(WARNING "libplacebo NOT found. Disabling.")
 endif()

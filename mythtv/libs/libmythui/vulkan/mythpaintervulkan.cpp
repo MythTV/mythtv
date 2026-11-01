@@ -379,7 +379,9 @@ void MythPainterVulkan::Begin(QPaintDevice* /*Parent*/)
     // Check if the swapchain dimensions changed since the last frame. When the
     // resolution changes, recalculate the CPU/GPU texture cache limits and
     // update the orthographic projection matrix to match the swapchain extent.
-    const QSize currentSize = m_vulkan->Window()->size();
+    const QSize currentSize = m_viewControl.testFlag(Framebuffer)
+                              ? m_vulkan->Window()->size()
+                              : m_vulkan->Window()->swapChainImageSize();
     if (!currentSize.isEmpty() && m_lastSize != currentSize)
     {
         static const int s_onehd = 1920 * 1080;
@@ -418,13 +420,15 @@ void MythPainterVulkan::Begin(QPaintDevice* /*Parent*/)
 
 void MythPainterVulkan::End()
 {
-    // Abort if the painter is not initialized or Begin() was not called.
+    // Abort if the painter is not initialized or Begin() was not
+    // called.
     if (!(Ready() && m_frameStarted))
         return;
 
-    // Submit and wait for any pending single-use texture upload commands so all
-    // newly created textures are transitioned to shader-read layout before
-    // rendering begins, then release their temporary CPU staging buffers.
+    // Submit and wait for any pending single-use texture upload
+    // commands so all newly created textures are transitioned to
+    // shader-read layout before rendering begins, then release their
+    // temporary CPU staging buffers.
     if (m_textureUploadCmd)
     {
         m_vulkan->Render()->FinishSingleUseCommandBuffer(m_textureUploadCmd);
@@ -435,16 +439,17 @@ void MythPainterVulkan::End()
         m_stagedTextures.clear();
     }
 
-    // Nothing to render if no draw calls were queued during this frame.
+    // Nothing to render if no draw calls were queued during this
+    // frame.
     if (m_queuedTextures.empty())
     {
         m_frameStarted = false;
         return;
     }
 
-    // When managing the top-level framebuffer directly (no video playback
-    // owning the frame), signal MythRenderVulkan to begin the render pass
-    // synchronously via a Qt UpdateRequest event.
+    // When managing the top-level framebuffer directly (no video
+    // playback owning the frame), signal MythRenderVulkan to begin
+    // the render pass synchronously via a Qt UpdateRequest event.
     if (m_viewControl.testFlag(Framebuffer))
     {
         m_vulkan->Render()->SetFrameExpected();
@@ -453,19 +458,50 @@ void MythPainterVulkan::End()
         QGuiApplication::sendEvent(m_vulkan->Window(), &update);
     }
 
-    // Retrieve the active frame command buffer and open a GPU debug marker
-    // region if verbose GPU logging is enabled.
+    // Function entry table guard: Ensure the wrapper and driver entry
+    // points exist.
+    if (!m_vulkan || !m_vulkan->IsValidVulkan() || !m_vulkan->Funcs())
+    {
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            "Aborting frame composition: Vulkan function pointers are uninitialized.");
+        m_frameStarted = false;
+        return;
+    }
+
+    // Retrieve the active frame command buffer.
     VkCommandBuffer currentcmdbuf = m_vulkan->Window()->currentCommandBuffer();
+
+    if (!currentcmdbuf)
+    {
+        // Don't log this on EVERY frame or it will flood the console,
+        // only on verbosity logs
+        if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO))
+        {
+            LOG(VB_GENERAL, LOG_WARNING, LOC +
+                "Bypassing draw pass: No active Vulkan command buffer available.");
+        }
+        m_frameStarted = false;
+
+        // Force request an explicit repaint cycle from the platform
+        // window manager so it doesn't stall indefinitely.
+        m_vulkan->Window()->requestUpdate();
+        return;
+    }
+
     if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO))
     {
         m_vulkan->Render()->BeginDebugRegion(
-            currentcmdbuf, "PAINTER_RENDER", MythDebugVulkan::kDebugGreen);
+            currentcmdbuf, "PAINTER_RENDER",
+            MythDebugVulkan::kDebugGreen);
     }
 
-    // Configure the dynamic viewport to cover the current swapchain dimensions
-    // so window resizes take effect without recreating the graphics pipelines.
+    // Configure the dynamic viewport to cover the current swapchain
+    // dimensions so window resizes take effect without recreating the
+    // graphics pipelines.
     const QSize swapSize = m_vulkan->Window()->swapChainImageSize();
-    const qreal dpr = m_vulkan->Window()->devicePixelRatio();
+    const qreal dpr = m_viewControl.testFlag(Framebuffer)
+                      ? m_vulkan->Window()->devicePixelRatio()
+                      : 1.0;
     const QRect fullScreenRect(QPoint{0, 0}, swapSize);
     VkViewport viewport{};
     viewport.x = 0.0F;

@@ -623,13 +623,13 @@ using_frontend {
     SOURCES += decoders/mythdrmprimecontext.cpp
 
     using_vulkan {
-        HEADERS += vulkan/mythvideovulkan.h
         HEADERS += vulkan/mythvideooutputvulkan.h
-        HEADERS += vulkan/mythvideotexturevulkan.h
-        HEADERS += vulkan/mythvideoshadersvulkan.h
-        SOURCES += vulkan/mythvideovulkan.cpp
         SOURCES += vulkan/mythvideooutputvulkan.cpp
-        SOURCES += vulkan/mythvideotexturevulkan.cpp
+        using_libplacebo {
+            HEADERS += vulkan/mythvulkanplacebovideo.h
+            SOURCES += vulkan/mythvulkanplacebovideo.cpp
+            LIBS    += -lplacebo
+        }
     }
 
     using_vulkan|using_opengl {
@@ -671,7 +671,6 @@ using_frontend {
             SOURCES += opengl/mythopenglplacebovideo.cpp
             HEADERS += opengl/mythopenglplacebovideo.h
             LIBS    += -lplacebo
-#            DEFINES += PL_LIBAV_IMPLEMENTATION=0
         }
 
         using_vaapi {

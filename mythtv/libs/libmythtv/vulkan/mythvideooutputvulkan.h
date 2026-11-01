@@ -6,9 +6,10 @@
 #include "libmythui/vulkan/mythrendervulkan.h"
 
 class MythPainterVulkan;
-class MythVideoVulkan;
+class MythVulkanPlaceboVideo;
 
-#define VULKAN_RENDERER QString("vulkan")
+#define VULKAN_PL_RENDERER    QString("vulkan-pl")
+#define VULKAN_PL_HW_RENDERER QString("vulkan-pl-hw")
 
 class MythVideoOutputVulkan : public MythVideoOutputGPU, public MythVulkanObject
 {

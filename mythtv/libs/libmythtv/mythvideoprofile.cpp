@@ -880,23 +880,31 @@ QString MythVideoProfile::GetDecoderHelp(const QString& Decoder)
     return msg;
 }
 
-QString MythVideoProfile::GetVideoRendererName(const QString &Renderer)
+QString MythVideoProfile::GetVideoRendererName(const QString& Renderer)
 {
     QMutexLocker locker(&kSafeLock);
     if (kRendName.empty())
     {
-        kRendName["opengl"]      = tr("OpenGL");
-        kRendName["opengl-yv12"] = tr("OpenGL YV12");
-        kRendName["opengl-hw"]   = tr("OpenGL Hardware");
+#if CONFIG_OPENGL
+        kRendName.insert("opengl", tr("OpenGL"));
+        kRendName.insert("opengl-yv12", tr("OpenGL YV12"));
+        kRendName.insert("opengl-hw", tr("OpenGL Hardware"));
 #if CONFIG_LIBPLACEBO
-        kRendName["opengl-pl"]   = tr("OpenGL (libplacebo)");
-        kRendName["opengl-pl-hw"] = tr("OpenGL Hardware (libplacebo)");
+        kRendName.insert("opengl-pl", tr("OpenGL (libplacebo)"));
+        kRendName.insert("opengl-pl-hw",
+                         tr("OpenGL Hardware (libplacebo)"));
+#endif // CONFIG_LIBPLACEBO
+#endif // CONFIG_OPENGL
+#if CONFIG_VULKAN && CONFIG_LIBPLACEBO
+        kRendName.insert("vulkan-pl", tr("Vulkan (libplacebo)"));
+        kRendName.insert("vulkan-pl-hw",
+                         tr("Vulkan Hardware (libplacebo)"));
 #endif
-        kRendName["vulkan"]      = tr("Vulkan");
     }
 
     QString ret = Renderer;
-    QMap<QString,QString>::const_iterator it = kRendName.constFind(Renderer);
+    QMap<QString, QString>::const_iterator it =
+        kRendName.constFind(Renderer);
     if (it != kRendName.constEnd())
         ret = *it;
     return ret;
@@ -1168,23 +1176,51 @@ void MythVideoProfile::CreateProfiles(const QString &HostName)
                       "shader:high", "shader:high");
     }
 #endif
-
 #endif // OpenGL
+
+#if CONFIG_VULKAN && CONFIG_LIBPLACEBO
+    if (!profiles.contains("Vulkan (libplacebo)"))
+    {
+        (void)tr("Vulkan (libplacebo)",
+                 "Sample: Vulkan (libplacebo)");
+        uint groupid = CreateProfileGroup("Vulkan (libplacebo)", HostName);
+#if CONFIG_VAAPI
+        CreateProfile(groupid, 1, "", "", "",
+                      "vaapi", 2, true, "vulkan-pl-hw",
+                      "shader:driver:high", "shader:driver:high");
+#endif
+#if CONFIG_NVDEC
+        CreateProfile(groupid, 2, "", "", "",
+                      "nvdec", 2, true, "vulkan-pl-hw",
+                      "shader:driver:high", "shader:driver:high");
+#endif
+        CreateProfile(groupid, 3, "", "", "",
+                      "ffmpeg", 2, true, "vulkan-pl",
+                      "shader:high", "shader:high");
+    }
+#endif
 
 #if CONFIG_VAAPI
     if (!profiles.contains("VAAPI Normal"))
     {
         (void)tr("VAAPI Normal", "Sample: VAAPI average quality");
         uint groupid = CreateProfileGroup("VAAPI Normal", HostName);
-        CreateProfile(groupid, 2, "", "", "",
-                      "vaapi", 2, true, "opengl-hw",
-                      "shader:driver:high", "shader:driver:high");
 #if CONFIG_LIBPLACEBO
+#if CONFIG_VULKAN
         CreateProfile(groupid, 1, "", "", "",
+                      "vaapi", 2, true, "vulkan-pl-hw",
+                      "shader:driver:high", "shader:driver:high");
+#endif
+#if CONFIG_OPENGL
+        CreateProfile(groupid, 2, "", "", "",
                       "vaapi", 2, true, "opengl-pl-hw",
                       "shader:driver:high", "shader:driver:high");
 #endif
+#endif
         CreateProfile(groupid, 3, "", "", "",
+                      "vaapi", 2, true, "opengl-hw",
+                      "shader:driver:high", "shader:driver:high");
+        CreateProfile(groupid, 4, "", "", "",
                       "ffmpeg", 2, true, "opengl-yv12",
                       "shader:medium", "shader:medium");
     }
@@ -1225,15 +1261,22 @@ void MythVideoProfile::CreateProfiles(const QString &HostName)
     {
         (void)tr("NVDEC Normal", "Sample: NVDEC Normal");
         uint groupid = CreateProfileGroup("NVDEC Normal", HostName);
-        CreateProfile(groupid, 2, "", "", "",
-                      "nvdec", 1, true, "opengl-hw",
-                      "shader:driver:high", "shader:driver:high");
 #if CONFIG_LIBPLACEBO
+#if CONFIG_VULKAN
         CreateProfile(groupid, 1, "", "", "",
+                      "nvdec", 2, true, "vulkan-pl-hw",
+                      "shader:driver:high", "shader:driver:high");
+#endif
+#if CONFIG_OPENGL
+        CreateProfile(groupid, 2, "", "", "",
                       "nvdec", 1, true, "opengl-pl-hw",
                       "shader:driver:high", "shader:driver:high");
 #endif
+#endif
         CreateProfile(groupid, 3, "", "", "",
+                      "nvdec", 1, true, "opengl-hw",
+                      "shader:driver:high", "shader:driver:high");
+        CreateProfile(groupid, 4, "", "", "",
                       "ffmpeg", 2, true, "opengl-yv12",
                       "shader:high", "shader:high");
     }
@@ -1332,6 +1375,18 @@ QString MythVideoProfile::GetVideoRendererHelp(const QString &Renderer)
         return tr("This video renderer is used by hardware decoders to "
                   "display frames using OpenGL + libplacebo. It is a bit "
                   "more resource intensive than opengl-hw.");
+
+    if (Renderer == "vulkan-pl")
+    {
+        return tr("This video renderer uses Vulkan + libplacebo for color "
+                  "management, scaling, and HDR tone-mapping.");
+    }
+
+    if (Renderer == "vulkan-pl-hw")
+    {
+        return tr("This video renderer is used by hardware decoders to "
+                  "display frames using Vulkan + libplacebo.");
+    }
 
     return tr("Video rendering method");
 }

@@ -436,7 +436,7 @@ void MythMainWindow::Draw(MythPainter* Painter)
 {
     if (!Painter)
         Painter = m_painter;
-    if (!Painter)
+    if (!Painter || !Painter->Ready())
         return;
 
     Painter->Begin(m_painterWin);
@@ -1828,13 +1828,13 @@ bool MythMainWindow::eventFilter(QObject* Watched, QEvent* Event)
                 else
                 {
                     bool handled = false;
-                    
+
                     if (!mouseevent)
                     {
                         QCoreApplication::postEvent(this, gesture);
                         return true;
                     }
-                    
+
                     QVector<MythScreenStack *>::const_reverse_iterator it;
                     for (it = m_priv->m_stackList.rbegin(); it != m_priv->m_stackList.rend(); it++)
                     {

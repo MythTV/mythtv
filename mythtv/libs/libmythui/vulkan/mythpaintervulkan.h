@@ -61,7 +61,7 @@ class MUI_PUBLIC MythPainterVulkan : public MythPainterGPU
   private:
     Q_DISABLE_COPY(MythPainterVulkan)
 
-    bool Ready();
+    bool Ready() override;
     void ClearCache();
     MythTextureVulkan* GetTextureFromCache(MythImage* Image);
 
