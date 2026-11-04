@@ -49,6 +49,8 @@ class MythOpenGLPlaceboVideo : public MythVideoGPU
     void    ResetFrameFormat (void) override;
     void    ResetTextures    (void) override;
 
+    void    GetOSDDebugInfo  (QHash<QString,QString>& Map) const override;
+
   protected:
     void    ColourSpaceUpdate(bool PrimariesChanged) override;
 
@@ -77,6 +79,17 @@ class MythOpenGLPlaceboVideo : public MythVideoGPU
     int              m_lastChromaLoc      { AVCHROMA_LOC_LEFT };
     bool             m_lastColorShifted   { false };
     MythHDRVideoPtr  m_lastHdrMetadata    { nullptr };
+
+    bool             m_loggedColorInfo    { false };
+    QString          m_osdColorDepth;
+    QString          m_osdColorMatrix;
+    QString          m_osdPrimaries;
+    QString          m_osdTransfer;
+    QString          m_osdHdrLuma;
+    QString          m_osdHdrCll;
+    QString          m_osdToneMap;
+    QString          m_osdDisplayFmt;
+    QString          m_osdDisplayLuma;
 };
 
 #endif // MYTH_OPENGL_PLACEBO_VIDEO_H_

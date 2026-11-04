@@ -19,6 +19,63 @@
 
 #define LOC QString("GLPlaceboVid: ")
 
+namespace
+{
+const char* PlSysName(pl_color_system sys)
+{
+    switch (sys)
+    {
+        case PL_COLOR_SYSTEM_BT_601:     return "BT.601";
+        case PL_COLOR_SYSTEM_BT_709:     return "BT.709";
+        case PL_COLOR_SYSTEM_SMPTE_240M: return "SMPTE-240M";
+        case PL_COLOR_SYSTEM_BT_2020_NC: return "BT.2020-ncl";
+        case PL_COLOR_SYSTEM_BT_2020_C:  return "BT.2020-cl";
+        case PL_COLOR_SYSTEM_RGB:        return "RGB";
+        case PL_COLOR_SYSTEM_YCGCO:      return "YCgCo";
+        default:                         return "Unknown";
+    }
+}
+
+const char* PlLevelsName(pl_color_levels levels)
+{
+    switch (levels)
+    {
+        case PL_COLOR_LEVELS_LIMITED: return "limited";
+        case PL_COLOR_LEVELS_FULL:    return "full";
+        default:                      return "unknown";
+    }
+}
+
+const char* PlPrimariesName(pl_color_primaries prim)
+{
+    switch (prim)
+    {
+        case PL_COLOR_PRIM_BT_601_525: return "BT.601 (525)";
+        case PL_COLOR_PRIM_BT_601_625: return "BT.601 (625)";
+        case PL_COLOR_PRIM_BT_709:     return "BT.709";
+        case PL_COLOR_PRIM_BT_2020:    return "BT.2020";
+        case PL_COLOR_PRIM_DCI_P3:     return "DCI-P3";
+        case PL_COLOR_PRIM_DISPLAY_P3: return "Display-P3";
+        default:                       return "Unknown";
+    }
+}
+
+const char* PlTransferName(pl_color_transfer trc)
+{
+    switch (trc)
+    {
+        case PL_COLOR_TRC_BT_1886: return "BT.1886";
+        case PL_COLOR_TRC_SRGB:    return "sRGB";
+        case PL_COLOR_TRC_LINEAR:  return "Linear";
+        case PL_COLOR_TRC_GAMMA22: return "Gamma 2.2";
+        case PL_COLOR_TRC_GAMMA28: return "Gamma 2.8";
+        case PL_COLOR_TRC_PQ:      return "PQ (HDR10)";
+        case PL_COLOR_TRC_HLG:     return "HLG";
+        default:                   return "Unknown";
+    }
+}
+} // anonymous namespace
+
 thread_local static MythRenderOpenGL* s_current_thread_renderer = nullptr;
 
 static pl_voidfunc_t get_proc_address(void* /*priv*/, const char* name)
@@ -156,8 +213,20 @@ void MythOpenGLPlaceboVideo::CleanupPlacebo()
 
 void MythOpenGLPlaceboVideo::ColourSpaceUpdate(bool /*PrimariesChanged*/)
 {
-    // libplacebo reads updated colourspace/picture attributes
-    // dynamically per frame
+    m_loggedColorInfo = false;
+}
+
+void MythOpenGLPlaceboVideo::GetOSDDebugInfo(QHash<QString,QString>& Map) const
+{
+    Map["colordepth"]     = m_osdColorDepth;
+    Map["colormatrix"]    = m_osdColorMatrix;
+    Map["colorprimaries"] = m_osdPrimaries;
+    Map["colortransfer"]  = m_osdTransfer;
+    Map["hdrluma"]        = m_osdHdrLuma;
+    Map["hdrcll"]         = m_osdHdrCll;
+    Map["tonemap"]        = m_osdToneMap;
+    Map["displayformat"]  = m_osdDisplayFmt;
+    Map["displayluma"]    = m_osdDisplayLuma;
 }
 
 QString MythOpenGLPlaceboVideo::GetProfile() const
@@ -216,6 +285,7 @@ void MythOpenGLPlaceboVideo::ResetFrameFormat()
     m_textureTarget = QOpenGLTexture::Target2D;
     if (m_plRenderer)
         pl_renderer_flush_cache(m_plRenderer);
+    m_loggedColorInfo = false;
     MythVideoGPU::ResetFrameFormat();
 }
 
@@ -685,6 +755,83 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
     renderParams.color_map_params   = &colorParams;
     renderParams.peak_detect_params = nullptr;
 #endif
+
+    if (!m_loggedColorInfo)
+    {
+        m_loggedColorInfo = true;
+
+        const char* outFmtName = (dstTex && dstTex->params.format)
+                                     ? dstTex->params.format->name
+                                     : "unknown";
+
+        m_osdColorDepth  = QString("%1-bit").arg(image.repr.bits.color_depth);
+        m_osdColorMatrix = QString("%1 (%2)").arg(PlSysName(image.repr.sys),
+                                                  PlLevelsName(image.repr.levels));
+        m_osdPrimaries   = PlPrimariesName(image.color.primaries);
+        m_osdTransfer    = PlTransferName(image.color.transfer);
+        m_osdDisplayFmt  = QString("%1 (%2)").arg(outFmtName,
+                                                  PlPrimariesName(target.color.primaries));
+        m_osdDisplayLuma = QString("%1 nits (%2)")
+                               .arg(static_cast<double>(target.color.hdr.max_luma), 0, 'f', 0)
+                               .arg(PlTransferName(target.color.transfer));
+
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("Video Input  : %1x%2 (%3 -> %4), %5 (sample: %6-bit), "
+                    "Matrix: %7, Primaries: %8, Transfer: %9")
+                .arg(m_videoDim.width())
+                .arg(m_videoDim.height())
+                .arg(MythVideoFrame::FormatDescription(m_inputType),
+                     MythVideoFrame::FormatDescription(frameFormat),
+                     m_osdColorDepth)
+                .arg(image.repr.bits.sample_depth)
+                .arg(m_osdColorMatrix, m_osdPrimaries, m_osdTransfer));
+
+        if (image.color.transfer == PL_COLOR_TRC_PQ ||
+            image.color.transfer == PL_COLOR_TRC_HLG ||
+            image.color.hdr.max_luma > 0.0F ||
+            image.color.hdr.max_cll > 0.0F)
+        {
+            const char* tmName = colorParams.tone_mapping_function
+                                     ? colorParams.tone_mapping_function->name
+                                     : "none";
+            const char* gmName = colorParams.gamut_mapping
+                                     ? colorParams.gamut_mapping->name
+                                     : "none";
+
+            m_osdHdrLuma = QString("%1 - %2 nits")
+                               .arg(static_cast<double>(image.color.hdr.min_luma), 0, 'f', 3)
+                               .arg(static_cast<double>(image.color.hdr.max_luma), 0, 'f', 0);
+            m_osdHdrCll  = QString("%1 / %2 nits")
+                               .arg(static_cast<double>(image.color.hdr.max_cll), 0, 'f', 0)
+                               .arg(static_cast<double>(image.color.hdr.max_fall), 0, 'f', 0);
+            m_osdToneMap = QString("%1 / %2").arg(tmName, gmName);
+
+            LOG(VB_PLAYBACK, LOG_INFO, LOC +
+                QString("Video HDR    : Mastering Luma: %1, "
+                        "MaxCLL/FALL: %2, Tone/Gamut-map: %3")
+                    .arg(m_osdHdrLuma, m_osdHdrCll, m_osdToneMap));
+        }
+        else
+        {
+            m_osdHdrLuma = tr("SDR");
+            m_osdHdrCll  = tr("N/A");
+            m_osdToneMap = tr("None");
+        }
+
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("Display Out  : %1x%2 (tex fmt: %3), "
+                    "Matrix: %4 (%5), Primaries: %6, Transfer: %7, "
+                    "Display Brightness: %8 - %9 cd/m2")
+                .arg(m_displayVideoRect.width())
+                .arg(m_displayVideoRect.height())
+                .arg(outFmtName,
+                     PlSysName(target.repr.sys),
+                     PlLevelsName(target.repr.levels),
+                     PlPrimariesName(target.color.primaries),
+                     PlTransferName(target.color.transfer))
+                .arg(static_cast<double>(target.color.hdr.min_luma), 0, 'f', 4)
+                .arg(static_cast<double>(target.color.hdr.max_luma), 0, 'f', 1));
+    }
 
     // 7. Execute single-pass libplacebo render
     const bool ok = pl_render_image(m_plRenderer, &image, &target, &renderParams);

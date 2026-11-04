@@ -46,6 +46,8 @@ class MythVulkanPlaceboVideo : public MythVideoGPU, public MythVulkanObject
     void ResetFrameFormat() override;
     void ResetTextures() override;
 
+    void GetOSDDebugInfo(QHash<QString,QString>& Map) const override;
+
   protected:
     void ColourSpaceUpdate(bool PrimariesChanged) override;
 
