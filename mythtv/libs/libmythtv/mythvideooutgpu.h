@@ -69,6 +69,8 @@ class MythVideoOutputGPU : public MythVideoOutput
     void            EndFrame              () override;
     void            ClearAfterSeek        () override;
 
+    void            GetOSDDebugInfo(InfoMap& Map) const override;
+
   protected:
     MythVideoOutputGPU(MythMainWindow* MainWindow, MythRender* Render,
                        MythPainterGPU* Painter, MythDisplay* Display,
