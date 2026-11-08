@@ -3,9 +3,14 @@
 // MythTV
 #include "mythhdr.h"
 #include "mythdisplay.h"
+#include "libmythbase/mythlogging.h"
 
 #if CONFIG_DRM && CONFIG_QTPRIVATEHEADERS
 #include "platforms/drm/mythdrmhdr.h"
+#endif
+#if (defined(CONFIG_WAYLANDEXTRAS) && CONFIG_WAYLANDEXTRAS) || defined(USING_WAYLAND_HDR)
+#include "platforms/mythwaylandhdr.h"
+#define HAVE_WAYLAND_HDR 1
 #endif
 
 /*! \class MythHDRMetadata
@@ -33,8 +38,13 @@ MythHDRPtr MythHDR::Create([[maybe_unused]] MythDisplay* MDisplay,
 {
     MythHDRPtr result = nullptr;
 
-    // Only try and create a controllable device if the display supports HDR
-    if (std::get<0>(Desc) > SDR)
+#if defined(HAVE_WAYLAND_HDR)
+    result = MythWaylandHDR::Create(MDisplay, Desc);
+#endif
+
+    // Only try direct DRM HDR if Wayland HDR is not active and the
+    // display EDID supports HDR
+    if (!result && std::get<0>(Desc) > SDR)
     {
 #if CONFIG_DRM && CONFIG_QTPRIVATEHEADERS
         result = MythDRMHDR::Create(MDisplay, Desc);
@@ -63,6 +73,7 @@ double MythHDR::GetMaxLuminance() const
 {
     return m_maxLuminance;
 }
+
 
 QString MythHDR::TypeToString(HDRType Type)
 {

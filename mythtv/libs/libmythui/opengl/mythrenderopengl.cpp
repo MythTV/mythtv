@@ -19,6 +19,8 @@
 #include "libmythbase/mythlogging.h"
 
 #include "mythmainwindow.h"
+#include "mythdisplay.h"
+#include "mythhdr.h"
 #include "mythrenderopengl.h"
 #include "mythrenderopenglshaders.h"
 #include "mythuitype.h"
@@ -211,11 +213,17 @@ bool MythRenderOpenGL::Init(void)
 {
     if (!isValid())
     {
-        LOG(VB_GENERAL, LOG_ERR, LOC + "MythRenderOpenGL is not a valid OpenGL rendering context");
+        LOG(VB_GENERAL, LOG_ERR, LOC + "OpenGL context is not valid");
         return false;
     }
 
     OpenGLLocker locker(this);
+    if (QOpenGLContext::currentContext() != this)
+    {
+        LOG(VB_GENERAL, LOG_ERR, LOC + "Failed to make OpenGL context current");
+        return false;
+    }
+
     initializeOpenGLFunctions();
     m_ready = true;
     m_features = openGLFeatures();
@@ -234,6 +242,11 @@ bool MythRenderOpenGL::Init(void)
                 mode = QOpenGLDebugLogger::SynchronousLogging;
 
             m_openglDebugger->startLogging(mode);
+            // Quiet some spam in the logs
+            m_openglDebugger->disableMessages(QOpenGLDebugMessage::AnySource,
+                                              QOpenGLDebugMessage::AnyType,
+                                              QOpenGLDebugMessage::NotificationSeverity);
+
             if (mode == QOpenGLDebugLogger::AsynchronousLogging)
                 LOG(VB_GENERAL, LOG_INFO, LOC + "GPU debug logging started (async)");
             else
@@ -624,29 +637,44 @@ void MythRenderOpenGL::SetBackground(uint8_t Red, uint8_t Green, uint8_t Blue, u
     doneCurrent();
 }
 
+// Upload explicitly as GL_RGBA8 to avoid Qt's QOpenGLTexture choosing
+// BGRA/sRGB formats that misbehave on 10-bit Wayland EGL surfaces.
 MythGLTexture* MythRenderOpenGL::CreateTextureFromQImage(QImage *Image)
 {
     if (!Image)
         return nullptr;
 
     OpenGLLocker locker(this);
-    auto *texture = new QOpenGLTexture(*Image, QOpenGLTexture::DontGenerateMipMaps);
-    if (!texture->textureId())
+    QImage rgba = Image->convertToFormat(QImage::Format_RGBA8888);
+    auto *texture = new QOpenGLTexture(QOpenGLTexture::Target2D);
+    if (!texture->create() || !texture->textureId())
     {
-        LOG(VB_GENERAL, LOG_INFO, LOC + "Failed to create texure");
+        LOG(VB_GENERAL, LOG_INFO, LOC + "Failed to create texture");
         delete texture;
         return nullptr;
     }
-    texture->setMinMagFilters(QOpenGLTexture::Linear, QOpenGLTexture::Linear);
-    texture->setWrapMode(QOpenGLTexture::ClampToEdge);
+
+    glBindTexture(GL_TEXTURE_2D, texture->textureId());
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, rgba.width(), rgba.height(), 0,
+                 GL_RGBA, GL_UNSIGNED_BYTE, rgba.constBits());
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
     auto *result = new MythGLTexture(texture);
     result->m_texture     = texture;
     result->m_vbo         = CreateVBO(kVertexSize);
-    result->m_totalSize   = GetTextureSize(Image->size(), result->m_target != QOpenGLTexture::TargetRectangle);
+    result->m_totalSize   = GetTextureSize(Image->size(),
+                                           result->m_target != QOpenGLTexture::TargetRectangle);
     // N.B. Format and type per qopengltexure.cpp
     result->m_pixelFormat = QOpenGLTexture::RGBA;
     result->m_pixelType   = QOpenGLTexture::UInt8;
-    result->m_bufferSize  = GetBufferSize(result->m_totalSize, QOpenGLTexture::RGBA, QOpenGLTexture::UInt8);
+    result->m_bufferSize  = GetBufferSize(result->m_totalSize,
+                                          QOpenGLTexture::RGBA, QOpenGLTexture::UInt8);
     result->m_size        = Image->size();
     result->m_crop        = true;
     return result;
@@ -673,26 +701,22 @@ int MythRenderOpenGL::GetTextureDataSize(MythGLTexture *Texture)
     return 0;
 }
 
-void MythRenderOpenGL::SetTextureFilters(MythGLTexture *Texture, QOpenGLTexture::Filter Filter, QOpenGLTexture::WrapMode Wrap)
+void MythRenderOpenGL::SetTextureFilters(MythGLTexture *Texture,
+                                         QOpenGLTexture::Filter Filter,
+                                         QOpenGLTexture::WrapMode Wrap)
 {
     if (!Texture || !(Texture->m_texture || Texture->m_textureId))
         return;
 
     makeCurrent();
-    if (Texture->m_texture)
-    {
-        Texture->m_texture->bind();
-        Texture->m_texture->setWrapMode(Wrap);
-        Texture->m_texture->setMinMagFilters(Filter, Filter);
-    }
-    else
-    {
-        glBindTexture(Texture->m_target, Texture->m_textureId);
-        glTexParameteri(Texture->m_target, GL_TEXTURE_MIN_FILTER, Filter);
-        glTexParameteri(Texture->m_target, GL_TEXTURE_MAG_FILTER, Filter);
-        glTexParameteri(Texture->m_target, GL_TEXTURE_WRAP_S,     Wrap);
-        glTexParameteri(Texture->m_target, GL_TEXTURE_WRAP_T,     Wrap);
-    }
+    const GLuint texId = Texture->m_texture
+                         ? Texture->m_texture->textureId()
+                         : Texture->m_textureId;
+    glBindTexture(Texture->m_target, texId);
+    glTexParameteri(Texture->m_target, GL_TEXTURE_MIN_FILTER, Filter);
+    glTexParameteri(Texture->m_target, GL_TEXTURE_MAG_FILTER, Filter);
+    glTexParameteri(Texture->m_target, GL_TEXTURE_WRAP_S,     Wrap);
+    glTexParameteri(Texture->m_target, GL_TEXTURE_WRAP_T,     Wrap);
     doneCurrent();
 }
 
@@ -806,6 +830,47 @@ void MythRenderOpenGL::ClearFramebuffer(void)
     doneCurrent();
 }
 
+void MythRenderOpenGL::SetShaderOSDHDR(QOpenGLShaderProgram* Program,
+                                       const QOpenGLFramebufferObject* Target)
+{
+    if (!Program)
+        return;
+
+    QVector2D hdrParams(0.0F, 0.0F);
+    if (Target == nullptr && HasMythMainWindow() && GetMythMainWindow()->GetDisplay())
+    {
+        if (auto hdr = GetMythMainWindow()->GetDisplay()->GetHDRState())
+        {
+            if (hdr->m_currentType == MythHDR::HDR10)
+            {
+                const double sdrNits = std::clamp(hdr->GetSDRLuminance(), 50.0, 1000.0);
+                hdrParams = QVector2D(1.0F, static_cast<float>(sdrNits / 10000.0));
+            }
+            else if (hdr->m_currentType == MythHDR::HLG)
+            {
+                // 0.2627 linear maps SDR white to ~75% HLG signal level (ITU-R BT.2408)
+                hdrParams = QVector2D(2.0F, 0.2627F);
+            }
+        }
+    }
+
+    EnableShaderProgram(Program);
+    GLint loc = -1;
+    QHash<QByteArray, GLint>& uniforms = m_cachedUniformLocations[Program];
+    static const QByteArray kHdrUniform("u_hdr");
+    if (uniforms.contains(kHdrUniform))
+    {
+        loc = uniforms[kHdrUniform];
+    }
+    else
+    {
+        loc = Program->uniformLocation("u_hdr");
+        uniforms.insert(kHdrUniform, loc);
+    }
+    if (loc >= 0)
+        Program->setUniformValue(loc, hdrParams);
+}
+
 void MythRenderOpenGL::DrawProcedural(QRect Area, int Alpha, QOpenGLFramebufferObject* Target,
                                       QOpenGLShaderProgram *Program, float TimeVal)
 {
@@ -841,6 +906,7 @@ void MythRenderOpenGL::DrawBitmap(MythGLTexture *Texture, QOpenGLFramebufferObje
 
     BindFramebuffer(Target);
     SetShaderProjection(Program);
+    SetShaderOSDHDR(Program, Target);
 
     GLenum textarget = Texture->m_target;
     Program->setUniformValue("s_texture0", 0);
@@ -902,6 +968,7 @@ void MythRenderOpenGL::DrawBitmap(std::vector<MythGLTexture *> &Textures,
         return;
 
     SetShaderProjection(Program);
+    SetShaderOSDHDR(Program, Target);
 
     GLenum textarget = first->m_target;
     for (uint i = 0; i < Textures.size(); i++)
@@ -958,9 +1025,13 @@ void MythRenderOpenGL::ClearRect(QOpenGLFramebufferObject *Target, const QRect A
     glEnableVertexAttribArray(VERTEX_INDEX);
 
     // Set the fill color
-    float color = m_fullRange ? Color / 255.0F : (Color * kLimitedRangeScale) + kLimitedRangeOffset;
+    float color = m_fullRange
+                  ? (Color / 255.0F)
+                  : ((Color / 255.0F) * kLimitedRangeScale) +
+                  kLimitedRangeOffset;
     glVertexAttrib4f(COLOR_INDEX, color, color, color, Alpha / 255.0F);
     SetShaderProjection(m_defaultPrograms[kShaderSimple]);
+    SetShaderOSDHDR(m_defaultPrograms[kShaderSimple], Target);
 
     GetCachedVBO(GL_TRIANGLE_STRIP, Area);
     glVertexAttribPointerI(VERTEX_INDEX, VERTEX_SIZE, GL_FLOAT, GL_FALSE, VERTEX_SIZE * sizeof(GLfloat), kVertexOffset);
@@ -991,16 +1062,22 @@ void MythRenderOpenGL::DrawRoundRect(QOpenGLFramebufferObject *Target,
 
     auto SetColor = [&](const QColor& Color)
     {
+        const float r = (Color.red()   / 255.0F);
+        const float g = (Color.green() / 255.0F);
+        const float b = (Color.blue()  / 255.0F);
+        const float a = (Color.alpha() / 255.0F) * (Alpha / 255.0F);
         if (m_fullRange)
         {
-            glVertexAttrib4f(COLOR_INDEX, Color.red() / 255.0F, Color.green() / 255.0F,
-                             Color.blue() / 255.0F, (Color.alpha() / 255.0F) * (Alpha / 255.0F));
+            glVertexAttrib4f(COLOR_INDEX, r, g, b, a);
             return;
         }
-        glVertexAttrib4f(COLOR_INDEX, (Color.red() * kLimitedRangeScale) + kLimitedRangeOffset,
-                        (Color.blue() * kLimitedRangeScale) + kLimitedRangeOffset,
-                        (Color.green() * kLimitedRangeScale) + kLimitedRangeOffset,
-                        (Color.alpha() / 255.0F) * (Alpha / 255.0F));
+        glVertexAttrib4f(COLOR_INDEX,
+                         (r * kLimitedRangeScale) +
+                         kLimitedRangeOffset,
+                         (g * kLimitedRangeScale) +
+                         kLimitedRangeOffset,
+                         (b * kLimitedRangeScale) +
+                         kLimitedRangeOffset, a);
     };
 
     float halfwidth = Area.width() / 2.0F;
@@ -1023,13 +1100,17 @@ void MythRenderOpenGL::DrawRoundRect(QOpenGLFramebufferObject *Target,
     BindFramebuffer(Target);
     glEnableVertexAttribArray(VERTEX_INDEX);
     GetCachedVBO(GL_TRIANGLE_STRIP, Area);
-    glVertexAttribPointerI(VERTEX_INDEX, VERTEX_SIZE, GL_FLOAT, GL_FALSE, VERTEX_SIZE * sizeof(GLfloat), kVertexOffset);
+    glVertexAttribPointerI(VERTEX_INDEX, VERTEX_SIZE, GL_FLOAT,
+                           GL_FALSE, VERTEX_SIZE * sizeof(GLfloat),
+                           kVertexOffset);
 
     if (fill)
     {
         SetColor(FillBrush.color());
         SetShaderProjection(m_defaultPrograms[kShaderRect]);
-        SetShaderProgramParams(m_defaultPrograms[kShaderRect], m_parameters, "u_parameters");
+        SetShaderOSDHDR(m_defaultPrograms[kShaderRect], Target);
+        SetShaderProgramParams(m_defaultPrograms[kShaderRect],
+                               m_parameters, "u_parameters");
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
     }
 
@@ -1043,7 +1124,9 @@ void MythRenderOpenGL::DrawRoundRect(QOpenGLFramebufferObject *Target,
         m_parameters(3,1) = halfheight - LinePen.width();
         SetColor(LinePen.color());
         SetShaderProjection(m_defaultPrograms[kShaderEdge]);
-        SetShaderProgramParams(m_defaultPrograms[kShaderEdge], m_parameters, "u_parameters");
+        SetShaderOSDHDR(m_defaultPrograms[kShaderEdge], Target);
+        SetShaderProgramParams(m_defaultPrograms[kShaderEdge],
+                               m_parameters, "u_parameters");
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
     }
 

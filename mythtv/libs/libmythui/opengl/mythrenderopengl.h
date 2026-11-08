@@ -191,6 +191,8 @@ class MUI_PUBLIC MythRenderOpenGL : public QOpenGLContext, public QOpenGLFunctio
     bool  CreateDefaultShaders(void);
     void  DeleteDefaultShaders(void);
     void  Check16BitFBO(void);
+    void  SetShaderOSDHDR(QOpenGLShaderProgram* Program,
+                          const QOpenGLFramebufferObject* Target);
 
   protected:
     // Prevent compiler complaints about using 0 as a null pointer.

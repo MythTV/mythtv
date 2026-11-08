@@ -268,13 +268,18 @@ if(TARGET Qt${QT_VERSION_MAJOR}::GuiPrivate)
   target_link_libraries(mythui PRIVATE Qt${QT_VERSION_MAJOR}::GuiPrivate)
   if(TARGET PkgConfig::WAYLAND_CLIENT)
     target_link_libraries(mythui PRIVATE PkgConfig::WAYLAND_CLIENT)
+    target_compile_definitions(mythui PRIVATE USING_WAYLAND_HDR=1)
     target_sources(
       mythui
       PRIVATE platforms/mythscreensaverwayland.cpp
               platforms/mythscreensaverwayland.h
               platforms/mythwaylandextras.cpp
               platforms/mythwaylandextras.h
-              platforms/waylandprotocols/idle_inhibit_unstable_v1.h)
+              platforms/mythwaylandhdr.cpp
+              platforms/mythwaylandhdr.h
+              platforms/waylandprotocols/idle_inhibit_unstable_v1.h
+              platforms/waylandprotocols/color-management-v1-client-protocol.h
+              platforms/waylandprotocols/color-management-v1-protocol.c)
     # idle_inhibit_unstable_v1.c is not listed here as a source because it is
     # directly included by mythscreensaverwayland.cpp. If listed, cmake tries to
     # compile it separately, which fails.
