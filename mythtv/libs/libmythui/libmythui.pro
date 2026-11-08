@@ -190,13 +190,19 @@ using_qtprivateheaders {
     QT += gui-private
 
     using_waylandextras {
+        DEFINES += USING_WAYLAND_HDR=1
         HEADERS += platforms/mythscreensaverwayland.h
         HEADERS += platforms/mythwaylandextras.h
+        HEADERS += platforms/mythwaylandhdr.h
         HEADERS += platforms/waylandprotocols/idle_inhibit_unstable_v1.h
+        HEADERS += platforms/waylandprotocols/color-management-v1-client-protocol.h
         SOURCES += platforms/mythscreensaverwayland.cpp
         SOURCES += platforms/mythwaylandextras.cpp
+        SOURCES += platforms/mythwaylandhdr.cpp
         SOURCES += platforms/waylandprotocols/idle_inhibit_unstable_v1.c
+        SOURCES += platforms/waylandprotocols/color-management-v1-protocol.c
         QMAKE_CXXFLAGS += $${LIBWAYLAND_CFLAGS}
+        LIBS    += -lwayland-client
     }
 }
 

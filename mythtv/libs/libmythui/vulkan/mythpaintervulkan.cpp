@@ -1,5 +1,6 @@
 // C++
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 // Qt
@@ -9,6 +10,8 @@
 
 // MythTV
 #include "libmythbase/mythlogging.h"
+#include "mythmainwindow.h"
+#include "mythdisplay.h"
 #include "mythimage.h"
 #include "vulkan/mythshadersvulkan.h"
 #include "vulkan/mythshadervulkan.h"
@@ -517,6 +520,25 @@ void MythPainterVulkan::End()
     VkPipeline lastPipeline = MYTH_NULL_DISPATCH;
     QRect lastScissor;
 
+    // Scale OSD for HDR
+    std::array<float, 2> hdrParams{0.0F, 0.0F};
+    if (m_parent && m_parent->GetDisplay())
+    {
+        if (auto hdr = m_parent->GetDisplay()->GetHDRState())
+        {
+            if (hdr->m_currentType == MythHDR::HDR10)
+            {
+                const double sdrNits = std::clamp(hdr->GetSDRLuminance(),
+                                                  50.0, 1000.0);
+                hdrParams = {1.0F, static_cast<float>(sdrNits / 10000.0)};
+            }
+            else if (hdr->m_currentType == MythHDR::HLG)
+            {
+                hdrParams = {2.0F, 0.2627F};
+            }
+        }
+    }
+
     // Iterate through all queued textures and procedural shapes in strict FIFO
     // submission order to preserve the 2D painter's algorithm.
     for (const auto& item : m_queuedTextures)
@@ -564,8 +586,9 @@ void MythPainterVulkan::End()
             lastPipeline = item.pipeline;
         }
 
-        // If this draw is a textured quad, bind its combined image sampler
-        // (descriptor set 1). Procedural SDF shapes do not use set 1.
+        // If this draw is a textured quad, bind its combined image
+        // sampler (descriptor set 1). Procedural SDF shapes do not
+        // use set 1.
         if (item.texture)
         {
             m_vulkan->Funcs()->vkCmdBindDescriptorSets(
@@ -573,12 +596,25 @@ void MythPainterVulkan::End()
                 1, &item.texture->m_descriptor, 0, nullptr);
         }
 
-        // Push the 112-byte payload (transform/SDF params, vertex bounds, UV
-        // or local coords, and color) to both vertex and fragment stages.
-        m_vulkan->Funcs()->vkCmdPushConstants(
-            currentcmdbuf, item.layout,
-            VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0,
-            MYTH_PUSHBUFFER_SIZE, item.data.data());
+        // Push the 128-byte payload (transform/SDF params, vertex
+        // bounds, UV or local coords, and color) to both vertex and
+        // fragment stages.
+        if (hdrParams[0] > 0.5F)
+        {
+            std::array<uint8_t, MYTH_PUSHBUFFER_SIZE> pushPayload = item.data;
+            std::memcpy(pushPayload.data() + (28 * sizeof(float)),
+                        hdrParams.data(), sizeof(hdrParams));
+            m_vulkan->Funcs()->vkCmdPushConstants(currentcmdbuf, item.layout,
+                     VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
+                     0, MYTH_PUSHBUFFER_SIZE, pushPayload.data());
+        }
+        else
+        {
+            m_vulkan->Funcs()->vkCmdPushConstants(currentcmdbuf, item.layout,
+                     VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
+                                                  0, MYTH_PUSHBUFFER_SIZE,
+                                                  item.data.data());
+        }
 
         // Emit the 4-vertex triangle strip quad.
         m_vulkan->Funcs()->vkCmdDraw(currentcmdbuf, 4, 1, 0, 0);
@@ -621,7 +657,9 @@ void MythPainterVulkan::DrawImage(const QRect Dest, MythImage* Image,
                            {},
                            m_clipRect};
         if (const void* src = texture->Data())
+        {
             std::memcpy(item.data.data(), src, MYTH_PUSHBUFFER_SIZE);
+        }
         texture->PopData();
 
         m_queuedTextures.emplace_back(item);
@@ -667,16 +705,17 @@ void MythPainterVulkan::DrawRoundRect(const QRect Area, int CornerRadius,
     radius = std::min(radius, halfWidth);
     radius = std::min(radius, halfHeight);
 
-    // Prepare the 28-float (112-byte) ComboBuffer push constant payload:
+    // Prepare the 32-float (128-byte) ComboBuffer push constant payload:
     // floats 0..15  : mat4 transform (with column 2 holding SDF parameters)
     // floats 16..19 : vec4 positions (left, top, right, bottom)
     // floats 20..23 : vec4 texcoords (-halfWidth, -halfHeight, +halfWidth, +halfHeight)
     // floats 24..27 : vec4 color (r, g, b, a)
+    // floats 28..31 : vec4 hdr (mode, scale, 0, 0)
     auto queueShape = [&](VkPipeline Pipeline, VkPipelineLayout Layout,
                           const QColor& Color, float OutRad, float InRad,
                           float LineWidth)
     {
-        std::array<float, 28> payload{};
+        std::array<float, 32> payload{};
         const float* mat = m_transforms.top().constData();
         std::copy(mat, mat + 16, payload.begin());
 

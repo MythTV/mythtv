@@ -52,6 +52,8 @@ class MUI_PUBLIC MythHDR
     QStringList        TypesToString() const;
     bool               IsControllable() const;
     double             GetMaxLuminance() const;
+    double             GetMinLuminance() const { return m_minLuminance; }
+    double             GetSDRLuminance() const { return m_sdrLuminance; }
 
     HDRType  m_currentType     { SDR };
     HDRTypes m_supportedTypes  { SDR };
@@ -63,6 +65,7 @@ class MUI_PUBLIC MythHDR
     double   m_minLuminance    { 0.0 };
     double   m_maxAvgLuminance { 0.0 };
     double   m_maxLuminance    { 0.0 };
+    double   m_sdrLuminance    { 203.0 };
 
   private:
     Q_DISABLE_COPY(MythHDR)
