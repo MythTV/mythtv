@@ -146,6 +146,9 @@ MythVulkanPlaceboVideo::MythVulkanPlaceboVideo(MythVulkanObject* Vulkan,
     if (!m_videoColourSpace || !IsValidVulkan())
         return;
 
+    connect(m_vulkanRender, &MythRenderVulkan::DoFreeResources,
+            this, &MythVulkanPlaceboVideo::DoFreeResources);
+
     // Initialize the libplacebo Vulkan context and the quad blitter pipeline
     // used to composite the rendered video texture into QVulkanWindow.
     if (!InitPlacebo() || !InitBlitPipeline())
@@ -171,12 +174,62 @@ MythVulkanPlaceboVideo::MythVulkanPlaceboVideo(MythVulkanObject* Vulkan,
 
 MythVulkanPlaceboVideo::~MythVulkanPlaceboVideo()
 {
-    if (IsValidVulkan())
+     if (IsValidVulkan() && m_vulkanFuncs &&
+         m_vulkanWindow->graphicsQueue())
+     {
         m_vulkanFuncs->vkQueueWaitIdle(m_vulkanWindow->graphicsQueue());
+     }
 
     MythVulkanPlaceboVideo::ResetFrameFormat();
     CleanupBlitPipeline();
     CleanupPlacebo();
+}
+
+void MythVulkanPlaceboVideo::DoFreeResources()
+{
+    if (IsValidVulkan() && m_vulkanFuncs &&
+        m_vulkanWindow->graphicsQueue())
+    {
+        m_vulkanFuncs->vkQueueWaitIdle(m_vulkanWindow->graphicsQueue());
+    }
+
+    ResetFrameFormat();
+    CleanupBlitPipeline();
+    CleanupPlacebo();
+
+    m_vulkanDevice = VK_NULL_HANDLE;
+    m_vulkanFuncs  = nullptr;
+    m_lastSwapSize = {0, 0};
+}
+
+bool MythVulkanPlaceboVideo::EnsureVulkanReady()
+{
+    if (!m_vulkanRender || !m_vulkanWindow || !m_vulkanWindow->isExposed())
+        return false;
+
+    VkDevice currentDev = m_vulkanWindow->device();
+    if (!currentDev || !m_vulkanWindow->defaultRenderPass() ||
+        m_vulkanWindow->swapChainImageSize().isEmpty())
+    {
+        return false;
+    }
+
+    if (currentDev != m_vulkanDevice || !m_plRenderer || !m_blitPipeline)
+    {
+        m_vulkanDevice  = currentDev;
+        m_vulkanFuncs   = m_vulkanWindow->vulkanInstance()->deviceFunctions(m_vulkanDevice);
+        m_lastSwapSize  = {0, 0};
+        m_outputTexSize = {0, 0};
+
+        if (!m_vulkanFuncs || !InitPlacebo() || !InitBlitPipeline())
+        {
+            CleanupBlitPipeline();
+            CleanupPlacebo();
+            return false;
+        }
+    }
+
+    return true;
 }
 
 bool MythVulkanPlaceboVideo::InitPlacebo()
@@ -525,14 +578,16 @@ void MythVulkanPlaceboVideo::ResetTextures()
 
 void MythVulkanPlaceboVideo::StartFrame()
 {
-    if (!(m_valid && IsValidVulkan()))
+    if (!m_valid || !EnsureVulkanReady())
         return;
 
     // Tell the renderer that we are requesting a frame start and trigger
     // QVulkanWindow synchronously.
-    m_vulkanRender->SetFrameExpected();
+    m_vulkanRender->SetFrameExpected(true);
     QEvent update(QEvent::UpdateRequest);
     QGuiApplication::sendEvent(m_vulkanWindow, &update);
+    if (!m_vulkanRender->GetFrameStarted())
+        m_vulkanRender->SetFrameExpected(false);
 }
 
 bool MythVulkanPlaceboVideo::PrepareVAAPIFrame(MythVideoFrame* Frame)
@@ -986,13 +1041,24 @@ bool MythVulkanPlaceboVideo::PrepareDRMPrimeFrame(MythVideoFrame* Frame)
 void MythVulkanPlaceboVideo::PrepareFrame(MythVideoFrame* Frame,
                                           FrameScanType /*Scan*/)
 {
-    if (!m_valid || !IsValidVulkan() || !m_plVulkan || !m_plRenderer ||
-        m_vulkanWindow->device() != m_vulkanDevice ||
-        !Frame || Frame->m_type == FMT_NONE || Frame->m_width < 1 ||
-        Frame->m_height < 1)
+    if (!m_valid || !EnsureVulkanReady())
     {
+        if (Frame)
+            m_discontinuityCounter = Frame->m_frameCounter;
         return;
     }
+
+    // Paused redraw (Frame == nullptr): re-render existing planes if present
+    if (!Frame)
+    {
+        if (m_planeCount > 0 && m_plPlanes.at(0) != nullptr)
+            RenderWithPlacebo(nullptr);
+        return;
+    }
+
+    if (Frame->m_type == FMT_NONE ||
+        Frame->m_width < 1 || Frame->m_height < 1)
+        return;
 
     if (Frame->m_type == FMT_VAAPI)
     {
@@ -1456,8 +1522,11 @@ void MythVulkanPlaceboVideo::RenderFrame(MythVideoFrame* /*Frame*/,
                                   StereoscopicMode /*StereoOverride*/,
                                   bool /*DrawBorder*/)
 {
-    if (!(m_valid && IsValidVulkan() && m_outputImageView && m_blitPipeline))
+    if (!m_valid || !EnsureVulkanReady() || !m_outputImageView ||
+        !m_vulkanRender->GetFrameStarted())
+    {
         return;
+    }
 
     // Update the orthographic projection uniform buffer if the swapchain size
     // changed.
@@ -1478,6 +1547,9 @@ void MythVulkanPlaceboVideo::RenderFrame(MythVideoFrame* /*Frame*/,
     // Record the full-screen video quad draw into QVulkanWindow's active
     // command buffer.
     VkCommandBuffer cmd = m_vulkanWindow->currentCommandBuffer();
+    if (!cmd)
+        return;
+
     VkPipelineLayout layout = m_blitShader->GetPipelineLayout();
 
     VkViewport viewport{};

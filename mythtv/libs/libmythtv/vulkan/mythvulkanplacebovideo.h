@@ -51,9 +51,13 @@ class MythVulkanPlaceboVideo : public MythVideoGPU, public MythVulkanObject
   protected:
     void ColourSpaceUpdate(bool PrimariesChanged) override;
 
+  protected slots:
+    void DoFreeResources();
+
   private:
     bool InitPlacebo();
     void CleanupPlacebo();
+    bool EnsureVulkanReady();
     bool InitBlitPipeline();
     void CleanupBlitPipeline();
     bool PrepareVAAPIFrame(MythVideoFrame* Frame);
