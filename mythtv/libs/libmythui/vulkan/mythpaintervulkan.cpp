@@ -121,6 +121,8 @@ void MythPainterVulkan::DoFreeResources()
     m_textureDescriptorPool = MYTH_NULL_DISPATCH;
     m_textureDescriptorsCreated = false;
     m_availableTextureDescriptors.clear();
+    m_stagedTextures.clear();
+    m_queuedTextures.clear();
     m_frameStarted = false;
     m_lastSize = {0, 0};
 
@@ -181,11 +183,15 @@ bool MythPainterVulkan::Ready()
     // once the underlying logical VkDevice has been initialized by Qt.
     if (!m_vulkan)
     {
-        auto* window = MythRenderVulkan::GetVulkanRender()->GetVulkanWindow();
-        if (!window || !window->device())
+        auto* render = MythRenderVulkan::GetVulkanRender();
+        auto* window = render ? render->GetVulkanWindow() : nullptr;
+        if (!window || !window->device() || !window->defaultRenderPass() ||
+            window->swapChainImageSize().isEmpty())
+        {
             return false;
+        }
 
-        m_vulkan = MythVulkanObject::Create(MythRenderVulkan::GetVulkanRender());
+        m_vulkan = MythVulkanObject::Create(render);
         if (!m_vulkan)
             return false;
     }
@@ -359,8 +365,6 @@ bool MythPainterVulkan::Ready()
     return true;
 }
 
-
-
 /*! \brief Begin painting
  *
  * \note MythRenderVulkan must render between calls to startNextFrame and
@@ -371,9 +375,12 @@ bool MythPainterVulkan::Ready()
 void MythPainterVulkan::Begin(QPaintDevice* /*Parent*/)
 {
     // Ensure the Vulkan device, shaders, pipeline, and descriptors are
-    // initialized before starting a new frame.
-    if (!Ready())
+    // initialized and the swapchain is active before starting a new frame.
+    if (!Ready() || m_vulkan->Window()->swapChainImageSize().isEmpty())
+    {
+        m_frameStarted = false;
         return;
+    }
 
     // Reset the active clip rectangle at the start of each frame so previous
     // frame scissor regions do not bleed into the new frame.
@@ -459,6 +466,8 @@ void MythPainterVulkan::End()
 
         QEvent update(QEvent::UpdateRequest);
         QGuiApplication::sendEvent(m_vulkan->Window(), &update);
+        if (!m_vulkan->Render()->GetFrameStarted())
+            m_vulkan->Render()->SetFrameExpected(false);
     }
 
     // Function entry table guard: Ensure the wrapper and driver entry
@@ -467,6 +476,7 @@ void MythPainterVulkan::End()
     {
         LOG(VB_GENERAL, LOG_ERR, LOC +
             "Aborting frame composition: Vulkan function pointers are uninitialized.");
+        m_queuedTextures.clear();
         m_frameStarted = false;
         return;
     }
@@ -483,6 +493,7 @@ void MythPainterVulkan::End()
             LOG(VB_GENERAL, LOG_WARNING, LOC +
                 "Bypassing draw pass: No active Vulkan command buffer available.");
         }
+        m_queuedTextures.clear();
         m_frameStarted = false;
 
         // Force request an explicit repaint cycle from the platform
