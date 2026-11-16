@@ -609,13 +609,33 @@ void MythVideoBounds::SetDisplayAspect(float DisplayAspect)
 
 void MythVideoBounds::SetWindowSize(QSize Size)
 {
+    PopulateGeometry();
+    if (m_display && m_devicePixelRatio > 1.0)
+    {
+        if (QScreen* screen = m_display->GetCurrentScreen())
+        {
+            const QSize logicalScreen = screen->geometry().size();
+            const QSize physicalScreen(qRound(logicalScreen.width() *
+                                              m_devicePixelRatio),
+                                       qRound(logicalScreen.height() *
+                                              m_devicePixelRatio));
+            // ResizeForVideo passes physical mode dimensions
+            // (e.g. 3840x2160); convert back to logical coordinates
+            // so SCALED_RECT doesn't double-scale to 5760x3240.
+            if (Size == physicalScreen && Size != logicalScreen)
+                Size = logicalScreen;
+        }
+    }
+
     if (Size != m_rawWindowRect.size())
     {
         QRect rect(m_rawWindowRect.topLeft(), Size);
         LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("New window rect: %1x%2+%3+%4")
-            .arg(rect.width()).arg(rect.height()).arg(rect.left()).arg(rect.top()));
+            .arg(rect.width()).arg(rect.height())
+            .arg(rect.left()).arg(rect.top()));
         m_rawWindowRect = rect;
-        m_windowRect = m_displayVisibleRect = SCALED_RECT(rect, m_devicePixelRatio);
+        m_windowRect = m_displayVisibleRect = SCALED_RECT(rect,
+                                                          m_devicePixelRatio);
         MoveResize();
     }
 }
