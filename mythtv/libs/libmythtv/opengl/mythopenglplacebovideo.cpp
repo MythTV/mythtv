@@ -293,6 +293,13 @@ void MythOpenGLPlaceboVideo::ResetFrameFormat()
     if (m_plRenderer)
         pl_renderer_flush_cache(m_plRenderer);
     m_loggedColorInfo = false;
+    m_loggedMaxLuma   = -1.0F;
+    m_loggedMaxCll    = -1.0F;
+    m_loggedMaxFall   = -1.0F;
+    m_savedMaxLuma    = 0.0F;
+    m_savedMinLuma    = 0.0F;
+    m_savedMaxCll     = 0.0F;
+    m_savedMaxFall    = 0.0F;
     MythVideoGPU::ResetFrameFormat();
 }
 
@@ -441,42 +448,36 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
                               frameFormat == FMT_P016;
     const int colorDepth = m_videoColourSpace->GetColourSpaceDepth();
 
-    if (VERBOSE_LEVEL_CHECK(VB_PLAYBACK, LOG_DEBUG))
+    if (!m_loggedColorInfo && VERBOSE_LEVEL_CHECK(VB_PLAYBACK, LOG_DEBUG))
     {
-        static int s_debugCount = 0;
-        const bool doLog = (s_debugCount < 5);
-        if (doLog)
+        for (uint i = 0; i < planeCount; ++i)
         {
-            ++s_debugCount;
-            for (uint i = 0; i < planeCount; ++i)
-            {
-                const auto* t = Inputs.at(i);
-                LOG(VB_GENERAL, LOG_INFO, LOC +
-                    QString("Plane %1/%2: texId=%3 qtexId=%4 target=0x%5 size=%6x%7 fmt=%8(%9) type=%10")
-                    .arg(i).arg(planeCount)
-                    .arg(t->m_textureId)
-                    .arg(t->m_texture ? t->m_texture->textureId() : 0U)
-                    .arg(t->m_target, 0, 16)
-                    .arg(t->m_size.width()).arg(t->m_size.height())
-                    .arg(MythVideoFrame::FormatDescription(t->m_frameFormat))
-                    .arg(t->m_frameFormat)
-                    .arg(MythVideoFrame::FormatDescription(t->m_frameType)));
-            }
-            LOG(VB_GENERAL, LOG_INFO, LOC +
-                QString("Rects: videoRect=%1x%2+%3+%4 displayVideoRect=%5x%6+%7+%8 masterVP=%9x%10 depth=%11 shifted=%12")
-                .arg(m_videoRect.width())
-                .arg(m_videoRect.height())
-                .arg(m_videoRect.left())
-                .arg(m_videoRect.top())
-                .arg(m_displayVideoRect.width())
-                .arg(m_displayVideoRect.height())
-                .arg(m_displayVideoRect.left())
-                .arg(m_displayVideoRect.top())
-                .arg(m_masterViewportSize.width())
-                .arg(m_masterViewportSize.height())
-                .arg(colorDepth)
-                .arg(Frame ? Frame->m_colorshifted : -1));
+            const auto* t = Inputs.at(i);
+            LOG(VB_PLAYBACK, LOG_DEBUG, LOC +
+                QString("Plane %1/%2: texId=%3 qtexId=%4 target=0x%5 size=%6x%7 fmt=%8(%9) type=%10")
+                .arg(i).arg(planeCount)
+                .arg(t->m_textureId)
+                .arg(t->m_texture ? t->m_texture->textureId() : 0U)
+                .arg(t->m_target, 0, 16)
+                .arg(t->m_size.width()).arg(t->m_size.height())
+                .arg(MythVideoFrame::FormatDescription(t->m_frameFormat))
+                .arg(t->m_frameFormat)
+                .arg(MythVideoFrame::FormatDescription(t->m_frameType)));
         }
+        LOG(VB_GENERAL, LOG_INFO, LOC +
+            QString("Rects: videoRect=%1x%2+%3+%4 displayVideoRect=%5x%6+%7+%8 masterVP=%9x%10 depth=%11 shifted=%12")
+            .arg(m_videoRect.width())
+            .arg(m_videoRect.height())
+            .arg(m_videoRect.left())
+            .arg(m_videoRect.top())
+            .arg(m_displayVideoRect.width())
+            .arg(m_displayVideoRect.height())
+            .arg(m_displayVideoRect.left())
+            .arg(m_displayVideoRect.top())
+            .arg(m_masterViewportSize.width())
+            .arg(m_masterViewportSize.height())
+            .arg(colorDepth)
+            .arg(Frame ? Frame->m_colorshifted : -1));
     }
 
     // 1. Save OpenGL state before libplacebo modifies context bindings
@@ -819,9 +820,15 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
     renderParams.color_adjustment = &colorAdjust;
     renderParams.color_map_params = &colorParams;
 
-    if (hdrPassthrough != m_lastHdrPassthrough)
+    if (hdrPassthrough != m_lastHdrPassthrough ||
+        !qFuzzyCompare(image.color.hdr.max_luma, m_loggedMaxLuma) ||
+        !qFuzzyCompare(image.color.hdr.max_cll,  m_loggedMaxCll)  ||
+        !qFuzzyCompare(image.color.hdr.max_fall, m_loggedMaxFall))
     {
         m_lastHdrPassthrough = hdrPassthrough;
+        m_loggedMaxLuma      = image.color.hdr.max_luma;
+        m_loggedMaxCll       = image.color.hdr.max_cll;
+        m_loggedMaxFall      = image.color.hdr.max_fall;
         m_loggedColorInfo    = false;
     }
 
@@ -893,16 +900,14 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
                            : QString("%1 nits")
                            .arg(static_cast<double>(dispHdrMax), 0, 'f', 0);
 
-            m_osdHdrCll  = (image.color.hdr.max_cll > 0.0F ||
-                            image.color.hdr.max_fall > 0.0F)
+            m_osdHdrCll  = (m_savedMaxCll > 0.0F || m_savedMaxFall > 0.0F)
                            ? QString("%1 / %2 nits")
-                           .arg(static_cast<double>(image.color.hdr.max_cll), 0, 'f', 0)
-                           .arg(static_cast<double>(image.color.hdr.max_fall), 0, 'f', 0)
+                           .arg(static_cast<double>(m_savedMaxCll), 0, 'f', 0)
+                           .arg(static_cast<double>(m_savedMaxFall), 0, 'f', 0)
                            : tr("N/A");
-
             m_osdToneMap = hdrPassthrough
-                               ? tr("Passthrough")
-                               : QString("%1 / %2").arg(tmName, gmName);
+                           ? tr("Passthrough")
+                           : QString("%1 / %2").arg(tmName, gmName);
 
             LOG(VB_PLAYBACK, LOG_INFO, LOC +
                 QString("Video HDR    : Mastering Luma: %1, "
@@ -1068,50 +1073,60 @@ void MythOpenGLPlaceboVideo::PopulatePlSourceColor(const MythVideoFrame* Frame,
           break;
     }
 
-    // 5. Populate HDR10 Static Metadata (Mastering Display & MaxCLL/MaxFALL)
+    // Populate HDR10 static mastering display and content light level metadata
+    // when available, or provide sensible PQ defaults for tone-mapping.
     if (hdrMeta.get())
     {
         const auto* hdr = hdrMeta.get();
         if (hdr->m_maxMasteringLuminance >= 100 &&
             hdr->m_maxMasteringLuminance <= 10000)
         {
-            Image.color.hdr.max_luma = static_cast<float>(hdr->m_maxMasteringLuminance);
-            Image.color.hdr.min_luma = static_cast<float>(hdr->m_minMasteringLuminance) * 0.0001F;
+            m_savedMaxLuma = static_cast<float>(hdr->m_maxMasteringLuminance);
+            m_savedMinLuma = static_cast<float>(hdr->m_minMasteringLuminance) * 0.0001F;
         }
-        if (hdr->m_maxContentLightLevel >= 100 &&
-            hdr->m_maxContentLightLevel <= 4000)
-            Image.color.hdr.max_cll = static_cast<float>(hdr->m_maxContentLightLevel);
-        if (hdr->m_maxFrameAverageLightLevel >= 10 &&
-            hdr->m_maxFrameAverageLightLevel <= 4000)
-            Image.color.hdr.max_fall = static_cast<float>(hdr->m_maxFrameAverageLightLevel);
+        if (hdr->m_maxContentLightLevel > 0 &&
+            hdr->m_maxContentLightLevel <= 10000)
+        {
+            m_savedMaxCll = static_cast<float>(hdr->m_maxContentLightLevel);
+        }
+        if (hdr->m_maxFrameAverageLightLevel > 0 &&
+            hdr->m_maxFrameAverageLightLevel <= 10000)
+        {
+            m_savedMaxFall = static_cast<float>(hdr->m_maxFrameAverageLightLevel);
+        }
     }
 
-    if (Image.color.transfer == PL_COLOR_TRC_PQ)
+    // Apply latched stream metadata first
+    if (m_savedMaxLuma > 0.0F)
     {
-        if (Image.color.hdr.max_luma <= 0.0F)
-        {
-            Image.color.hdr.max_luma = 1000.0F;
-            Image.color.hdr.min_luma = 0.005F;
-        }
+        Image.color.hdr.max_luma = m_savedMaxLuma;
+        Image.color.hdr.min_luma = m_savedMinLuma;
+    }
+    if (m_savedMaxCll > 0.0F)
+        Image.color.hdr.max_cll = m_savedMaxCll;
+    if (m_savedMaxFall > 0.0F)
+        Image.color.hdr.max_fall = m_savedMaxFall;
+
+    // Provide sensible PQ defaults only if no SEI metadata has arrived yet
+    if (Image.color.transfer == PL_COLOR_TRC_PQ &&
+        Image.color.hdr.max_luma <= 0.0F)
+    {
+        Image.color.hdr.max_luma = 1000.0F;
+        Image.color.hdr.min_luma = 0.005F;
         if (Image.color.hdr.max_fall <= 0.0F)
             Image.color.hdr.max_fall = 400.0F;
     }
 
-    if (VERBOSE_LEVEL_CHECK(VB_PLAYBACK, LOG_DEBUG))
+    if (!m_loggedColorInfo && VERBOSE_LEVEL_CHECK(VB_PLAYBACK, LOG_DEBUG))
     {
-        static int s_hdrLogCount = 0;
-        if (s_hdrLogCount < 3)
-        {
-            ++s_hdrLogCount;
-            LOG(VB_GENERAL, LOG_INFO, LOC +
-                QString("SourceColor: sys=%1 levels=%2 depth=%3/%4 shift=%5 prim=%6 trc=%7 max_luma=%8 min_luma=%9 cll=%10 fall=%11")
-                .arg(Image.repr.sys).arg(Image.repr.levels)
-                .arg(Image.repr.bits.color_depth).arg(Image.repr.bits.sample_depth).arg(Image.repr.bits.bit_shift)
-                .arg(Image.color.primaries).arg(Image.color.transfer)
-                .arg(static_cast<double>(Image.color.hdr.max_luma))
-                .arg(static_cast<double>(Image.color.hdr.min_luma))
-                .arg(static_cast<double>(Image.color.hdr.max_cll))
-                .arg(static_cast<double>(Image.color.hdr.max_fall)));
-        }
+        LOG(VB_PLAYBACK, LOG_DEBUG, LOC +
+            QString("SourceColor: sys=%1 levels=%2 depth=%3/%4 shift=%5 prim=%6 trc=%7 max_luma=%8 min_luma=%9 cll=%10 fall=%11")
+            .arg(Image.repr.sys).arg(Image.repr.levels)
+            .arg(Image.repr.bits.color_depth).arg(Image.repr.bits.sample_depth).arg(Image.repr.bits.bit_shift)
+            .arg(Image.color.primaries).arg(Image.color.transfer)
+            .arg(static_cast<double>(Image.color.hdr.max_luma))
+            .arg(static_cast<double>(Image.color.hdr.min_luma))
+            .arg(static_cast<double>(Image.color.hdr.max_cll))
+            .arg(static_cast<double>(Image.color.hdr.max_fall)));
     }
 }
