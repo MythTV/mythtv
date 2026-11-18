@@ -568,7 +568,14 @@ void MythVulkanPlaceboVideo::ResetFrameFormat()
     if (m_plRenderer)
         pl_renderer_flush_cache(m_plRenderer);
     m_planeCount = 0;
-    m_loggedColorInfo = false;
+    m_loggedColorInfo   = false;
+    m_loggedMaxLuma     = -1.0F;
+    m_loggedMaxCll      = -1.0F;
+    m_loggedMaxFall     = -1.0F;
+    m_savedMaxLuma      = 0.0F;
+    m_savedMinLuma      = 0.0F;
+    m_savedMaxCll       = 0.0F;
+    m_savedMaxFall      = 0.0F;
     MythVideoGPU::ResetFrameFormat();
 }
 
@@ -1414,9 +1421,15 @@ bool MythVulkanPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame)
     renderParams.color_map_params = &colorParams;
     renderParams.peak_detect_params = nullptr;
 
-    if (hdrPassthrough != m_lastHdrPassthrough)
+    if (hdrPassthrough != m_lastHdrPassthrough ||
+        !qFuzzyCompare(image.color.hdr.max_luma, m_loggedMaxLuma) ||
+        !qFuzzyCompare(image.color.hdr.max_cll,  m_loggedMaxCll)  ||
+        !qFuzzyCompare(image.color.hdr.max_fall, m_loggedMaxFall))
     {
         m_lastHdrPassthrough = hdrPassthrough;
+        m_loggedMaxLuma      = image.color.hdr.max_luma;
+        m_loggedMaxCll       = image.color.hdr.max_cll;
+        m_loggedMaxFall      = image.color.hdr.max_fall;
         m_loggedColorInfo    = false;
     }
 
@@ -1467,15 +1480,22 @@ bool MythVulkanPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame)
                                      ? colorParams.gamut_mapping->name
                                      : "none";
 
+            const int minLumaDecimals =
+                (image.color.hdr.min_luma > 0.0F &&
+                 image.color.hdr.min_luma < 0.001F) ? 4 : 3;
             m_osdHdrLuma = QString("%1 - %2 nits")
-                               .arg(static_cast<double>(image.color.hdr.min_luma), 0, 'f', 3)
-                               .arg(static_cast<double>(image.color.hdr.max_luma), 0, 'f', 0);
-            m_osdHdrCll  = QString("%1 / %2 nits")
-                               .arg(static_cast<double>(image.color.hdr.max_cll), 0, 'f', 0)
-                               .arg(static_cast<double>(image.color.hdr.max_fall), 0, 'f', 0);
+                           .arg(static_cast<double>(image.color.hdr.min_luma),
+                                0, 'f', minLumaDecimals)
+                           .arg(static_cast<double>(image.color.hdr.max_luma),
+                                0, 'f', 0);
+            m_osdHdrCll  = (m_savedMaxCll > 0.0F || m_savedMaxFall > 0.0F)
+                           ? QString("%1 / %2 nits")
+                           .arg(static_cast<double>(m_savedMaxCll), 0, 'f', 0)
+                           .arg(static_cast<double>(m_savedMaxFall), 0, 'f', 0)
+                           : tr("N/A");
             m_osdToneMap = hdrPassthrough
-                               ? tr("Passthrough")
-                               : QString("%1 / %2").arg(tmName, gmName);
+                           ? tr("Passthrough")
+                           : QString("%1 / %2").arg(tmName, gmName);
 
             LOG(VB_PLAYBACK, LOG_INFO, LOC +
                 QString("Video HDR    : Mastering Luma: %1, "
@@ -1759,34 +1779,57 @@ void MythVulkanPlaceboVideo::PopulatePlSourceColor(const MythVideoFrame* Frame,
         if (hdr->m_maxMasteringLuminance >= 100 &&
             hdr->m_maxMasteringLuminance <= 10000)
         {
-            Image.color.hdr.max_luma =
+            m_savedMaxLuma =
                 static_cast<float>(hdr->m_maxMasteringLuminance);
-            Image.color.hdr.min_luma =
+            m_savedMinLuma =
                 static_cast<float>(hdr->m_minMasteringLuminance) * 0.0001F;
         }
-        if (hdr->m_maxContentLightLevel >= 100 &&
-            hdr->m_maxContentLightLevel <= 4000)
+        if (hdr->m_maxContentLightLevel > 0 &&
+            hdr->m_maxContentLightLevel <= 10000)
         {
-            Image.color.hdr.max_cll =
+            m_savedMaxCll =
                 static_cast<float>(hdr->m_maxContentLightLevel);
         }
-        if (hdr->m_maxFrameAverageLightLevel >= 10 &&
-            hdr->m_maxFrameAverageLightLevel <= 4000)
+        if (hdr->m_maxFrameAverageLightLevel > 0 &&
+            hdr->m_maxFrameAverageLightLevel <= 10000)
         {
-            Image.color.hdr.max_fall =
+            m_savedMaxFall =
                 static_cast<float>(hdr->m_maxFrameAverageLightLevel);
         }
     }
 
-    if (Image.color.transfer == PL_COLOR_TRC_PQ)
+    // Apply latched stream metadata first
+    if (m_savedMaxLuma > 0.0F)
     {
-        if (Image.color.hdr.max_luma <= 0.0F)
-        {
-            Image.color.hdr.max_luma = 1000.0F;
-            Image.color.hdr.min_luma = 0.005F;
-        }
+        Image.color.hdr.max_luma = m_savedMaxLuma;
+        Image.color.hdr.min_luma = m_savedMinLuma;
+    }
+    if (m_savedMaxCll > 0.0F)
+        Image.color.hdr.max_cll = m_savedMaxCll;
+    if (m_savedMaxFall > 0.0F)
+        Image.color.hdr.max_fall = m_savedMaxFall;
+
+    // Provide sensible PQ defaults only if no SEI metadata has arrived yet
+    if (Image.color.transfer == PL_COLOR_TRC_PQ &&
+        Image.color.hdr.max_luma <= 0.0F)
+    {
+        Image.color.hdr.max_luma = 1000.0F;
+        Image.color.hdr.min_luma = 0.005F;
         if (Image.color.hdr.max_fall <= 0.0F)
             Image.color.hdr.max_fall = 400.0F;
+    }
+
+    if (!m_loggedColorInfo && VERBOSE_LEVEL_CHECK(VB_PLAYBACK, LOG_DEBUG))
+    {
+        LOG(VB_PLAYBACK, LOG_DEBUG, LOC +
+            QString("SourceColor: sys=%1 levels=%2 depth=%3/%4 shift=%5 prim=%6 trc=%7 max_luma=%8 min_luma=%9 cll=%10 fall=%11")
+            .arg(Image.repr.sys).arg(Image.repr.levels)
+            .arg(Image.repr.bits.color_depth).arg(Image.repr.bits.sample_depth).arg(Image.repr.bits.bit_shift)
+            .arg(Image.color.primaries).arg(Image.color.transfer)
+            .arg(static_cast<double>(Image.color.hdr.max_luma))
+            .arg(static_cast<double>(Image.color.hdr.min_luma))
+            .arg(static_cast<double>(Image.color.hdr.max_cll))
+            .arg(static_cast<double>(Image.color.hdr.max_fall)));
     }
 }
 
