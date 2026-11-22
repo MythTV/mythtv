@@ -72,29 +72,35 @@ bool MythWaylandDevice::SetOpaqueRegion(const QRect Region) const
 }
 
 const struct wl_registry_listener MythWaylandExtras::kRegistryListener =
-    { .global=&MythWaylandExtras::AnnounceGlobal, .global_remove=nullptr };
+    { .global = &MythWaylandExtras::AnnounceGlobal,
+      .global_remove = &MythWaylandExtras::RemoveGlobal };
 
-/*! \brief MythTV implementation of the Wayland registry callback.
- *
- * This attempts to generalise the process of filtering registries but this may
- * not work for all use cases.
-*/
+void MythWaylandExtras::RemoveGlobal(void * /*Opaque*/,
+                                     struct wl_registry * /*Reg*/,
+                                     uint32_t /*Name*/)
+{
+}
+
 void MythWaylandExtras::AnnounceGlobal(void *Opaque, struct wl_registry *Reg,
-                                       uint32_t Name, const char *Interface, uint32_t Version)
+                                       uint32_t Name, const char *Interface,
+                                       uint32_t Version)
 {
     auto * registry = reinterpret_cast<MythWaylandRegistry*>(Opaque);
     auto found = std::ranges::find_if(*registry, [&](const auto IFace)
     {
-        return (strcmp(Interface, IFace.first->name) == 0) && (IFace.first->version == static_cast<int>(Version));
+        return (strcmp(Interface, IFace.first->name) == 0) &&
+               (static_cast<uint32_t>(IFace.first->version) <= Version);
     });
 
     if (found != registry->end())
     {
         LOG(VB_GENERAL, LOG_INFO, LOC + QString("Found interface: %1 (v%2)")
             .arg(found->first->name).arg(found->first->version));
-        found->second = wl_registry_bind(Reg, Name, found->first, static_cast<uint32_t>(found->first->version));
+        found->second = wl_registry_bind(Reg, Name, found->first,
+                                         static_cast<uint32_t>(found->first->version));
         if (!found->second)
-            LOG(VB_GENERAL, LOG_ERR, LOC + QString("Failed to bind %1").arg(found->first->name));
+            LOG(VB_GENERAL, LOG_ERR, LOC +
+                QString("Failed to bind %1").arg(found->first->name));
     }
 }
 

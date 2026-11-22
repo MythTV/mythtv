@@ -19,8 +19,11 @@ using MythWaylandRegistry = std::map<const wl_interface*,void*>;
 class MythWaylandExtras
 {
   public:
-    static void AnnounceGlobal(void* Opaque, struct wl_registry* Reg, uint32_t Name,
+    static void AnnounceGlobal(void* Opaque, struct wl_registry* Reg,
+                               uint32_t Name,
                                const char * Interface, uint32_t Version);
+    static void RemoveGlobal(void* Opaque, struct wl_registry* Reg,
+                             uint32_t Name);
     static const struct wl_registry_listener kRegistryListener;
 };
 
