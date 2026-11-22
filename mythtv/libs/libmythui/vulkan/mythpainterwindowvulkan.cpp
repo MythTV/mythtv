@@ -23,9 +23,9 @@ MythPainterWindowVulkan::MythPainterWindowVulkan(MythMainWindow* MainWindow)
         QByteArrayList() << VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME
                          << VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 
-    // Enable Vulkan validation layers and Qt internal Vulkan logging when
-    // verbose GPU debugging (-v gpu) is requested.
-    if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO))
+    // Enable Vulkan validation layers and Qt internal Vulkan logging
+    // when verbose GPU debugging (-v gpu) is requested.
+    if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_DEBUG))
     {
 #ifndef Q_OS_ANDROID
         m_vulkan->setLayers(QByteArrayList()
@@ -64,11 +64,13 @@ MythPainterWindowVulkan::MythPainterWindowVulkan(MythMainWindow* MainWindow)
     render->SetVulkanWindow(m_window);
     m_window->resize(this->size());
 
-    // Wrap the QVulkanWindow inside a QWidget container and prevent the
-    // container from stealing keyboard/mouse focus from MythMainWindow.
+    // Wrap the QVulkanWindow inside a QWidget container and prevent
+    // the container from stealing keyboard/mouse focus from
+    // MythMainWindow.
     m_wrapper = QWidget::createWindowContainer(m_window, this);
     m_wrapper->setFocusPolicy(Qt::NoFocus);
     m_wrapper->setAttribute(Qt::WA_TransparentForMouseEvents);
+    m_wrapper->resize(this->size());
     m_wrapper->show();
 
     m_valid = true;
@@ -103,7 +105,11 @@ MythWindowVulkan* MythPainterWindowVulkan::GetVulkanWindow(void)
 
 void MythPainterWindowVulkan::paintEvent(QPaintEvent* /*PaintEvent*/)
 {
-    m_parent->drawScreen();
+    // Defer all UI composition to QVulkanWindow's vblank-paced
+    // startNextFrame() rather than forcing a synchronous out-of-band
+    // swap inside QWidget::paintEvent.
+    if (m_window)
+        m_window->requestUpdate();
 }
 
 void MythPainterWindowVulkan::resizeEvent(QResizeEvent* ResizeEvent)
@@ -111,4 +117,19 @@ void MythPainterWindowVulkan::resizeEvent(QResizeEvent* ResizeEvent)
     if (m_wrapper)
         m_wrapper->resize(ResizeEvent->size());
     MythPainterWindow::resizeEvent(ResizeEvent);
+}
+
+bool MythPainterWindowVulkan::event(QEvent* Event)
+{
+    // On Wayland, QWindowContainer (m_wrapper) covers 100% of this
+    // widget, which can cause Qt's widget backing store to clip out
+    // paintEvent().  Calling requestUpdate() here coalesces with
+    // paintEvent() into a single Wayland frame callback.
+    if (Event->type() == QEvent::UpdateLater ||
+        Event->type() == QEvent::UpdateRequest)
+    {
+        if (m_window)
+            m_window->requestUpdate();
+    }
+    return MythPainterWindow::event(Event);
 }

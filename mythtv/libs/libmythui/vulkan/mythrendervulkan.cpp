@@ -6,6 +6,7 @@
 #include "libmythbase/mythlogging.h"
 #include "mythimage.h"
 #include "mythmainwindow.h"
+#include "mythpaintergpu.h"
 #include "vulkan/mythdebugvulkan.h"
 #include "vulkan/mythwindowvulkan.h"
 #include "vulkan/mythshadervulkan.h"
@@ -370,12 +371,68 @@ bool MythRenderVulkan::GetFrameStarted(void) const
 
 void MythRenderVulkan::startNextFrame(void)
 {
+    static uint64_t s_uiFrames    = 0;
+    static uint64_t s_videoFrames = 0;
+    static uint64_t s_emptyFrames = 0;
+
     if (!m_frameExpected)
     {
-        LOG(VB_GENERAL, LOG_INFO, LOC + "Handling initial surface configuration frame");
+        ++s_uiFrames;
         BeginFrame();
-        EndFrame();
+
+        bool uiOwned = false;
+        if (HasMythMainWindow())
+        {
+            auto* mainWin = MythMainWindow::getMainWindow();
+            auto* painter = dynamic_cast<MythPainterGPU*>(mainWin->GetPainter());
+            if (mainWin->updatesEnabled() && painter &&
+                painter->GetViewControl().testFlag(MythPainterGPU::Framebuffer))
+            {
+                uiOwned = true;
+                mainWin->Draw();
+            }
+        }
+
+        // If m_frameStarted is STILL true here, Draw() didn't submit
+        // a frame (e.g. initial surface setup before mainmenu is
+        // loaded, or an empty draw queue), so close the render pass
+        // to prevent a QVulkanWindow hang.
+        if (m_frameStarted)
+        {
+            ++s_emptyFrames;
+            // Frame 1-2 during window init before mainmenu loads are
+            // expected; warn at LOG_WARNING if an empty black frame
+            // ever occurs after UI frames!
+            const LogLevel_t level = (s_uiFrames > 3) ? LOG_WARNING : LOG_INFO;
+            LOG(VB_GENERAL, level, LOC +
+                QString("Empty frame closed (uiFrames=%1, empty=%2, uiOwned=%3, updates=%4)")
+                    .arg(s_uiFrames)
+                    .arg(s_emptyFrames)
+                    .arg(uiOwned)
+                    .arg(HasMythMainWindow() ? MythMainWindow::getMainWindow()->updatesEnabled() : false));
+
+            EndFrame();
+            if (HasMythMainWindow())
+            {
+                if (auto* pw = MythMainWindow::getMainWindow()->GetPaintWindow())
+                    pw->update();
+            }
+        }
+        else if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO) && (s_uiFrames % 300 == 0))
+        {
+            LOG(VB_GPU, LOG_INFO, LOC +
+                QString("Frame stats: ui=%1, video/sync=%2, empty=%3")
+                    .arg(s_uiFrames).arg(s_videoFrames).arg(s_emptyFrames));
+        }
         return;
+    }
+
+    ++s_videoFrames;
+    if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO) && (s_videoFrames % 600 == 0))
+    {
+        LOG(VB_GPU, LOG_INFO, LOC +
+            QString("Frame stats: ui=%1, video/sync=%2, empty=%3")
+                .arg(s_uiFrames).arg(s_videoFrames).arg(s_emptyFrames));
     }
 
     m_frameExpected = false;

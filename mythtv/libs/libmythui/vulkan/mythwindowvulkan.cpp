@@ -1,5 +1,7 @@
 // MythTV
 #include "libmythbase/mythlogging.h"
+#include "mythmainwindow.h"
+#include "mythpaintergpu.h"
 #include "vulkan/mythrendervulkan.h"
 #include "vulkan/mythwindowvulkan.h"
 
@@ -29,19 +31,35 @@ QVulkanWindowRenderer* MythWindowVulkan::createRenderer(void)
 }
 
 /*! \brief Override QVulkanWindow::event method
- *
- * We need to filter out spontaneous update requests, which for QVulkanWindow
- * trigger a call to startNextFrame, as Vulkan will spew errors if the frame is
- * not completed - but completing the frame will swap framebuffers (with nothing rendered).
 */
 bool MythWindowVulkan::event(QEvent* Event)
 {
-    if ((Event->type() == QEvent::UpdateRequest) &&
-        m_render && !m_render->GetFrameExpected())
+    if (Event->type() == QEvent::UpdateRequest)
     {
-        // Log these for now - they may be important (e.g. QVulkanWindow::grab)
-        LOG(VB_GENERAL, LOG_INFO, LOC + "Ignoring spontaneous update request");
-        return QWindow::event(Event); // NOLINT(bugprone-parent-virtual-call)
+        if (m_render && !m_render->GetFrameExpected())
+        {
+            if (swapChainImageSize().isEmpty())
+                return QVulkanWindow::event(Event);
+
+            // If the UI painter owns the framebuffer (no active video
+            // player), allow QVulkanWindow to process the
+            // UpdateRequest—startNextFrame() will synchronously
+            // render the UI via MythMainWindow::Draw().
+            if (HasMythMainWindow())
+            {
+                auto* mainWin = MythMainWindow::getMainWindow();
+                auto* painter = dynamic_cast<MythPainterGPU*>(mainWin->GetPainter());
+                if (painter &&
+                    painter->GetViewControl().testFlag(MythPainterGPU::Framebuffer))
+                {
+                    return QVulkanWindow::event(Event);
+                }
+            }
+
+            LOG(VB_GENERAL, LOG_INFO,
+                LOC + "Ignoring spontaneous update request during video playback");
+            return QWindow::event(Event); // NOLINT(bugprone-parent-virtual-call)
+        }
     }
 
     return QVulkanWindow::event(Event);

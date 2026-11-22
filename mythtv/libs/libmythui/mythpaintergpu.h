@@ -25,6 +25,7 @@ class MUI_PUBLIC MythPainterGPU : public MythPainter
    ~MythPainterGPU() override = default;
 
     void SetViewControl    (ViewControls Control);
+    ViewControls GetViewControl(void) const { return m_viewControl; }
 
   public slots:
     void DisplayChanged ();
