@@ -379,6 +379,10 @@ void MythPainterVulkan::Begin(QPaintDevice* /*Parent*/)
     if (!Ready() || m_vulkan->Window()->swapChainImageSize().isEmpty())
     {
         m_frameStarted = false;
+
+        // Ensure MythMainWindow retries once the surface is ready
+        if (m_parent)
+            m_parent->update();
         return;
     }
 
@@ -460,7 +464,8 @@ void MythPainterVulkan::End()
     // When managing the top-level framebuffer directly (no video
     // playback owning the frame), signal MythRenderVulkan to begin
     // the render pass synchronously via a Qt UpdateRequest event.
-    if (m_viewControl.testFlag(Framebuffer))
+    if (m_viewControl.testFlag(Framebuffer) &&
+        !m_vulkan->Render()->GetFrameStarted())
     {
         m_vulkan->Render()->SetFrameExpected();
 
@@ -486,8 +491,6 @@ void MythPainterVulkan::End()
 
     if (!currentcmdbuf)
     {
-        // Don't log this on EVERY frame or it will flood the console,
-        // only on verbosity logs
         if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO))
         {
             LOG(VB_GENERAL, LOG_WARNING, LOC +
@@ -496,9 +499,12 @@ void MythPainterVulkan::End()
         m_queuedTextures.clear();
         m_frameStarted = false;
 
-        // Force request an explicit repaint cycle from the platform
-        // window manager so it doesn't stall indefinitely.
-        m_vulkan->Window()->requestUpdate();
+        // Schedule a full UI repaint on the main window / painter window
+        // rather than an empty UpdateRequest on QVulkanWindow.
+        if (m_parent && m_parent->GetPaintWindow())
+            m_parent->GetPaintWindow()->update();
+        else if (m_parent)
+            m_parent->update();
         return;
     }
 

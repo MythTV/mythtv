@@ -15,12 +15,13 @@ class MythPainterWindowVulkan : public MythPainterWindow
     explicit MythPainterWindowVulkan(MythMainWindow* MainWindow);
    ~MythPainterWindowVulkan() override;
 
-    bool              IsValid         (void) const;
+    bool              IsValid (void)    const;
     MythWindowVulkan* GetVulkanWindow (void);
 
   protected:
-    void              paintEvent      (QPaintEvent* PaintEvent) override;
-    void              resizeEvent     (QResizeEvent* ResizeEvent) override;
+    void              paintEvent(QPaintEvent* PaintEvent) override;
+    void              resizeEvent(QResizeEvent* ResizeEvent) override;
+    bool              event(QEvent* Event) override;
 
   private:
     Q_DISABLE_COPY(MythPainterWindowVulkan)
