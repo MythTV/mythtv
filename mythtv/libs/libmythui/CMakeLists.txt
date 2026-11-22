@@ -271,7 +271,9 @@ if(TARGET Qt${QT_VERSION_MAJOR}::GuiPrivate)
     target_compile_definitions(mythui PRIVATE USING_WAYLAND_HDR=1)
     target_sources(
       mythui
-      PRIVATE platforms/mythscreensaverwayland.cpp
+      PRIVATE platforms/mythdisplaywayland.cpp
+              platforms/mythdisplaywayland.h
+              platforms/mythscreensaverwayland.cpp
               platforms/mythscreensaverwayland.h
               platforms/mythwaylandextras.cpp
               platforms/mythwaylandextras.h
