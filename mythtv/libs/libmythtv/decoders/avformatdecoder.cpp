@@ -657,6 +657,7 @@ void AvFormatDecoder::SeekReset(long long newKey, uint skipFrames,
         m_lastAPts = 0ms;
         m_lastVPts = 0ms;
         m_lastCcPtsu = 0us;
+        m_pendingCaptions.clear();
 
         avformat_flush(m_ic);
 
@@ -3008,12 +3009,16 @@ void AvFormatDecoder::HandleGopStart(
     }
 }
 
+static constexpr uint32_t k_user_data_start_code { 0x000001B2 };
 static constexpr uint32_t SEQ_START       { 0x000001b3 };
+static constexpr uint32_t k_extension_start_code { 0x000001B5 };
 static constexpr uint32_t GOP_START       { 0x000001b8 };
 //static constexpr uint32_t PICTURE_START { 0x00000100 };
 static constexpr uint32_t SLICE_MIN       { 0x00000101 };
 static constexpr uint32_t SLICE_MAX       { 0x000001af };
 //static constexpr uint32_t SEQ_END_CODE  { 0x000001b7 };
+
+static constexpr uint8_t k_Picture_Coding_Extension_ID {0b1000};
 
 void AvFormatDecoder::MpegPreProcessPkt(AVCodecContext* context, AVStream *stream, AVPacket *pkt)
 {
@@ -3079,6 +3084,7 @@ void AvFormatDecoder::MpegPreProcessPkt(AVCodecContext* context, AVStream *strea
                 m_prevGopPos = 0;
                 m_firstVPts = m_lastAPts = m_lastVPts = 0ms;
                 m_lastCcPtsu = 0us;
+                m_pendingCaptions.clear();
                 m_firstVPtsInuse = true;
 
                 // fps debugging info
@@ -3103,6 +3109,48 @@ void AvFormatDecoder::MpegPreProcessPkt(AVCodecContext* context, AVStream *strea
             HandleGopStart(pkt, true);
             m_seenGop = true;
             pkt->flags |= AV_PKT_FLAG_KEY;
+        }
+        else if (k_extension_start_code == m_startCodeState)
+        {
+            if ((bufptr[0] & 0xF0) == k_Picture_Coding_Extension_ID)
+            {
+                // FFmpeg's mpeg12dec.c verifies that the last start code was the picture_start_code
+                m_top_field_first = (bufptr[3] & 0x80) != 0;
+            }
+        }
+        else if (k_user_data_start_code == m_startCodeState)
+        {
+            // Extract A/53 part 4 closed captions and convert others to CTA-708 format
+            m_captions_extractor.append(bufptr, bufend - bufptr, m_top_field_first);
+        }
+    }
+    // Attach captions to the AVPacket to have FFmpeg reorder the frames as needed.
+    // FFmpeg's software decoder should replace this with its own identical
+    // version since we did not set AVCodecContext::side_data_prefer_packet.
+    // This is needed for hardware decoders which don't extract the captions.
+    // The CUVID decoder does not pass on the packet side data, so reorder the
+    // data ourselves using the pts.
+    auto captions = m_captions_extractor.extract();
+    if (!captions.empty())
+    {
+        if (QString("cuvid") == context->codec->wrapper_name)
+        {
+            if (pkt->pts != AV_NOPTS_VALUE)
+            {
+                m_pendingCaptions[pkt->pts] = captions;
+            }
+            else
+            {
+                LOG(VB_PLAYBACK, LOG_WARNING, LOC +
+                    "Cannot match extracted captions to a frame without a packet PTS");
+            }
+        }
+
+        uint8_t* buf = static_cast<uint8_t*>(av_memdup(captions.data(), captions.size()));
+        // ignore AVERROR(ENOMEM)
+        if (buf != nullptr)
+        {
+            av_packet_add_side_data(pkt, AV_PKT_DATA_A53_CC, buf, captions.size());
         }
     }
 }
@@ -3423,7 +3471,25 @@ bool AvFormatDecoder::ProcessVideoFrame(AVCodecContext* context, AVStream *Strea
     // look for A53 captions
     auto * side_data = av_frame_get_side_data(AvFrame, AV_FRAME_DATA_A53_CC);
     if (side_data && (side_data->size > 0))
+    {
         DecodeCCx08(side_data->data, static_cast<uint>(side_data->size));
+    }
+    else if (context->codec_id == AV_CODEC_ID_MPEG2VIDEO &&
+             QString("cuvid") == context->codec->wrapper_name)
+    {
+        const int64_t framePts = AvFrame->pts != AV_NOPTS_VALUE
+                                 ? AvFrame->pts : AvFrame->best_effort_timestamp;
+        if (framePts != AV_NOPTS_VALUE)
+        {
+            while (!m_pendingCaptions.empty() &&
+                   m_pendingCaptions.begin()->first <= framePts)
+            {
+                DecodeCCx08(m_pendingCaptions.begin()->second.data(),
+                            static_cast<uint>(m_pendingCaptions.begin()->second.size()));
+                m_pendingCaptions.erase(m_pendingCaptions.begin());
+            }
+        }
+    }
 
     auto * frame = static_cast<MythVideoFrame*>(AvFrame->opaque);
     if (frame)
