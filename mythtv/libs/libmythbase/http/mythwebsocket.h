@@ -80,7 +80,7 @@ class MythWebSocket : public QObject
     QTextCodec* m_utf8Codec         { QTextCodec::codecForName("UTF-8") };
     QTextCodec::ConverterState* m_utf8CodecState { new QTextCodec::ConverterState };
 #else
-    QStringDecoder *m_toUtf16       { new QStringDecoder };
+    QStringDecoder m_toUtf16        { };
 #endif
 
     QByteArray  m_lastPingPayload;
