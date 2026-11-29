@@ -51,5 +51,24 @@ SOURCES += PrePostRollFlagger.cpp
 
 SOURCES += mythcommflag.cpp mythcommflag_commandlineparser.cpp
 
-QT += xml sql network
+QT += xml sql network gui
 
+HEADERS += AICommDetector.h HwScaledFrameReader.h
+HEADERS += Stage1Analyzer.h Stage2Verifier.h
+SOURCES += AICommDetector.cpp HwScaledFrameReader.cpp
+SOURCES += Stage1Analyzer.cpp Stage2Verifier.cpp
+
+CONFIG += link_pkgconfig
+aiscripts.path = $${PREFIX}/bin
+aiscripts.files = scripts/export_transnetv2.py scripts/inspect_aicommflag.py
+aiscripts.CONFIG += executable no_strip
+using_openvino {
+    DEFINES += USING_OPENVINO
+    PKGCONFIG += openvino
+    INSTALLS *= aiscripts
+}
+using_libonnxruntime {
+    DEFINES += USING_ONNXRUNTIME
+    PKGCONFIG += libonnxruntime
+    INSTALLS *= aiscripts
+}

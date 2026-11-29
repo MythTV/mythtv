@@ -1,0 +1,1212 @@
+#include "Stage2Verifier.h"
+
+// C++ headers
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cmath>
+#include <thread>
+
+// Qt headers
+#include <QBuffer>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QEventLoop>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QLockFile>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QPainter>
+#include <QTimer>
+#include <QUrl>
+
+// MythTV headers
+#include "libmythbase/mythlogging.h"
+#include "libmythtv/io/mythmediabuffer.h"
+
+extern "C" {
+#include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
+#include <libavutil/imgutils.h>
+#include <libswscale/swscale.h>
+}
+
+#define LOC QString("Stage2Verifier: ")
+
+namespace {
+constexpr int kTileW  = 480;
+constexpr int kTileH  = 270;
+constexpr int kLabelH = 16;
+constexpr int kCols   = 2;
+constexpr int kRows   = 2;
+constexpr int kTiles  = kCols * kRows; // 480x270 + 16px header = 960x572 jpg.
+constexpr int kPlaneCount = 4;
+constexpr int kGlyphCols  = 5;
+} // namespace
+
+class Stage2Verifier::RandomAccessGrabber
+{
+  public:
+    RandomAccessGrabber() = default;
+    ~RandomAccessGrabber() { close(); }
+
+    RandomAccessGrabber(const RandomAccessGrabber&) = delete;
+    RandomAccessGrabber& operator=(const RandomAccessGrabber&) = delete;
+
+    bool open(const QString &filename)
+    {
+        close();
+        if (filename.startsWith("myth://", Qt::CaseInsensitive))
+        {
+            m_mediaBuf = MythMediaBuffer::Create(filename, false, false);
+            if (!m_mediaBuf || !m_mediaBuf->IsOpen())
+            {
+                close();
+                return false;
+            }
+            constexpr int kAvioSize = 65536;
+
+            m_avioBuf = static_cast<uint8_t *>(av_malloc(kAvioSize));
+            if (!m_avioBuf)
+            {
+                close();
+                return false;
+            }
+
+            m_avioCtx = avio_alloc_context(m_avioBuf, kAvioSize, 0, m_mediaBuf,
+                                           &RandomAccessGrabber::readPacket,
+                                           nullptr,
+                                           &RandomAccessGrabber::seekPacket);
+            if (!m_avioCtx)
+            {
+                av_freep(&m_avioBuf);
+                close();
+                return false;
+            }
+            m_fmtCtx = avformat_alloc_context();
+            if (!m_fmtCtx)
+            {
+                close();
+                return false;
+            }
+            m_fmtCtx->pb     = m_avioCtx;
+            m_fmtCtx->flags |= AVFMT_FLAG_CUSTOM_IO;
+        }
+
+        const QByteArray utf8 = filename.toUtf8();
+        if (avformat_open_input(&m_fmtCtx, utf8.constData(),
+                                nullptr, nullptr) < 0)
+        {
+            close();
+            return false;
+        }
+        if (avformat_find_stream_info(m_fmtCtx, nullptr) < 0)
+        {
+            close();
+            return false;
+        }
+
+        const AVCodec *vCodec = nullptr;
+        m_videoStream = av_find_best_stream(m_fmtCtx, AVMEDIA_TYPE_VIDEO, -1,
+                                            -1, &vCodec, 0);
+        if (m_videoStream < 0 || !vCodec)
+        {
+            close();
+            return false;
+        }
+
+        AVStream *vs = m_fmtCtx->streams[m_videoStream];
+        m_vDecCtx = avcodec_alloc_context3(vCodec);
+        avcodec_parameters_to_context(m_vDecCtx, vs->codecpar);
+        m_vDecCtx->thread_count = 2;
+
+        if (avcodec_open2(m_vDecCtx, vCodec, nullptr) < 0)
+        {
+            close();
+            return false;
+        }
+
+        if (vs->start_time != AV_NOPTS_VALUE)
+            m_startPts = vs->start_time;
+        else if (m_fmtCtx->start_time != AV_NOPTS_VALUE)
+            m_startPts = av_rescale_q(m_fmtCtx->start_time,
+                                      AV_TIME_BASE_Q, vs->time_base);
+        return true;
+    }
+
+    void close()
+    {
+        if (m_swsCtx)
+        {
+            sws_freeContext(m_swsCtx);
+            m_swsCtx = nullptr;
+        }
+        if (m_vDecCtx)
+            avcodec_free_context(&m_vDecCtx);
+        if (m_fmtCtx)
+            avformat_close_input(&m_fmtCtx);
+        if (m_avioCtx)
+        {
+            av_freep(&m_avioCtx->buffer);
+            avio_context_free(&m_avioCtx);
+            m_avioBuf = nullptr;
+        }
+        delete m_mediaBuf;
+        m_mediaBuf    = nullptr;
+        m_videoStream = -1;
+        m_startPts    = 0;
+    }
+
+    QImage grabAtSeconds(double targetSecs,
+                         int outW = kTileW,
+                         int outH = kTileH)
+    {
+        if (!m_fmtCtx || !m_vDecCtx || m_videoStream < 0)
+            return {};
+
+        targetSecs = std::max(0.0, targetSecs);
+        AVStream *vs = m_fmtCtx->streams[m_videoStream];
+        const double tb = av_q2d(vs->time_base);
+        const int64_t targetPts = m_startPts +
+                                  static_cast<int64_t>(std::llround(targetSecs /
+                                                    std::max(1e-6, tb)));
+
+        av_seek_frame(m_fmtCtx, m_videoStream, targetPts, AVSEEK_FLAG_BACKWARD);
+        avcodec_flush_buffers(m_vDecCtx);
+
+        AVPacket *pkt   = av_packet_alloc();
+        AVFrame  *frame = av_frame_alloc();
+        AVFrame  *best  = av_frame_alloc();
+
+        bool haveBest   = false;
+        int  decoded    = 0;
+        int64_t bestPts = AV_NOPTS_VALUE;
+
+        const double estFps = (vs->avg_frame_rate.num > 0 &&
+                               vs->avg_frame_rate.den > 0)
+                              ? av_q2d(vs->avg_frame_rate)
+                              : 30.0;
+        const int maxDecode =
+            std::clamp(static_cast<int>(std::llround(15.0 * estFps)),
+                       360, 1800);
+
+        while (decoded < maxDecode && av_read_frame(m_fmtCtx, pkt) >= 0)
+        {
+            if (pkt->stream_index == m_videoStream &&
+                avcodec_send_packet(m_vDecCtx, pkt) >= 0)
+            {
+                while (avcodec_receive_frame(m_vDecCtx, frame) >= 0)
+                {
+                    ++decoded;
+                    av_frame_unref(best);
+                    av_frame_ref(best, frame);
+                    haveBest = true;
+
+                    const int64_t pts =
+                        (frame->best_effort_timestamp != AV_NOPTS_VALUE)
+                        ? frame->best_effort_timestamp
+                        : targetPts;
+                    bestPts = pts;
+                    av_frame_unref(frame);
+                    if (pts >= targetPts)
+                    {
+                        decoded = 9999;
+                        break;
+                    }
+                }
+            }
+            av_packet_unref(pkt);
+        }
+
+        if (haveBest && bestPts != AV_NOPTS_VALUE)
+        {
+            const double errSec = (bestPts - targetPts) * tb;
+            if (errSec < -1.5)
+            {
+                LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                    QString("grabAtSeconds(%1s) undershot by %2s")
+                    .arg(targetSecs, 0, 'f', 1)
+                    .arg(-errSec, 0, 'f', 1));
+            }
+        }
+
+        QImage img;
+        if (haveBest && best->width > 0 && best->height > 0)
+        {
+            m_swsCtx = sws_getCachedContext(m_swsCtx, best->width, best->height,
+                                      static_cast<AVPixelFormat>(best->format),
+                                            outW, outH, AV_PIX_FMT_RGB24,
+                                            SWS_BILINEAR, nullptr,
+                                            nullptr, nullptr);
+
+            if (m_swsCtx)
+            {
+                img = QImage(outW, outH, QImage::Format_RGB888);
+                std::array<uint8_t *, kPlaneCount> dstData {
+                    img.bits(), nullptr, nullptr, nullptr};
+                std::array<int, kPlaneCount> dstLines {
+                    static_cast<int>(img.bytesPerLine()), 0, 0, 0};
+                sws_scale(m_swsCtx, best->data, best->linesize, 0,
+                          best->height, dstData.data(), dstLines.data());
+            }
+        }
+
+        av_frame_free(&best);
+        av_frame_free(&frame);
+        av_packet_free(&pkt);
+        return img;
+    }
+
+  private:
+    static int readPacket(void *opaque, uint8_t *buf, int bufSize)
+    {
+        auto *mb = static_cast<MythMediaBuffer *>(opaque);
+        if (!mb)
+            return AVERROR_EOF;
+        const int n = mb->Read(buf, bufSize);
+        return (n > 0) ? n : AVERROR_EOF;
+    }
+
+    static int64_t seekPacket(void *opaque, int64_t offset, int whence)
+    {
+        auto *mb = static_cast<MythMediaBuffer *>(opaque);
+        if (!mb)
+            return -1;
+        if (whence == AVSEEK_SIZE)
+            return mb->GetRealFileSize();
+        return mb->Seek(offset, whence & ~AVSEEK_FORCE);
+    }
+
+    MythMediaBuffer *m_mediaBuf    {nullptr};
+    AVIOContext     *m_avioCtx     {nullptr};
+    uint8_t         *m_avioBuf     {nullptr};
+    AVFormatContext *m_fmtCtx      {nullptr};
+    AVCodecContext  *m_vDecCtx     {nullptr};
+    SwsContext      *m_swsCtx      {nullptr};
+    int              m_videoStream {-1};
+    int64_t          m_startPts    {0};
+};
+
+namespace {
+void drawTinyLabel(QImage &img, int x0, int y0,
+                   const QString &text, int tileW = kTileW)
+{
+    struct Glyph { char ch; std::array<uint8_t, kGlyphCols> cols; };
+    static constexpr Glyph kFont[] = {
+        {'0', {0x3E, 0x51, 0x49, 0x45, 0x3E}},
+        {'1', {0x00, 0x42, 0x7F, 0x40, 0x00}},
+        {'2', {0x42, 0x61, 0x51, 0x49, 0x46}},
+        {'3', {0x21, 0x41, 0x45, 0x4B, 0x31}},
+        {'4', {0x18, 0x14, 0x12, 0x7F, 0x10}},
+        {'5', {0x27, 0x45, 0x45, 0x45, 0x39}},
+        {'6', {0x3C, 0x4A, 0x49, 0x49, 0x30}},
+        {'7', {0x01, 0x71, 0x09, 0x05, 0x03}},
+        {'8', {0x36, 0x49, 0x49, 0x49, 0x36}},
+        {'9', {0x06, 0x49, 0x49, 0x29, 0x1E}},
+        {'#', {0x14, 0x7F, 0x14, 0x7F, 0x14}},
+        {'+', {0x08, 0x08, 0x3E, 0x08, 0x08}},
+        {'-', {0x08, 0x08, 0x08, 0x08, 0x08}},
+        {':', {0x00, 0x36, 0x36, 0x00, 0x00}},
+        {'s', {0x48, 0x54, 0x54, 0x54, 0x20}},
+        {'(', {0x00, 0x1C, 0x22, 0x41, 0x00}},
+        {')', {0x00, 0x41, 0x22, 0x1C, 0x00}},
+        {' ', {0x00, 0x00, 0x00, 0x00, 0x00}},
+    };
+
+    const QByteArray ascii = text.toLatin1();
+    const int labelW = (static_cast<int>(ascii.size()) * 6) + 8;
+    const int boxW   = std::min(tileW - 8, labelW);
+    for (int y = y0; y < y0 + 13 && y < img.height(); ++y)
+    {
+        uint8_t *row = img.scanLine(y);
+        for (int x = x0; x < x0 + boxW && x < img.width(); ++x)
+        {
+            uint8_t *dst = row + (x * 3);
+            std::fill_n(dst, 3, uint8_t{0});
+        }
+    }
+
+    int cx = x0 + 4;
+    for (char ch : ascii)
+    {
+        if (cx + 5 >= x0 + boxW)
+            break;
+        for (const auto &g : kFont)
+        {
+            if (g.ch != ch)
+                continue;
+            for (int col = 0; col < kGlyphCols; ++col)
+            {
+                const uint8_t bits = g.cols.at(static_cast<size_t>(col));
+                for (int r = 0; r < 7; ++r)
+                {
+                    if ((bits >> r) & 1U)
+                    {
+                        uint8_t *px = img.scanLine(y0 + 3 + r) +
+                                      ((cx + col) * 3);
+                        std::fill_n(px, 3, uint8_t{255});
+                    }
+                }
+            }
+            break;
+        }
+        cx += 6;
+    }
+}
+} // namespace
+
+bool Stage2Verifier::isDeepBlackSilence(double sec,
+                                        const std::vector<SampleTelemetry> &tel)
+{
+    if (tel.empty())
+        return false;
+    auto it = std::lower_bound(tel.begin(), tel.end(), sec - 1.5,
+                               [](const SampleTelemetry &s, double t)
+                               {
+                                   return s.ptsSeconds < t;
+                               });
+
+    float minLuma = 255.0F;
+    float minDb   = 0.0F;
+    while (it != tel.end() && it->ptsSeconds <= sec + 1.5)
+    {
+        minLuma = std::min(minLuma, it->lumaMean);
+        minDb   = std::min(minDb,   it->audioRmsDb);
+        ++it;
+    }
+    return (minLuma < 19.5F && minDb < -62.0F);
+}
+
+bool Stage2Verifier::needsDeepScan(const CandidateBreak &brk,
+                                   double totalSecs,
+                                   bool hasLearnedBug,
+                                   const std::vector<SampleTelemetry> &tel)
+{
+    const double dur  = brk.endSecs - brk.startSecs;
+    const bool isHead = (brk.startSecs <= 5.0);
+    const bool isTail = (totalSecs > 60.0) && (brk.endSecs >= totalSecs - 10.0);
+    const bool crispBoth = isDeepBlackSilence(brk.startSecs, tel) &&
+                           isDeepBlackSilence(brk.endSecs, tel);
+
+    if (!hasLearnedBug)
+    {
+        if (crispBoth && brk.confidence >= 0.80F &&
+            dur >= 60.0 && dur <= 340.0)
+        {
+            return false;
+        }
+        return true;
+    }
+
+    // When a persistent corner bug was learned and strongly confirms the pod
+    // (up to 7-minute Hallmark breaks), trust Stage 1's exact bug boundaries!
+    if (brk.confidence >= 0.88F && dur <= 420.0 &&
+        (dur >= 60.0 || isHead || isTail))
+    {
+        return false;
+    }
+
+    if (brk.confidence < 0.78F || dur < 60.0 || dur > 420.0)
+        return true;
+    if (!isDeepBlackSilence(brk.startSecs, tel) ||
+        !isDeepBlackSilence(brk.endSecs, tel))
+    {
+        return true;
+    }
+    return false;
+}
+
+QByteArray
+  Stage2Verifier::buildContactSheetJpeg(const std::vector<QImage> &tiles,
+                                        const std::vector<QString> &labels,
+                                        int cols,
+                                        int rows)
+{
+    const int nTiles  = std::max(1, static_cast<int>(tiles.size()));
+    const int useCols = std::max(1, cols);
+    const int useRows = std::clamp((nTiles + useCols - 1) / useCols,
+                                   1, std::max(1, rows));
+
+    int tileW = kTileW;
+    int tileH = kTileH;
+    for (const auto &t : tiles)
+    {
+        if (!t.isNull() && t.width() > 0 && t.height() > 0)
+        {
+            tileW = t.width();
+            tileH = t.height();
+            break;
+        }
+    }
+    const int cellH = kLabelH + tileH;
+
+    QImage sheet(useCols * tileW, useRows * cellH, QImage::Format_RGB888);
+    sheet.fill(Qt::black);
+
+    const int maxCells = useRows * useCols;
+    QPainter painter(&sheet);
+    for (int i = 0; i < maxCells && i < nTiles; ++i)
+    {
+        const int x0 = (i % useCols) * tileW;
+        const int y0 = (i / useCols) * cellH;
+        const QImage &tile = tiles.at(static_cast<size_t>(i));
+        if (!tile.isNull())
+            painter.drawImage(x0, y0 + kLabelH, tile);
+
+        painter.setPen(QColor(65, 65, 65));
+        painter.drawRect(x0, y0, tileW - 1, cellH - 1);
+    }
+    painter.end();
+
+    const int nLabels = static_cast<int>(labels.size());
+    for (int i = 0; i < maxCells && i < nLabels; ++i)
+    {
+        const int x0 = (i % useCols) * tileW;
+        const int y0 = (i / useCols) * cellH;
+        drawTinyLabel(sheet, x0 + 4, y0 + 2,
+                      labels.at(static_cast<size_t>(i)), tileW);
+    }
+
+    QByteArray jpegBytes;
+    QBuffer buf(&jpegBytes);
+    buf.open(QIODevice::WriteOnly);
+    sheet.save(&buf, "JPG", 84);
+    return jpegBytes;
+}
+
+size_t Stage2Verifier::snapSecondsToTelemetry(double targetSecs,
+                                              double maxRadiusSecs,
+                                              bool isStart,
+                                 const std::vector<SampleTelemetry> &telemetry)
+{
+    const size_t N = telemetry.size();
+    auto centerIt = std::lower_bound(telemetry.begin(), telemetry.end(),
+                                     targetSecs,
+                                     [](const SampleTelemetry &s, double sec)
+                                     {
+                                         return s.ptsSeconds < sec;
+                                     });
+    const size_t centerIdx = (centerIt == telemetry.end())
+                         ? (N - 1)
+                         : static_cast<size_t>(std::distance(telemetry.begin(),
+                                                             centerIt));
+
+    size_t bestIdx   = centerIdx;
+    float bestWeight = -10.0F;
+
+    for (size_t i = 0; i < N; ++i)
+    {
+        const double dt = std::abs(telemetry[i].ptsSeconds - targetSecs);
+        if (dt > maxRadiusSecs)
+            continue;
+
+        const auto &s = telemetry[i];
+        float w = s.cutProb;
+        if (s.lumaMean < 18.5F)      w += 1.50F;
+        else if (s.lumaMean < 25.0F) w += 0.65F;
+
+        if (s.audioRmsDb < -65.0F)      w += 0.85F;
+        else if (s.audioRmsDb < -50.0F) w += 0.35F;
+
+        w -= static_cast<float>(0.08 * dt);
+        if (w > bestWeight ||
+            (std::abs(w - bestWeight) < 0.02F && !isStart && i > bestIdx))
+        {
+            bestWeight = w;
+            bestIdx    = i;
+        }
+    }
+    return bestIdx;
+}
+
+bool Stage2Verifier::queryOllamaJson(const Config &cfg, const QString &prompt,
+                                     const QByteArray &jpegBytes,
+                                     const QJsonObject &schema,
+                                     QJsonObject &outResult,
+                                     const std::function<bool()> &shouldStop,
+                                     bool think) const
+{
+    QLockFile hostLock(QDir::tempPath() + "/mythcommflag-ollama.lock");
+    hostLock.setStaleLockTime(cfg.requestTimeout + 60000);
+
+    while (!hostLock.tryLock(500))
+    {
+        if (shouldStop && shouldStop())
+            return false;
+    }
+
+    QString base = cfg.endpointUrl.trimmed();
+    while (base.endsWith('/'))
+        base.chop(1);
+    const QUrl url(base + "/api/chat");
+
+    QJsonObject msg;
+    msg["role"]    = QStringLiteral("user");
+    msg["content"] = prompt;
+    msg["images"]  = QJsonArray{QString::fromLatin1(jpegBytes.toBase64())};
+
+    QJsonObject opts;
+    opts["num_ctx"]     = think ? 8192 : 4096;
+    opts["num_predict"] = think ? 4096 : 1024;
+    opts["temperature"] = 0.0;
+
+    QJsonObject payload;
+    payload["model"]    = cfg.modelName.trimmed();
+    payload["stream"]   = false;
+    payload["think"]    = think;
+    payload["options"]  = opts;
+    payload["format"]   = schema;
+    payload["messages"] = QJsonArray{msg};
+
+    QNetworkAccessManager nam;
+    QNetworkRequest req(url);
+    req.setHeader(QNetworkRequest::ContentTypeHeader,
+                  QStringLiteral("application/json"));
+    req.setTransferTimeout(cfg.requestTimeout);
+
+    QEventLoop loop;
+    QTimer pollTimer;
+    QElapsedTimer reqTimer;
+
+    pollTimer.setInterval(250);
+    reqTimer.start();
+
+    QNetworkReply *reply = nam.post(req,
+                                    QJsonDocument(payload)
+                                    .toJson(QJsonDocument::Compact));
+
+    QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+    QObject::connect(&pollTimer, &QTimer::timeout, &loop, [&]() {
+        if (shouldStop && shouldStop())
+            reply->abort();
+    });
+    pollTimer.start();
+    loop.exec();
+    pollTimer.stop();
+
+    bool ok = false;
+    if (reply->error() == QNetworkReply::NoError)
+    {
+        const QByteArray raw = reply->readAll();
+        const QJsonDocument outer = QJsonDocument::fromJson(raw);
+        const QString content = outer.object()
+                                     .value("message").toObject()
+                                     .value("content").toString().trimmed();
+        const QJsonDocument inner = QJsonDocument::fromJson(content.toUtf8());
+        if (inner.isObject())
+        {
+            outResult = inner.object();
+            LOG(VB_COMMFLAG, LOG_DEBUG, LOC +
+                QString("Ollama (%1) replied in %2 ms")
+                .arg(cfg.modelName.trimmed())
+                .arg(reqTimer.elapsed()));
+            ok = true;
+        }
+        else
+        {
+            LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                QString("Ollama returned non-JSON: %1").arg(content.left(160)));
+        }
+    }
+    else
+    {
+        LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+            QString("Ollama request to '%1' failed: %2")
+            .arg(url.toString(), reply->errorString()));
+    }
+
+    reply->deleteLater();
+    if (cfg.interCallMs > 0 && !(shouldStop && shouldStop()))
+        std::this_thread::sleep_for(std::chrono::milliseconds(cfg.interCallMs));
+
+    hostLock.unlock();
+    return ok;
+}
+
+namespace {
+struct SubBlock
+{
+    double s0      {0.0};
+    double s1      {0.0};
+    double midSec  {0.0};
+    float  meanLogo{0.5F};
+    bool   isAd    {false};
+};
+
+QString fmtClock(double sec)
+{
+    const int tot = std::max(0, static_cast<int>(std::round(sec)));
+    return QString("%1:%2")
+        .arg(tot / 60)
+        .arg(tot % 60, 2, 10, QChar('0'));
+}
+
+// Slice a suspicious window [w0..w1] at Stage 1's natural shot/fade boundaries
+// into ~15s..35s atomic sub-blocks so Ollama can classify each block cleanly.
+std::vector<SubBlock> buildSubBlocks(double w0, double w1,
+                                     const std::vector<SampleTelemetry> &tel)
+{
+    std::vector<double> cuts {w0};
+    double lastCut = w0;
+
+    auto it = std::lower_bound(tel.begin(), tel.end(), w0 + 8.0,
+                               [](const SampleTelemetry &s, double sec)
+                               {
+                                   return s.ptsSeconds < sec;
+                               });
+
+    for (; it != tel.end() && it->ptsSeconds <= w1 - 8.0; ++it)
+    {
+        const double gap = it->ptsSeconds - lastCut;
+        if (gap < 10.0)
+            continue;
+
+        const bool darkDip = (it->lumaMean < 21.0F && it->audioRmsDb < -56.0F);
+        const bool hardCut = (it->cutProb >= 0.65F && it->audioRmsDb < -46.0F);
+        const bool longCut = (gap >= 15.0 && it->cutProb >= 0.50F);
+        const bool maxCap  = (gap >= 20.0);
+
+        if (darkDip || hardCut || longCut || maxCap)
+        {
+            cuts.push_back(it->ptsSeconds);
+            lastCut = it->ptsSeconds;
+        }
+    }
+    cuts.push_back(w1);
+
+    std::vector<SubBlock> blocks;
+    blocks.reserve(cuts.size() - 1);
+    for (size_t i = 0; i + 1 < cuts.size(); ++i)
+    {
+        const double a = cuts[i];
+        const double b = cuts[i + 1];
+        if (b - a < 6.0)
+            continue;
+
+        // Pick brightest non-fade sample near the middle 50% of [a..b]
+        const double m0 = a + (0.25 * (b - a));
+        const double m1 = a + (0.75 * (b - a));
+        double bestSec  = 0.5 * (a + b);
+        float  bestLuma = -1.0F;
+        double logoSum  = 0.0;
+        int    logoCnt  = 0;
+
+        auto sit = std::lower_bound(tel.begin(), tel.end(), a,
+                                    [](const SampleTelemetry &s, double sec)
+                                    {
+                                        return s.ptsSeconds < sec;
+                                    });
+        for (; sit != tel.end() && sit->ptsSeconds <= b; ++sit)
+        {
+            logoSum += static_cast<double>(sit->logoScore);
+            ++logoCnt;
+            if (sit->ptsSeconds >= m0 && sit->ptsSeconds <= m1 &&
+                sit->cutProb < 0.35F && sit->lumaMean > bestLuma)
+            {
+                bestLuma = sit->lumaMean;
+                bestSec  = sit->ptsSeconds;
+            }
+        }
+
+        SubBlock blk;
+        blk.s0       = a;
+        blk.s1       = b;
+        blk.midSec   = bestSec;
+        blk.meanLogo = (logoCnt > 0)
+                           ? static_cast<float>(logoSum / logoCnt)
+                           : 0.5F;
+        blocks.push_back(blk);
+    }
+    return blocks;
+}
+} // namespace
+
+bool Stage2Verifier::verify(const QString &inputUrl,
+                            const Config &cfg,
+                            double fps,
+                            uint64_t totalDecodedFrames,
+                            bool hasLearnedBug,
+                            const std::vector<SampleTelemetry> &telemetry,
+                            std::vector<CandidateBreak> &candidates,
+                            frm_dir_map_t &breakMap,
+                            const std::function<bool()> &shouldStop,
+                            const std::function<void(const QString&)> &statusCb)
+{
+    (void)fps;
+    if (candidates.empty() || telemetry.empty())
+        return true;
+
+    const double totalSecs = telemetry.back().ptsSeconds;
+
+    struct ScanRegion
+    {
+        double w0 {0.0};
+        double w1 {0.0};
+        std::vector<CandidateBreak> origBreaks;
+        bool deep {false};
+    };
+
+    // Group candidates into inspection windows; expand +/-135s shoulders
+    // around bug-less or wide/uncertain candidates so adjacent missed pods
+    // and merged hammock acts are resolved in one continuous timeline pass.
+    std::vector<ScanRegion> regions;
+    for (const auto &brk : candidates)
+    {
+        const bool deep = needsDeepScan(brk, totalSecs, hasLearnedBug, telemetry);
+        const double pad = (!hasLearnedBug)
+                           ? 135.0
+                           : (deep ? 15.0 : 0.0);
+        const double r0  = (brk.startSecs <= 15.0)
+                               ? 0.0
+                               : std::max(0.0, brk.startSecs - pad);
+        const double r1  = (brk.endSecs >= totalSecs - 20.0)
+                               ? totalSecs
+                               : std::min(totalSecs, brk.endSecs + pad);
+
+        if (!regions.empty() && deep && regions.back().deep &&
+            r0 <= regions.back().w1 + 40.0)
+        {
+            regions.back().w1 = std::max(regions.back().w1, r1);
+            regions.back().origBreaks.push_back(brk);
+        }
+        else
+        {
+            regions.push_back({r0, r1, {brk}, deep});
+        }
+    }
+
+    bool anyDeep = false;
+    for (const auto &reg : regions)
+        anyDeep = anyDeep || reg.deep;
+    if (!anyDeep)
+    {
+        LOG(VB_COMMFLAG, LOG_INFO, LOC +
+            "All Stage 1 breaks are high-confidence bookended pods; skipping.");
+        return true;
+    }
+
+    RandomAccessGrabber grabber;
+    if (!grabber.open(inputUrl))
+    {
+        LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+            "Unable to reopen stream for Stage 2; keeping Stage 1 breaks.");
+        return true;
+    }
+
+    const QJsonObject gridSchema = QJsonDocument::fromJson(R"({
+        "type": "object",
+        "properties": {
+            "ad_tiles": {
+                "type": "array",
+                "items": { "type": "integer", "minimum": 1, "maximum": 4 }
+            },
+            "program_tiles": {
+                "type": "array",
+                "items": { "type": "integer", "minimum": 1, "maximum": 4 }
+            },
+            "summary": { "type": "string" }
+        },
+        "required": ["ad_tiles", "program_tiles", "summary"]
+    })").object();
+
+    const QJsonObject edgeSchema = QJsonDocument::fromJson(R"({
+        "type": "object",
+        "properties": {
+            "has_transition": { "type": "boolean" },
+            "transition_tile": { "type": "integer", "minimum": 0, "maximum": 12 },
+            "summary": { "type": "string" }
+        },
+        "required": ["has_transition", "transition_tile", "summary"]
+    })").object();
+
+    std::vector<CandidateBreak> rebuilt;
+    int netFailures = 0;
+    int sheetSeq    = 0;
+
+    for (size_t rIdx = 0; rIdx < regions.size(); ++rIdx)
+    {
+        if (shouldStop && shouldStop())
+            return false;
+
+        const auto &reg = regions[rIdx];
+        if (!reg.deep || netFailures >= 2)
+        {
+            for (const auto &b : reg.origBreaks)
+                rebuilt.push_back(b);
+            continue;
+        }
+
+        auto blocks = buildSubBlocks(reg.w0, reg.w1, telemetry);
+        if (blocks.empty())
+        {
+            for (const auto &b : reg.origBreaks)
+                rebuilt.push_back(b);
+            continue;
+        }
+
+        bool regionFailed = false;
+        for (size_t b0 = 0; b0 < blocks.size(); b0 += kTiles)
+        {
+            if (shouldStop && shouldStop())
+                return false;
+
+            const size_t cnt = std::min<size_t>(kTiles, blocks.size() - b0);
+
+            const QString stepMsg =
+                QString("AI Stage 2: region %1/%2 scanning %3..%4")
+                    .arg(rIdx + 1)
+                    .arg(regions.size())
+                    .arg(fmtClock(blocks[b0].s0),
+                         fmtClock(blocks[b0 + cnt - 1].s1));
+            LOG(VB_COMMFLAG, LOG_INFO, LOC + stepMsg);
+            if (statusCb)
+                statusCb(stepMsg);
+
+            std::vector<QImage>  tiles;
+            std::vector<QString> labels;
+            for (size_t k = 0; k < cnt; ++k)
+            {
+                const auto &blk = blocks[b0 + k];
+                tiles.push_back(grabber.grabAtSeconds(blk.midSec));
+                labels.push_back(QString("#%1 %2")
+                                     .arg(k + 1)
+                                     .arg(fmtClock(blk.midSec)));
+            }
+
+            const QByteArray jpeg =
+                buildContactSheetJpeg(tiles, labels, kCols, kRows);
+            const QString prompt = QString(
+                "This 2x2 contact sheet shows %1 chronological TV frames "
+                "(#1 to #%1). Classify EACH tile (#1..#%1) into EITHER "
+                "ad_tiles OR program_tiles:\n"
+                "- ad_tiles: commercials, product/drug/service ads, brand "
+                "logos, price/phone/URL overlays, network promos/trailers "
+                "for upcoming shows (NOTE: promos often display a TV-PG/"
+                "TV-14/TV-MA rating icon in the top-left corner!), station "
+                "IDs, or bumpers.\n"
+                "- program_tiles: actual TV program content (news anchors "
+                "at desk, in-show news teases, field reports, weather, "
+                "sports highlights, drama/sitcom/courtroom/game-show "
+                "scenes, or show credits).").arg(cnt);
+
+            QJsonObject resp;
+            if (!queryOllamaJson(cfg, prompt, jpeg, gridSchema,
+                                 resp, shouldStop))
+            {
+                if (shouldStop && shouldStop())
+                    return false;
+                ++netFailures;
+                regionFailed = true;
+                break;
+            }
+            netFailures = 0;
+            ++sheetSeq;
+            dumpSheetDebug(
+                QString("s2_%1_grid").arg(sheetSeq, 2, 10, QChar('0')),
+                jpeg, prompt, resp,
+                blocks[b0].s0, blocks[b0 + cnt - 1].s1);
+
+            const QJsonArray adArr = resp.value("ad_tiles").toArray();
+            for (const auto &v : adArr)
+            {
+                const int tIdx = v.toInt(0);
+                if (tIdx >= 1 && static_cast<size_t>(tIdx) <= cnt)
+                    blocks[b0 + static_cast<size_t>(tIdx - 1)].isAd = true;
+            }
+        }
+
+        if (regionFailed)
+        {
+            for (const auto &b : reg.origBreaks)
+                rebuilt.push_back(b);
+            continue;
+        }
+
+        // Bridge isolated <=32s promo/trailer islands (1-2 sub-blocks)
+        // sandwiched between confirmed ad blocks; real show segments are >=60s.
+        for (size_t i = 1; i + 1 < blocks.size(); ++i)
+        {
+            const double bDur = blocks[i].s1 - blocks[i].s0;
+            const bool bugMissing = hasLearnedBug &&
+                                    (blocks[i].meanLogo < 0.45F);
+            if (!blocks[i].isAd && blocks[i - 1].isAd && blocks[i + 1].isAd &&
+                (bDur <= 32.0 || (bugMissing && bDur <= 45.0)))
+            {
+                blocks[i].isAd = true;
+            }
+        }
+
+        size_t i = 0;
+        while (i < blocks.size())
+        {
+            if (!blocks[i].isAd)
+            {
+                ++i;
+                continue;
+            }
+            size_t j = i;
+            while (j + 1 < blocks.size() && blocks[j + 1].isAd)
+                ++j;
+
+            const double rawS0 = (blocks[i].s0 <= 8.0) ? 0.0 : blocks[i].s0;
+            const double rawS1 = (blocks[j].s1 >= totalSecs - 8.0)
+                                     ? totalSecs
+                                     : blocks[j].s1;
+            const double dur  = rawS1 - rawS0;
+            const double minD = (rawS0 <= 5.0 || rawS1 >= totalSecs - 5.0)
+                                    ? 15.0
+                                    : 40.0;
+            if (dur >= minD)
+            {
+                const size_t sSnap = (rawS0 <= 0.5)
+                                     ? 0
+                                     : snapSecondsToTelemetry(rawS0,
+                                                              12.0, true,
+                                                              telemetry);
+                const size_t eSnap = (rawS1 >= totalSecs - 1.0)
+                                     ? (telemetry.size() - 1)
+                                     : snapSecondsToTelemetry(rawS1, 12.0,
+                                                              false, telemetry);
+
+                if (eSnap > sSnap)
+                {
+                    CandidateBreak cb;
+                    cb.startFrame = (rawS0 <= 0.5)
+                                        ? 0
+                                        : telemetry[sSnap].frameNumber;
+                    cb.endFrame   = (rawS1 >= totalSecs - 1.0 &&
+                                     totalDecodedFrames > 0)
+                                        ? (totalDecodedFrames - 1)
+                                        : telemetry[eSnap].frameNumber;
+                    cb.startSecs  = (rawS0 <= 0.5)
+                                        ? 0.0
+                                        : telemetry[sSnap].ptsSeconds;
+                    cb.endSecs    = telemetry[eSnap].ptsSeconds;
+                    cb.confidence = 0.85F;
+                    cb.validated  = true;
+                    cb.reason     = QStringLiteral("stage2-grid");
+                    rebuilt.push_back(cb);
+                }
+            }
+            i = j + 1;
+        }
+    }
+
+    constexpr int kZoomCols  = 4;
+    constexpr int kZoomRows  = 3;
+    constexpr int kZoomTiles = kZoomCols * kZoomRows;
+    static constexpr std::array<double, kZoomTiles> kFineOffsets {
+        -27.5, -22.5, -17.5, -12.5, -7.5, -2.5,
+          2.5,   7.5,  12.5,  17.5, 22.5, 27.5};
+
+    for (size_t idx = 0; idx < rebuilt.size() && netFailures < 2; ++idx)
+    {
+        auto &brk = rebuilt.at(idx);
+        for (bool isStart : {true, false})
+        {
+            if (shouldStop && shouldStop())
+                return false;
+
+            const double centerSec = isStart ? brk.startSecs : brk.endSecs;
+            if (isStart && brk.startFrame == 0)
+                continue;
+            if (!isStart && centerSec >= totalSecs - 3.0)
+                continue;
+            if (brk.reason != QLatin1String("stage2-grid") &&
+                isDeepBlackSilence(centerSec, telemetry))
+            {
+                continue;
+            }
+            if (hasLearnedBug &&
+                (brk.confidence >= 0.88F ||
+                 isDeepBlackSilence(centerSec, telemetry)))
+            {
+                continue;
+            }
+
+            const QString zoomMsg =
+                QString("AI Stage 2: refining break %1/%2 %3 (%4)")
+                    .arg(idx + 1)
+                    .arg(rebuilt.size())
+                    .arg(isStart ? "start" : "end")
+                    .arg(fmtClock(centerSec));
+            LOG(VB_COMMFLAG, LOG_INFO, LOC + zoomMsg);
+            if (statusCb)
+                statusCb(zoomMsg);
+
+            std::vector<QImage>  tiles;
+            std::vector<QString> labels;
+            std::vector<double>  tileSecs;
+            for (int t = 0; t < kZoomTiles; ++t)
+            {
+                const double off = kFineOffsets.at(static_cast<size_t>(t));
+                const double sec = std::clamp(centerSec + off, 0.0, totalSecs);
+                tileSecs.push_back(sec);
+                tiles.push_back(grabber.grabAtSeconds(sec, 320, 180));
+                labels.push_back(QString("#%1 %2")
+                                     .arg(t + 1)
+                                     .arg(fmtClock(sec)));
+            }
+
+            const QByteArray jpeg = buildContactSheetJpeg(
+                tiles, labels, kZoomCols, kZoomRows);
+            const QString prompt = isStart
+                ? QStringLiteral(
+                    "This 4x3 contact sheet shows 12 sequential TV frames "
+                    "(#1 to #12, 5s apart) around a commercial break START. "
+                    "Earlier tiles show the TV program; later tiles show "
+                    "commercials/promos. Set has_transition=true and "
+                    "transition_tile (1-12) to the FIRST tile showing an "
+                    "ad/promo/bumper (0 if no transition is visible).")
+                : QStringLiteral(
+                  "This 4x3 contact sheet shows 12 sequential TV frames "
+                  "(#1 to #12, 5s apart) around a commercial break END. "
+                  "Earlier tiles show commercials or promos (note: promos "
+                  "for other shows with TV-PG/TV-14 boxes are still ads); "
+                  "later tiles resume the TV program. Set has_transition="
+                  "true and transition_tile (1-12) to the FIRST tile of "
+                  "actual TV program content (0 if all 12 tiles are ads).");
+
+            QJsonObject resp;
+            if (!queryOllamaJson(cfg, prompt, jpeg, edgeSchema,
+                                 resp, shouldStop))
+            {
+                if (shouldStop && shouldStop())
+                    return false;
+                ++netFailures;
+                break;
+            }
+            netFailures = 0;
+
+            const bool hasTrans = resp.value("has_transition").toBool(false);
+            const int  tileIdx  = resp.value("transition_tile").toInt(0);
+            double finalEdgeSec = centerSec;
+
+            if (hasTrans && tileIdx >= 3 && tileIdx <= kZoomTiles - 2)
+            {
+                const size_t tPos = static_cast<size_t>(tileIdx - 1);
+                const double midTarget =
+                    0.5 * (tileSecs.at(tPos - 1) + tileSecs.at(tPos));
+                const size_t snapped =
+                    snapSecondsToTelemetry(midTarget, 3.5, isStart, telemetry);
+
+                const double newSec   = telemetry.at(snapped).ptsSeconds;
+                const uint64_t newFrm = telemetry.at(snapped).frameNumber;
+
+                if (isStart && newSec + 20.0 < brk.endSecs &&
+                    std::abs(newSec - brk.startSecs) >= 1.5)
+                {
+                    LOG(VB_COMMFLAG, LOG_INFO, LOC +
+                        QString("Refined Break #%1 start: %2s -> %3s (tile #%4)")
+                            .arg(idx + 1)
+                            .arg(brk.startSecs, 0, 'f', 1)
+                            .arg(newSec, 0, 'f', 1)
+                            .arg(tileIdx));
+                    finalEdgeSec   = newSec;
+                    brk.startSecs  = newSec;
+                    brk.startFrame = newFrm;
+                }
+                else if (!isStart && newSec > brk.startSecs + 20.0 &&
+                         std::abs(newSec - brk.endSecs) >= 1.5)
+                {
+                    LOG(VB_COMMFLAG, LOG_INFO, LOC +
+                        QString("Refined Break #%1 end: %2s -> %3s (tile #%4)")
+                            .arg(idx + 1)
+                            .arg(brk.endSecs, 0, 'f', 1)
+                            .arg(newSec, 0, 'f', 1)
+                            .arg(tileIdx));
+                    finalEdgeSec = newSec;
+                    brk.endSecs  = newSec;
+                    brk.endFrame = newFrm;
+                }
+            }
+
+            ++sheetSeq;
+            dumpSheetDebug(
+                QString("s2_%1_brk%2_%3")
+                    .arg(sheetSeq, 2, 10, QChar('0'))
+                    .arg(idx + 1, 2, 10, QChar('0'))
+                    .arg(isStart ? "start" : "end"),
+                jpeg, prompt, resp, centerSec, finalEdgeSec);
+        }
+    }
+
+    std::sort(rebuilt.begin(), rebuilt.end(),
+              [](const CandidateBreak &a, const CandidateBreak &b)
+              {
+                  return a.startFrame < b.startFrame;
+              });
+
+    candidates.clear();
+    for (const auto &brk : rebuilt)
+    {
+        if (!candidates.empty() &&
+            brk.startSecs <= candidates.back().endSecs + 15.0)
+        {
+            if (brk.endFrame > candidates.back().endFrame)
+            {
+                candidates.back().endFrame = brk.endFrame;
+                candidates.back().endSecs  = brk.endSecs;
+            }
+        }
+        else
+        {
+            candidates.push_back(brk);
+        }
+    }
+
+    breakMap.clear();
+    for (const auto &brk : candidates)
+    {
+        breakMap[brk.startFrame] = MARK_COMM_START;
+        breakMap[brk.endFrame]   = MARK_COMM_END;
+        LOG(VB_COMMFLAG, LOG_INFO, LOC +
+            QString("  Final Break: %1s -> %2s (frames %3 -> %4)")
+                .arg(brk.startSecs, 0, 'f', 2)
+                .arg(brk.endSecs, 0, 'f', 2)
+                .arg(brk.startFrame)
+                .arg(brk.endFrame));
+    }
+
+    LOG(VB_COMMFLAG, LOG_INFO, LOC +
+        QString("Stage 2 complete: %1 verified break(s) (%2 sheets).")
+            .arg(candidates.size()).arg(sheetSeq));
+    return true;
+}
+
+void Stage2Verifier::dumpSheetDebug(const QString &tag,
+                                    const QByteArray &jpegBytes,
+                                    const QString &prompt,
+                                    const QJsonObject &response,
+                                    double origSec,
+                                    double newSec)
+{
+    const QString dumpDir =
+        qEnvironmentVariable("AICOMMFLAG_DUMP_SHEETS").trimmed();
+    if (dumpDir.isEmpty())
+        return;
+
+    QDir dir(dumpDir);
+    if (!dir.exists() && !dir.mkpath("."))
+        return;
+
+    const QString base = dir.filePath(tag);
+    QFile imgFile(base + ".jpg");
+    if (imgFile.open(QIODevice::WriteOnly))
+        imgFile.write(jpegBytes);
+
+    QJsonObject meta;
+    meta["tag"]          = tag;
+    meta["orig_seconds"] = origSec;
+    meta["new_seconds"]  = newSec;
+    meta["delta_sec"]    = newSec - origSec;
+    meta["prompt"]       = prompt;
+    meta["ollama_reply"] = response;
+
+    QFile jsonFile(base + ".json");
+    if (jsonFile.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        jsonFile.write(QJsonDocument(meta).toJson(QJsonDocument::Indented));
+}

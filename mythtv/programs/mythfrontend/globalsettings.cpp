@@ -271,6 +271,44 @@ static GlobalComboBoxSetting *CommercialSkipMethod()
     return bc;
 }
 
+static HostComboBoxSetting *AICommDetectDevice()
+{
+    auto *gc = new HostComboBoxSetting("AICommDetectDevice");
+    gc->setLabel(GeneralSettings::tr("AI commercial detection hardware"));
+    gc->addSelection(GeneralSettings::tr("Auto (Prefer Discrete GPU)"), "AUTO");
+    gc->addSelection(GeneralSettings::tr("Integrated GPU (iGPU)"), "IGPU");
+    gc->addSelection(GeneralSettings::tr("Discrete GPU (dGPU)"), "DGPU");
+    gc->addSelection(GeneralSettings::tr("CPU Only"), "CPU");
+    gc->setValue("AUTO");
+    gc->setHelpText(GeneralSettings::tr(
+        "Hardware device used for AI video decoding and Stage 1 neural "
+        "network inference on this host. Select Integrated GPU (iGPU) to "
+        "keep a discrete GPU free for live capture or transcoding."));
+    return gc;
+}
+
+static GlobalTextEditSetting *AICommDetectOllamaUrl()
+{
+    auto *ge = new GlobalTextEditSetting("AICommDetectOllamaUrl");
+    ge->setLabel(GeneralSettings::tr("Stage 2 Ollama server URL"));
+    ge->setValue("http://localhost:11434");
+    ge->setHelpText(GeneralSettings::tr(
+        "Base URL of the local or LAN Ollama server used for Stage 2 "
+        "contact-sheet verification (e.g. http://localhost:11434)."));
+    return ge;
+}
+
+static GlobalTextEditSetting *AICommDetectOllamaModel()
+{
+    auto *ge = new GlobalTextEditSetting("AICommDetectOllamaModel");
+    ge->setLabel(GeneralSettings::tr("Stage 2 Vision-LLM model"));
+    ge->setValue("qwen2.5vl:7b");
+    ge->setHelpText(GeneralSettings::tr(
+        "Vision-capable Ollama model name used to inspect ambiguous "
+        "commercial boundaries (e.g. qwen2.5vl:7b, llama3.2-vision)."));
+    return ge;
+}
+
 static GlobalCheckBoxSetting *CommFlagFast()
 {
     auto *gc = new GlobalCheckBoxSetting("CommFlagFast");
@@ -4602,6 +4640,76 @@ OSDSettings::OSDSettings()
 #endif
 }
 
+class JobsSettings : public GroupSetting
+{
+  public:
+    JobsSettings()
+    {
+        setLabel(GeneralSettings::tr("General (Jobs)"));
+
+        m_commMethod   = CommercialSkipMethod();
+        m_aiDev        = AICommDetectDevice();
+        m_ollamaEnable = new GlobalCheckBoxSetting("AICommDetectOllamaEnable");
+        m_ollamaUrl    = AICommDetectOllamaUrl();
+        m_ollamaModel  = AICommDetectOllamaModel();
+
+        m_ollamaEnable->setLabel(GeneralSettings::tr(
+            "Enable Stage 2 Vision-LLM verification (Ollama)"));
+        m_ollamaEnable->setValue(false);
+        m_ollamaEnable->setHelpText(GeneralSettings::tr(
+            "Refine low-confidence or ambiguous commercial break boundaries "
+            "using a Vision-Language Model via Ollama."));
+
+        addChild(m_commMethod);
+        addChild(m_aiDev);
+        addChild(m_ollamaEnable);
+        addChild(m_ollamaUrl);
+        addChild(m_ollamaModel);
+        addChild(CommFlagFast());
+        addChild(AggressiveCommDetect());
+        addChild(DeferAutoTranscodeDays());
+
+        connect(m_commMethod,
+                qOverload<StandardSetting *>(&StandardSetting::valueChanged),
+                this, &JobsSettings::updateVisibility);
+        connect(m_ollamaEnable,
+                qOverload<StandardSetting *>(&StandardSetting::valueChanged),
+                this, &JobsSettings::updateVisibility);
+    }
+
+    void Load() override
+    {
+        GroupSetting::Load();
+        updateVisibility(nullptr);
+    }
+
+  private:
+    void updateVisibility(StandardSetting * /*unused*/)
+    {
+        const bool isAi = (m_commMethod->getValue().toInt() == COMM_DETECT_AI);
+        const bool useOllama = isAi && m_ollamaEnable->boolValue();
+
+        const bool changed = (m_aiDev->isVisible() != isAi) ||
+                             (m_ollamaEnable->isVisible() != isAi) ||
+                             (m_ollamaUrl->isVisible() != useOllama) ||
+                             (m_ollamaModel->isVisible() != useOllama);
+
+        m_aiDev->setVisible(isAi);
+        m_ollamaEnable->setVisible(isAi);
+        m_ollamaUrl->setVisible(useOllama);
+        m_ollamaModel->setVisible(useOllama);
+
+        if (changed)
+            emit settingsChanged();
+    }
+
+    StandardSetting       *m_commMethod   {nullptr};
+    StandardSetting       *m_aiDev        {nullptr};
+    GlobalCheckBoxSetting *m_ollamaEnable {nullptr};
+    StandardSetting       *m_ollamaUrl    {nullptr};
+    StandardSetting       *m_ollamaModel  {nullptr};
+};
+
 GeneralSettings::GeneralSettings()
 {
     setLabel(tr("General"));
@@ -4631,16 +4739,7 @@ GeneralSettings::GeneralSettings()
 
     addChild(autoexp);
 
-    auto *jobs = new GroupSetting();
-
-    jobs->setLabel(tr("General (Jobs)"));
-
-    jobs->addChild(CommercialSkipMethod());
-    jobs->addChild(CommFlagFast());
-    jobs->addChild(AggressiveCommDetect());
-    jobs->addChild(DeferAutoTranscodeDays());
-
-    addChild(jobs);
+    addChild(new JobsSettings());
 
     auto *general2 = new GroupSetting();
 

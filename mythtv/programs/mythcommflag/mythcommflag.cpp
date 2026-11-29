@@ -47,9 +47,14 @@
 
 // Commercial Flagging headers
 #include "CommDetectorBase.h"
+#include "AICommDetector.h"
 #include "CommDetectorFactory.h"
 #include "CustomEventRelayer.h"
 #include "SlotRelayer.h"
+
+extern "C" {
+#include <libavutil/log.h>
+}
 
 #define LOC      QString("MythCommFlag: ")
 #define LOC_WARN QString("MythCommFlag, Warning: ")
@@ -74,6 +79,16 @@ int lastCmd = -1;
 
 } // namespace
 
+static void myth_av_log_cb(void *ptr, int level, const char *fmt, va_list vl)
+{
+    if (level > av_log_get_level())
+        return;
+    char line[1024];
+    int printPrefix = 1;
+    av_log_format_line(ptr, level, fmt, vl, line, sizeof(line), &printPrefix);
+    LOG(VB_LIBAV, LOG_DEBUG, QString::fromUtf8(line).trimmed());
+}
+
 static QMap<QString,SkipType> *init_skip_types();
 QMap<QString,SkipType> *skipTypes = init_skip_types();
 
@@ -95,6 +110,7 @@ static QMap<QString,SkipType> *init_skip_types(void)
     (*tmp)["d2_blank"]    = COMM_DETECT_2_BLANK;
     (*tmp)["d2_scene"]    = COMM_DETECT_2_SCENE;
     (*tmp)["d2_all"]      = COMM_DETECT_2_ALL;
+    (*tmp)["ai"]          = COMM_DETECT_AI;
     return tmp;
 }
 
@@ -258,11 +274,15 @@ static void commDetectorBreathe()
         int curCmd = JobQueue::GetJobCmd(jobID);
         if (curCmd == lastCmd)
             return;
+        lastCmd = curCmd;
 
         switch (curCmd)
         {
                 case JOB_STOP:
                 {
+                    JobQueue::ChangeJobStatus(jobID, JOB_STOPPING,
+                        QCoreApplication::translate("(mythcommflag)",
+                                                    "Stopping", "Job status"));
                     commDetector->stop();
                     break;
                 }
@@ -286,8 +306,11 @@ static void commDetectorBreathe()
     }
 }
 
+static QString lastStatusComment;
+
 static void commDetectorStatusUpdate(const QString& status)
 {
+    lastStatusComment = status;
     if (jobID != -1)
     {
         JobQueue::ChangeJobStatus(jobID, JOB_RUNNING,  status);
@@ -389,14 +412,18 @@ static int DoFlagCommercials(
         program_info->GetScheduledStartTime(),
         program_info->GetScheduledEndTime(),
         program_info->GetRecordingStartTime(),
-        program_info->GetRecordingEndTime(), useDB);
+        program_info->GetRecordingEndTime(), useDB,
+        get_filename(program_info));
 
     if (jobid > 0)
         LOG(VB_COMMFLAG, LOG_INFO,
             QString("mythcommflag processing JobID %1").arg(jobid));
 
     if (useDB)
+    {
+        gCoreContext->ConnectToMasterServer();
         program_info->SaveCommFlagged(COMM_FLAG_PROCESSING);
+    }
 
     auto *cer = new CustomEventRelayer(incomingCustomEvent);
     auto *a = new SlotRelayer(commDetectorBreathe);
@@ -418,12 +445,14 @@ static int DoFlagCommercials(
         gCoreContext->SendMessage(message);
     }
 
+    lastStatusComment.clear();
     bool result = commDetector->go();
     int comms_found = 0;
 
     if (result)
     {
-        cfp->SaveTotalDuration();
+        if (cfp)
+            cfp->SaveTotalDuration();
 
         frm_dir_map_t commBreakList;
         commDetector->GetCommercialBreakList(commBreakList);
@@ -436,8 +465,19 @@ static int DoFlagCommercials(
             program_info->SaveCommFlagged(COMM_FLAG_DONE);
         }
 
+        uint64_t totalFrames = 0;
+        if (cfp)
+        {
+            totalFrames = cfp->GetTotalFrameCount();
+        }
+        else if (const auto *aiDet =
+                 dynamic_cast<const AICommDetector *>(commDetector))
+        {
+            totalFrames = aiDet->totalDecodedFrames();
+        }
+
         print_comm_flag_output(
-            program_info, commBreakList, cfp->GetTotalFrameCount(),
+            program_info, commBreakList, totalFrames,
             (outputMethod == kOutputMethodFull) ? commDetector : nullptr,
             outputfilename);
     }
@@ -445,6 +485,7 @@ static int DoFlagCommercials(
     {
         if (useDB)
             program_info->SaveCommFlagged(COMM_FLAG_NOT_FLAGGED);
+        comms_found = GENERIC_EXIT_NOT_OK;
     }
 
     CommDetectorBase *tmp = commDetector;
@@ -695,14 +736,22 @@ static int FlagCommercials(ProgramInfo *program_info, int jobid,
     }
 
     QString filename = get_filename(program_info);
+    const bool needPlayer = !(commDetectMethod & COMM_DETECT_AI);
 
-    MythMediaBuffer *tmprbuf = MythMediaBuffer::Create(filename, false);
-    if (!tmprbuf)
+    MythMediaBuffer *tmprbuf = nullptr;
+    PlayerContext *ctx = nullptr;
+    MythCommFlagPlayer *cfp = nullptr;
+
+    if (needPlayer)
     {
-        LOG(VB_GENERAL, LOG_ERR,
-            QString("Unable to create RingBuffer for %1").arg(filename));
-        global_program_info = nullptr;
-        return GENERIC_EXIT_PERMISSIONS_ERROR;
+        tmprbuf = MythMediaBuffer::Create(filename, false);
+        if (!tmprbuf)
+        {
+            LOG(VB_GENERAL, LOG_ERR,
+                QString("Unable to create RingBuffer for %1").arg(filename));
+            global_program_info = nullptr;
+            return GENERIC_EXIT_PERMISSIONS_ERROR;
+        }
     }
 
     if (useDB && !MSqlQuery::testDBConnection())
@@ -713,31 +762,31 @@ static int FlagCommercials(ProgramInfo *program_info, int jobid,
         return GENERIC_EXIT_DB_ERROR;
     }
 
-    auto flags = static_cast<PlayerFlags>(kAudioMuted | kVideoIsNull | kNoITV);
-
-    int flagfast = gCoreContext->GetNumSetting("CommFlagFast", 0);
-    if (flagfast)
+    if (needPlayer)
     {
-        // Note: These additional flags replicate the intent of the original
-        // commit that enabled lowres support - but I'm not sure why it requires
-        // single threaded decoding - which surely slows everything down? Though
-        // there is probably no profile to enable multi-threaded decoding anyway.
-        LOG(VB_GENERAL, LOG_INFO, "Enabling experimental flagging speedup (low resolution)");
-        flags = static_cast<PlayerFlags>(flags | kDecodeLowRes | kDecodeSingleThreaded | kDecodeNoLoopFilter);
-    }
+        auto flags = static_cast<PlayerFlags>(kAudioMuted |
+                                              kVideoIsNull | kNoITV);
+        int flagfast = gCoreContext->GetNumSetting("CommFlagFast", 0);
+        if (flagfast)
+        {
+            LOG(VB_GENERAL, LOG_INFO,
+                "Enabling experimental flagging speedup (low resolution)");
+            flags = static_cast<PlayerFlags>(flags | kDecodeLowRes |
+                                             kDecodeSingleThreaded |
+                                             kDecodeNoLoopFilter);
+        }
+        if (flagfast && ((COMM_DETECT_BLANKS  == commDetectMethod) ||
+                         (COMM_DETECT_2_BLANK == commDetectMethod)))
+        {
+            flags = static_cast<PlayerFlags>(flags | kDecodeFewBlocks);
+        }
 
-    // blank detector needs to be only sample center for this optimization.
-    if (flagfast && ((COMM_DETECT_BLANKS  == commDetectMethod) ||
-                     (COMM_DETECT_2_BLANK == commDetectMethod)))
-    {
-        flags = static_cast<PlayerFlags>(flags | kDecodeFewBlocks);
+        ctx = new PlayerContext(kFlaggerInUseID);
+        cfp = new MythCommFlagPlayer(ctx, flags);
+        ctx->SetPlayingInfo(program_info);
+        ctx->SetRingBuffer(tmprbuf);
+        ctx->SetPlayer(cfp);
     }
-
-    auto *ctx = new PlayerContext(kFlaggerInUseID);
-    auto *cfp = new MythCommFlagPlayer(ctx, flags);
-    ctx->SetPlayingInfo(program_info);
-    ctx->SetRingBuffer(tmprbuf);
-    ctx->SetPlayer(cfp);
 
     if (useDB && (program_info->GetRecordingEndTime() > MythDate::current()))
     {
@@ -746,9 +795,10 @@ static int FlagCommercials(ProgramInfo *program_info, int jobid,
         recorder = RemoteGetExistingRecorder(program_info);
         if (recorder && (recorder->GetRecorderNumber() != -1))
         {
-            recorderNum =  recorder->GetRecorderNumber();
+            recorderNum = recorder->GetRecorderNumber();
             watchingRecording = true;
-            ctx->SetRecorder(recorder);
+            if (ctx)
+                ctx->SetRecorder(recorder);
 
             LOG(VB_COMMFLAG, LOG_INFO,
                 QString("mythcommflag will flag recording "
@@ -764,20 +814,26 @@ static int FlagCommercials(ProgramInfo *program_info, int jobid,
                 "Unable to find active recorder for this "
                 "recording, realtime flagging will not be enabled.");
         }
-        cfp->SetWatchingRecording(watchingRecording);
+        if (cfp)
+            cfp->SetWatchingRecording(watchingRecording);
     }
 
-    // TODO: Add back insertion of job if not in jobqueue
+    breaksFound = DoFlagCommercials(program_info, progress, fullSpeed, jobid,
+                                    cfp, commDetectMethod, outputfilename,
+                                    useDB);
 
-    breaksFound = DoFlagCommercials(
-        program_info, progress, fullSpeed, jobid,
-        cfp, commDetectMethod, outputfilename, useDB);
+    if (breaksFound >= GENERIC_EXIT_NOT_OK)
+    {
+        LOG(VB_GENERAL, LOG_ERR, "Commercial flagging failed.");
+    }
+    else
+    {
+        if (progress)
+            std::cerr << breaksFound << "\n";
 
-    if (progress)
-        std::cerr << breaksFound << "\n";
-
-    LOG(VB_GENERAL, LOG_NOTICE, QString("Finished, %1 break(s) found.")
-        .arg(breaksFound));
+        LOG(VB_GENERAL, LOG_NOTICE, QString("Finished, %1 break(s) found.")
+            .arg(breaksFound));
+    }
 
     delete ctx;
     global_program_info = nullptr;
@@ -966,6 +1022,8 @@ int main(int argc, char *argv[])
     if (retval != GENERIC_EXIT_OK)
         return retval;
 
+    av_log_set_callback(myth_av_log_cb);
+
     MythContext context {MYTH_BINARY_VERSION};
     if (!context.Init( false, /*use gui*/
                          false, /*prompt for backend*/
@@ -1031,14 +1089,22 @@ int main(int argc, char *argv[])
         if (JobQueue::GetJobFlags(jobID) & JOB_REBUILD)
             RebuildSeekTable(chanid, starttime, jobID);
         else
-            ret = FlagCommercials(chanid, starttime, jobID, "", jobQueueCPU != 0);
+            ret = FlagCommercials(chanid, starttime, jobID, "", jobQueueCPU == 2);
 
-        if (ret > GENERIC_EXIT_NOT_OK)
+        if (lastCmd == JOB_STOP)
         {
-            JobQueue::ChangeJobStatus(jobID, JOB_ERRORED,
+            JobQueue::ChangeJobStatus(jobID, JOB_ABORTED,
                 QCoreApplication::translate("(mythcommflag)",
-                                            "Failed with exit status %1",
-                                            "Job status").arg(ret));
+                                            "Stopped", "Job status"));
+        }
+        else if (ret >= GENERIC_EXIT_NOT_OK)
+        {
+            const QString errMsg = !lastStatusComment.isEmpty()
+                ? lastStatusComment
+                : QCoreApplication::translate("(mythcommflag)",
+                                              "Failed with exit status %1",
+                                              "Job status").arg(ret);
+            JobQueue::ChangeJobStatus(jobID, JOB_ERRORED, errMsg);
         }
         else
         {
@@ -1070,10 +1136,10 @@ int main(int argc, char *argv[])
                 cmdline.SetValue("outputfile", "-");
 
             // perform commercial flagging on file outside the database
-            FlagCommercials(cmdline.toString("file"), -1,
-                            cmdline.toString("outputfile"),
-                            !cmdline.toBool("skipdb"),
-                            true);
+            result = FlagCommercials(cmdline.toString("file"), -1,
+                                     cmdline.toString("outputfile"),
+                                     !cmdline.toBool("skipdb"),
+                                     true);
         }
         else
         {

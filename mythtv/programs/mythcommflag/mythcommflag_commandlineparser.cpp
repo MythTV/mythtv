@@ -24,7 +24,7 @@ void MythCommFlagCommandLineParser::LoadArguments(void)
                 "file", "",
                 "Specify file to operate on.", "")
                     ->SetGroup("Input")
-         << add("--video", "video", "", 
+         << add("--video", "video", "",
                 "Rebuild the seek table for a video (non-recording) file.", "")
                     ->SetGroup("Input") );
 
@@ -66,7 +66,7 @@ void MythCommFlagCommandLineParser::LoadArguments(void)
     add("--method", "commmethod", "",
         "Commercial flagging method[s] to employ:\n"
         "off, blank, scene, blankscene, logo, all, "
-        "d2, d2_logo, d2_blank, d2_scene, d2_all", "")
+        "d2, d2_logo, d2_blank, d2_scene, d2_all, ai", "")
             ->SetGroup("Commflagging");
     add("--outputmethod", "outputmethod", "",
         "Format of output written to outputfile, essentials, full.", "")
@@ -91,4 +91,3 @@ void MythCommFlagCommandLineParser::LoadArguments(void)
     add("--dry-run", "dryrun", false,
         "Don't actually queue operation, just list what would be done", "");
 }
-

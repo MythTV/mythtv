@@ -136,6 +136,83 @@ include(CheckExternalLibraries)
 include(MythCheckBindings)
 include(MythFindPackages)
 
+#
+# Probe optional AI commercial detection runtimes (OpenVINO / ONNX Runtime)
+# before libs/ and programs/ so both libmythtv and mythcommflag share the result.
+#
+option(ENABLE_AI_COMMFLAG "Enable ONNX Runtime / OpenVINO commercial detection" ON)
+set(AI_COMMFLAG_RUNTIMES "")
+set(AI_COMMFLAG_MISSING "")
+if(ENABLE_BACKEND AND ENABLE_AI_COMMFLAG)
+  set(_ov_pkg "openvino")
+  set(_ov_dep "tbb, pugixml")
+  set(_ort_pkg "libonnxruntime")
+  if(EXISTS "/etc/os-release")
+    file(READ "/etc/os-release" _os_rel)
+    string(TOLOWER "${_os_rel}" _os_rel)
+    if(_os_rel MATCHES "(fedora|rhel|centos|rocky|almalinux|suse)")
+      set(_ov_pkg "openvino-devel")
+      set(_ov_dep "tbb-devel, pugixml-devel")
+      set(_ort_pkg "onnxruntime-devel")
+    elseif(_os_rel MATCHES "(debian|ubuntu|raspbian)")
+      set(_ov_pkg "libopenvino-dev")
+      set(_ov_dep "libtbb-dev, libpugixml-dev")
+      set(_ort_pkg "libonnxruntime-dev")
+    endif()
+  endif()
+
+  include(CheckCXXSourceCompiles)
+  pkg_check_modules(OPENVINO QUIET IMPORTED_TARGET openvino)
+  if(TARGET PkgConfig::OPENVINO)
+    cmake_push_check_state(RESET)
+    set(CMAKE_REQUIRED_LIBRARIES PkgConfig::OPENVINO)
+    check_cxx_source_compiles(
+      "#include <openvino/openvino.hpp>\nint main() { ov::Core c; return 0; }"
+      OPENVINO_LINKS_OK)
+    cmake_pop_check_state()
+    if(OPENVINO_LINKS_OK)
+      add_compile_definitions(USING_OPENVINO)
+      list(APPEND AI_COMMFLAG_RUNTIMES "OpenVINO")
+      add_build_config(TRUE "openvino")
+    else()
+      list(APPEND AI_COMMFLAG_MISSING "openvino link deps (${_ov_dep})")
+    endif()
+  else()
+    list(APPEND AI_COMMFLAG_MISSING "${_ov_pkg}")
+  endif()
+
+  pkg_check_modules(ONNXRUNTIME QUIET IMPORTED_TARGET libonnxruntime)
+  if(TARGET PkgConfig::ONNXRUNTIME)
+    cmake_push_check_state(RESET)
+    set(CMAKE_REQUIRED_LIBRARIES PkgConfig::ONNXRUNTIME)
+    check_cxx_source_compiles(
+      "#include <onnxruntime_cxx_api.h>\nint main() { return OrtGetApiBase() ? 0 : 1; }"
+      ONNXRUNTIME_LINKS_OK)
+    cmake_pop_check_state()
+    if(ONNXRUNTIME_LINKS_OK)
+      add_compile_definitions(USING_ONNXRUNTIME)
+      list(APPEND AI_COMMFLAG_RUNTIMES "ONNX Runtime")
+      add_build_config(TRUE "libonnxruntime")
+    else()
+      list(APPEND AI_COMMFLAG_MISSING "${_ort_pkg} (link failed)")
+    endif()
+  else()
+    find_path(
+      ONNXRUNTIME_INCLUDE_DIR onnxruntime_cxx_api.h
+      PATH_SUFFIXES onnxruntime onnxruntime/core/session)
+    find_library(ONNXRUNTIME_LIBRARY NAMES onnxruntime)
+    if(ONNXRUNTIME_INCLUDE_DIR AND ONNXRUNTIME_LIBRARY)
+      add_compile_definitions(USING_ONNXRUNTIME)
+      list(APPEND AI_COMMFLAG_RUNTIMES "ONNX Runtime")
+      add_build_config(TRUE "libonnxruntime")
+    else()
+      list(APPEND AI_COMMFLAG_MISSING "${_ort_pkg}")
+    endif()
+  endif()
+elseif(NOT ENABLE_AI_COMMFLAG)
+  list(APPEND AI_COMMFLAG_MISSING "disabled (-DENABLE_AI_COMMFLAG=OFF)")
+endif()
+
 # Debian policy requires that shared libraries be installed without executable
 # permission.  Fedora policy requires that shared libraries be installed with
 # the executable permission.

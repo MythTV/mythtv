@@ -14,6 +14,9 @@ POSTINC =
 # Needed for FFmpeg 4.3
 DEFINES += __STDC_CONSTANT_MACROS
 
+using_openvino: DEFINES += USING_OPENVINO
+using_libonnxruntime: DEFINES += USING_ONNXRUNTIME
+
 contains(INCLUDEPATH, /usr/include) {
   POSTINC += /usr/include
   INCLUDEPATH -= /usr/include

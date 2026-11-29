@@ -1,6 +1,8 @@
 #ifndef COMMDETECTOR_FACTORY_H
 #define COMMDETECTOR_FACTORY_H
 
+#include <QString>
+
 #include "libmythtv/programtypes.h"
 
 class CommDetectorBase;
@@ -16,14 +18,15 @@ class CommDetectorFactory
 
     static CommDetectorBase* makeCommDetector(
         SkipType commDetectMethod,
-        bool showProgress,
-        bool fullSpeed, MythCommFlagPlayer* player,
+        bool showProgress, bool fullSpeed,
+        MythCommFlagPlayer* player,
         int chanid,
         const QDateTime& startedAt,
         const QDateTime& stopsAt,
         const QDateTime& recordingStartedAt,
         const QDateTime& recordingStopsAt,
-        bool useDB);
+        bool useDB,
+        const QString& filename = QString());
 };
 
 #endif // COMMDETECTOR_FACTORY_H

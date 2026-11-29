@@ -160,6 +160,7 @@ Advanced options (experts only):
   --disable-systemd_notify disable systemd notify support
   --disable-systemd_journal disable systemd journal support
   --disable-qtwebengine    disable webengine support
+  --disable-ai-commflag    disable AI commercial detection (OpenVINO / ONNX Runtime)
 
   --enable-mac-bundle      produce standalone OS X apps (e.g. mythfrontend.app)
 
@@ -1555,6 +1556,7 @@ CONFIG_EXTRA="
 "
 
 MYTHTV_CONFIG_LIST='
+    ai_commflag
     airplay
     appleremote
     backend
@@ -1656,6 +1658,8 @@ USING_LIST='
     qtprivateheaders
     qtwebengine
     tomlplusplus
+    openvino
+    libonnxruntime
 '
 
 CMDLINE_SELECT="
@@ -2039,6 +2043,7 @@ enable system_libbluray
 enable system_libudfread
 enable waylandextras
 enable qtwebengine
+enable ai_commflag
 
 # mythtv paths
 dvb_path_default="${sysinclude:-$sysroot/usr/include}"
@@ -5085,6 +5090,62 @@ else
     disable tomlplusplus
 fi
 
+# Check for AI commercial flagging runtimes (OpenVINO and/or ONNX Runtime)
+disable openvino
+disable libonnxruntime
+ai_commflag_missing=""
+if enabled backend && enabled ai_commflag; then
+    case "${ID} ${ID_LIKE}" in
+        *fedora*|*rhel*|*centos*|*suse*)
+            ov_pkg="openvino-devel"
+            ov_dep="tbb-devel, pugixml-devel"
+            ort_pkg="onnxruntime-devel"
+            ;;
+        *debian*|*ubuntu*)
+            ov_pkg="libopenvino-dev"
+            ov_dep="libtbb-dev, libpugixml-dev"
+            ort_pkg="libonnxruntime-dev"
+            ;;
+        *)
+            ov_pkg="openvino"
+            ov_dep="tbb, pugixml"
+            ort_pkg="libonnxruntime"
+            ;;
+    esac
+
+    if $pkg_config --exists openvino 2>/dev/null; then
+        ov_cflags=$($pkg_config --cflags $pkg_config_flags openvino)
+        ov_libs=$($pkg_config --libs $pkg_config_flags openvino)
+        if check_ld_cxx $ov_cflags $ov_libs <<EOF ; then
+#include <openvino/openvino.hpp>
+int main(void) { ov::Core core; return 0; }
+EOF
+            enable openvino
+        else
+            ai_commflag_missing="openvino link deps ($ov_dep)"
+        fi
+    else
+        ai_commflag_missing="$ov_pkg"
+    fi
+
+    if $pkg_config --exists libonnxruntime 2>/dev/null; then
+        ort_cflags=$($pkg_config --cflags $pkg_config_flags libonnxruntime)
+        ort_libs=$($pkg_config --libs $pkg_config_flags libonnxruntime)
+        if check_ld_cxx $ort_cflags $ort_libs <<EOF ; then
+#include <onnxruntime_cxx_api.h>
+int main(void) { const OrtApiBase *b = OrtGetApiBase(); return b ? 0 : 1; }
+EOF
+            enable libonnxruntime
+        else
+            ai_commflag_missing="${ai_commflag_missing:+$ai_commflag_missing, }$ort_pkg (link failed)"
+        fi
+    else
+        ai_commflag_missing="${ai_commflag_missing:+$ai_commflag_missing, }$ort_pkg"
+    fi
+elif disabled ai_commflag; then
+    ai_commflag_missing="disabled on command line"
+fi
+
 if enabled systemd_notify ; then
     if check_pkg_config systemd_notify libsystemd-daemon systemd/sd-daemon.h sd_notify ; then
         require_pkg_config systemd_notify libsystemd-daemon systemd/sd-daemon.h sd_notify
@@ -6077,8 +6138,15 @@ else
 fi
 echo "systemd_notify            ${systemd_notify-no}"
 echo "systemd_journal           ${systemd_journal-no}"
+if enabled_any openvino libonnxruntime; then
+    ai_rt_list=""
+    enabled openvino && ai_rt_list="OpenVINO"
+    enabled libonnxruntime && ai_rt_list="${ai_rt_list:+$ai_rt_list, }ONNX Runtime"
+    echo "AI commflag               yes ($ai_rt_list)"
+else
+    echo "AI commflag               no (${ai_commflag_missing:-backend disabled})"
+fi
 echo
-
 echo "# Bindings"
 echo "bindings_perl             ${bindings_perl-no}"
 if test x"$PERL_CONFIG_OPTS" != x""; then

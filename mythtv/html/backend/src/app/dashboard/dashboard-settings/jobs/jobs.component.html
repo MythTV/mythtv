@@ -20,6 +20,51 @@
                         {{ 'dashboard.jobs.method_desc' | translate }}
                     </small>
                 </div>
+                @if (CommercialSkipMethod == 1024) {
+                <div class="form-group field">
+                    <label for="AICommDetectDevice" class="label block">{{ 'dashboard.jobs.aidevice_label' |
+                        translate }}</label>
+                    <p-select appendTo="body" [options]="aiDeviceList" [(ngModel)]="AICommDetectDevice"
+                        class="w-full mb-2" name="AICommDetectDevice" aria-describedby="AICommDetectDevice-help"
+                        optionLabel="Label" optionValue="Value">
+                    </p-select>
+                    <small class="block mt-2" id="AICommDetectDevice-help">
+                        {{ 'dashboard.jobs.aidevice_desc' | translate }}
+                    </small>
+                </div>
+
+                <div class="form-group field">
+                    <p-checkbox inputId="AICommDetectOllamaEnable" [(ngModel)]="AICommDetectOllamaEnable"
+                        name="AICommDetectOllamaEnable" class="mb-2 label" [binary]="true" />
+                    <label for="AICommDetectOllamaEnable" class="label pl-2">{{ 'dashboard.jobs.ai_stage2_label' |
+                        translate }}</label>
+                    <small class="block mt-2" id="AICommDetectOllamaEnable-help">
+                        {{ 'dashboard.jobs.ai_stage2_desc' | translate }}
+                    </small>
+                </div>
+
+                @if (AICommDetectOllamaEnable) {
+                <div class="form-group field">
+                    <label for="AICommDetectOllamaUrl" class="label block">{{ 'dashboard.jobs.ai_ollama_url_label' |
+                        translate }}</label>
+                    <input pInputText id="AICommDetectOllamaUrl" [(ngModel)]="AICommDetectOllamaUrl"
+                        name="AICommDetectOllamaUrl" class="mb-2 form-control w-full" />
+                    <small class="block mt-2" id="AICommDetectOllamaUrl-help">
+                        {{ 'dashboard.jobs.ai_ollama_url_desc' | translate }}
+                    </small>
+                </div>
+
+                <div class="form-group field">
+                    <label for="AICommDetectOllamaModel" class="label block">{{ 'dashboard.jobs.ai_ollama_model_label' |
+                        translate }}</label>
+                    <input pInputText id="AICommDetectOllamaModel" [(ngModel)]="AICommDetectOllamaModel"
+                        name="AICommDetectOllamaModel" class="mb-2 form-control w-full" />
+                    <small class="block mt-2" id="AICommDetectOllamaModel-help">
+                        {{ 'dashboard.jobs.ai_ollama_model_desc' | translate }}
+                    </small>
+                </div>
+                }
+                }
 
                 <div class="form-group field">
                     <p-checkbox inputId="CommFlagFast" [(ngModel)]="CommFlagFast" name="CommFlagFast"

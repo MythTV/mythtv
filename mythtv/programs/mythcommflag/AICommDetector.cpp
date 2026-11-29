@@ -1,0 +1,690 @@
+#include "AICommDetector.h"
+#include "HwScaledFrameReader.h"
+
+// C++ headers
+#include <algorithm>
+#include <iomanip>
+#include <chrono>
+#include <thread>
+
+// Qt headers
+#include <QStringList>
+#include <QElapsedTimer>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+
+// MythTV headers
+#include "libmythbase/mythcorecontext.h"
+#include "libmythbase/mythdate.h"
+#include "libmythbase/mythlogging.h"
+#include "libmythtv/programinfo.h"
+#include "libmythtv/tv_play.h"
+
+#include "Stage2Verifier.h"
+
+#ifdef USING_OPENVINO
+#include <openvino/openvino.hpp>
+#endif
+#ifdef USING_ONNXRUNTIME
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wshadow"
+#include <onnxruntime_cxx_api.h>
+#pragma GCC diagnostic pop
+#endif
+
+#define LOC QString("AICommDetector: ")
+
+namespace {
+bool hasIntelRenderNode()
+{
+    QDir drmDir("/sys/class/drm");
+    const QStringList nodes = drmDir.entryList({"renderD*"}, QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString &node : nodes)
+    {
+        QFile vendorFile(drmDir.filePath(node + "/device/vendor"));
+        if (vendorFile.open(QIODevice::ReadOnly | QIODevice::Text))
+        {
+            const QString vendor = QString::fromLatin1(vendorFile.readAll()).trimmed();
+            if (vendor.compare("0x8086", Qt::CaseInsensitive) == 0)
+                return true;
+        }
+    }
+    return false;
+}
+
+QString resolveVaapiDevice(const QString &requested)
+{
+    const QString req = requested.trimmed();
+    if (req.startsWith('/'))
+        return req;
+    if (req.startsWith("renderD", Qt::CaseInsensitive))
+        return "/dev/dri/" + req;
+
+    const bool wantIgpu = (req.compare("IGPU", Qt::CaseInsensitive) == 0);
+    const bool wantDgpu = (req.compare("DGPU", Qt::CaseInsensitive) == 0);
+
+    QString igpuNode;
+    QString dgpuNode;
+
+    QDir drmDir("/sys/class/drm");
+    QStringList nodes =
+        drmDir.entryList({"renderD*"}, QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+    for (const QString &node : nodes)
+    {
+        const QString devDir = drmDir.filePath(node + "/device");
+        QFile vendorFile(devDir + "/vendor");
+        QString vendor;
+        if (vendorFile.open(QIODevice::ReadOnly | QIODevice::Text))
+            vendor = QString::fromLatin1(vendorFile.readAll()).trimmed().toLower();
+
+        // NVIDIA DRM nodes do not natively support FFmpeg VAAPI decode/scale
+        if (vendor == "0x10de")
+            continue;
+
+        const QString canonical = QFileInfo(devDir).canonicalFilePath();
+        const QString pciAddr = QFileInfo(canonical).fileName(); // e.g. "0000:00:02.0"
+
+        bool isIntegrated = pciAddr.endsWith(":00:02.0");
+        if (!isIntegrated && pciAddr.startsWith("0000:00:"))
+            isIntegrated = !QFileInfo::exists(devDir + "/mem_info_vram_total");
+
+        const QString devPath = "/dev/dri/" + node;
+        LOG(VB_COMMFLAG, LOG_INFO, LOC +
+            QString("Detected VAAPI %1: %2 (PCI %3, vendor=%4)")
+                .arg(isIntegrated ? "iGPU" : "dGPU", devPath, pciAddr, vendor));
+
+        if (isIntegrated && igpuNode.isEmpty())
+            igpuNode = devPath;
+        else if (!isIntegrated && dgpuNode.isEmpty())
+            dgpuNode = devPath;
+    }
+
+    if (wantIgpu)
+    {
+        if (!igpuNode.isEmpty())
+            return igpuNode;
+        LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+            "Requested IGPU VAAPI device, but no integrated render node found; falling back.");
+    }
+    else if (wantDgpu)
+    {
+        if (!dgpuNode.isEmpty())
+            return dgpuNode;
+        LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+            "Requested DGPU VAAPI device, but no discrete render node found; falling back.");
+    }
+
+    // AUTO (or fallback): prefer discrete if available, else integrated, else renderD128
+    if (!dgpuNode.isEmpty())
+        return dgpuNode;
+    if (!igpuNode.isEmpty())
+        return igpuNode;
+    return QStringLiteral("/dev/dri/renderD128");
+}
+
+QString distroOpenVinoGpuHint()
+{
+    QFile osRel("/etc/os-release");
+    if (osRel.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        const QString text = QString::fromUtf8(osRel.readAll()).toLower();
+        if (text.contains("fedora") || text.contains("rhel") ||
+            text.contains("centos") || text.contains("rocky") ||
+            text.contains("almalinux") || text.contains("suse"))
+        {
+            return QStringLiteral(
+                "sudo dnf install openvino-devel openvino-plugins "
+                "intel-compute-runtime tbb-devel pugixml-devel");
+        }
+        if (text.contains("debian") || text.contains("ubuntu"))
+        {
+            return QStringLiteral(
+                "sudo apt install libopenvino-dev openvino-libraries-dev "
+                "intel-opencl-icd libtbb-dev libpugixml-dev");
+        }
+    }
+    return QStringLiteral(
+        "Install OpenVINO development headers, the OpenVINO Intel GPU plugin, "
+        "Intel Compute Runtime (Level Zero / OpenCL), TBB, and pugixml");
+}
+} // namespace
+
+AICommDetector::AICommDetector(SkipType commDetectMethod,
+                               bool showProgress,
+                               bool fullSpeed,
+                               MythCommFlagPlayer* player,
+                               int chanid,
+                               const QDateTime& startedAt,
+                               const QDateTime& stopsAt,
+                               const QDateTime& recordingStartedAt,
+                               const QDateTime& recordingStopsAt,
+                               bool useDB,
+                               QString filename)
+  : m_commDetectMethod(commDetectMethod)
+  , m_showProgress(showProgress)
+  , m_fullSpeed(fullSpeed)
+  , m_player(player)
+  , m_chanid(chanid)
+  , m_startedAt(startedAt)
+  , m_stopsAt(stopsAt)
+  , m_recordingStartedAt(recordingStartedAt)
+  , m_recordingStopsAt(recordingStopsAt)
+  , m_useDB(useDB)
+  , m_filename(std::move(filename))
+  , m_isRecording(MythDate::current() < recordingStopsAt)
+{
+}
+
+QString AICommDetector::resolveInputFilename() const
+{
+    if (!m_filename.isEmpty())
+        return m_filename;
+
+    if (m_useDB && m_chanid > 0 && m_recordingStartedAt.isValid())
+    {
+        ProgramInfo pginfo(m_chanid, m_recordingStartedAt);
+        if (pginfo.GetChanID() != 0)
+            return pginfo.GetPlaybackURL(false, true);
+    }
+    return {};
+}
+
+QString AICommDetector::selectOpenVinoDevice(const QString &requested) const
+{
+#ifdef USING_OPENVINO
+    ov::Core core;
+    const QString req = requested.trimmed();
+    const bool wantAuto = req.isEmpty() || (req.compare("AUTO", Qt::CaseInsensitive) == 0);
+    const bool wantIgpu = (req.compare("IGPU", Qt::CaseInsensitive) == 0);
+    const bool wantDgpu = (req.compare("DGPU", Qt::CaseInsensitive) == 0);
+
+    // Explicit OpenVINO device name (e.g. "CPU", "GPU.0", "GPU.1", "NPU")
+    if (!wantAuto && !wantIgpu && !wantDgpu)
+    {
+        try
+        {
+            std::string name = core.get_property(req.toStdString(), ov::device::full_name);
+            LOG(VB_COMMFLAG, LOG_INFO, LOC +
+                QString("Using requested OpenVINO device '%1' (%2)")
+                    .arg(req, QString::fromStdString(name)));
+            return req;
+        }
+        catch (const std::exception &e)
+        {
+            LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                QString("Requested OpenVINO device '%1' unavailable (%2); falling back.")
+                    .arg(req, e.what()));
+        }
+    }
+
+    // Probe GPU indices without touching NPU plugins
+    QString igpuDev, igpuName;
+    QString dgpuDev, dgpuName;
+    for (const char *cand : {"GPU.0", "GPU.1", "GPU.2", "GPU"})
+    {
+        try
+        {
+            const std::string fullName = core.get_property(cand, ov::device::full_name);
+            const auto devType = core.get_property(cand, ov::device::type);
+            const QString qCand = QString::fromLatin1(cand);
+            const QString qName = QString::fromStdString(fullName);
+
+            if (devType == ov::device::Type::INTEGRATED && igpuDev.isEmpty())
+            {
+                igpuDev  = qCand;
+                igpuName = qName;
+            }
+            else if (devType == ov::device::Type::DISCRETE && dgpuDev.isEmpty())
+            {
+                dgpuDev  = qCand;
+                dgpuName = qName;
+            }
+            else if (dgpuDev.isEmpty() && igpuDev.isEmpty())
+            {
+                dgpuDev  = qCand;
+                dgpuName = qName;
+            }
+        }
+        catch (...) {}
+    }
+
+    if (wantIgpu && !igpuDev.isEmpty())
+    {
+        LOG(VB_COMMFLAG, LOG_INFO, LOC +
+            QString("Selected integrated OpenVINO device '%1' (%2)")
+                .arg(igpuDev, igpuName));
+        return igpuDev;
+    }
+    if (wantDgpu && !dgpuDev.isEmpty())
+    {
+        LOG(VB_COMMFLAG, LOG_INFO, LOC +
+            QString("Selected discrete OpenVINO device '%1' (%2)")
+                .arg(dgpuDev, dgpuName));
+        return dgpuDev;
+    }
+    if (wantIgpu || wantDgpu)
+    {
+        LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+            QString("Requested '%1' OpenVINO GPU not found; falling back to available device.")
+                .arg(req));
+    }
+
+    // AUTO (or fallback): prefer dGPU, then iGPU, then CPU
+    if (!dgpuDev.isEmpty())
+    {
+        LOG(VB_COMMFLAG, LOG_INFO, LOC +
+            QString("Selected OpenVINO device '%1' (%2)").arg(dgpuDev, dgpuName));
+        return dgpuDev;
+    }
+    if (!igpuDev.isEmpty())
+    {
+        LOG(VB_COMMFLAG, LOG_INFO, LOC +
+            QString("Selected OpenVINO device '%1' (%2)").arg(igpuDev, igpuName));
+        return igpuDev;
+    }
+
+    try
+    {
+        std::string name = core.get_property("CPU", ov::device::full_name);
+        LOG(VB_COMMFLAG, LOG_INFO, LOC +
+            QString("Selected OpenVINO device 'CPU' (%1)").arg(QString::fromStdString(name)));
+        return QStringLiteral("CPU");
+    }
+    catch (...) {}
+#else
+    (void)requested;
+#endif
+    return {};
+}
+
+bool AICommDetector::probeInferenceBackends(const QString &requestedOvDevice,
+                                            QString &selectedOvDevice) const
+{
+    selectedOvDevice = selectOpenVinoDevice(requestedOvDevice);
+    bool ok = !selectedOvDevice.isEmpty();
+
+#ifdef USING_ONNXRUNTIME
+    if (!ok)
+    {
+        try
+        {
+            auto providers = Ort::GetAvailableProviders();
+            QStringList list;
+            for (const auto &p : providers)
+                list << QString::fromStdString(p);
+
+            LOG(VB_COMMFLAG, LOG_INFO, LOC +
+                QString("ONNX Runtime %1 providers: [%2]")
+                .arg(QString::fromUtf8(OrtGetApiBase()->GetVersionString()),
+                     list.join(", ")));
+            ok = true;
+        }
+        catch (const Ort::Exception &e)
+        {
+            LOG(VB_COMMFLAG, LOG_ERR, LOC +
+                QString("ONNX Runtime init error: %1").arg(e.what()));
+        }
+    }
+#endif
+
+    if (!ok)
+    {
+#if !defined(USING_OPENVINO) && !defined(USING_ONNXRUNTIME)
+        LOG(VB_COMMFLAG, LOG_ERR, LOC +
+            "AI commercial detection is unavailable: MythTV was built without "
+            "OpenVINO or ONNX Runtime support.");
+#else
+        LOG(VB_COMMFLAG, LOG_ERR, LOC +
+            "No usable AI runtime initialized (OpenVINO and ONNX Runtime "
+            "both failed).");
+#endif
+    }
+
+    if (ok &&
+        requestedOvDevice.compare("CPU", Qt::CaseInsensitive) != 0 &&
+        (selectedOvDevice.isEmpty() ||
+         selectedOvDevice.compare("CPU", Qt::CaseInsensitive) == 0) &&
+        hasIntelRenderNode())
+    {
+#ifndef USING_OPENVINO
+        LOG(VB_COMMFLAG, LOG_NOTICE, LOC +
+            QString("Intel GPU detected, but AI inference is running on CPU "
+                    "(MythTV was built without OpenVINO). For faster GPU inference, "
+                    "run: %1  -- then reconfigure and rebuild MythTV.")
+                .arg(distroOpenVinoGpuHint()));
+#else
+        LOG(VB_COMMFLAG, LOG_NOTICE, LOC +
+            QString("Intel GPU detected, but OpenVINO fell back to CPU "
+                    "(missing GPU plugin or compute runtime). Check: %1")
+                .arg(distroOpenVinoGpuHint()));
+#endif
+    }
+
+    return ok;
+}
+
+bool AICommDetector::go()
+{
+    const QString inputUrl = resolveInputFilename();
+
+    const QString ollamaUrl =
+        gCoreContext->GetSetting("AICommDetectOllamaUrl",
+                                 "http://localhost:11434").trimmed();
+    const QString ollamaModel =
+        gCoreContext->GetSetting("AICommDetectOllamaModel",
+                                 "qwen2.5vl:7b").trimmed();
+    const bool useOllama =
+        gCoreContext->GetBoolSetting("AICommDetectOllamaEnable", false) &&
+        !ollamaUrl.isEmpty() && !ollamaModel.isEmpty();
+
+    const QString replayPath = qEnvironmentVariable("AICOMMFLAG_REPLAY");
+    if (!replayPath.isEmpty())
+    {
+        QElapsedTimer replayTimer;
+        replayTimer.start();
+        if (!m_stage1.loadTelemetry(replayPath))
+            return false;
+
+        m_totalDecodedFrames = m_stage1.lastFrameNumber() + 2;
+        m_candidates = m_stage1.finalize(m_stage1.inferredFps(),
+                                         m_totalDecodedFrames, m_breakMap);
+
+        if (useOllama && !inputUrl.isEmpty() && !m_candidates.empty())
+        {
+            Stage2Verifier::Config s2Cfg;
+            s2Cfg.endpointUrl = gCoreContext->GetSetting(
+                "AICommDetectOllamaUrl", "http://localhost:11434");
+            s2Cfg.modelName   = gCoreContext->GetSetting(
+                "AICommDetectOllamaModel", "qwen2.5vl:7b");
+
+            const int envTimeout =
+                qEnvironmentVariableIntValue("AICOMMFLAG_OLLAMA_TIMEOUT_MS");
+            if (envTimeout > 0)
+                s2Cfg.requestTimeout = envTimeout;
+
+            Stage2Verifier verifier;
+            verifier.verify(inputUrl, s2Cfg, m_stage1.inferredFps(),
+                            m_totalDecodedFrames, m_stage1.hasLearnedBug(),
+                            m_stage1.samples(), m_candidates, m_breakMap);
+        }
+
+        LOG(VB_COMMFLAG, LOG_INFO, LOC +
+            QString("Replay completed in %1 ms (%2 breaks)")
+                .arg(replayTimer.elapsed())
+                .arg(m_candidates.size()));
+        return true;
+    }
+
+    const QString reqOvDev = gCoreContext->GetSetting("AICommDetectDevice",
+                                                      "AUTO");
+    // Default VAAPI decode device to follow AICommDetectDevice
+    // (AUTO/IGPU/DGPU) unless AICommDetectHwDevice is explicitly set
+    // to a custom path/mode.
+    QString reqHwDev = gCoreContext->GetSetting("AICommDetectHwDevice", "");
+    if (reqHwDev.trimmed().isEmpty())
+    {
+        reqHwDev = (reqOvDev.compare("CPU", Qt::CaseInsensitive) == 0)
+                       ? QStringLiteral("NONE")
+                       : reqOvDev;
+    }
+    const QString hwDevice = (reqHwDev.compare("NONE",
+                                               Qt::CaseInsensitive) == 0)
+                                 ? QString()
+                                 : resolveVaapiDevice(reqHwDev);
+
+    QString activeOvDev;
+    if (!probeInferenceBackends(reqOvDev, activeOvDev))
+    {
+        emit statusUpdate(tr("AI Commercial Detection unavailable "
+                             "(no AI runtime)"));
+        return false;
+    }
+
+    LOG(VB_COMMFLAG, LOG_INFO, LOC +
+        QString("Starting (input='%1', hw='%2', ov='%3', ollama=%4)")
+            .arg(inputUrl, hwDevice,
+                 activeOvDev.isEmpty() ? "ORT-Fallback" : activeOvDev,
+                 useOllama ? "on" : "off"));
+
+    emit statusUpdate(tr("AI Commercial Detection"));
+
+    // Honor MythTV's JobQueueCPU (0=Low, 1=Medium, 2=High) unless
+    // fullSpeed was requested (CLI run or JobQueueCPU == High)
+    const int jobCpu = gCoreContext->GetNumSetting("JobQueueCPU", 0);
+    const bool runLowPrio = !m_fullSpeed;
+    int throttleMs = 0;
+    if (!m_fullSpeed)
+        throttleMs = (jobCpu == 0) ? 45 : ((jobCpu == 1) ? 20 : 0);
+
+    const QString modelDir = gCoreContext->GetSetting("AICommDetectModelDir",
+                                                      "");
+    if (!m_stage1.init(modelDir, activeOvDev, runLowPrio))
+    {
+        emit statusUpdate(tr("AI Commercial Detection failed "
+                             "(missing transnetv2.onnx; run "
+                             "export_transnetv2.py)"));
+        return false;
+    }
+
+    HwScaledFrameReader reader;
+    if (!reader.open(inputUrl, hwDevice, m_fullSpeed, throttleMs))
+        return false;
+
+    double totalDurationSecs = 0.0;
+    if (m_recordingStartedAt.isValid() && m_recordingStopsAt.isValid())
+    {
+        const qint64 recSecs = m_recordingStartedAt.secsTo(m_recordingStopsAt);
+        if (recSecs > 0)
+            totalDurationSecs = static_cast<double>(recSecs);
+    }
+    if (totalDurationSecs <= 0.0)
+        totalDurationSecs = reader.durationSeconds();
+
+    uint64_t aiSamples = 0;
+    uint64_t silentSamples = 0;
+    QElapsedTimer timer;
+    timer.start();
+
+    reader.scanStream(
+        [&](const ScaledVideoSample &s) -> bool
+        {
+            ++aiSamples;
+            if (s.audioRmsDb < -52.0F)
+                ++silentSamples;
+
+            m_stage1.pushSample(s);
+
+            if ((aiSamples % 300) == 0)
+            {
+                emit breathe();
+                while (m_bPaused && !m_bStop)
+                {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(250));
+                    emit breathe();
+                }
+            }
+
+            if ((aiSamples % 1500) == 0)
+            {
+
+                const double speedX =
+                    s.ptsSeconds / std::max(0.001, timer.elapsed() / 1000.0);
+                const int pct = (totalDurationSecs > 1.0)
+                    ? std::clamp(static_cast<int>((s.ptsSeconds * 100.0) / totalDurationSecs), 0, 99)
+                    : -1;
+
+                if (pct >= 0)
+                {
+                    emit statusUpdate(tr("%1% Completed @ %2x (%3s)")
+                                          .arg(pct)
+                                          .arg(speedX, 0, 'f', 1)
+                                          .arg(static_cast<int>(s.ptsSeconds)));
+                }
+                else
+                {
+                    emit statusUpdate(tr("Scanning video: %1s (%2x)")
+                                          .arg(static_cast<int>(s.ptsSeconds))
+                                          .arg(speedX, 0, 'f', 1));
+                }
+
+                if (m_showProgress)
+                {
+                    const QString pctStr = (pct >= 0)
+                        ? QString("%1% - ").arg(pct, 2)
+                        : QString();
+                    LOG(VB_COMMFLAG, LOG_INFO, LOC +
+                        QString("%1Scanned %2 frames (%3s video) @ %4x realtime")
+                            .arg(pctStr)
+                            .arg(s.frameNumber)
+                            .arg(s.ptsSeconds, 0, 'f', 0)
+                            .arg(speedX, 0, 'f', 1));
+                }
+
+                const bool periodicLiveSync =
+                    m_isRecording && ((aiSamples % 9000) == 0);
+                if ((m_sendBreakMapUpdate || periodicLiveSync) &&
+                    aiSamples >= 5400)
+                {
+                    const auto prevCount = m_breakMap.size();
+                    m_stage1.finalize(reader.frameRate(),
+                                      reader.totalDecodedFrames(),
+                                      m_breakMap, /*isFinal=*/false);
+
+                    if (m_sendBreakMapUpdate || m_breakMap.size() != prevCount)
+                    {
+                        m_sendBreakMapUpdate = false;
+                        if (m_useDB && m_chanid > 0 &&
+                            m_recordingStartedAt.isValid())
+                        {
+                            ProgramInfo pginfo(m_chanid, m_recordingStartedAt);
+                            if (pginfo.GetChanID() != 0)
+                                pginfo.SaveCommBreakList(m_breakMap);
+                        }
+                        LOG(VB_COMMFLAG, LOG_INFO, LOC +
+                            QString("Live update @ %1s: %2 break(s) active")
+                                .arg(static_cast<int>(s.ptsSeconds))
+                                .arg(m_breakMap.size() / 2));
+                        if (m_useDB)
+                            emit gotNewCommercialBreakList();
+                    }
+                }
+            }
+            return !m_bStop;
+        },
+        [this]() {
+            emit breathe();
+            while (m_bPaused && !m_bStop)
+            {
+                std::this_thread::sleep_for(std::chrono::milliseconds(250));
+                emit breathe();
+            }
+            if (m_isRecording && m_recordingStopsAt.isValid() &&
+                MythDate::current() > m_recordingStopsAt.addSecs(120))
+            {
+                LOG(VB_COMMFLAG, LOG_INFO, LOC +
+                    "Recording end time passed with no new data; finishing.");
+                m_isRecording = false;
+            }
+            return m_isRecording && !m_bStop;
+        });
+
+    m_totalDecodedFrames = reader.totalDecodedFrames();
+    m_candidates = m_stage1.finalize(reader.frameRate(),
+                                     m_totalDecodedFrames, m_breakMap);
+
+    if (m_bStop)
+    {
+        LOG(VB_COMMFLAG, LOG_INFO, LOC + "Aborted by user/JobQueue stop.");
+        return false;
+    }
+
+    LOG(VB_COMMFLAG, LOG_INFO, LOC +
+        QString("Decode pass complete: %1 total frames, %2 AI samples, %3 silent samples in %4s")
+            .arg(m_totalDecodedFrames)
+            .arg(aiSamples)
+            .arg(silentSamples)
+            .arg(timer.elapsed() / 1000.0, 0, 'f', 2));
+
+    if (useOllama && !m_candidates.empty())
+    {
+        Stage2Verifier::Config s2Cfg;
+        s2Cfg.endpointUrl = gCoreContext->GetSetting(
+            "AICommDetectOllamaUrl", "http://localhost:11434");
+        s2Cfg.modelName   = gCoreContext->GetSetting(
+            "AICommDetectOllamaModel", "qwen2.5vl:7b");
+
+        const int envTimeout =
+            qEnvironmentVariableIntValue("AICOMMFLAG_OLLAMA_TIMEOUT_MS");
+        if (envTimeout > 0)
+            s2Cfg.requestTimeout = envTimeout;
+
+        Stage2Verifier verifier;
+        const bool s2Ok = verifier.verify(
+            inputUrl,
+            s2Cfg,
+            reader.frameRate(),
+            m_totalDecodedFrames,
+            m_stage1.hasLearnedBug(),
+            m_stage1.samples(),
+            m_candidates,
+            m_breakMap,
+            [this]() -> bool {
+                emit breathe();
+                while (m_bPaused && !m_bStop)
+                {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(250));
+                    emit breathe();
+                }
+                return m_bStop;
+            },
+            [this](const QString &msg) {
+                emit statusUpdate(msg);
+            });
+
+        if (!s2Ok && m_bStop)
+        {
+            LOG(VB_COMMFLAG, LOG_INFO, LOC +
+                "Aborted during Stage 2 verification.");
+            return false;
+        }
+    }
+
+    if (m_sendBreakMapUpdate || !m_breakMap.empty())
+    {
+        m_sendBreakMapUpdate = false;
+        if (m_useDB)
+            emit gotNewCommercialBreakList();
+    }
+
+    return true;
+}
+
+void AICommDetector::GetCommercialBreakList(frm_dir_map_t &marks)
+{
+    marks = m_breakMap;
+}
+
+void AICommDetector::recordingFinished(long long totalFileSize)
+{
+    m_totalFileSize = totalFileSize;
+    m_isRecording   = false;
+}
+
+void AICommDetector::requestCommBreakMapUpdate()
+{
+    m_sendBreakMapUpdate = true;
+}
+
+void AICommDetector::PrintFullMap(std::ostream &out,
+                                  const frm_dir_map_t *comm_breaks,
+                                  bool verbose) const
+{
+    out << "AICommDetector break map entries: "
+        << (comm_breaks ? comm_breaks->size() : m_breakMap.size()) << '\n';
+    m_stage1.dumpTelemetry(out, comm_breaks
+                           ? comm_breaks
+                           : &m_breakMap, verbose);
+}
+
+#include "moc_AICommDetector.cpp"

@@ -4,6 +4,14 @@ endif()
 
 add_executable(
   mythcommflag
+  AICommDetector.cpp
+  AICommDetector.h
+  HwScaledFrameReader.cpp
+  HwScaledFrameReader.h
+  Stage1Analyzer.cpp
+  Stage1Analyzer.h
+  Stage2Verifier.cpp
+  Stage2Verifier.h
   BlankFrameDetector.cpp
   BlankFrameDetector.h
   BorderDetector.cpp
@@ -54,7 +62,32 @@ add_executable(
 target_include_directories(mythcommflag PRIVATE .)
 
 target_link_libraries(
-  mythcommflag PUBLIC PkgConfig::LIBAVCODEC PkgConfig::LIBAVUTIL myth mythtv
-                      mythbase)
+  mythcommflag
+  PUBLIC PkgConfig::LIBAVCODEC
+         PkgConfig::LIBAVFORMAT
+         PkgConfig::LIBAVFILTER
+         PkgConfig::LIBAVUTIL
+         PkgConfig::LIBSWSCALE
+         Qt${QT_VERSION_MAJOR}::Network
+         Qt${QT_VERSION_MAJOR}::Gui
+         myth
+         mythtv
+         mythbase)
+
+if(OPENVINO_LINKS_OK AND TARGET PkgConfig::OPENVINO)
+  target_link_libraries(mythcommflag PRIVATE PkgConfig::OPENVINO)
+endif()
+
+if(ONNXRUNTIME_LINKS_OK AND TARGET PkgConfig::ONNXRUNTIME)
+  target_link_libraries(mythcommflag PRIVATE PkgConfig::ONNXRUNTIME)
+elseif(ONNXRUNTIME_INCLUDE_DIR AND ONNXRUNTIME_LIBRARY)
+  target_include_directories(mythcommflag PRIVATE ${ONNXRUNTIME_INCLUDE_DIR})
+  target_link_libraries(mythcommflag PRIVATE ${ONNXRUNTIME_LIBRARY})
+endif()
 
 install(TARGETS mythcommflag RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+if(AI_COMMFLAG_RUNTIMES)
+  install(PROGRAMS scripts/export_transnetv2.py scripts/inspect_aicommflag.py
+          DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()

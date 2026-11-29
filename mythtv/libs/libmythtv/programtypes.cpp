@@ -95,6 +95,8 @@ QString SkipTypeToString(int flags)
         return QObject::tr("Commercial Free");
     if (COMM_DETECT_UNINIT == flags)
         return QObject::tr("Use Global Setting");
+    if ((COMM_DETECT_AI & flags) != 0)
+        return QObject::tr("AI Commercial Detection");
 
     QString ret = QString("0x%1").arg(flags, 3, 16, QChar{'0'});
     bool blank = (COMM_DETECT_BLANK & flags) != 0;
@@ -137,6 +139,7 @@ std::deque<int> GetPreferredSkipTypeCombinations(void)
     tmp.push_back(COMM_DETECT_2 | COMM_DETECT_BLANK | COMM_DETECT_LOGO);
     tmp.push_back(COMM_DETECT_PREPOSTROLL | COMM_DETECT_BLANK |
                   COMM_DETECT_SCENE);
+    tmp.push_back(COMM_DETECT_AI);
     return tmp;
 }
 
