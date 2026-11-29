@@ -806,7 +806,7 @@ std::string ExternTomlConfig::asString(void) const
 }
 
 ChannelInfo
-  ExternTomlConfig::channelInfo(const toml::table::const_iterator& iter)
+  ExternTomlConfig::channelInfo(const toml::table::const_iterator& iter) const
 {
     const auto& [key, node] = *iter;
 
@@ -815,17 +815,20 @@ ChannelInfo
 
     if (const auto* table = node.as_table())
     {
-        if (const auto* value = table->get("name"))
-            channel.name = value->value_or<std::string>("");
+        if (auto value = getValue(*table, "channum", false))
+            channel.number = std::move(*value);
 
-        if (const auto* value = table->get("callsign"))
-            channel.callsign = value->value_or<std::string>("");
+        if (auto value = getValue(*table, "name", false))
+            channel.name = std::move(*value);
 
-        if (const auto* value = table->get("xmltvid"))
-            channel.xmltvid = value->value_or<std::string>("");
+        if (auto value = getValue(*table, "callsign", false))
+            channel.callsign = std::move(*value);
 
-        if (const auto* value = table->get("icon"))
-            channel.icon = value->value_or<std::string>("");
+        if (auto value = getValue(*table, "xmltvid", false))
+            channel.xmltvid = std::move(*value);
+
+        if (auto value = getValue(*table, "icon", false))
+            channel.icon = std::move(*value);
     }
 
     return channel;

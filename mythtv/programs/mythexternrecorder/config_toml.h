@@ -89,8 +89,8 @@ class ExternTomlConfig : public ExternConfig
     std::size_t channelCount() const noexcept override;
 
   private:
-    [[nodiscard]] static
-    ChannelInfo channelInfo(const toml::table::const_iterator& iter);
+    [[nodiscard]]
+    ChannelInfo channelInfo(const toml::table::const_iterator& iter) const;
   public:
     [[nodiscard]]
     std::optional<ChannelInfo> firstChannel(void) const override;
