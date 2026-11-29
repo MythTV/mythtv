@@ -15,6 +15,10 @@
             <pixelsize>34</pixelsize>
             <weight>bold</weight>
         </fontdef>
+        <fontdef name="badge" from="small">
+            <pixelsize>14</pixelsize>
+            <weight>bold</weight>
+        </fontdef>
         <area>50,0,1180,720</area>
         <imagetype name="background1">
             <area>0,0,1180,124</area>
@@ -106,14 +110,45 @@
                     <filename>hd1080.png</filename>
                 </imagetype>
             </state>
+            <state name="UHD_4K_P">
+                <shape name="uhd4kpbg">
+                    <area>933,581,64,28</area>
+                    <type>roundbox</type>
+                    <cornerradius>4</cornerradius>
+                    <fill color="#224422" alpha="230" />
+                    <line color="#88EE88" alpha="255" width="1" />
+                </shape>
+                <textarea name="uhd4kptext">
+                    <area>933,581,64,28</area>
+                    <font>badge</font>
+                    <align>allcenter</align>
+                    <cutdown>no</cutdown>
+                    <value>4K UHD</value>
+                </textarea>
+            </state>
+            <state name="UHD_4K_I" from="UHD_4K_P">
+                <textarea name="uhd4kptext">
+                    <value>4Ki</value>
+                </textarea>
+            </state>
         </statetype>
+
         <textarea name="description">
             <font>small</font>
-            <area>20,540,860,150</area>
+            <area>20,535,860,130</area>
             <align>left,top</align>
             <multiline>yes</multiline>
             <template>%"|SUBTITLE|" %%LONGREPEAT%%(|STARS|) %%DESCRIPTION%</template>
         </textarea>
+
+        <textarea name="avinfo">
+            <font>small</font>
+            <area>20,670,860,30</area>
+            <align>left,vcenter</align>
+            <cutdown>no</cutdown>
+            <template>%VIDSIZE%% |VIDEOCODEC%% |COLORSPACE%% • |AUDIOCODEC%</template>
+        </textarea>
+
         <textarea name="callsign" depends="!iconpath">
             <area>1030,500,130,80</area>
             <font>small</font>
@@ -219,10 +254,11 @@
             <template>%"|SUBTITLE|" %%LONGREPEAT%%(|STARS|) %%DESCRIPTION%</template>
         </textarea>
         <textarea name="starttime">
-            <font>medium</font>
-            <area>10,10,870,40</area>
-            <align>right,top</align>
-            <template>%STARTTIME%-%ENDTIME%</template>
+            <font>small</font>
+            <area>450,10,430,40</area>
+            <align>right,vcenter</align>
+            <cutdown>no</cutdown>
+            <template>%|VIDSIZE| %%|COLORSPACE| %%|AUDIOCODEC|  %%STARTTIME%-%ENDTIME%</template>
         </textarea>
         <textarea name="channum">
             <area>900,10,95,80</area>
@@ -595,4 +631,3 @@
     </window>
 
 </mythuitheme>
-

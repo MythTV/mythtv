@@ -996,6 +996,13 @@
             <align>left,top</align>
             <template>%STARTTIME%-%ENDTIME% : %LENMINS%</template>
         </textarea>
+        <textarea name="avprops">
+            <font>smaller</font>
+            <area>650,50,420,30</area>
+            <align>right,top</align>
+            <cutdown>no</cutdown>
+            <template>%|VIDSIZE| %%|VIDEOCODEC| %%|COLORSPACE| %%• |AUDIOCODEC|%</template>
+        </textarea>
         <clock name="clock">
             <area>770,10,300,30</area>
             <font>small</font>
@@ -1058,6 +1065,13 @@
             <area>10,50,700,30</area>
             <align>left,top</align>
             <template>%STARTTIME%-%ENDTIME% : %LENMINS%</template>
+        </textarea>
+        <textarea name="avprops">
+            <font>smaller</font>
+            <area>650,50,420,30</area>
+            <align>right,top</align>
+            <cutdown>no</cutdown>
+            <template>%|VIDSIZE| %%|VIDEOCODEC| %%|COLORSPACE| %%• |AUDIOCODEC|%</template>
         </textarea>
         <clock name="clock">
             <area>770,10,300,30</area>

@@ -89,12 +89,12 @@ class MTV_PUBLIC DBEvent
             QString   _desc,
             QString   _category,  ProgramInfo::CategoryType _category_type,
             QDateTime _start,     QDateTime _end,
-            unsigned char    _subtitleType,
-            unsigned char    _audioProps,
-            uint             _videoProps,
-            float            _stars,
-            QString          _seriesId,  QString _programId,
-            uint32_t         _listingsource,
+            uint      _subtitleType,
+            uint      _audioProps,
+            uint      _videoProps,
+            float     _stars,
+            QString   _seriesId,  QString _programId,
+            uint32_t  _listingsource,
             uint _season,                uint _episode,
             uint _totalepisodes ) :
         m_title(std::move(_title)),           m_subtitle(std::move(_subtitle)),
@@ -157,8 +157,8 @@ class MTV_PUBLIC DBEvent
     uint16_t                  m_partnumber      {0};
     uint16_t                  m_parttotal       {0};
     QString                   m_syndicatedepisodenumber;
-    unsigned char             m_subtitleType    {0};
-    unsigned char             m_audioProps      {0};
+    uint                      m_subtitleType    {0};
+    uint                      m_audioProps      {0};
     uint                      m_videoProps      {0};
     float                     m_stars           {0.0};
     ProgramInfo::CategoryType m_categoryType    {ProgramInfo::kCategoryNone};
@@ -182,11 +182,11 @@ class MTV_PUBLIC DBEventEIT : public DBEvent
                const QString   &_desc,
                const QString   &_category,  ProgramInfo::CategoryType _category_type,
                const QDateTime &_start,     const QDateTime &_end,
-               FixupValue       _fixup,
-               unsigned char    _subtitleType,
-               unsigned char    _audioProps,
-               uint             _videoProps,
-               float            _stars,
+               FixupValue _fixup,
+               uint       _subtitleType,
+               uint       _audioProps,
+               uint       _videoProps,
+               float      _stars,
                const QString   &_seriesId,  const QString   &_programId,
                uint _season,                uint _episode,
                uint _totalepisodes ) :
@@ -202,9 +202,9 @@ class MTV_PUBLIC DBEventEIT : public DBEvent
                const QString   &_title,     const QString   &_desc,
                const QDateTime &_start,     const QDateTime &_end,
                FixupValue       _fixup,
-               unsigned char    _subtitleType,
-               unsigned char    _audioProps,
-               unsigned char    _videoProps) :
+               uint             _subtitleType,
+               uint             _audioProps,
+               uint             _videoProps) :
         DBEvent(_title, QString(), _desc, QString(), ProgramInfo::kCategoryNone,
                 _start, _end, _subtitleType, _audioProps, _videoProps,
                 0.0, QString(), QString(), kListingSourceEIT, 0, 0, 0), // Season, Episode and Total Episodes are not set with this constructor!

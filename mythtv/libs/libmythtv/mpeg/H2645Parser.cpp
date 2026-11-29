@@ -120,6 +120,13 @@ void H2645Parser::Reset(void)
 
     m_chromaFormatIdc = 1;
     m_separateColourPlaneFlag = false;
+
+    m_colourPrimaries = 2;
+    m_transferCharacteristics = 2;
+    m_matrixCoefficients = 2;
+    m_preferredTransferCharacteristics = 2;
+    m_seenMDCV = false;
+    m_seenCLLI = false;
 }
 
 void H2645Parser::resetRBSP(void)
@@ -344,10 +351,20 @@ void H2645Parser::vui_parameters(BitReader& br, bool hevc)
         br.next_bit();  //video_full_range_flag
         if (br.next_bit()) // colour_description_present_flag
         {
-            br.get_bits(8); // colour_primaries
-            br.get_bits(8); // transfer_characteristics
-            br.get_bits(8); // matrix_coefficients
+            m_colourPrimaries         = br.get_bits(8);
+            m_transferCharacteristics = br.get_bits(8);
+            m_matrixCoefficients      = br.get_bits(8);
         }
+        else
+        {
+            m_colourPrimaries = m_transferCharacteristics
+                              = m_matrixCoefficients = 2;
+        }
+    }
+    else
+    {
+        m_colourPrimaries = m_transferCharacteristics
+                          = m_matrixCoefficients = 2;
     }
 
     if (br.next_bit()) //chroma_loc_info_present_flag
@@ -474,4 +491,26 @@ uint H2645Parser::aspectRatio(void) const
         return 4;
 
     return aspect.toFixed(1000000);
+}
+
+H2645Parser::HDRType H2645Parser::getHDRType(void) const
+{
+    // Check SEI 147 (Alternative Transfer Characteristics) first, as
+    // DVB/ATSC HLG broadcasts often set VUI transfer_characteristics
+    // = 14 (BT.2020 10-bit) and signal HLG (18) in SEI 147.
+    if (m_preferredTransferCharacteristics == 18 ||
+        m_transferCharacteristics == 18)
+    {
+        return HDRType::HLG;
+    }
+
+    // Check for PQ (SMPTE ST 2084 = 16) or HDR10 static metadata SEIs -> HDR10
+    if (m_preferredTransferCharacteristics == 16 ||
+        m_transferCharacteristics == 16 ||
+        m_seenMDCV || m_seenCLLI)
+    {
+        return HDRType::HDR10;
+    }
+
+    return HDRType::SDR;
 }

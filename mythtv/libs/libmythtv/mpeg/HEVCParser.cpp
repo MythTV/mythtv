@@ -5,6 +5,7 @@
 #include "libmythbase/mythlogging.h"
 
 #include <cmath>
+#include <cstring>
 #include <strings.h>
 
 #include "bitreader.h"
@@ -44,6 +45,10 @@ static uint ceil_log2 (uint32_t v)
 void HEVCParser::Reset(void)
 {
     H2645Parser::Reset();
+    m_sps.clear();
+    m_pps.clear();
+    m_vps.clear();
+    m_poc.clear();
 }
 
 QString HEVCParser::NAL_type_str(int8_t type)
@@ -229,6 +234,7 @@ uint32_t HEVCParser::addBytes(const uint8_t  *bytes,
 
             if (m_nalUnitType == SPS_NUT ||
                 m_nalUnitType == VPS_NUT ||
+                m_nalUnitType == PREFIX_SEI_NUT ||
                 NALisVCL(m_nalUnitType))
             {
                 /* This is a NAL we need to parse. We may have the body
@@ -460,19 +466,22 @@ void HEVCParser::processRBSP(bool rbsp_complete)
 
     if (m_nalUnitType == SPS_NUT ||
         m_nalUnitType == VPS_NUT ||
+        m_nalUnitType == PREFIX_SEI_NUT ||
         NALisVCL(m_nalUnitType))
     {
         /* Best wait until we have the whole thing */
         if (!rbsp_complete)
             return;
 
-        if (!m_seenSPS)
+        if (!m_seenSPS && m_nalUnitType != PREFIX_SEI_NUT)
             m_spsOffset = m_pktOffset;
 
         if (m_nalUnitType == SPS_NUT)
             parseSPS(br);
         else if (m_nalUnitType == VPS_NUT)
             parseVPS(br);
+        else if (m_nalUnitType == PREFIX_SEI_NUT)
+            parseSEI(br);
         else if (NALisVCL(m_nalUnitType))
             parseSliceSegmentLayer(br);
     }
@@ -1639,6 +1648,13 @@ bool HEVCParser::parseSPS(BitReader& br)
     uint sps_id = br.get_ue_golomb(); // sps_seq_parameter_set_id ue(v);
     SPS* sps = &m_sps[sps_id];
 
+    if (sps->raw_rbsp.size() == m_rbspIndex &&
+        std::memcmp(sps->raw_rbsp.data(), m_rbspBuffer, m_rbspIndex) == 0)
+    {
+        return true;
+    }
+    sps->raw_rbsp.assign(m_rbspBuffer, m_rbspBuffer + m_rbspIndex);
+
     if (MultiLayerExtSpsFlag)
     {
         if (br.get_bits(1)) // update_rep_format_flag u(1)
@@ -1668,6 +1684,7 @@ bool HEVCParser::parseSPS(BitReader& br)
           pic_height_in_luma_samples shall not be equal to 0 and shall be
           an integer multiple of MinCbSizeY.
         */
+
         m_picHeight = br.get_ue_golomb(); // pic_height_in_luma_samples ue(v);
 
         if (br.get_bits(1)) //conformance_window_flag u(1)
@@ -1681,20 +1698,6 @@ bool HEVCParser::parseSPS(BitReader& br)
         br.get_ue_golomb(); // bit_depth_luma_minus8   ue(v);
         br.get_ue_golomb(); // bit_depth_chroma_minus8 ue(v);
     }
-
-#if 1
-    /* Potentially a lot more bits to wade through to get to the VUI
-       information, so only do it if it looks like the info has changed.
-    */
-    if (m_sarWidth != 0 && m_sarHeight != 0 &&
-        (m_picWidth + m_picHeight +
-         m_frameCropLeftOffset + m_frameCropRightOffset +
-         m_frameCropTopOffset + m_frameCropBottomOffset) == m_resolutionCheck)
-        return true;
-    m_resolutionCheck = (m_picWidth + m_picHeight +
-                         m_frameCropLeftOffset + m_frameCropRightOffset +
-                         m_frameCropTopOffset + m_frameCropBottomOffset);
-#endif
 
     sps->log2_max_pic_order_cnt_lsb = br.get_ue_golomb() + 4; // ue(v);
     if (sps->log2_max_pic_order_cnt_lsb > 16)
@@ -1816,6 +1819,14 @@ bool HEVCParser::parseSPS(BitReader& br)
     br.get_bits(1); //sps_temporal_mvp_enabled_flag u(1)
     br.get_bits(1); //strong_intra_smoothing_enabled_flag u(1)
 
+    const uint8_t prev_primaries = m_colourPrimaries;
+    const uint8_t prev_trc       = m_transferCharacteristics;
+    const uint8_t prev_matrix    = m_matrixCoefficients;
+
+    m_colourPrimaries         = 2;
+    m_transferCharacteristics = 2;
+    m_matrixCoefficients      = 2;
+
     /*
       vui_parameters_present_flag equal to 1 specifies that the
       vui_parameters() syntax structure as specified in Annex E is
@@ -1824,11 +1835,24 @@ bool HEVCParser::parseSPS(BitReader& br)
       is not present.
      */
     if (br.get_bits(1)) // vui_parameters_present_flag
+    {
         vui_parameters(br, true);
+    }
+
+    // Only clear SEI HDR metadata if the VUI color parameters actually changed
+    // (e.g. a mid-stream HDR -> SDR splice), preserving SEI flags when
+    // PREFIX_SEI_NUT precedes SPS_NUT within the same Access Unit.
+    if (m_colourPrimaries != prev_primaries ||
+        m_transferCharacteristics != prev_trc ||
+        m_matrixCoefficients != prev_matrix)
+    {
+        m_preferredTransferCharacteristics = 2;
+        m_seenMDCV                         = false;
+        m_seenCLLI                         = false;
+    }
 
     return true;
 }
-
 
 /*
   F.7.3.2.1 Video parameter set RBSP
@@ -2046,6 +2070,78 @@ bool HEVCParser::parsePPS(BitReader& br)
     rbsp_trailing_bits( )
 #endif
 
+    return true;
+}
+
+bool HEVCParser::parseSEI(BitReader& br)
+{
+    // Loop while there is remaining data in the RBSP before the
+    // trailing bits.  Standard HEVC trailing bits look like: 1 bit
+    // ('1') followed by 0-7 bits ('0') to reach alignment.
+    while (br.get_bits_left() > 0)
+    {
+        // Sample remaining trailing bits using show_bits to safely
+        // stop before parsing alignment padding
+        if (br.get_bits_left() <= 8)
+        {
+            unsigned bits_to_read = static_cast<unsigned>(br.get_bits_left());
+            uint32_t peek_byte = br.show_bits(bits_to_read);
+
+            // Shift peeked bits to the left-aligned MSB position of
+            // an 8-bit container for uniform evaluation
+            peek_byte <<= (8 - bits_to_read);
+
+            // If it's just the stop bit pattern (e.g., 0x80, 0x40,
+            // 0x10) or trailing nulls, terminate cleanly
+            if ((peek_byte & (peek_byte - 1)) == 0 || peek_byte == 0)
+                break;
+        }
+
+        uint32_t payload_type = 0;
+        uint8_t byte = 0;
+        do
+        {
+            if (br.get_bits_left() < 8)
+                return false;
+            byte = br.get_bits(8);
+            payload_type += byte;
+        } while (byte == 0xFF);
+
+        uint32_t payload_size = 0;
+        do
+        {
+            if (br.get_bits_left() < 8)
+                return false;
+            byte = br.get_bits(8);
+            payload_size += byte;
+        } while (byte == 0xFF);
+
+        if (br.get_bits_left() < static_cast<int64_t>(payload_size) * 8)
+            break;
+
+        if (payload_type == 137)
+        {
+            // mastering_display_colour_volume (MDCV)
+            m_seenMDCV = true;
+            br.skip_bits(payload_size * 8);
+        }
+        else if (payload_type == 144)
+        {
+            // content_light_level_info (CLLI)
+            m_seenCLLI = true;
+            br.skip_bits(payload_size * 8);
+        }
+        else if (payload_type == 147 && payload_size >= 1)
+        {
+            // alternative_transfer_characteristics
+            m_preferredTransferCharacteristics = br.get_bits(8);
+            br.skip_bits((payload_size - 1) * 8);
+        }
+        else
+        {
+            br.skip_bits(payload_size * 8);
+        }
+    }
     return true;
 }
 

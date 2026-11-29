@@ -34,7 +34,7 @@ enum MythCodecID : std::uint8_t
     kCodec_AV1        = 13,
 
     kCodec_NORMAL_END = 14,
-    
+
     kCodec_VDPAU_BEGIN = kCodec_NORMAL_END,
 
     kCodec_MPEG1_VDPAU = 15,
@@ -381,6 +381,8 @@ AVCodecID myth2av_codecid(MythCodecID codec_id);
 
 // AV codec id convenience functions
 uint mpeg_version(AVCodecID codec_id);
+static inline bool CODEC_IS_HEVC(AVCodecID id)
+    { return mpeg_version(id) == 10; };
 static inline bool CODEC_IS_H264(AVCodecID id)
     { return mpeg_version(id) == 5; };
 static inline bool CODEC_IS_MPEG(AVCodecID id)

@@ -440,6 +440,8 @@ void ProgDetails::loadPage(void)
         attr += tr("Surround Sound") + ", ";
     if (audioprop & AUD_DOLBY)
         attr += tr("Dolby Sound") + ", ";
+    if (audioprop & AUD_ATMOS)
+        attr += tr("Dolby Atmos") + ", ";
     if (audioprop & AUD_HARDHEAR)
         attr += tr("Audio for Hearing Impaired") + ", ";
     if (audioprop & AUD_VISUALIMPAIR)
@@ -470,6 +472,11 @@ void ProgDetails::loadPage(void)
         if  (videoprop & VID_4K)
             attr += tr("4Ki Resolution") + ", ";
     }
+
+    if (videoprop & VID_HDR10)
+        attr += tr("HDR10") + ", ";
+    if (videoprop & VID_HLG)
+        attr += tr("HLG") + ", ";
 
     if  (videoprop & VID_DAMAGED)
         attr += tr("Damaged") + ", ";

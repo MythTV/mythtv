@@ -44,6 +44,12 @@ class H2645Parser {
         FIELD_BOTTOM = 'B',
     };
 
+    enum class HDRType : uint8_t {
+        SDR   = 0,
+        HDR10 = 1,
+        HLG   = 2
+    };
+
     H2645Parser(void);
     H2645Parser(const H2645Parser& rhs);
     virtual ~H2645Parser(void) {delete [] m_rbspBuffer;}
@@ -78,6 +84,7 @@ class H2645Parser {
     uint32_t GetTimeScale(void) const { return m_timeScale; }
     uint32_t GetUnitsInTick(void) const { return m_unitsInTick; }
     SCAN_t GetScanType(void) const { return m_scanType; }
+    HDRType getHDRType(void) const;
 
     enum NAL_unit_type : std::int8_t {
         UNKNOWN = -1,
@@ -149,6 +156,13 @@ class H2645Parser {
     bool       m_seenSPS                     {false};
     bool       m_separateColourPlaneFlag     {false};
     bool       m_stateChanged                {false};
+
+    uint8_t m_colourPrimaries                { 2 }; // 2 = Unspecified
+    uint8_t m_transferCharacteristics        { 2 };
+    uint8_t m_matrixCoefficients             { 2 };
+    uint8_t m_preferredTransferCharacteristics { 2 }; // From SEI payload 147
+    bool    m_seenMDCV                       { false }; // SEI payload 137
+    bool    m_seenCLLI                       { false }; // SEI payload 144
 };
 
 #endif /* H2645PARSER_H */

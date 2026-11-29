@@ -188,9 +188,13 @@ class V2Program : public QObject
             m_Stars             = src->m_Stars;
             m_LastModified      = src->m_LastModified;
             m_ProgramFlags      = src->m_ProgramFlags;
+            m_ProgramFlagNames  = src->m_ProgramFlagNames;
             m_VideoProps        = src->m_VideoProps;
+            m_VideoPropNames    = src->m_VideoPropNames;
             m_AudioProps        = src->m_AudioProps;
+            m_AudioPropNames    = src->m_AudioPropNames;
             m_SubProps          = src->m_SubProps;
+            m_SubPropNames      = src->m_SubPropNames;
             m_Airdate           = src->m_Airdate;
             m_Description       = src->m_Description;
             m_Inetref           = src->m_Inetref;

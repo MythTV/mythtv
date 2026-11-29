@@ -853,6 +853,90 @@ void PlaybackBox::SetItemIcons(MythUIButtonListItem *item, ProgramInfo* pginfo)
     for (size_t i = 0; i < disp_flags.size(); ++i)
         item->DisplayState(disp_flag_stat[i] ? "yes" : "no",
                            QString::fromStdString(disp_flags[i]));
+
+    // Ordered from lowest to highest priority so the best property wins
+    static const std::array<std::pair<AudioProps, QString>, 5> audioFlags
+    {{
+        { AUD_MONO,     QStringLiteral("mono")     },
+        { AUD_STEREO,   QStringLiteral("stereo")   },
+        { AUD_SURROUND, QStringLiteral("surround") },
+        { AUD_DOLBY,    QStringLiteral("dolby")    },
+        { AUD_ATMOS,    QStringLiteral("atmos")    },
+    }};
+
+    const uint audioprops = pginfo->GetAudioProperties();
+    for (const auto & [flag, stateName] : audioFlags)
+    {
+        if (audioprops & flag)
+            item->DisplayState(stateName, "audioprops");
+    }
+
+    const uint props = pginfo->GetVideoProperties();
+
+    static const std::array<std::pair<VideoProps, QString>, 3> codecFlags
+    {{
+        { VID_MPEG2, QStringLiteral("mpeg2") },
+        { VID_AVC,   QStringLiteral("avc")   },
+        { VID_HEVC,  QStringLiteral("hevc")  },
+    }};
+
+    for (const auto & [flag, stateName] : codecFlags)
+    {
+        if (props & flag)
+        {
+            item->DisplayState(stateName, "videoprops");
+            item->DisplayState(stateName, "codecprops");
+        }
+    }
+
+    if (props & VID_PROGRESSIVE)
+    {
+        item->DisplayState("progressive", "videoprops");
+        if (props & VID_4K)
+            item->DisplayState("uhd4Kp", "videoprops");
+        if (props & VID_1080)
+            item->DisplayState("hd1080p", "videoprops");
+    }
+    else
+    {
+        if (props & VID_4K)
+            item->DisplayState("uhd4Ki", "videoprops");
+        if (props & VID_1080)
+            item->DisplayState("hd1080i", "videoprops");
+    }
+    if (props & VID_720)
+        item->DisplayState("hd720", "videoprops");
+    if (!(props & (VID_4K | VID_1080 | VID_720)))
+    {
+        if (props & VID_HDTV)
+            item->DisplayState("hdtv", "videoprops");
+        else if (props & VID_WIDESCREEN)
+            item->DisplayState("widescreen", "videoprops");
+        else
+            item->DisplayState("sd", "videoprops");
+    }
+
+    if (props & VID_HDR10)
+        item->DisplayState("hdr10", "hdrprops");
+    else if (props & VID_HLG)
+        item->DisplayState("hlg", "hdrprops");
+    else
+        item->DisplayState("sdr", "hdrprops");
+
+    static const std::array<std::pair<SubtitleProps, QString>, 4> subtitleFlags
+    {{
+        { SUB_HARDHEAR, QStringLiteral("cc")          },
+        { SUB_NORMAL,   QStringLiteral("subtitles")   },
+        { SUB_ONSCREEN, QStringLiteral("onscreensub") },
+        { SUB_SIGNED,   QStringLiteral("deafsigned")  },
+    }};
+
+    const uint subprops = pginfo->GetSubtitleType();
+    for (const auto & [flag, stateName] : subtitleFlags)
+    {
+        if (subprops & flag)
+            item->DisplayState(stateName, "subtitletypes");
+    }
 }
 
 void PlaybackBox::UpdateUIListItem(MythUIButtonListItem *item,
@@ -983,23 +1067,6 @@ void PlaybackBox::ItemLoaded(MythUIButtonListItem *item)
     auto *pginfo = item->GetData().value<ProgramInfo*>();
     if (item->GetText("is_item_initialized").isNull())
     {
-        QMap<AudioProps, QString> audioFlags;
-        audioFlags[AUD_DOLBY]    = "dolby";
-        audioFlags[AUD_SURROUND] = "surround";
-        audioFlags[AUD_STEREO]   = "stereo";
-        audioFlags[AUD_MONO]     = "mono";
-
-        QMap<VideoProps, QString> codecFlags;
-        codecFlags[VID_MPEG2] = "mpeg2";
-        codecFlags[VID_AVC]   = "avc";
-        codecFlags[VID_HEVC]  = "hevc";
-
-        QMap<SubtitleProps, QString> subtitleFlags;
-        subtitleFlags[SUB_SIGNED]   = "deafsigned";
-        subtitleFlags[SUB_ONSCREEN] = "onscreensub";
-        subtitleFlags[SUB_NORMAL]   = "subtitles";
-        subtitleFlags[SUB_HARDHEAR] = "cc";
-
         QString groupname =
             m_groupList->GetItemCurrent()->GetData().toString();
 
@@ -1028,59 +1095,6 @@ void PlaybackBox::ItemLoaded(MythUIButtonListItem *item)
                            "ratingstate");
 
         SetItemIcons(item, pginfo);
-
-        QMap<AudioProps, QString>::iterator ait;
-        for (ait = audioFlags.begin(); ait != audioFlags.end(); ++ait)
-        {
-            if (pginfo->GetAudioProperties() & ait.key())
-                item->DisplayState(ait.value(), "audioprops");
-        }
-
-        uint props = pginfo->GetVideoProperties();
-
-        QMap<VideoProps, QString>::iterator cit;
-        for (cit = codecFlags.begin(); cit != codecFlags.end(); ++cit)
-        {
-            if (props & cit.key())
-            {
-                item->DisplayState(cit.value(), "videoprops");
-                item->DisplayState(cit.value(), "codecprops");
-            }
-        }
-
-        if (props & VID_PROGRESSIVE)
-        {
-            item->DisplayState("progressive", "videoprops");
-            if (props & VID_4K)
-                item->DisplayState("uhd4Kp", "videoprops");
-            if (props & VID_1080)
-                item->DisplayState("hd1080p", "videoprops");
-        }
-        else
-        {
-            if (props & VID_4K)
-                item->DisplayState("uhd4Ki", "videoprops");
-            if (props & VID_1080)
-                item->DisplayState("hd1080i", "videoprops");
-        }
-        if (props & VID_720)
-            item->DisplayState("hd720", "videoprops");
-        if (!(props & (VID_4K | VID_1080 | VID_720)))
-        {
-            if (props & VID_HDTV)
-                item->DisplayState("hdtv", "videoprops");
-            else if (props & VID_WIDESCREEN)
-                item->DisplayState("widescreen", "videoprops");
-            else
-                item->DisplayState("sd", "videoprops");
-        }
-
-        QMap<SubtitleProps, QString>::iterator sit;
-        for (sit = subtitleFlags.begin(); sit != subtitleFlags.end(); ++sit)
-        {
-            if (pginfo->GetSubtitleType() & sit.key())
-                item->DisplayState(sit.value(), "subtitletypes");
-        }
 
         item->DisplayState(pginfo->GetCategoryTypeString(), "categorytype");
 
@@ -1244,6 +1258,7 @@ void PlaybackBox::updateIcons(const ProgramInfo *pginfo)
 
     iconMap.clear();
     // Add prefix to ensure iteration order in case 2 or more properties set
+    iconMap["0atmos"]    = AUD_ATMOS;
     iconMap["1dolby"]    = AUD_DOLBY;
     iconMap["2surround"] = AUD_SURROUND;
     iconMap["3stereo"]   = AUD_STEREO;
@@ -1297,6 +1312,24 @@ void PlaybackBox::updateIcons(const ProgramInfo *pginfo)
                 break;
             }
         }
+    }
+
+    if (iconState && !haveIcon)
+        iconState->Reset();
+
+    iconState = dynamic_cast<MythUIStateType *>(GetChild("hdrprops"));
+    haveIcon = false;
+    if (pginfo && iconState)
+    {
+        uint props = pginfo->GetVideoProperties();
+        QString hdrState = "sdr";
+        if (props & VID_HDR10)
+            hdrState = "hdr10";
+        else if (props & VID_HLG)
+            hdrState = "hlg";
+
+        if (iconState->DisplayState(hdrState))
+            haveIcon = true;
     }
 
     if (iconState && !haveIcon)
@@ -5575,6 +5608,7 @@ bool HelpPopup::Create()
     addItem("stereo",      tr("Recording is in Stereo"));
     addItem("surround",    tr("Recording is in Surround Sound"));
     addItem("dolby",       tr("Recording is in Dolby Surround Sound"));
+    addItem("atmos",       tr("Recording is in Dolby Atmos"));
 
     addItem("cc",          tr("Recording is Closed Captioned"));
     addItem("subtitles",   tr("Recording has Subtitles Available"));
@@ -5588,6 +5622,9 @@ bool HelpPopup::Create()
     addItem("hd1080p",     tr("Recording is in 1080p High Definition"));
     addItem("uhd4Ki",      tr("Recording is in 4k(interlaced) UHD resolution"));
     addItem("uhd4Kp",      tr("Recording is in 4k UHD resolution"));
+    addItem("hdr10",       tr("Recording is in HDR10"));
+    addItem("hlg",         tr("Recording is in HLG HDR"));
+    addItem("sdr",         tr("Recording is in Standard Dynamic Range"));
     addItem("mpeg2",       tr("Recording is using MPEG-2 codec"));
     addItem("avchd",       tr("Recording is using AVC/H.264 codec"));
     addItem("hevc",        tr("Recording is using HEVC/H.265 codec"));

@@ -203,6 +203,29 @@ bool MythCommFlagPlayer::RebuildSeekTable(bool ShowPercentage, StatusCallback Ca
     if (ShowPercentage)
         std::cout << "\r                         \r" << std::flush;
 
+    // HDR metadata.
+    // Query the internal bitstream parser states after processing the
+    // entire file.
+    m_playerCtx->LockPlayingInfo(__FILE__, __LINE__);
+    if (m_playerCtx->m_playingInfo && m_decoder)
+    {
+        uint hdr_flags = 0;
+        const auto hdr_type = m_decoder->GetHDRType();
+
+        if (hdr_type == DecoderBase::HDRType::HDR10)
+            hdr_flags = VID_HDR10;
+        else if (hdr_type == DecoderBase::HDRType::HLG)
+            hdr_flags = VID_HLG;
+
+        // Persist the identified HDR/SDR property bits into the database
+        if (hdr_flags != 0)
+        {
+            m_playerCtx->m_playingInfo->SaveVideoProperties(VID_HDR10 |
+                                                            VID_HLG, hdr_flags);
+        }
+    }
+    m_playerCtx->UnlockPlayingInfo(__FILE__, __LINE__);
+
     SaveTotalDuration();
     SaveTotalFrames();
 

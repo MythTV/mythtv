@@ -121,6 +121,12 @@ using sinfo_vec_t = std::vector<StreamInfo>;
 class DecoderBase
 {
   public:
+    enum class HDRType : uint8_t {
+        SDR   = 0,
+        HDR10 = 1,
+        HLG   = 2
+    };
+
     DecoderBase(MythPlayer *parent, const ProgramInfo &pginfo);
     virtual ~DecoderBase();
 
@@ -196,6 +202,8 @@ class DecoderBase
     virtual QString GetCodecDecoderName(void) const = 0;
     virtual QString GetRawEncodingType(void) { return {}; }
     virtual MythCodecID GetVideoCodecID(void) const = 0;
+
+    virtual HDRType GetHDRType(void) const { return HDRType::SDR; }
 
     virtual void ResetPosMap(void);
     virtual bool SyncPositionMap(void);

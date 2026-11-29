@@ -4,6 +4,12 @@
 
     <window name ="watchrecordings">
 
+        <fontdef name="badgefont" from="basesmall">
+            <pixelsize>16</pixelsize>
+            <color>#FFFFFF</color>
+            <weight>bold</weight>
+        </fontdef>
+
         <imagetype name="fanart">
             <area>0,0,100%,100%</area>
             <filename />
@@ -371,51 +377,71 @@
 
         <imagetype name="autoexpire">
             <filename>autoexpire.png</filename>
-            <position>988,660</position>
+            <position>852,660</position>
         </imagetype>
 
         <imagetype name="commflagged">
             <filename>commflagged.png</filename>
-            <position>1024,660</position>
+            <position>888,660</position>
         </imagetype>
 
         <imagetype name="bookmark">
             <filename>bookmark.png</filename>
-            <position>1060,660</position>
+            <position>924,660</position>
         </imagetype>
 
         <imagetype name="cutlist">
             <filename>cutlist.png</filename>
-            <position>1094,660</position>
+            <position>960,660</position>
         </imagetype>
 
         <statetype name="audioprops">
-            <position>1128,660</position>
+            <position>996,660</position>
             <showempty>yes</showempty>
-            <state name="stereo">
-                <imagetype name="stereo">
-                    <filename>stereo.png</filename>
+            <state name="atmos">
+                <shape name="atmosbg">
+                    <area>0,2,64,28</area>
+                    <type>roundbox</type>
+                    <cornerradius>4</cornerradius>
+                    <fill color="#1A3A5C" alpha="230" />
+                    <line color="#88CCFF" alpha="255" width="1" />
+                </shape>
+                <textarea name="atmostext">
+                    <area>0,2,64,28</area>
+                    <font>badgefont</font>
+                    <align>allcenter</align>
+                    <cutdown>no</cutdown>
+                    <value>ATMOS</value>
+                </textarea>
+            </state>
+            <state name="dolby">
+                <imagetype name="dolby">
+                    <position>16,0</position>
+                    <filename>dd.png</filename>
                 </imagetype>
             </state>
             <state name="surround">
                 <imagetype name="surround">
+                    <position>16,0</position>
                     <filename>surround.png</filename>
                 </imagetype>
             </state>
-            <state name="dolby">
-                <imagetype name="dolby">
-                    <filename>dd.png</filename>
+            <state name="stereo">
+                <imagetype name="stereo">
+                    <position>16,0</position>
+                    <filename>stereo.png</filename>
                 </imagetype>
             </state>
             <state name="mono">
                 <imagetype name="mono">
+                    <position>16,0</position>
                     <filename>mono.png</filename>
                 </imagetype>
             </state>
         </statetype>
 
         <statetype name="subtitletypes">
-            <position>1162,660</position>
+            <position>1064,660</position>
             <showempty>yes</showempty>
             <state name="cc">
                 <imagetype name="cc">
@@ -435,38 +461,108 @@
         </statetype>
 
         <statetype name="videoprops">
-            <position>1196,660</position>
+            <position>1100,660</position>
             <showempty>yes</showempty>
+            <state name="uhd4Kp">
+                <shape name="uhd4kbg">
+                    <area>0,2,64,28</area>
+                    <type>roundbox</type>
+                    <cornerradius>4</cornerradius>
+                    <fill color="#224422" alpha="230" />
+                    <line color="#88EE88" alpha="255" width="1" />
+                </shape>
+                <textarea name="uhd4ktext">
+                    <area>0,2,64,28</area>
+                    <font>badgefont</font>
+                    <align>allcenter</align>
+                    <cutdown>no</cutdown>
+                    <value>4K UHD</value>
+                </textarea>
+            </state>
+            <state name="uhd4Ki" from="uhd4Kp">
+                <textarea name="uhd4ktext">
+                    <value>4Ki</value>
+                </textarea>
+            </state>
+            <state name="hd1080p">
+                <imagetype name="hd1080p">
+                    <position>16,0</position>
+                    <filename>hd1080.png</filename>
+                </imagetype>
+            </state>
+            <state name="hd1080i">
+                <imagetype name="hd1080i">
+                    <position>16,0</position>
+                    <filename>hd1080.png</filename>
+                </imagetype>
+            </state>
             <state name="hd1080">
                 <imagetype name="hd1080">
+                    <position>16,0</position>
                     <filename>hd1080.png</filename>
                 </imagetype>
             </state>
             <state name="hd720">
                 <imagetype name="hd720">
+                    <position>16,0</position>
                     <filename>hd720.png</filename>
                 </imagetype>
             </state>
             <state name="hdtv">
                 <imagetype name="hdtv">
+                    <position>16,0</position>
                     <filename>hd.png</filename>
                 </imagetype>
             </state>
             <state name="widescreen">
                 <imagetype name="widescreen">
+                    <position>16,0</position>
                     <filename>wide.png</filename>
                 </imagetype>
             </state>
         </statetype>
 
-<!--        <imagetype name="watched">
-            <filename>watched.png</filename>
-            <position>716,500</position>
-        </imagetype>-->
+        <statetype name="hdrprops">
+            <position>1168,660</position>
+            <showempty>yes</showempty>
+            <state name="hdr10">
+                <shape name="hdr10bg">
+                    <area>0,2,64,28</area>
+                    <type>roundbox</type>
+                    <cornerradius>4</cornerradius>
+                    <fill color="#5C3A00" alpha="230" />
+                    <line color="#FFD266" alpha="255" width="1" />
+                </shape>
+                <textarea name="hdr10text">
+                    <area>0,2,64,28</area>
+                    <font>badgefont</font>
+                    <align>allcenter</align>
+                    <cutdown>no</cutdown>
+                    <value>HDR10</value>
+                </textarea>
+            </state>
+            <state name="hlg">
+                <shape name="hlgbg">
+                    <area>0,2,64,28</area>
+                    <type>roundbox</type>
+                    <cornerradius>4</cornerradius>
+                    <fill color="#4A235A" alpha="230" />
+                    <line color="#D7BDE2" alpha="255" width="1" />
+                </shape>
+                <textarea name="hlgtext">
+                    <area>0,2,64,28</area>
+                    <font>badgefont</font>
+                    <align>allcenter</align>
+                    <cutdown>no</cutdown>
+                    <value>HLG</value>
+                </textarea>
+            </state>
+            <state name="sdr" />
+        </statetype>
 
         <imagetype name="processing">
             <filename>processing.png</filename>
-            <position>1230,660</position>
+            <position>1236,660</position>
         </imagetype>
 
         <textarea name="title" from="basetextarea">
@@ -869,6 +965,22 @@
                                 <filename>dd.png</filename>
                             </imagetype>
                         </state>
+                        <state name="atmos">
+                            <shape name="atmosbg">
+                                <area>0,2,64,28</area>
+                                <type>roundbox</type>
+                                <cornerradius>4</cornerradius>
+                                <fill color="#1A3A5C" alpha="230" />
+                                <line color="#88CCFF" alpha="255" width="1" />
+                            </shape>
+                            <textarea name="atmostext">
+                                <area>0,2,64,28</area>
+                                <font>badgefont</font>
+                                <align>allcenter</align>
+                                <cutdown>no</cutdown>
+                                <value>ATMOS</value>
+                            </textarea>
+                        </state>
                         <state name="cc">
                             <imagetype name="statusimage">
                                 <filename>cc.png</filename>
@@ -923,7 +1035,7 @@
                         -->
                     </statetype>
                     <textarea name="buttontext">
-                        <area>52,0,600,40</area>
+                        <area>76,0,574,40</area>
                         <multiline>yes</multiline>
                         <font>basesmall</font>
                         <align>vcenter</align>

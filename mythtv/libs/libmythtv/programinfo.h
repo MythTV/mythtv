@@ -657,6 +657,7 @@ class MTV_PUBLIC ProgramInfo
     void SaveTotalDuration(std::chrono::milliseconds duration);
     void SaveTotalFrames(int64_t frames);
     void SaveVideoProperties(uint mask, uint video_property_flags);
+    void SaveAudioProperties(uint mask, uint audio_property_flags);
     void SaveMarkupFlag(MarkTypes type) const;
     void ClearMarkupFlag(MarkTypes type) const { ClearMarkupMap(type); }
     void UpdateLastDelete(bool setTime) const;

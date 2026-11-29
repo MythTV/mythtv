@@ -18,6 +18,7 @@ extern "C" {
 #include "decoderbase.h"
 #include "io/mythavformatbuffer.h"
 #include "mpeg/AVCParser.h"
+#include "mpeg/HEVCParser.h"
 #include "mythcodeccontext.h"
 #include "mythplayer.h"
 #include "programinfo.h"
@@ -109,6 +110,8 @@ class AvFormatDecoder : public DecoderBase
     QString      GetRawEncodingType(void) override; // DecoderBase
     MythCodecID  GetVideoCodecID(void) const override { return m_videoCodecId; } // DecoderBase
 
+    DecoderBase::HDRType GetHDRType(void) const override { return m_hdrType; }
+
     void SetDisablePassThrough(bool disable) override; // DecoderBase
     void ForceSetupAudioStream(void) override; // DecoderBase
     void AddTextData(unsigned char *buf, int len, int64_t timecode, char type);
@@ -175,6 +178,7 @@ class AvFormatDecoder : public DecoderBase
     /// Preprocess a packet, setting the video parms if necessary.
     void MpegPreProcessPkt(AVCodecContext* codecContext, AVStream *stream, AVPacket *pkt);
     int  H264PreProcessPkt(AVCodecContext* codecContext, AVStream *stream, AVPacket *pkt);
+    void HEVCPreProcessPkt(AVCodecContext* codecContext, AVPacket *pkt);
     bool PreProcessVideoPacket(AVCodecContext* codecContext, AVStream *stream, AVPacket *pkt);
     virtual bool ProcessVideoPacket(AVCodecContext* codecContext, AVStream *stream, AVPacket *pkt, bool &Retry);
     virtual bool ProcessVideoFrame(AVCodecContext* codecContext, AVStream *Stream, AVFrame *AvFrame);
@@ -228,6 +232,7 @@ class AvFormatDecoder : public DecoderBase
 
     bool               m_isDbIgnored;
 
+    HEVCParser        *m_hevcParser                   {nullptr};
     AVCParser         *m_avcParser                    {nullptr};
 
     AVFormatContext   *m_ic                           {nullptr};
@@ -269,6 +274,7 @@ class AvFormatDecoder : public DecoderBase
 
     PlayerFlags        m_playerFlags;
     MythCodecID        m_videoCodecId                 {kCodec_NONE};
+    DecoderBase::HDRType m_hdrType                    {DecoderBase::HDRType::SDR};
 
     int                m_maxKeyframeDist              {-1};
     int                m_averrorCount                 {0};
@@ -308,8 +314,9 @@ class AvFormatDecoder : public DecoderBase
 
     bool               m_processFrames                {true};
 
-    bool               m_streamsChanged               { false };
-    bool               m_resetHardwareDecoders        { false };
+    bool               m_streamsChanged               {false};
+    bool               m_resetHardwareDecoders        {false};
+    bool               m_seenAtmos                    {false};
 
     // Value in milliseconds, from setting AudioReadAhead
     std::chrono::milliseconds  m_audioReadAhead       {100ms};

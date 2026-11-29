@@ -172,6 +172,8 @@ void DTVRecorder::ResetForNewFile(void)
     m_progressiveSequence        = 0;
     m_repeatPict                 = 0;
 
+    m_hdrFlags                   = 0;
+
     //m_pes_synced
     //m_seen_sps
     m_positionMap.clear();
@@ -972,10 +974,6 @@ bool DTVRecorder::FindH2645Keyframes(const TSPacket *tspacket)
             // loop will bump i
             i += 5 + pes_header_length;
             m_pesSynced = true;
-
-#if 0
-            LOG(VB_RECORD, LOG_DEBUG, LOC + "PES synced");
-#endif
             continue;
         }
 
@@ -986,6 +984,8 @@ bool DTVRecorder::FindH2645Keyframes(const TSPacket *tspacket)
         uint32_t bytes_used = m_h2645Parser->addBytes
                               (tspacket->data() + i, TSPacket::kSize - i,
                                m_ringBuffer->GetWritePosition());
+        if (bytes_used == 0)
+            break;
         i += (bytes_used - 1);
 
         if (m_h2645Parser->stateChanged() &&
@@ -1043,6 +1043,23 @@ bool DTVRecorder::FindH2645Keyframes(const TSPacket *tspacket)
         if (!m_waitForKeyframeOption || m_firstKeyframe >= 0)
         {
             UpdateFramesWritten();
+
+            if (m_curRecording)
+            {
+                uint hdr_flags = 0;
+                const auto hdr_type = m_h2645Parser->getHDRType();
+                if (hdr_type == H2645Parser::HDRType::HDR10)
+                    hdr_flags = VID_HDR10;
+                else if (hdr_type == H2645Parser::HDRType::HLG)
+                    hdr_flags = VID_HLG;
+
+                if (hdr_flags != 0 && m_hdrFlags != hdr_flags)
+                {
+                    m_curRecording->SaveVideoProperties(VID_HDR10 | VID_HLG,
+                                                        hdr_flags);
+                    m_hdrFlags = hdr_flags;
+                }
+            }
         }
         else
         {

@@ -151,7 +151,7 @@ class HEVCParser : public H2645Parser
         uint8_t log2_max_pic_order_cnt_lsb;
         bool    separate_colour_plane_flag;
         bool    sub_layer_ordering_info_present_flag;
-
+        std::vector<uint8_t> raw_rbsp;
     };
 
     struct VPS {
@@ -266,6 +266,7 @@ class HEVCParser : public H2645Parser
     bool parseSPS(BitReader& br);
     bool parseVPS(BitReader& br);
     bool parsePPS(BitReader& br);
+    bool parseSEI(BitReader& br);
 
   private:
     uint32_t m_maxPicOrderCntLsb          {0};
@@ -273,7 +274,6 @@ class HEVCParser : public H2645Parser
     uint32_t m_picOrderCntVal             {0};
     uint32_t m_prevPicOrderCntLsb         {0};
     uint32_t m_prevPicOrderCntMsb         {0};
-    uint32_t m_resolutionCheck            {0};
 
     uint     m_nalUnitType                {UNSPEC63};
 

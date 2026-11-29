@@ -453,6 +453,12 @@ void RecorderBase::FinishRecording(void)
         else if (m_primaryVideoCodec == AV_CODEC_ID_MPEG2VIDEO)
             m_curRecording->SaveVideoProperties(VID_MPEG2, VID_MPEG2);
 
+        if (m_hdrFlags != 0)
+        {
+            m_curRecording->SaveVideoProperties(VID_HDR10 | VID_HLG,
+                                                m_hdrFlags);
+        }
+
         RecordingFile *recFile = m_curRecording->GetRecordingFile();
         if (recFile)
         {

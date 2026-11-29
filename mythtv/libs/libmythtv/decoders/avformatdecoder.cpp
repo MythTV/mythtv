@@ -383,6 +383,7 @@ AvFormatDecoder::AvFormatDecoder(MythPlayer *parent,
                                  PlayerFlags flags)
     : DecoderBase(parent, pginfo),
       m_isDbIgnored(gCoreContext->IsDatabaseIgnored()),
+      m_hevcParser(new HEVCParser()),
       m_avcParser(new AVCParser()),
       m_playerFlags(flags),
       // Closed Caption & Teletext decoders
@@ -421,6 +422,7 @@ AvFormatDecoder::~AvFormatDecoder()
     delete m_ccd708;
     delete m_ttd;
     delete m_avcParser;
+    delete m_hevcParser;
     delete m_mythCodecCtx;
 
     sws_freeContext(m_swsCtx);
@@ -471,6 +473,10 @@ void AvFormatDecoder::CloseContext()
         m_ic = nullptr;
     }
     m_avcParser->Reset();
+    m_hevcParser->Reset();
+
+    m_hdrType   = DecoderBase::HDRType::SDR;
+    m_seenAtmos = false;
 }
 
 int AvFormatDecoder::GetNumChapters()
@@ -1903,6 +1909,34 @@ int AvFormatDecoder::autoSelectVideoTrack(int& scanerror)
     }
 
     m_avcParser->Reset();
+    m_hevcParser->Reset();
+    m_hdrType = DecoderBase::HDRType::SDR;
+
+    // Seed HDR state from container/probed stream parameters so tools
+    // that do not decode frames (e.g. mythcommflag --rebuild) still
+    // identify HDR.
+    AVColorTransferCharacteristic trc =
+        (codecContext->color_trc != AVCOL_TRC_UNSPECIFIED)
+        ? codecContext->color_trc
+        : stream->codecpar->color_trc;
+    if (trc == AVCOL_TRC_ARIB_STD_B67)
+    {
+        m_hdrType = DecoderBase::HDRType::HLG;
+        if (m_playbackInfo)
+            m_playbackInfo->SaveVideoProperties(VID_HDR10 | VID_HLG, VID_HLG);
+    }
+    else if (trc == AVCOL_TRC_SMPTE2084 ||
+             av_packet_side_data_get(stream->codecpar->coded_side_data,
+                                     stream->codecpar->nb_coded_side_data,
+                                     AV_PKT_DATA_MASTERING_DISPLAY_METADATA) ||
+             av_packet_side_data_get(stream->codecpar->coded_side_data,
+                                     stream->codecpar->nb_coded_side_data,
+                                     AV_PKT_DATA_CONTENT_LIGHT_LEVEL))
+    {
+        m_hdrType = DecoderBase::HDRType::HDR10;
+        if (m_playbackInfo)
+            m_playbackInfo->SaveVideoProperties(VID_HDR10 | VID_HLG, VID_HDR10);
+    }
 
     QSize dim = get_video_dim(*codecContext);
     int width  = std::max(dim.width(),  16);
@@ -1977,7 +2011,8 @@ int AvFormatDecoder::autoSelectVideoTrack(int& scanerror)
             }
             else
             {
-                // hardware decoder is not available - try the next best profile
+                // hardware decoder is not available - try the next
+                // best profile
                 unavailabledecoders.append(dec);
                 continue;
             }
@@ -2066,8 +2101,9 @@ int AvFormatDecoder::ScanStreams(bool novideo)
     QMutexLocker locker(&m_trackLock);
 
     bool unknownbitrate = false;
-    int scanerror = 0;
-    m_bitrate     = 0;
+    int  scanerror      = 0;
+    m_bitrate           = 0;
+    m_seenAtmos         = false;
 
     constexpr std::array<TrackType, 6> types {
         kTrackTypeAttachment,
@@ -2301,9 +2337,19 @@ int AvFormatDecoder::ScanStreams(bool novideo)
 
         if (par->codec_type == AVMEDIA_TYPE_AUDIO)
         {
-            int lang = GetAudioLanguage(audioStreamCount, strm);
+            if ((par->codec_id == AV_CODEC_ID_EAC3 &&
+                 par->profile == AV_PROFILE_EAC3_DDP_ATMOS) ||
+                (par->codec_id == AV_CODEC_ID_TRUEHD &&
+                 par->profile == AV_PROFILE_TRUEHD_ATMOS))
+            {
+                m_seenAtmos = true;
+                if (m_playbackInfo)
+                    m_playbackInfo->SaveAudioProperties(AUD_ATMOS, AUD_ATMOS);
+            }
+
+            int            lang = GetAudioLanguage(audioStreamCount, strm);
             AudioTrackType type = GetAudioTrackType(strm);
-            uint lang_indx = lang_aud_cnt[lang]++;
+            uint           lang_indx = lang_aud_cnt[lang]++;
             audioStreamCount++;
 
             int stream_id = m_ic->streams[strm]->id;
@@ -3121,7 +3167,9 @@ int AvFormatDecoder::H264PreProcessPkt(AVCodecContext* context, AVStream *stream
             bool decoderdeint = m_mythCodecCtx ? m_mythCodecCtx->IsDeinterlacing(doublerate, true) : false;
             m_parent->SetVideoParams(width, height, seqFPS, m_currentAspect, forcechange,
                                      static_cast<int>(m_avcParser->getRefFrames()),
-                                     decoderdeint ? kScan_Progressive : kScan_Ignore);
+                                     decoderdeint
+                                     ? kScan_Progressive
+                                     : kScan_Ignore);
 
             // the SetVideoParams call above will have released all held frames
             // when using a hardware frames context - but for H264 (as opposed to mpeg2)
@@ -3161,6 +3209,60 @@ int AvFormatDecoder::H264PreProcessPkt(AVCodecContext* context, AVStream *stream
     return num_frames;
 }
 
+void AvFormatDecoder::HEVCPreProcessPkt(AVCodecContext* context, AVPacket* pkt)
+{
+    // HEVCParser parses Annex B byte streams (MPEG-TS); skip hvcC
+    // (MP4/MKV) packets which start with configurationVersion == 1 in
+    // extradata.
+    if (!context->extradata || context->extradata_size < 1 ||
+        context->extradata[0] != 0x01)
+    {
+        const uint8_t* buf     = pkt->data;
+        const uint8_t* buf_end = pkt->data + pkt->size;
+        while (buf < buf_end)
+        {
+            uint32_t consumed =
+                m_hevcParser->addBytes(buf,
+                                       static_cast<uint32_t>(buf_end - buf), 0);
+            if (consumed == 0)
+                break;
+            buf += consumed;
+        }
+
+        const auto hdr = m_hevcParser->getHDRType();
+        if (hdr == H2645Parser::HDRType::HDR10 &&
+            m_hdrType != DecoderBase::HDRType::HDR10)
+        {
+            m_hdrType = DecoderBase::HDRType::HDR10;
+            if (m_playbackInfo)
+                m_playbackInfo->SaveVideoProperties(VID_HDR10 | VID_HLG,
+                                                    VID_HDR10);
+        }
+        else if (hdr == H2645Parser::HDRType::HLG &&
+                 m_hdrType != DecoderBase::HDRType::HLG)
+        {
+            m_hdrType = DecoderBase::HDRType::HLG;
+            if (m_playbackInfo)
+                m_playbackInfo->SaveVideoProperties(VID_HDR10 | VID_HLG,
+                                                    VID_HLG);
+        }
+    }
+
+    if (pkt->flags & AV_PKT_FLAG_KEY)
+    {
+        HandleGopStart(pkt, false);
+        m_seenGop = true;
+    }
+    else
+    {
+        ++m_seqCount;
+        if (!m_seenGop && m_seqCount > 1)
+        {
+            HandleGopStart(pkt, false);
+        }
+    }
+}
+
 bool AvFormatDecoder::PreProcessVideoPacket(AVCodecContext* context, AVStream *curstream, AVPacket *pkt)
 {
     int num_frames = 1;
@@ -3172,6 +3274,10 @@ bool AvFormatDecoder::PreProcessVideoPacket(AVCodecContext* context, AVStream *c
     else if (CODEC_IS_H264(context->codec_id))
     {
         num_frames = H264PreProcessPkt(context, curstream, pkt);
+    }
+    else if (CODEC_IS_HEVC(context->codec_id))
+    {
+        HEVCPreProcessPkt(context, pkt);
     }
     else
     {
@@ -3445,6 +3551,25 @@ bool AvFormatDecoder::ProcessVideoFrame(AVCodecContext* context, AVStream *Strea
         temppts += millisecondsFromFloat(1000 / m_fps);
         // MPEG2/H264 frames can be repeated, update pts accordingly
         temppts += millisecondsFromFloat(AvFrame->repeat_pict * 500 / m_fps);
+    }
+
+    if (m_hdrType == DecoderBase::HDRType::SDR)
+    {
+        // Evaluate Frame Transfer Characteristics
+        if (AvFrame->color_trc == AVCOL_TRC_SMPTE2084)
+        {
+            m_hdrType = DecoderBase::HDRType::HDR10;
+            if (m_playbackInfo)
+                m_playbackInfo->SaveVideoProperties(VID_HDR10 | VID_HLG,
+                                                    VID_HDR10);
+        }
+        else if (AvFrame->color_trc == AVCOL_TRC_ARIB_STD_B67)
+        {
+            m_hdrType = DecoderBase::HDRType::HLG;
+            if (m_playbackInfo)
+                m_playbackInfo->SaveVideoProperties(VID_HDR10 | VID_HLG,
+                                                    VID_HLG);
+        }
     }
 
     // Calculate actual fps from the pts values.
@@ -3873,12 +3998,22 @@ QString AvFormatDecoder::GetTrackDesc(uint type, uint TrackNo)
             {
                 if (stream)
                 {
-                    AVCodecParameters *par = stream->codecpar;
-                    AVCodecContext *ctx = m_codecMap.GetCodecContext(stream);
+                    AVCodecParameters* par = stream->codecpar;
+                    AVCodecContext*    ctx = m_codecMap.GetCodecContext(stream);
+                    int profile = (ctx && ctx->profile != AV_PROFILE_UNKNOWN)
+                                  ? ctx->profile
+                                  : par->profile;
                     if (par->codec_id == AV_CODEC_ID_MP3)
                         msg += QString(" MP3");
+                    else if (par->codec_id == AV_CODEC_ID_EAC3 &&
+                             profile == AV_PROFILE_EAC3_DDP_ATMOS)
+                        msg += QString(" EAC3 ATMOS");
+                    else if (par->codec_id == AV_CODEC_ID_TRUEHD &&
+                             profile == AV_PROFILE_TRUEHD_ATMOS)
+                        msg += QString(" TRUEHD ATMOS");
                     else if (ctx && ctx->codec)
                         msg += QString(" %1").arg(ctx->codec->name).toUpper();
+
                     if (!user_title.isEmpty())
                         msg += user_title;
 
@@ -4466,6 +4601,22 @@ bool AvFormatDecoder::ProcessAudioPacket(AVCodecContext* context, AVStream *curs
             }
         }
         m_avCodecLock.unlock();
+
+        if (!m_seenAtmos)
+        {
+            int audio_profile = (context->profile != AV_PROFILE_UNKNOWN)
+                                ? context->profile
+                                : curstream->codecpar->profile;
+            if ((context->codec_id == AV_CODEC_ID_EAC3 &&
+                 audio_profile == AV_PROFILE_EAC3_DDP_ATMOS) ||
+                (context->codec_id == AV_CODEC_ID_TRUEHD &&
+                 audio_profile == AV_PROFILE_TRUEHD_ATMOS))
+            {
+                m_seenAtmos = true;
+                if (m_playbackInfo)
+                    m_playbackInfo->SaveAudioProperties(AUD_ATMOS, AUD_ATMOS);
+            }
+        }
 
         if (ret < 0)
         {
@@ -5062,6 +5213,24 @@ bool AvFormatDecoder::SetupAudioStream(void)
     LOG(VB_AUDIO, LOG_INFO, LOC + "Audio format changed " +
         QString("\n\t\t\tfrom %1 to %2")
             .arg(old_in.toString(), m_audioOut.toString()));
+
+    // Check both the stream parser parameters (works for passthrough)
+    // and the active decoder context for Dolby Atmos profiles
+    if (!m_seenAtmos)
+    {
+        int audio_profile = (ctx->profile != AV_PROFILE_UNKNOWN)
+                            ? ctx->profile
+                            : curstream->codecpar->profile;
+        if ((ctx->codec_id == AV_CODEC_ID_EAC3 &&
+             audio_profile == AV_PROFILE_EAC3_DDP_ATMOS) ||
+            (ctx->codec_id == AV_CODEC_ID_TRUEHD &&
+             audio_profile == AV_PROFILE_TRUEHD_ATMOS))
+        {
+            m_seenAtmos = true;
+            if (m_playbackInfo)
+                m_playbackInfo->SaveAudioProperties(AUD_ATMOS, AUD_ATMOS);
+        }
+    }
 
     m_audio->SetAudioParams(m_audioOut.format, ctx->ch_layout.nb_channels,
                             requested_channels,

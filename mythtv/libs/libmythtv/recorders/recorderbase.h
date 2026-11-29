@@ -306,6 +306,7 @@ class MTV_PUBLIC RecorderBase : public QRunnable
 
     uint           m_videoHeight          {0};
     uint           m_videoWidth           {0};
+    uint16_t       m_hdrFlags             {0};
     MythAVRational m_frameRate            {0};
 
     RecordingInfo *m_curRecording         {nullptr};

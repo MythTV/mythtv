@@ -75,6 +75,7 @@ FLAGS_DATA(AUD, SURROUND,     0x04)
 FLAGS_DATA(AUD, DOLBY,        0x08)
 FLAGS_DATA(AUD, HARDHEAR,     0x10)
 FLAGS_DATA(AUD, VISUALIMPAIR, 0x20)
+FLAGS_DATA(AUD, ATMOS,        0x40)
 FLAGS_POSTAMBLE(AudioProps, uint8_t)
 
 /// if VideoProps changes, the videoprop column in program and
@@ -93,6 +94,8 @@ FLAGS_DATA(VID, 4K,          0x080)
 FLAGS_DATA(VID, 3DTV,        0x100)
 FLAGS_DATA(VID, PROGRESSIVE, 0x200)
 FLAGS_DATA(VID, DAMAGED,     0x400)
+FLAGS_DATA(VID, HDR10,       0x800)
+FLAGS_DATA(VID, HLG,         0x1000)
 FLAGS_POSTAMBLE(VideoProps, uint16_t)
 
 /// if SubtitleTypes changes, the subtitletypes column in program and

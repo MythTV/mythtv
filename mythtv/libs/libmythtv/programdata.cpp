@@ -806,9 +806,9 @@ uint DBEvent::UpdateDB(
 
     QString lcattype = myth_category_type_to_string(tmp);
 
-    unsigned char lsubtype = m_subtitleType | match.m_subtitleType;
-    unsigned char laudio   = m_audioProps   | match.m_audioProps;
-    unsigned char lvideo   = m_videoProps   | match.m_videoProps;
+    uint lsubtype = m_subtitleType | match.m_subtitleType;
+    uint laudio   = m_audioProps   | match.m_audioProps;
+    uint lvideo   = m_videoProps   | match.m_videoProps;
 
     uint lseason = match.m_season;
     uint lepisode = match.m_episode;

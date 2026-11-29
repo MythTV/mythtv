@@ -1257,6 +1257,29 @@ static bool doUpgradeTVDatabaseSchema(void)
             return false;
     }
 
+    if (dbver == "1386")
+    {
+        DBUpdates updates {
+            "ALTER TABLE program CHANGE COLUMN videoprop videoprop "
+            "    SET('WIDESCREEN', 'HDTV', 'MPEG2', 'AVC', 'HEVC', "
+            "        '720', '1080', '4K', '3DTV', 'PROGRESSIVE', "
+            "        'DAMAGED', 'HDR10', 'HLG') NOT NULL; ",
+            "ALTER TABLE recordedprogram CHANGE COLUMN videoprop videoprop "
+            "    SET('WIDESCREEN', 'HDTV', 'MPEG2', 'AVC', 'HEVC', "
+            "        '720', '1080', '4K', '3DTV', 'PROGRESSIVE', "
+            "        'DAMAGED', 'HDR10', 'HLG') NOT NULL; ",
+            "ALTER TABLE program CHANGE COLUMN audioprop audioprop "
+            "    SET('STEREO', 'MONO', 'SURROUND', 'DOLBY', 'HARDHEAR', "
+            "        'VISUALIMPAIR', 'ATMOS') NOT NULL; ",
+            "ALTER TABLE recordedprogram CHANGE COLUMN audioprop audioprop "
+            "    SET('STEREO', 'MONO', 'SURROUND', 'DOLBY', 'HARDHEAR', "
+            "        'VISUALIMPAIR', 'ATMOS') NOT NULL; ",
+        };
+        if (!performActualUpdate("MythTV", "DBSchemaVer",
+                                 updates, "1387", dbver))
+            return false;
+    }
+
     return true;
 }
 

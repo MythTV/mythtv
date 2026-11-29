@@ -1460,9 +1460,9 @@ QString propsValueToString (const QString& name, QMap<T,QString> propNames,
         return propNames[0];
 
     QStringList result;
-    for (uint i = 0; i < (sizeof(T)*8) - 1; ++i)
+    for (uint i = 0; i < sizeof(T)*8; ++i)
     {
-        uint bit = 1<<i;
+        uint bit = 1U << i;
         if ((props & bit) == 0)
             continue;
         if (propNames.contains(bit))
@@ -1800,14 +1800,62 @@ void ProgramInfo::ToMap(InfoMap &progMap,
         progMap["storagegroup"] = m_storageGroup;
     }
 
-    progMap["programflags"]    = QString::number(m_programFlags);
-    progMap["audioproperties"] = QString::number(m_audioProperties);
-    progMap["videoproperties"] = QString::number(m_videoProperties);
-    progMap["subtitleType"]    = QString::number(m_subtitleProperties);
+    progMap["programflags"]          = QString::number(m_programFlags);
+    progMap["audioproperties"]       = QString::number(m_audioProperties);
+    progMap["videoproperties"]       = QString::number(m_videoProperties);
+    progMap["subtitleType"]          = QString::number(m_subtitleProperties);
     progMap["programflags_names"]    = GetProgramFlagNames();
     progMap["audioproperties_names"] = GetAudioPropertyNames();
     progMap["videoproperties_names"] = GetVideoPropertyNames();
     progMap["subtitleType_names"]    = GetSubtitleTypeNames();
+
+    // Video resolution / scan type (%VIDSIZE%)
+    QString vidsize;
+    if (m_videoProperties & VID_4K)
+        vidsize = (m_videoProperties & VID_PROGRESSIVE) ? "4K" : "4Ki";
+    else if (m_videoProperties & VID_1080)
+        vidsize = (m_videoProperties & VID_PROGRESSIVE) ? "1080p" : "1080i";
+    else if (m_videoProperties & VID_720)
+        vidsize = "720p";
+    else if (m_videoProperties & VID_HDTV)
+        vidsize = "HDTV";
+    else if (m_videoProperties & VID_WIDESCREEN)
+        vidsize = "WS";
+    else
+        vidsize = "SD";
+    progMap["vidsize"] = vidsize;
+
+    // Dynamic range / color transfer (%COLORSPACE%)
+    QString colorspace = "SDR";
+    if (m_videoProperties & VID_HDR10)
+        colorspace = "HDR10";
+    else if (m_videoProperties & VID_HLG)
+        colorspace = "HLG";
+    progMap["colorspace"] = colorspace;
+
+    // Video codec (%VIDEOCODEC%)
+    QString videocodec;
+    if (m_videoProperties & VID_HEVC)
+        videocodec = "HEVC";
+    else if (m_videoProperties & VID_AVC)
+        videocodec = "AVC";
+    else if (m_videoProperties & VID_MPEG2)
+        videocodec = "MPEG2";
+    progMap["videocodec"] = videocodec;
+
+    // Audio format (%AUDIOCODEC%)
+    QString audiocodec;
+    if (m_audioProperties & AUD_ATMOS)
+        audiocodec = "Atmos";
+    else if (m_audioProperties & AUD_DOLBY)
+        audiocodec = "Dolby";
+    else if (m_audioProperties & AUD_SURROUND)
+        audiocodec = "Surround";
+    else if (m_audioProperties & AUD_STEREO)
+        audiocodec = "Stereo";
+    else if (m_audioProperties & AUD_MONO)
+        audiocodec = "Mono";
+    progMap["audiocodec"] = audiocodec;
 
     progMap["recstatus"] = RecStatus::toString(GetRecordingStatus(),
                                       GetRecordingRuleType());
@@ -4985,6 +5033,8 @@ void ProgramInfo::SaveMarkup(const QVector<MarkupEntry> &mapMark,
 
 void ProgramInfo::SaveVideoProperties(uint mask, uint video_property_flags)
 {
+    video_property_flags &= mask;
+
     MSqlQuery query(MSqlQuery::InitCon());
 
     LOG(VB_RECORD, LOG_INFO,
@@ -5010,6 +5060,39 @@ void ProgramInfo::SaveVideoProperties(uint mask, uint video_property_flags)
     videoproperties &= ~mask;
     videoproperties |= video_property_flags;
     m_videoProperties = videoproperties;
+
+    SendUpdateEvent();
+}
+
+void ProgramInfo::SaveAudioProperties(uint mask, uint audio_property_flags)
+{
+    audio_property_flags &= mask;
+
+    MSqlQuery query(MSqlQuery::InitCon());
+
+    LOG(VB_RECORD, LOG_INFO,
+        QString("SaveAudioProperties(0x%1, 0x%2)")
+        .arg(mask,2,16,QChar('0')).arg(audio_property_flags,2,16,QChar('0')));
+
+    query.prepare(
+        "UPDATE recordedprogram "
+        "SET audioprop = ((audioprop+0) & :OTHERFLAGS) | :FLAGS "
+        "WHERE chanid = :CHANID AND starttime = :STARTTIME");
+
+    query.bindValue(":OTHERFLAGS", ~mask);
+    query.bindValue(":FLAGS",      audio_property_flags);
+    query.bindValue(":CHANID",     m_chanId);
+    query.bindValue(":STARTTIME",  m_startTs);
+    if (!query.exec())
+    {
+        MythDB::DBError("SaveAudioProperties", query);
+        return;
+    }
+
+    uint audioproperties = m_audioProperties;
+    audioproperties &= ~mask;
+    audioproperties |= audio_property_flags;
+    m_audioProperties = audioproperties;
 
     SendUpdateEvent();
 }
