@@ -270,33 +270,30 @@ void LyricsData::loadLyrics(const QString &xmlData)
         QDomNode lyricNode = itemList.at(x);
         QString lyric = lyricNode.toElement().text();
 
-        if (m_syncronized)
-        {
-            QStringList times;
-            auto match = kTimeCode.match(lyric);
-            if (match.hasMatch())
-            {
-                while (match.hasMatch())
-                {
-                    times.append(lyric.left(match.capturedLength(1)));
-                    lyric.remove(0,match.capturedLength(1));
-                    match = kTimeCode.match(lyric);
-                }
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
-                lyrics.reserve(lyrics.capacity() + times.size());
-#endif
-                for (const auto &time : std::as_const(times))
-                    lyrics.append(time + lyric);
-            }
-            else
-            {
-                lyrics.append(lyric);
-            }
-        }
-        else
+        if (!m_syncronized)
         {
             lyrics.append(lyric);
+            continue;
         }
+
+        auto match = kTimeCode.match(lyric);
+        if (!match.hasMatch())
+        {
+            lyrics.append(lyric);
+            continue;
+        }
+        QStringList times;
+        while (match.hasMatch())
+        {
+            times.append(lyric.left(match.capturedLength(1)));
+            lyric.remove(0,match.capturedLength(1));
+            match = kTimeCode.match(lyric);
+        }
+#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
+        lyrics.reserve(lyrics.capacity() + times.size());
+#endif
+        for (const auto &time : std::as_const(times))
+            lyrics.append(time + lyric);
     }
 
     setLyrics(lyrics);
