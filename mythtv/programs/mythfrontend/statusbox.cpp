@@ -29,7 +29,15 @@
 #include "libmythui/mythuihelper.h"
 #include "libmythui/mythuistatetype.h"
 #include "libmythui/mythuitext.h"
+
+#include "libmythbase/mythconfig.h"
+#if CONFIG_OPENGL
 #include "libmythui/opengl/mythrenderopengl.h"
+#endif
+#if CONFIG_VULKAN
+#include "libmythui/vulkan/mythrendervulkan.h"
+#endif
+
 
 // MythFrontend
 #include "statusbox.h"
@@ -767,7 +775,7 @@ void StatusBox::doTunerStatus()
     };
     QMap<QString, struct info> info;
     QStringList inputnames;
-        
+
     if (m_iconState)
         m_iconState->DisplayState("tuner");
     m_logList->Reset();
@@ -793,9 +801,9 @@ void StatusBox::doTunerStatus()
     while (query.next())
     {
         int inputid = query.value(0).toInt();
-	QString inputname = query.value(1).toString();
-	if (!info.contains(inputname))
-	    inputnames.append(inputname);
+        QString inputname = query.value(1).toString();
+        if (!info.contains(inputname))
+            inputnames.append(inputname);
 
         QString cmd = QString("QUERY_REMOTEENCODER %1").arg(inputid);
         QStringList strlist( cmd );
@@ -1310,7 +1318,7 @@ void StatusBox::doMachineStatus()
         line.append(", " + tr("IP") + ": " + gCoreContext->GetSetting("MasterServerIP"));
         AddLogLine(line, machineStr);
 
-        // uptime        
+        // uptime
         if (RemoteGetUptime(uptime))
         {
             auto UpdateRemoteUptime = [](StatusBoxItem* Item)
@@ -1490,82 +1498,140 @@ void StatusBox::doRenderStatus()
         m_justHelpText->SetText(displayhelp);
 
     auto * render = GetMythMainWindow()->GetRenderDevice();
-    if (render && render->Type() == kRenderOpenGL)
+    if (!render)
     {
-        auto * opengl = dynamic_cast<MythRenderOpenGL*>(render);
+        AddLogLine(tr("None"));
+        return;
+    }
 
-        if (opengl)
+#if CONFIG_OPENGL
+    if (render->Type() == kRenderOpenGL)
+    {
+        if (auto * opengl = dynamic_cast<MythRenderOpenGL*>(render))
         {
             auto UpdateFPS = [](StatusBoxItem* Item)
             {
                 uint64_t swapcount = 0;
                 auto * rend = GetMythMainWindow()->GetRenderDevice();
-                if (auto * gl = dynamic_cast<MythRenderOpenGL*>(rend); gl != nullptr)
+                if (auto * gl = dynamic_cast<MythRenderOpenGL*>(rend))
                     swapcount = gl->GetSwapCount();
                 Item->SetText(tr("Current fps\t: %1").arg(swapcount));
             };
 
             auto * fps = AddLogLine("");
-            // Reset the frame counter
             (void)opengl->GetSwapCount();
             UpdateFPS(fps);
-            connect(fps, &StatusBoxItem::UpdateRequired,
-                    fps, UpdateFPS);
+            connect(fps, &StatusBoxItem::UpdateRequired, fps, UpdateFPS);
             fps->Start();
-        }
 
-        if (opengl && (opengl->GetExtraFeatures() & kGLNVMemory))
+            if (opengl->GetExtraFeatures() & kGLNVMemory)
+            {
+                auto GetGPUMem = []() -> std::tuple<int,int,int>
+                {
+                    auto * rend = GetMythMainWindow()->GetRenderDevice();
+                    if (auto * gl = dynamic_cast<MythRenderOpenGL*>(rend))
+                        return gl->GetGPUMemory();
+                    return { 0, 0, 0 };
+                };
+                auto UpdateUsed = [GetGPUMem](StatusBoxItem* Item)
+                {
+                    auto mem = GetGPUMem();
+                    if (int total = std::get<0>(mem); total > 0)
+                        Item->SetText(tr("GPU memory used     : %1MB").arg(total - std::get<2>(mem)));
+                };
+                auto UpdateFree = [GetGPUMem](StatusBoxItem* Item)
+                {
+                    auto mem = GetGPUMem();
+                    if (int total = std::get<0>(mem); total > 0)
+                    {
+                        int avail = std::get<2>(mem);
+                        int percent = static_cast<int>((avail / static_cast<float>(total) * 100.0F));
+                        Item->SetText(tr("GPU memory free     : %1MB (or %2%)").arg(avail).arg(percent));
+                    }
+                };
+
+                auto current = GetGPUMem();
+                AddLogLine(tr("GPU memory total    : %1MB").arg(std::get<0>(current)));
+                AddLogLine(tr("GPU memory dedicated: %1MB").arg(std::get<1>(current)));
+                auto * used = AddLogLine("");
+                auto * freemem = AddLogLine("");
+                UpdateUsed(used);
+                UpdateFree(freemem);
+                connect(used, &StatusBoxItem::UpdateRequired, used, UpdateUsed);
+                connect(freemem, &StatusBoxItem::UpdateRequired, freemem, UpdateFree);
+                used->Start();
+                freemem->Start();
+            }
+        }
+    }
+#endif
+
+#if CONFIG_VULKAN
+    if (render->Type() == kRenderVulkan)
+    {
+        if (auto * vulkan = dynamic_cast<MythRenderVulkan*>(render))
         {
-            auto GetGPUMem = []
+            auto UpdateFPS = [](StatusBoxItem* Item)
+            {
+                uint64_t swapcount = 0;
+                auto * rend = GetMythMainWindow()->GetRenderDevice();
+                if (auto * vk = dynamic_cast<MythRenderVulkan*>(rend))
+                    swapcount = vk->GetSwapCount();
+                Item->SetText(tr("Current fps\t: %1").arg(swapcount));
+            };
+
+            auto * fps = AddLogLine("");
+            (void)vulkan->GetSwapCount();
+            UpdateFPS(fps);
+            connect(fps, &StatusBoxItem::UpdateRequired, fps, UpdateFPS);
+            fps->Start();
+
+            auto GetGPUMem = []() -> std::tuple<int,int,int>
             {
                 auto * rend = GetMythMainWindow()->GetRenderDevice();
-                if (auto * gl = dynamic_cast<MythRenderOpenGL*>(rend); gl != nullptr)
-                    return gl->GetGPUMemory();
-                return std::tuple<int,int,int> { 0, 0, 0 };
-            };
-            auto UpdateUsed = [&GetGPUMem](StatusBoxItem* Item)
-            {
-                auto mem = GetGPUMem();
-                int total = std::get<0>(mem);
-                if (total > 0)
-                {
-                    int avail = std::get<2>(mem);
-                    Item->SetText(tr("GPU memory used     : %1MB").arg(total - avail));
-                }
-            };
-
-            auto UpdateFree = [&GetGPUMem](StatusBoxItem* Item)
-            {
-                auto mem = GetGPUMem();
-                int total = std::get<0>(mem);
-                if (total > 0)
-                {
-                    int avail = std::get<2>(mem);
-                    int percent = static_cast<int>((avail / static_cast<float>(total) * 100.0F));
-                    Item->SetText(tr("GPU memory free     : %1MB (or %2%)").arg(avail).arg(percent));
-                }
+                if (auto * vk = dynamic_cast<MythRenderVulkan*>(rend))
+                    return vk->GetGPUMemory();
+                return { 0, 0, 0 };
             };
 
             auto current = GetGPUMem();
-            // Total and dedicated will not change
-            AddLogLine(tr("GPU memory total    : %1MB").arg(std::get<0>(current)));
-            AddLogLine(tr("GPU memory dedicated: %1MB").arg(std::get<1>(current)));
-            auto * used = AddLogLine("");
-            auto * freemem = AddLogLine("");
-            UpdateUsed(used);
-            UpdateFree(freemem);
-            connect(used, &StatusBoxItem::UpdateRequired,
-                    used, UpdateUsed);
-            connect(freemem, &StatusBoxItem::UpdateRequired,
-                    freemem, UpdateFree);
-            used->Start();
-            freemem->Start();
-        }
+            if (std::get<0>(current) > 0)
+            {
+                auto UpdateUsed = [GetGPUMem](StatusBoxItem* Item)
+                {
+                    auto mem = GetGPUMem();
+                    if (int total = std::get<0>(mem); total > 0)
+                        Item->SetText(tr("GPU memory used     : %1MB").arg(total - std::get<2>(mem)));
+                };
+                auto UpdateFree = [GetGPUMem](StatusBoxItem* Item)
+                {
+                    auto mem = GetGPUMem();
+                    if (int total = std::get<0>(mem); total > 0)
+                    {
+                        int avail = std::get<2>(mem);
+                        int percent = static_cast<int>((avail / static_cast<float>(total) * 100.0F));
+                        Item->SetText(tr("GPU memory free     : %1MB (or %2%)").arg(avail).arg(percent));
+                    }
+                };
 
-        auto desc = render->GetDescription();
-        for (const auto & line : std::as_const(desc))
-            AddLogLine(line);
+                AddLogLine(tr("GPU memory total    : %1MB").arg(std::get<0>(current)));
+                AddLogLine(tr("GPU memory budget   : %1MB").arg(std::get<1>(current)));
+                auto * used = AddLogLine("");
+                auto * freemem = AddLogLine("");
+                UpdateUsed(used);
+                UpdateFree(freemem);
+                connect(used, &StatusBoxItem::UpdateRequired, used, UpdateUsed);
+                connect(freemem, &StatusBoxItem::UpdateRequired, freemem, UpdateFree);
+                used->Start();
+                freemem->Start();
+            }
+        }
     }
+#endif
+
+    const auto desc = render->GetDescription();
+    for (const auto & line : desc)
+        AddLogLine(line);
 }
 
 /** \fn StatusBox::doAutoExpireList()
