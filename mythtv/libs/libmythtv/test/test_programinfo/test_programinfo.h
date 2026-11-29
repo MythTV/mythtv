@@ -115,17 +115,18 @@ class TestProgramInfo : public QObject
         "WNUBDT (WNUV-DT)|/recordings/1514_20161025235800.ts|6056109800|"
         "1477440000|1477443600|20141007|localhost|0|0|0|7|0|19890314|0|15|8|1477439880|"
         "1477443720|135184|Default||EP01922936|EP019229360055|ttvdb4.py_279121|"
-        "1477444354|0.95|2016-10-26|Default|0|0|Default|8|1090|1|2016|50|133|4|715|"
+        "1477444354|0.95|2016-10-26|Default|0|0|Default|8|1094|1|2016|50|133|4|715|"
         "Prime A-1|4294967295";
     QString m_supergirl23List = "Supergirl|Welcome to Earth|An attack is made "
         "on the President as hot-button...|2|3|23|temporada 2, episodio 3|Drama|"
         "1514|514|WNUVDT|WNUBDT (WNUV-DT)|/recordings/1514_20161024235800.ts|"
         "6056109670|1477353600|1477357200|20151026|localhost|0|0|0|-1|0|19660922|0|15|8|"
         "1477353480|1477357320|1538|Default||EP02185451|EP021854510025|"
-        "ttvdb4.py_295759|1477444354|0.94|2016-10-25|Default|0|0|Default|33|33|8|"
+        "ttvdb4.py_295759|1477444354|0.94|2016-10-25|Default|0|0|Default|96|2707|8|"
         "2016|23|106|4|66247|Prime A-0|4294967295";
     InfoMap m_flash34Map = {
         {"00x00", "3x04"},
+        {"audiocodec", "Dolby"},
         {"audioproperties", "8"},
         {"audioproperties_names", "DOLBY"},
         {"callsign", "WNUVDT"},
@@ -136,6 +137,7 @@ class TestProgramInfo : public QObject
         {"channame", "WNUBDT (WNUV-DT)"},
         {"channel", "514 WNUVDT"},
         {"channum", "514"},
+        {"colorspace", "SDR"},
         {"commfree", "0"},
         {"description", "Barry continues to train Jesse ..."},
         {"description0", "Barry continues to train Jesse ..."},
@@ -209,16 +211,19 @@ class TestProgramInfo : public QObject
         {"title", "The Flash (2014)"},
         {"titlesubtitle", "The Flash (2014) - \"The New Rogues\""},
         {"totalepisodes", "23"},
-        {"videoproperties", "1090"},
-        {"videoproperties_names", "HDTV|1080|DAMAGED"},
+        {"videocodec", "MPEG2"},
+        {"videoproperties", "1094"},
+        {"videoproperties_names", "HDTV|MPEG2|1080|DAMAGED"},
+        {"vidsize", "1080i"},
         {"watchedpercent", "25"},
         {"year", "2016"},
         {"yearstars", "(2016, 10 star(s))"},
     };
     InfoMap m_supergirl23Map = {
         {"00x00", "2x03"},
-        {"audioproperties", "33"},
-        {"audioproperties_names", "STEREO|VISUALIMPAIR"},
+        {"audiocodec", "Atmos"},
+        {"audioproperties", "96"},
+        {"audioproperties_names", "VISUALIMPAIR|ATMOS"},
         {"callsign", "WNUVDT"},
         {"card", "-"},
         {"catType", "tvshow"},
@@ -227,6 +232,7 @@ class TestProgramInfo : public QObject
         {"channame", "WNUBDT (WNUV-DT)"},
         {"channel", "514 WNUVDT"},
         {"channum", "514"},
+        {"colorspace", "HDR10"},
         {"commfree", "0"},
         {"description", "An attack is made on the President as hot-button..."},
         {"description0", "An attack is made on the President as hot-button..."},
@@ -301,8 +307,10 @@ class TestProgramInfo : public QObject
         {"title", "Supergirl"},
         {"titlesubtitle", "Supergirl - \"Welcome to Earth\""},
         {"totalepisodes", "23"},
-        {"videoproperties", "33"},
-        {"videoproperties_names", "WIDESCREEN|720"},
+        {"videocodec", "HEVC"},
+        {"videoproperties", "2707"},
+        {"videoproperties_names", "WIDESCREEN|HDTV|HEVC|4K|PROGRESSIVE|HDR10"},
+        {"vidsize", "4K"},
         {"watchedpercent", ""}, // Should be empty because WATCHED flag set.
         {"year", "2016"},
         {"yearstars", "(2016, 9 star(s))"},
@@ -345,7 +353,7 @@ class TestProgramInfo : public QObject
              20141007, // findId
              FL_IGNORELASTPLAYPOS | FL_BOOKMARK | FL_REPEAT,
              AUD_DOLBY,
-             VID_DAMAGED | VID_1080 | VID_HDTV,
+             VID_DAMAGED | VID_1080 | VID_MPEG2 | VID_HDTV,
              SUB_HARDHEAR,
              "Prime A-1",
              QDateTime());
@@ -373,8 +381,9 @@ class TestProgramInfo : public QObject
              kDupsInAll, kDupCheckSubThenDesc,
              20151026, // findId
              FL_PRESERVED | FL_WATCHED | FL_CUTLIST,
-             AUD_VISUALIMPAIR | AUD_STEREO,
-             VID_720 | VID_WIDESCREEN,
+             AUD_ATMOS | AUD_VISUALIMPAIR,
+             VID_HDR10 | VID_PROGRESSIVE | VID_4K | VID_HEVC |
+             VID_HDTV | VID_WIDESCREEN,
              SUB_SIGNED,
              "Prime A-0",
              QDateTime());
