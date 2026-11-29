@@ -22,53 +22,69 @@ extern "C" {
  * \var m_alreadyDeinterlaced The frame has already been deinterlaced (either in the
  * decoder or on the first pass of multi-pass display).
  *
-*/
+ */
 MythVideoFrame::~MythVideoFrame()
 {
     if (m_buffer && HardwareFormat(m_type))
-        LOG(VB_GENERAL, LOG_ERR, LOC + "Frame still contains a hardware buffer!");
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            "Frame still contains a hardware buffer!");
     else if (m_buffer)
         av_freep(reinterpret_cast<void*>(&m_buffer));
 }
 
-MythVideoFrame::MythVideoFrame(VideoFrameType Type, int Width, int Height, const VideoFrameTypes* RenderFormats)
+MythVideoFrame::MythVideoFrame(VideoFrameType Type, int Width,
+                               int Height, const VideoFrameTypes* RenderFormats)
 {
-    Init(Type, Width, Height, (RenderFormats == nullptr) ? &kDefaultRenderFormats : RenderFormats);
+    Init(Type, Width, Height, (RenderFormats == nullptr)
+         ? &kDefaultRenderFormats : RenderFormats);
 }
 
-MythVideoFrame::MythVideoFrame(VideoFrameType Type, uint8_t* Buffer, size_t BufferSize,
-                               int Width, int Height, const VideoFrameTypes* RenderFormats, int Alignment)
+MythVideoFrame::MythVideoFrame(VideoFrameType Type, uint8_t* Buffer,
+                               size_t BufferSize, int Width, int Height,
+                               const VideoFrameTypes* RenderFormats,
+                               int Alignment)
 {
-    const VideoFrameTypes* formats = (RenderFormats == nullptr) ? &kDefaultRenderFormats : RenderFormats;
+    const VideoFrameTypes* formats = (RenderFormats == nullptr)
+                                     ? &kDefaultRenderFormats : RenderFormats;
     Init(Type, Buffer, BufferSize, Width, Height, formats, Alignment);
 }
 
-void MythVideoFrame::Init(VideoFrameType Type, int Width, int Height, const VideoFrameTypes* RenderFormats)
+void MythVideoFrame::Init(VideoFrameType Type, int Width, int Height,
+                          const VideoFrameTypes* RenderFormats)
 {
     size_t   newsize   = 0;
     uint8_t* newbuffer = nullptr;
-    if ((Width > 0 && Height > 0) && (Type != FMT_NONE) && !HardwareFormat(Type))
+    if ((Width > 0 && Height > 0) && (Type != FMT_NONE) &&
+        !HardwareFormat(Type))
     {
         newsize = GetBufferSize(Type, Width, Height);
-        bool reallocate = (Width != m_width) || (Height != m_height) || (newsize != m_bufferSize) || (Type != m_type);
+        bool reallocate = (Width != m_width) || (Height != m_height) ||
+                          (newsize != m_bufferSize) || (Type != m_type);
         newbuffer = reallocate ? GetAlignedBuffer(newsize) : m_buffer;
         newsize   = reallocate ? newsize : m_bufferSize;
     }
-    Init(Type, newbuffer, newsize, Width, Height, (RenderFormats == nullptr) ? &kDefaultRenderFormats : RenderFormats);
+    Init(Type, newbuffer, newsize, Width, Height, (RenderFormats == nullptr)
+         ? &kDefaultRenderFormats : RenderFormats);
 }
 
-void MythVideoFrame::Init(VideoFrameType Type, uint8_t *Buffer, size_t BufferSize,
-                          int Width, int Height, const VideoFrameTypes* RenderFormats, int Alignment)
+void MythVideoFrame::Init(VideoFrameType Type, uint8_t *Buffer,
+                          size_t BufferSize,
+                          int Width, int Height,
+                          const VideoFrameTypes* RenderFormats,
+                          int Alignment)
 {
     if (HardwareFormat(m_type) && m_buffer)
     {
-        LOG(VB_GENERAL, LOG_ERR, LOC + "Trying to reinitialise a hardware frame. Ignoring");
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            "Trying to reinitialise a hardware frame. Ignoring");
         return;
     }
 
-    if (std::ranges::any_of(std::as_const(m_priv), [](const uint8_t* P) { return P != nullptr; }))
+    if (std::ranges::any_of(std::as_const(m_priv),
+                            [](const uint8_t* P) { return P != nullptr; }))
     {
-        LOG(VB_GENERAL, LOG_ERR, LOC + "Priv buffers are set (hardware frame?). Ignoring Init");
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            "Priv buffers are set (hardware frame?). Ignoring Init");
         return;
     }
 
@@ -84,69 +100,55 @@ void MythVideoFrame::Init(VideoFrameType Type, uint8_t *Buffer, size_t BufferSiz
         av_freep(reinterpret_cast<void*>(&m_buffer));
     }
 
-    m_type         = Type;
-    m_bitsPerPixel = BitsPerPixel(m_type);
-    m_buffer       = Buffer;
-    m_bufferSize   = BufferSize;
-    m_width        = Width;
-    m_height       = Height;
-    m_renderFormats = (RenderFormats == nullptr) ? &kDefaultRenderFormats : RenderFormats;
+    m_type          = Type;
+    m_bitsPerPixel  = BitsPerPixel(m_type);
+    m_buffer        = Buffer;
+    m_bufferSize    = BufferSize;
+    m_width         = Width;
+    m_height        = Height;
+    m_renderFormats = (RenderFormats == nullptr)
+                      ? &kDefaultRenderFormats : RenderFormats;
 
     ClearMetadata();
 
-    if ((m_type == FMT_NONE) || HardwareFormat(m_type) || !m_buffer || !m_bufferSize)
+    if ((m_type == FMT_NONE) || HardwareFormat(m_type) ||
+        !m_buffer || !m_bufferSize)
         return;
 
-    int alignedwidth = Alignment > 0 ? (m_width + Alignment - 1) & ~(Alignment - 1) : m_width;
-    int alignedheight = (m_height + MYTH_HEIGHT_ALIGNMENT - 1) & ~(MYTH_HEIGHT_ALIGNMENT -1);
+    int alignedwidth = Alignment > 0
+                       ? (m_width + Alignment - 1) & ~(Alignment - 1) : m_width;
+    // Align height to 16 for macroblock safety
+    int alignedheight = (m_height + MYTH_HEIGHT_ALIGNMENT - 1) &
+                        ~(MYTH_HEIGHT_ALIGNMENT - 1);
 
+    // Calculate Pitches
+    // GetPitchForPlane must return the correct byte-stride for both 8-bit
+    // and 10/12/16-bit formats (e.g. returning Width*2 for P010 luma).
     for (uint i = 0; i < 3; ++i)
+    {
         m_pitches[i] = GetPitchForPlane(m_type, alignedwidth, i);
+    }
 
+    // Calculate Offsets
+    // Sum the plane sizes rather than using hardcoded multipliers.
+    // This ensures that if Pitch is 2x for 10-bit, the offset shifts correctly.
     m_offsets[0] = 0;
-    if (FMT_YV12 == m_type)
+    uint num_planes = GetNumPlanes(m_type);
+
+    for (uint idx = 1; idx < 3; ++idx)
     {
-        m_offsets[1] = alignedwidth * alignedheight;
-        m_offsets[2] = m_offsets[1] + (((alignedwidth + 1) >> 1) * ((alignedheight+1) >> 1));
-    }
-    else if (FormatIs420(m_type))
-    {
-        m_offsets[1] = (alignedwidth << 1) * alignedheight;
-        m_offsets[2] = m_offsets[1] + (alignedwidth * (alignedheight >> 1));
-    }
-    else if (FMT_YUV422P == m_type)
-    {
-        m_offsets[1] = alignedwidth * alignedheight;
-        m_offsets[2] = m_offsets[1] + (((alignedwidth + 1) >> 1) * alignedheight);
-    }
-    else if (FormatIs422(m_type))
-    {
-        m_offsets[1] = (alignedwidth << 1) * alignedheight;
-        m_offsets[2] = m_offsets[1] + (alignedwidth * alignedheight);
-    }
-    else if (FMT_YUV444P == m_type)
-    {
-        m_offsets[1] = alignedwidth * alignedheight;
-        m_offsets[2] = m_offsets[1] + (alignedwidth * alignedheight);
-    }
-    else if (FormatIs444(m_type))
-    {
-        m_offsets[1] = (alignedwidth << 1) * alignedheight;
-        m_offsets[2] = m_offsets[1] + ((alignedwidth << 1) * alignedheight);
-    }
-    else if (FMT_NV12 == m_type)
-    {
-        m_offsets[1] = alignedwidth * alignedheight;
-        m_offsets[2] = 0;
-    }
-    else if (FormatIsNV12(m_type))
-    {
-        m_offsets[1] = (alignedwidth << 1) * alignedheight;
-        m_offsets[2] = 0;
-    }
-    else
-    {
-        m_offsets[1] = m_offsets[2] = 0;
+        if (idx < num_planes)
+        {
+            // Offset[i] = PreviousOffset + (PreviousPitch * PreviousHeight)
+            int prevPlaneHeight = GetHeightForPlane(m_type,
+                                                    alignedheight, idx - 1);
+            m_offsets[idx] = m_offsets[idx - 1] +
+                             (m_pitches[idx - 1] * prevPlaneHeight);
+        }
+        else
+        {
+            m_offsets[idx] = 0;
+        }
     }
 }
 
@@ -188,20 +190,31 @@ void MythVideoFrame::ClearMetadata()
     m_deinterlaceInuse2x  = false;
 }
 
-void MythVideoFrame::CopyPlane(uint8_t *To, int ToPitch, const uint8_t *From, int FromPitch,
-                               int PlaneWidth, int PlaneHeight)
+void MythVideoFrame::CopyPlane(uint8_t *To, int ToPitch,
+                               const uint8_t *From, int FromPitch,
+                               int RowBytes, int PlaneHeight)
 {
-    if ((ToPitch == PlaneWidth) && (FromPitch == PlaneWidth))
+    if (ToPitch < RowBytes)
     {
-        memcpy(To, From, static_cast<size_t>(PlaneWidth) * PlaneHeight);
+        LOG(VB_GENERAL, LOG_ERR, LOC + "CopyPlane: Destination pitch "
+            "is smaller than source data width. Copy aborted.");
         return;
     }
 
+    // If both buffers are tightly packed (Pitch == Data Width), copy
+    // the entire plane in one go.
+    if ((ToPitch == RowBytes) && (FromPitch == RowBytes))
+    {
+        memcpy(To, From, static_cast<size_t>(RowBytes) * PlaneHeight);
+        return;
+    }
+
+    // Standard Line-by-Line Copy
     for (int y = 0; y < PlaneHeight; y++)
     {
-        memcpy(To, From, static_cast<size_t>(PlaneWidth));
+        memcpy(To, From, static_cast<size_t>(RowBytes));
         From += FromPitch;
-        To += ToPitch;
+        To   += ToPitch;
     }
 }
 
@@ -216,61 +229,64 @@ void MythVideoFrame::ClearBufferToBlank()
         return;
     }
 
-    // luma (or RGBA)
+    // Handle High Bit-Depth (10-bit, 12-bit, 16-bit)
+    if (ColorDepth(m_type) > 8)
+    {
+        // P010/P016 are MSB-aligned in 16-bit words (neutral = 0x8000);
+        // planar 9..16-bit formats are LSB-aligned (neutral
+        // = 1 << (depth-1)).
+        const uint16_t uv_val = (m_type == FMT_P010 || m_type == FMT_P016)
+                                ? static_cast<uint16_t>(0x8000)
+                                : static_cast<uint16_t>(
+                                                        1U << (ColorDepth(m_type) - 1));
+        int planes = GetNumPlanes(m_type);
+        for (int i = 0; i < planes; ++i)
+        {
+            uint8_t* plane_ptr = m_buffer + m_offsets[i];
+            int w = m_pitches[i] / 2; // Pitch is in bytes, we need pixels (uint16)
+            int h = GetHeightForPlane(m_type, m_height, i);
+            uint16_t fill_val = (i == 0) ? 0 : uv_val; // Luma = 0 (Black), Chroma = Neutral
+
+            for (int y = 0; y < h; ++y)
+            {
+                // Cast to uint16_t* to handle 2-byte writes and
+                // endianness automatically
+                auto* line = reinterpret_cast<uint16_t*>(plane_ptr +
+                                                         (y * m_pitches[i]));
+                std::fill_n(line, w, fill_val);
+            }
+        }
+        return;
+    }
+
+    // 8-bit Logic. luma (or RGBA)
     int uv_height = GetHeightForPlane(m_type, m_height, 1);
-    int uv = (1 << (ColorDepth(m_type) - 1)) - 1;
+    // 8-bit neutral is 128 (0x80)
+    int uv = 128;
+
     if (FMT_YV12 == m_type || FMT_YUV422P == m_type || FMT_YUV444P == m_type)
     {
-        memset(m_buffer + m_offsets[0], 0, static_cast<size_t>(m_pitches[0]) * m_height);
-        memset(m_buffer + m_offsets[1], uv & 0xff, static_cast<size_t>(m_pitches[1]) * uv_height);
-        memset(m_buffer + m_offsets[2], uv & 0xff, static_cast<size_t>(m_pitches[2]) * uv_height);
-    }
-    else if ((FormatIs420(m_type) || FormatIs422(m_type) || FormatIs444(m_type)) &&
-             (m_pitches[1] == m_pitches[2]))
-    {
-        memset(m_buffer + m_offsets[0], 0, static_cast<size_t>(m_pitches[0]) * m_height);
-        unsigned char uv1 = (uv & 0xff00) >> 8;
-        unsigned char uv2 = (uv & 0x00ff);
-        unsigned char* buf1 = m_buffer + m_offsets[1];
-        unsigned char* buf2 = m_buffer + m_offsets[2];
-        for (int row = 0; row < uv_height; ++row)
-        {
-            for (int col = 0; col < m_pitches[1]; col += 2)
-            {
-                buf1[col]     = buf2[col]     = uv1;
-                buf1[col + 1] = buf2[col + 1] = uv2;
-            }
-            buf1 += m_pitches[1];
-            buf2 += m_pitches[2];
-        }
+        memset(m_buffer + m_offsets[0], 0,
+               static_cast<size_t>(m_pitches[0]) * m_height);
+        memset(m_buffer + m_offsets[1], uv,
+               static_cast<size_t>(m_pitches[1]) * uv_height);
+        memset(m_buffer + m_offsets[2], uv,
+               static_cast<size_t>(m_pitches[2]) * uv_height);
     }
     else if (FMT_NV12 == m_type)
     {
-        memset(m_buffer + m_offsets[0], 0, static_cast<size_t>(m_pitches[0]) * m_height);
-        memset(m_buffer + m_offsets[1], uv & 0xff, static_cast<size_t>(m_pitches[1]) * uv_height);
+        memset(m_buffer + m_offsets[0], 0,
+               static_cast<size_t>(m_pitches[0]) * m_height);
+        memset(m_buffer + m_offsets[1], uv,
+               static_cast<size_t>(m_pitches[1]) * uv_height);
     }
-    else if (FormatIsNV12(m_type))
+    else if (PackedFormat(m_type) || FormatIsRGB(m_type))
     {
-        memset(m_buffer + m_offsets[0], 0, static_cast<size_t>(m_pitches[0]) * m_height);
-        unsigned char uv1 = (uv & 0xff00) >> 8;
-        unsigned char uv2 = (uv & 0x00ff);
-        unsigned char* buf3 = m_buffer + m_offsets[1];
-        for (int row = 0; row < uv_height; ++row)
-        {
-            for (int col = 0; col < m_pitches[1]; col += 4)
-            {
-                buf3[col]     = buf3[col + 2] = uv1;
-                buf3[col + 1] = buf3[col + 3] = uv2;
-            }
-            buf3 += m_pitches[1];
-        }
-    }
-    else if (PackedFormat(m_type))
-    {
-        // TODO
+        memset(m_buffer, 0, m_bufferSize);
     }
     else
     {
+        // Fallback for complex packed formats or unhandled 8-bit planar
         memset(m_buffer, 0, m_bufferSize);
     }
 }
@@ -294,7 +310,7 @@ bool MythVideoFrame::CopyFrame(MythVideoFrame *From)
     }
 
     if ((m_width <= 0) || (m_height <= 0) ||
-          (m_width != From->m_width) || (m_height != From->m_height))
+        (m_width != From->m_width) || (m_height != From->m_height))
     {
         LOG(VB_GENERAL, LOG_ERR, "Invalid frame sizes");
         return false;
@@ -306,7 +322,7 @@ bool MythVideoFrame::CopyFrame(MythVideoFrame *From)
         return false;
     }
 
-    // N.B. Minimum based on zero width alignment but will apply height alignment
+    // Ensure we have enough buffer space
     size_t minsize = GetBufferSize(m_type, m_width, m_height, 0);
     if ((m_bufferSize < minsize) || (From->m_bufferSize < minsize))
     {
@@ -314,23 +330,22 @@ bool MythVideoFrame::CopyFrame(MythVideoFrame *From)
         return false;
     }
 
-    // We have 2 frames of the same valid size and format, they are not hardware frames
-    // and both have buffers reported to satisfy a minimal size.
-
     // Copy data
     uint count = GetNumPlanes(From->m_type);
     for (uint plane = 0; plane < count; plane++)
     {
+        // GetPitchForPlane returns BYTES.
+        // For 10-bit/16-bit, this correctly returns Width * 2.
+        int bytesToCopy = GetPitchForPlane(From->m_type, From->m_width, plane);
+
         CopyPlane(m_buffer + m_offsets[plane], m_pitches[plane],
-                  From->m_buffer + From->m_offsets[plane], From->m_pitches[plane],
-                  GetPitchForPlane(From->m_type, From->m_width, plane),
+                  From->m_buffer + From->m_offsets[plane],
+                  From->m_pitches[plane],
+                  bytesToCopy,
                   GetHeightForPlane(From->m_type, From->m_height, plane));
     }
 
     // Copy metadata
-    // Not copied: codec, width, height - should already be the same
-    // Not copied: buf, size, pitches, offsets - should/could be different
-    // Not copied: priv - hardware frames only
     m_aspect              = From->m_aspect;
     m_frameRate           = From->m_frameRate;
     m_bitsPerPixel        = From->m_bitsPerPixel;
@@ -411,48 +426,70 @@ QString MythVideoFrame::FormatDescription(VideoFrameType Type)
     return "?";
 }
 
-size_t MythVideoFrame::GetBufferSize(VideoFrameType Type, int Width, int Height, int Aligned)
+size_t MythVideoFrame::GetBufferSize(VideoFrameType Type, int Width,
+                                     int Height, int Aligned)
 {
-    // bits per pixel div common factor
-    int bpp = BitsPerPixel(Type) / 4;
-    // bits per byte div common factor
-    int bpb =  8 / 4;
+    if (Type == FMT_NONE)
+        return 0;
 
-    // Align height and width. We always align height to 16 rows and the *default*
-    // width alignment is 64bytes, which allows SIMD operations on subsampled
-    // planes (i.e. 32byte alignment)
     int adj_w = Aligned ? ((Width  + Aligned - 1) & ~(Aligned - 1)) : Width;
-    int adj_h = (Height + MYTH_HEIGHT_ALIGNMENT - 1) & ~(MYTH_HEIGHT_ALIGNMENT - 1);
+    int adj_h = (Height + MYTH_HEIGHT_ALIGNMENT - 1) &
+                ~(MYTH_HEIGHT_ALIGNMENT - 1);
 
-    // Calculate rounding as necessary.
-    int remainder = (adj_w * adj_h * bpp) % bpb;
-    return static_cast<uint>(((adj_w * adj_h * bpp) / bpb) + (remainder ? 1 : 0));
+    size_t total_size = 0;
+    uint num_planes = GetNumPlanes(Type);
+
+    if (num_planes == 0)
+        return 0;
+
+    for (uint idx = 0; idx < num_planes; ++idx)
+    {
+        int pitch = GetPitchForPlane(Type, adj_w, idx);
+        int plane_height = GetHeightForPlane(Type, adj_h, idx);
+        total_size += static_cast<size_t>(pitch) * plane_height;
+    }
+
+    return total_size;
 }
 
 uint8_t *MythVideoFrame::GetAlignedBuffer(size_t Size)
 {
-    return static_cast<uint8_t*>(av_malloc(Size + 64));
+    // Add 64 bytes of zeroed tail padding for FFmpeg/SIMD safety
+    size_t aligned_size = (Size + 64 + 63) & ~static_cast<size_t>(63);
+    return static_cast<uint8_t*>(av_mallocz(aligned_size));
 }
 
-uint8_t *MythVideoFrame::CreateBuffer(VideoFrameType Type, int Width, int Height)
+uint8_t *MythVideoFrame::CreateBuffer(VideoFrameType Type, int Width,
+                                      int Height)
 {
     size_t size = GetBufferSize(Type, Width, Height);
     return GetAlignedBuffer(size);
 }
 
-MythDeintType MythVideoFrame::GetSingleRateOption(MythDeintType Type, MythDeintType Override) const
+MythDeintType MythVideoFrame::GetSingleRateOption(MythDeintType Type,
+                                                  MythDeintType Override) const
 {
-    MythDeintType options = m_deinterlaceSingle & (Override ? Override : m_deinterlaceAllowed);
+    // Calculate the intersection of allowed and requested options
+    MythDeintType options = m_deinterlaceSingle & (Override
+                                                   ? Override
+                                                   : m_deinterlaceAllowed);
+
     if (options & Type)
         return GetDeinterlacer(options);
+
     return DEINT_NONE;
 }
 
-MythDeintType MythVideoFrame::GetDoubleRateOption(MythDeintType Type, MythDeintType Override) const
+MythDeintType MythVideoFrame::GetDoubleRateOption(MythDeintType Type,
+                                                  MythDeintType Override) const
 {
-    MythDeintType options = m_deinterlaceDouble & (Override ? Override : m_deinterlaceAllowed);
+    MythDeintType options = m_deinterlaceDouble & (Override
+                                                   ? Override
+                                                   : m_deinterlaceAllowed);
+
     if (options & Type)
         return GetDeinterlacer(options);
+
     return DEINT_NONE;
 }
 
@@ -461,10 +498,15 @@ MythDeintType MythVideoFrame::GetDeinterlacer(MythDeintType Option)
     return Option & (DEINT_BASIC | DEINT_MEDIUM | DEINT_HIGH);
 }
 
-QString MythVideoFrame::DeinterlacerName(MythDeintType Deint, bool DoubleRate, VideoFrameType Format)
+QString MythVideoFrame::DeinterlacerName(MythDeintType Deint,
+                                         bool DoubleRate, VideoFrameType Format)
 {
     MythDeintType deint = GetDeinterlacer(Deint);
+    if (deint == DEINT_NONE)
+        return "None";
+
     QString result = DoubleRate ? "2x " : "";
+
     if (Deint & DEINT_CPU)
     {
         result += "CPU ";
@@ -492,40 +534,41 @@ QString MythVideoFrame::DeinterlacerName(MythDeintType Deint, bool DoubleRate, V
         switch (Format)
         {
             case FMT_MEDIACODEC: return "MediaCodec";
-            case FMT_DRMPRIME: return result + "EGL Onefield";
+            case FMT_DRMPRIME:   return result + "EGL Onefield";
             case FMT_VDPAU:
-                result += "VDPAU ";
-                switch (deint)
-                {
-                    case DEINT_HIGH:   return result + "Advanced";
-                    case DEINT_MEDIUM: return result + "Temporal";
-                    case DEINT_BASIC:  return result + "Basic";
-                    default: break;
-                }
-                break;
+              result += "VDPAU ";
+              switch (deint)
+              {
+                  case DEINT_HIGH:   return result + "Advanced";
+                  case DEINT_MEDIUM: return result + "Temporal";
+                  case DEINT_BASIC:  return result + "Basic";
+                  default: break;
+              }
+              break;
             case FMT_NVDEC:
-                result += "NVDec ";
-                switch (deint)
-                {
-                    case DEINT_HIGH:
-                    case DEINT_MEDIUM: return result + "Adaptive";
-                    case DEINT_BASIC:  return result + "Basic";
-                    default: break;
-                }
-                break;
+              result += "NVDec ";
+              switch (deint)
+              {
+                  case DEINT_HIGH:
+                  case DEINT_MEDIUM: return result + "Adaptive";
+                  case DEINT_BASIC:  return result + "Basic";
+                  default: break;
+              }
+              break;
             case FMT_VAAPI:
-                result += "VAAPI ";
-                switch (deint)
-                {
-                    case DEINT_HIGH:   return result + "Compensated";
-                    case DEINT_MEDIUM: return result + "Adaptive";
-                    case DEINT_BASIC:  return result + "Basic";
-                    default: break;
-                }
-                break;
+              result += "VAAPI ";
+              switch (deint)
+              {
+                  case DEINT_HIGH:   return result + "Compensated";
+                  case DEINT_MEDIUM: return result + "Adaptive";
+                  case DEINT_BASIC:  return result + "Basic";
+                  default: break;
+              }
+              break;
             default: break;
         }
     }
+
     return "None";
 }
 

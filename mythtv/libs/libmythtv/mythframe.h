@@ -299,15 +299,24 @@ class MTV_PUBLIC MythVideoFrame
         return 0;
     }
 
-    static int GetPitchForPlane(VideoFrameType Type, int Width, uint Plane)
+static int GetPitchForPlane(VideoFrameType Type, int Width, uint Plane)
     {
         switch (Type)
         {
+            // --- 8-bit Planar 4:2:0 / 4:2:2 ---
             case FMT_YV12:
             case FMT_YUV422P:
                 if (Plane == 0) return Width;
                 if (Plane < 3)  return (Width + 1) >> 1;
                 break;
+
+            // --- 8-bit Planar 4:4:4 ---
+            case FMT_YUV444P:
+                if (Plane < 3)  return Width;
+                break;
+
+            // --- High Bit-Depth (9-16 bit) 4:2:0 & 4:2:2 ---
+            // Luma is 2 bytes/pixel; chroma is half-width * 2 bytes/pixel.
             case FMT_YUV420P9:
             case FMT_YUV420P10:
             case FMT_YUV420P12:
@@ -319,31 +328,42 @@ class MTV_PUBLIC MythVideoFrame
             case FMT_YUV422P14:
             case FMT_YUV422P16:
                 if (Plane == 0) return Width << 1;
-                if (Plane < 3)  return Width;
+                if (Plane < 3)  return ((Width + 1) >> 1) << 1;
                 break;
-            case FMT_YUV444P:
+
+            // --- High Bit-Depth (9-16 bit) 4:4:4 ---
+            // No subsampling; all 3 planes are full-width * 2 bytes/pixel.
             case FMT_YUV444P9:
             case FMT_YUV444P10:
             case FMT_YUV444P12:
             case FMT_YUV444P14:
             case FMT_YUV444P16:
-                if (Plane < 3)  return Width;
+                if (Plane < 3)  return Width << 1;
                 break;
+
+            // --- Semi-Planar (NV12 / P010 / P016) ---
             case FMT_NV12:
                 if (Plane < 2) return Width;
                 break;
             case FMT_P010:
             case FMT_P016:
+                // Luma: Width * 2 bytes.
+                // Chroma: Interleaved UV (W/2 * 2 components * 2
+                // bytes) = Width * 2.
                 if (Plane < 2) return Width << 1;
                 break;
+
+            // --- Packed Formats (RGB / YUY2) ---
             case FMT_YUY2:
             case FMT_RGB24:
             case FMT_ARGB32:
             case FMT_RGBA32:
             case FMT_BGRA:
             case FMT_RGB32:
-                if (Plane == 0) return (MythVideoFrame::BitsPerPixel(Type) * Width) >> 3;
+                if (Plane == 0)
+                    return (MythVideoFrame::BitsPerPixel(Type) * Width) >> 3;
                 break;
+
             default: break; // None and hardware formats
         }
         return 0;
