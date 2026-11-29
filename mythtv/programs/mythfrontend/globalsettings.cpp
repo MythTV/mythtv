@@ -4656,15 +4656,15 @@ class JobsSettings : public GroupSetting
 {
   public:
     JobsSettings()
+        : m_commMethod(CommercialSkipMethod())
+        , m_aiDev(AICommDetectDevice())
+        , m_ollamaUrl(AICommDetectOllamaUrl())
+        , m_ollamaModel(AICommDetectOllamaModel())
+        , m_ollamaPromptFile(AICommDetectOllamaPromptFile())
     {
         setLabel(GeneralSettings::tr("General (Jobs)"));
 
-        m_commMethod   = CommercialSkipMethod();
-        m_aiDev        = AICommDetectDevice();
         m_ollamaEnable     = new GlobalCheckBoxSetting("AICommDetectOllamaEnable");
-        m_ollamaUrl        = AICommDetectOllamaUrl();
-        m_ollamaModel      = AICommDetectOllamaModel();
-        m_ollamaPromptFile = AICommDetectOllamaPromptFile();
 
         m_ollamaEnable->setLabel(GeneralSettings::tr(
             "Enable Stage 2 Vision-LLM verification (Ollama)"));

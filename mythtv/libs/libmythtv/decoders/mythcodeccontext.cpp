@@ -600,10 +600,12 @@ int MythCodecContext::InitialiseDecoder(AVCodecContext *Context,
     // Callback to MythPlayer (which will fail without a MythPlayer instance)
     MythPlayerUI* player = GetPlayerUI(Context);
     if (player)
+    {
         player->HandleDecoderCallback(Debug,
                                       MythCodecContext::CreateDecoderCallback,
                                       Context,
                                       reinterpret_cast<void*>(Callback));
+    }
     return Context->hw_frames_ctx ? 0 : -1;
 }
 
@@ -620,10 +622,12 @@ int MythCodecContext::InitialiseDecoder2(AVCodecContext *Context,
     // Callback to MythPlayer (which will fail without a MythPlayer instance)
     MythPlayerUI* player = GetPlayerUI(Context);
     if (player)
+    {
         player->HandleDecoderCallback(Debug,
                                       MythCodecContext::CreateDecoderCallback,
                                       Context,
                                       reinterpret_cast<void*>(Callback));
+    }
     return Context->hw_device_ctx ? 0 : -1;
 }
 
@@ -688,22 +692,19 @@ AVBufferRef* MythCodecContext::CreateDevice(AVHWDeviceType Type,
 /// Most hardware decoders do not support these codecs/profiles
 bool MythCodecContext::IsUnsupportedProfile(AVCodecContext *Context)
 {
-    switch (Context->codec_id)
+    if (Context->codec_id == AV_CODEC_ID_H264)
     {
-        case AV_CODEC_ID_H264:
-            switch (Context->profile)
-            {
-                case AV_PROFILE_H264_HIGH_10:
-                case AV_PROFILE_H264_HIGH_10_INTRA:
-                case AV_PROFILE_H264_HIGH_422:
-                case AV_PROFILE_H264_HIGH_422_INTRA:
-                case AV_PROFILE_H264_HIGH_444_PREDICTIVE:
-                case AV_PROFILE_H264_HIGH_444_INTRA:
-                case AV_PROFILE_H264_CAVLC_444: return true;
-                default: break;
-            }
-            break;
-        default: break;
+        switch (Context->profile)
+        {
+            case AV_PROFILE_H264_HIGH_10:
+            case AV_PROFILE_H264_HIGH_10_INTRA:
+            case AV_PROFILE_H264_HIGH_422:
+            case AV_PROFILE_H264_HIGH_422_INTRA:
+            case AV_PROFILE_H264_HIGH_444_PREDICTIVE:
+            case AV_PROFILE_H264_HIGH_444_INTRA:
+            case AV_PROFILE_H264_CAVLC_444: return true;
+            default: break;
+        }
     }
     return false;
 }
@@ -747,10 +748,12 @@ bool MythCodecContext::RetrieveHWFrame(MythVideoFrame *Frame, AVFrame *AvFrame)
             // correct size and pitch
             if (!valid || (Frame->m_width != AvFrame->width) ||
                 (Frame->m_height != AvFrame->height))
+            {
                 valid = VideoBuffers::ReinitBuffer(Frame, type,
                                                    m_parent->GetVideoCodecID(),
                                                    AvFrame->width,
                                                    AvFrame->height);
+            }
 
             if (valid)
             {

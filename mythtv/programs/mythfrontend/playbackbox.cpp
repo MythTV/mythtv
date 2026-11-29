@@ -862,7 +862,7 @@ void PlaybackBox::SetItemIcons(MythUIButtonListItem *item, ProgramInfo* pginfo)
         { AUD_SURROUND, QStringLiteral("surround") },
         { AUD_DOLBY,    QStringLiteral("dolby")    },
         { AUD_ATMOS,    QStringLiteral("atmos")    },
-    }};
+    },};
 
     const uint audioprops = pginfo->GetAudioProperties();
     for (const auto & [flag, stateName] : audioFlags)
@@ -878,7 +878,7 @@ void PlaybackBox::SetItemIcons(MythUIButtonListItem *item, ProgramInfo* pginfo)
         { VID_MPEG2, QStringLiteral("mpeg2") },
         { VID_AVC,   QStringLiteral("avc")   },
         { VID_HEVC,  QStringLiteral("hevc")  },
-    }};
+    },};
 
     for (const auto & [flag, stateName] : codecFlags)
     {
@@ -929,7 +929,7 @@ void PlaybackBox::SetItemIcons(MythUIButtonListItem *item, ProgramInfo* pginfo)
         { SUB_NORMAL,   QStringLiteral("subtitles")   },
         { SUB_ONSCREEN, QStringLiteral("onscreensub") },
         { SUB_SIGNED,   QStringLiteral("deafsigned")  },
-    }};
+    },};
 
     const uint subprops = pginfo->GetSubtitleType();
     for (const auto & [flag, stateName] : subtitleFlags)

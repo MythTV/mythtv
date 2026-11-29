@@ -47,7 +47,7 @@ class H2645Parser {
     enum class HDRType : uint8_t {
         SDR   = 0,
         HDR10 = 1,
-        HLG   = 2
+        HLG   = 2,
     };
 
     H2645Parser(void);

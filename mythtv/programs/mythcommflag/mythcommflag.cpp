@@ -9,6 +9,7 @@
 #include <unistd.h>
 
 // C++ headers
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -83,10 +84,10 @@ static void myth_av_log_cb(void *ptr, int level, const char *fmt, va_list vl)
 {
     if (level > av_log_get_level())
         return;
-    char line[1024];
+    std::array<char,1024> line;
     int printPrefix = 1;
-    av_log_format_line(ptr, level, fmt, vl, line, sizeof(line), &printPrefix);
-    LOG(VB_LIBAV, LOG_DEBUG, QString::fromUtf8(line).trimmed());
+    av_log_format_line(ptr, level, fmt, vl, line.data(), line.size(), &printPrefix);
+    LOG(VB_LIBAV, LOG_DEBUG, QString::fromUtf8(line.data()).trimmed());
 }
 
 static QMap<QString,SkipType> *init_skip_types();
@@ -471,7 +472,7 @@ static int DoFlagCommercials(
             totalFrames = cfp->GetTotalFrameCount();
         }
         else if (const auto *aiDet =
-                 dynamic_cast<const AICommDetector *>(commDetector))
+                 qobject_cast<const AICommDetector *>(commDetector))
         {
             totalFrames = aiDet->totalDecodedFrames();
         }

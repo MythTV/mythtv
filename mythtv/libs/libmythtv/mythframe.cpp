@@ -192,9 +192,9 @@ void MythVideoFrame::ClearMetadata()
 
 void MythVideoFrame::CopyPlane(uint8_t *To, int ToPitch,
                                const uint8_t *From, int FromPitch,
-                               int RowBytes, int PlaneHeight)
+                               int PlaneWidth, int PlaneHeight)
 {
-    if (ToPitch < RowBytes)
+    if (ToPitch < PlaneWidth)
     {
         LOG(VB_GENERAL, LOG_ERR, LOC + "CopyPlane: Destination pitch "
             "is smaller than source data width. Copy aborted.");
@@ -203,16 +203,16 @@ void MythVideoFrame::CopyPlane(uint8_t *To, int ToPitch,
 
     // If both buffers are tightly packed (Pitch == Data Width), copy
     // the entire plane in one go.
-    if ((ToPitch == RowBytes) && (FromPitch == RowBytes))
+    if ((ToPitch == PlaneWidth) && (FromPitch == PlaneWidth))
     {
-        memcpy(To, From, static_cast<size_t>(RowBytes) * PlaneHeight);
+        memcpy(To, From, static_cast<size_t>(PlaneWidth) * PlaneHeight);
         return;
     }
 
     // Standard Line-by-Line Copy
     for (int y = 0; y < PlaneHeight; y++)
     {
-        memcpy(To, From, static_cast<size_t>(RowBytes));
+        memcpy(To, From, static_cast<size_t>(PlaneWidth));
         From += FromPitch;
         To   += ToPitch;
     }
@@ -247,7 +247,7 @@ void MythVideoFrame::ClearBufferToBlank()
             int h = GetHeightForPlane(m_type, m_height, i);
             uint16_t fill_val = (i == 0) ? 0 : uv_val; // Luma = 0 (Black), Chroma = Neutral
 
-            for (int y = 0; y < h; ++y)
+            for (ptrdiff_t y = 0; y < h; ++y)
             {
                 // Cast to uint16_t* to handle 2-byte writes and
                 // endianness automatically
@@ -281,7 +281,7 @@ void MythVideoFrame::ClearBufferToBlank()
                static_cast<size_t>(m_pitches[1]) * uv_height);
     }
     else if (PackedFormat(m_type) || FormatIsRGB(m_type))
-    {
+    {   // NOLINT(bugprone-branch-clone)
         memset(m_buffer, 0, m_bufferSize);
     }
     else

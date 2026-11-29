@@ -2084,7 +2084,7 @@ bool HEVCParser::parseSEI(BitReader& br)
         // stop before parsing alignment padding
         if (br.get_bits_left() <= 8)
         {
-            unsigned bits_to_read = static_cast<unsigned>(br.get_bits_left());
+            auto bits_to_read = static_cast<unsigned>(br.get_bits_left());
             uint32_t peek_byte = br.show_bits(bits_to_read);
 
             // Shift peeked bits to the left-aligned MSB position of
@@ -2098,23 +2098,24 @@ bool HEVCParser::parseSEI(BitReader& br)
         }
 
         uint32_t payload_type = 0;
-        uint8_t byte = 0;
-        do
+        uint8_t byte = 0xFF;
+        while (byte == 0xFF)
         {
             if (br.get_bits_left() < 8)
                 return false;
             byte = br.get_bits(8);
             payload_type += byte;
-        } while (byte == 0xFF);
+        }
 
         uint32_t payload_size = 0;
-        do
+        byte = 0xFF;
+        while (byte == 0xFF)
         {
             if (br.get_bits_left() < 8)
                 return false;
             byte = br.get_bits(8);
             payload_size += byte;
-        } while (byte == 0xFF);
+        }
 
         if (br.get_bits_left() < static_cast<int64_t>(payload_size) * 8)
             break;

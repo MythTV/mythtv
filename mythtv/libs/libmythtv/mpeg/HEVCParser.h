@@ -146,11 +146,11 @@ class HEVCParser : public H2645Parser
     };
 
     struct SPS {
-        uint8_t log2_min_luma_coding_block_size;
-        uint8_t log2_diff_max_min_luma_coding_block_size;
-        uint8_t log2_max_pic_order_cnt_lsb;
-        bool    separate_colour_plane_flag;
-        bool    sub_layer_ordering_info_present_flag;
+        uint8_t log2_min_luma_coding_block_size{};
+        uint8_t log2_diff_max_min_luma_coding_block_size{};
+        uint8_t log2_max_pic_order_cnt_lsb{};
+        bool    separate_colour_plane_flag{};
+        bool    sub_layer_ordering_info_present_flag{};
         std::vector<uint8_t> raw_rbsp;
     };
 

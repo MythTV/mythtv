@@ -124,7 +124,7 @@ class DecoderBase
     enum class HDRType : uint8_t {
         SDR   = 0,
         HDR10 = 1,
-        HLG   = 2
+        HLG   = 2,
     };
 
     DecoderBase(MythPlayer *parent, const ProgramInfo &pginfo);
