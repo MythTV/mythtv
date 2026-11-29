@@ -62,10 +62,11 @@ export class JobsComponent implements OnInit, AfterViewInit {
     AICommDetectOllamaEnable = false;
     AICommDetectOllamaUrl = 'http://localhost:11434';
     AICommDetectOllamaModel = 'qwen2.5vl:7b';
+    AICommDetectOllamaPromptFile = '';
 
-    constructor(private mythService: MythService, private translate: TranslateService) {
+    constructor(private mythService: MythService,
+        private translate: TranslateService) {
     }
-
     ngOnInit(): void {
         this.loadTranslations();
         this.loadValues();
@@ -77,7 +78,7 @@ export class JobsComponent implements OnInit, AfterViewInit {
         this.methodList.forEach((entry) =>
             this.translate.stream(entry.Label).subscribe(data => entry.Label = data));
         this.aiDeviceList.forEach((entry) =>
-	    this.translate.stream(entry.Label).subscribe(data => entry.Label = data));
+            this.translate.stream(entry.Label).subscribe(data => entry.Label = data));
     }
 
     ngAfterViewInit() {
@@ -111,29 +112,51 @@ export class JobsComponent implements OnInit, AfterViewInit {
         this.mythService.GetHostName().subscribe({
             next: hostData => {
                 this.hostName = hostData.String;
-                this.mythService.GetSetting({ HostName: this.hostName, Key: "AICommDetectDevice", Default: "AUTO" })
-                    .subscribe({
-                        next: data => this.AICommDetectDevice = data.String || 'AUTO',
-                        error: () => this.errorCount++
-                    });
+                this.mythService.GetSetting({
+                    HostName: this.hostName, Key: "AICommDetectDevice",
+                    Default: "AUTO"
+                }).subscribe({
+                    next: data =>
+                        this.AICommDetectDevice = data.String || 'AUTO',
+                    error: () => this.errorCount++
+                });
             },
             error: () => this.errorCount++
         });
-        this.mythService.GetSetting({ HostName: '_GLOBAL_', Key: "AICommDetectOllamaEnable", Default: "0" })
-            .subscribe({
-                next: data => this.AICommDetectOllamaEnable = (data.String == "1"),
-                error: () => this.errorCount++
-            });
-        this.mythService.GetSetting({ HostName: '_GLOBAL_', Key: "AICommDetectOllamaUrl", Default: "http://localhost:11434" })
-            .subscribe({
-                next: data => this.AICommDetectOllamaUrl = data.String || 'http://localhost:11434',
-                error: () => this.errorCount++
-            });
-        this.mythService.GetSetting({ HostName: '_GLOBAL_', Key: "AICommDetectOllamaModel", Default: "qwen2.5vl:7b" })
-            .subscribe({
-                next: data => this.AICommDetectOllamaModel = data.String || 'qwen2.5vl:7b',
-                error: () => this.errorCount++
-            });
+        this.mythService.GetSetting({
+            HostName: '_GLOBAL_', Key: "AICommDetectOllamaEnable",
+            Default: "0"
+        }).subscribe({
+            next: data =>
+                this.AICommDetectOllamaEnable = (data.String == "1"),
+            error: () => this.errorCount++
+        });
+        this.mythService.GetSetting({
+            HostName: '_GLOBAL_', Key: "AICommDetectOllamaUrl",
+            Default: "http://localhost:11434"
+        }).subscribe({
+            next: data =>
+                this.AICommDetectOllamaUrl =
+                    data.String || 'http://localhost:11434',
+            error: () => this.errorCount++
+        });
+        this.mythService.GetSetting({
+            HostName: '_GLOBAL_', Key: "AICommDetectOllamaModel",
+            Default: "qwen2.5vl:7b"
+        }).subscribe({
+            next: data =>
+                this.AICommDetectOllamaModel =
+                    data.String || 'qwen2.5vl:7b',
+            error: () => this.errorCount++
+        });
+        this.mythService.GetSetting({
+            HostName: '_GLOBAL_', Key: "AICommDetectOllamaPromptFile",
+            Default: ""
+        }).subscribe({
+            next: data =>
+                this.AICommDetectOllamaPromptFile = data.String || '',
+            error: () => this.errorCount++
+        });
     }
 
     markPristine() {
@@ -193,13 +216,16 @@ export class JobsComponent implements OnInit, AfterViewInit {
         }).subscribe(this.swObserver);
         this.mythService.PutSetting({
             HostName: '_GLOBAL_', Key: "AICommDetectOllamaUrl",
-            Value: this.AICommDetectOllamaUrl.trim() || 'http://localhost:11434'
+            Value: this.AICommDetectOllamaUrl.trim() ||
+                'http://localhost:11434'
         }).subscribe(this.swObserver);
         this.mythService.PutSetting({
             HostName: '_GLOBAL_', Key: "AICommDetectOllamaModel",
             Value: this.AICommDetectOllamaModel.trim() || 'qwen2.5vl:7b'
         }).subscribe(this.swObserver);
-
+        this.mythService.PutSetting({
+            HostName: '_GLOBAL_', Key: "AICommDetectOllamaPromptFile",
+            Value: this.AICommDetectOllamaPromptFile.trim()
+        }).subscribe(this.swObserver);
     }
-
 }

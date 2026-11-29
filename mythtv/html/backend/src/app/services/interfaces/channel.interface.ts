@@ -11,6 +11,10 @@ export interface Channel {
     ChannelName: string;
     CommFree: boolean;
     CommMethod: number;
+    OllamaEnable: number;
+    OllamaUrl: string;
+    OllamaModel: string;
+    OllamaPromptFile: string;
     DefaultAuth: string;
     ExtendedVisible: string;
     FineTune: number;
@@ -51,6 +55,10 @@ export interface DBChannelRequest {
     ChannelNumber?: string; // number sent as string
     ChannelName?: string;
     CommMethod?: number;
+    OllamaEnable?: number;
+    OllamaUrl?: string;
+    OllamaModel?: string;
+    OllamaPromptFile?: string;
     DefaultAuthority?: string;
     ExtendedVisible?: string;
     Format?: string;

@@ -102,10 +102,14 @@ class MTV_PUBLIC ChannelOptionsCommon: public GroupSetting
   public:
     ChannelOptionsCommon(const ChannelID &id,
         uint default_sourceid,  bool add_freqid);
+    void Load(void) override;
 
   public slots:
     static void onAirGuideChanged(bool fValue);
     void sourceChanged(const QString &sourceid);
+
+  private slots:
+    void updateOllamaVisibility(StandardSetting * /*unused*/ = nullptr);
 
   protected:
     OnAirGuide     *m_onAirGuide  {nullptr};
@@ -113,6 +117,13 @@ class MTV_PUBLIC ChannelOptionsCommon: public GroupSetting
     Freqid         *m_freqId      {nullptr};
     TransportID_CO *m_transportId {nullptr};
     Frequency_CO   *m_frequency   {nullptr};
+
+  private:
+    StandardSetting *m_commMethod       {nullptr};
+    StandardSetting *m_ollamaEnable     {nullptr};
+    StandardSetting *m_ollamaUrl        {nullptr};
+    StandardSetting *m_ollamaModel      {nullptr};
+    StandardSetting *m_ollamaPromptFile {nullptr};
 };
 
 class MTV_PUBLIC ChannelOptionsFilters: public GroupSetting

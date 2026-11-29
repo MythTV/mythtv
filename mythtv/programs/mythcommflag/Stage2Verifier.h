@@ -24,6 +24,7 @@ class Stage2Verifier
     {
         QString endpointUrl    {QStringLiteral("http://localhost:11434")};
         QString modelName      {QStringLiteral("qwen2.5vl:7b")};
+        QString promptConfigFile;
         int     requestTimeout {180000}; // ms per HTTP call
         int     interCallMs    {1000};   // pacing gap for shared GPUs
     };

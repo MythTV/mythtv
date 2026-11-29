@@ -24,43 +24,47 @@
 ////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////
 
-ChannelInfo::ChannelInfo(const ChannelInfo &other) :
+ChannelInfo::ChannelInfo(const ChannelInfo &other)
     // Channel table
-    m_chanId             (other.m_chanId),
-    m_chanNum            (other.m_chanNum),
-    m_freqId             (other.m_freqId),
-    m_sourceId           (other.m_sourceId),
-    m_callSign           (other.m_callSign),
-    m_name               (other.m_name),
-    m_icon               (other.m_icon),
-    m_fineTune           (other.m_fineTune),
-    m_videoFilters       (other.m_videoFilters),
-    m_xmltvId            (other.m_xmltvId),
-    m_recPriority        (other.m_recPriority),
-    m_contrast           (other.m_contrast),
-    m_brightness         (other.m_brightness),
-    m_colour             (other.m_colour),
-    m_hue                (other.m_hue),
-    m_tvFormat           (other.m_tvFormat),
-    m_visible            (other.m_visible),
-    m_outputFilters      (other.m_outputFilters),
-    m_useOnAirGuide      (other.m_useOnAirGuide),
-    m_mplexId            ((other.m_mplexId == 32767) ? 0 : other.m_mplexId),
-    m_serviceId          (other.m_serviceId),
-    m_serviceType        (other.m_serviceType),
-    m_atscMajorChan      (other.m_atscMajorChan),
-    m_atscMinorChan      (other.m_atscMinorChan),
-    m_lastRecord         (other.m_lastRecord),
-    m_defaultAuthority   (other.m_defaultAuthority),
-    m_commMethod         (other.m_commMethod),
-    m_tmOffset           (other.m_tmOffset),
-    m_iptvId             (other.m_iptvId),
+    : m_chanId             (other.m_chanId)
+    , m_chanNum            (other.m_chanNum)
+    , m_freqId             (other.m_freqId)
+    , m_sourceId           (other.m_sourceId)
+    , m_callSign           (other.m_callSign)
+    , m_name               (other.m_name)
+    , m_icon               (other.m_icon)
+    , m_fineTune           (other.m_fineTune)
+    , m_videoFilters       (other.m_videoFilters)
+    , m_xmltvId            (other.m_xmltvId)
+    , m_recPriority        (other.m_recPriority)
+    , m_contrast           (other.m_contrast)
+    , m_brightness         (other.m_brightness)
+    , m_colour             (other.m_colour)
+    , m_hue                (other.m_hue)
+    , m_tvFormat           (other.m_tvFormat)
+    , m_visible            (other.m_visible)
+    , m_outputFilters      (other.m_outputFilters)
+    , m_useOnAirGuide      (other.m_useOnAirGuide)
+    , m_mplexId            ((other.m_mplexId == 32767) ? 0 : other.m_mplexId)
+    , m_serviceId          (other.m_serviceId)
+    , m_serviceType        (other.m_serviceType)
+    , m_atscMajorChan      (other.m_atscMajorChan)
+    , m_atscMinorChan      (other.m_atscMinorChan)
+    , m_lastRecord         (other.m_lastRecord)
+    , m_defaultAuthority   (other.m_defaultAuthority)
+    , m_commMethod         (other.m_commMethod)
+    , m_tmOffset           (other.m_tmOffset)
+    , m_iptvId             (other.m_iptvId)
+    , m_ollamaEnable       (other.m_ollamaEnable)
+    , m_ollamaUrl          (other.m_ollamaUrl)
+    , m_ollamaModel        (other.m_ollamaModel)
+    , m_ollamaPromptFile   (other.m_ollamaPromptFile)
 
     // Not in channel table
-    m_oldXmltvId         (other.m_oldXmltvId),
-    m_sourceName         (other.m_sourceName),
-    m_groupIdList        (other.m_groupIdList),
-    m_inputIdList        (other.m_inputIdList)
+    , m_oldXmltvId         (other.m_oldXmltvId)
+    , m_sourceName         (other.m_sourceName)
+    , m_groupIdList        (other.m_groupIdList)
+    , m_inputIdList        (other.m_inputIdList)
 {
 }
 
@@ -118,6 +122,10 @@ ChannelInfo &ChannelInfo::operator=(const ChannelInfo &other)
     m_commMethod        = other.m_commMethod;
     m_tmOffset          = other.m_tmOffset;
     m_iptvId            = other.m_iptvId;
+    m_ollamaEnable      = other.m_ollamaEnable;
+    m_ollamaUrl         = other.m_ollamaUrl;
+    m_ollamaModel       = other.m_ollamaModel;
+    m_ollamaPromptFile  = other.m_ollamaPromptFile;
 
     // Not in channel table
     m_groupIdList       = other.m_groupIdList;
@@ -138,12 +146,13 @@ bool ChannelInfo::Load(uint lchanid)
 
     MSqlQuery query(MSqlQuery::InitCon());
     query.prepare("SELECT channum, freqid, sourceid, "
-                    "callsign, name, icon, finetune, videofilters, xmltvid, "
-                    "recpriority, contrast, brightness, colour, hue, tvformat, "
-                    "visible, outputfilters, useonairguide, mplexid, "
-                    "serviceid, atsc_major_chan, atsc_minor_chan, last_record, "
-                    "default_authority, commmethod, tmoffset, iptvid "
-                    "FROM channel WHERE chanid = :CHANID ;");
+                  "callsign, name, icon, finetune, videofilters, xmltvid, "
+                  "recpriority, contrast, brightness, colour, hue, tvformat, "
+                  "visible, outputfilters, useonairguide, mplexid, "
+                  "serviceid, atsc_major_chan, atsc_minor_chan, last_record, "
+                  "default_authority, commmethod, tmoffset, iptvid, "
+                  "ollama_enable, ollama_url, ollama_model, ollama_promptfile "
+                  "FROM channel WHERE chanid = :CHANID ;");
 
     query.bindValue(":CHANID", lchanid);
 
@@ -185,6 +194,10 @@ bool ChannelInfo::Load(uint lchanid)
     m_commMethod        = query.value(24).toUInt();
     m_tmOffset          = query.value(25).toUInt();
     m_iptvId            = query.value(26).toUInt();
+    m_ollamaEnable      = query.value(27).toInt();
+    m_ollamaUrl         = query.value(28).toString();
+    m_ollamaModel       = query.value(29).toString();
+    m_ollamaPromptFile  = query.value(30).toString();
 
     return true;
 }

@@ -1243,6 +1243,20 @@ static bool doUpgradeTVDatabaseSchema(void)
             return false;
     }
 
+    if (dbver == "1385")
+    {
+        DBUpdates updates {
+            "ALTER TABLE channel "
+            "  ADD COLUMN ollama_enable TINYINT(1) NOT NULL DEFAULT -1, "
+            "  ADD COLUMN ollama_url VARCHAR(255) NOT NULL DEFAULT '', "
+            "  ADD COLUMN ollama_model VARCHAR(128) NOT NULL DEFAULT '', "
+            "  ADD COLUMN ollama_promptfile VARCHAR(255) NOT NULL DEFAULT '';"
+        };
+        if (!performActualUpdate("MythTV", "DBSchemaVer",
+                                 updates, "1386", dbver))
+            return false;
+    }
+
     return true;
 }
 

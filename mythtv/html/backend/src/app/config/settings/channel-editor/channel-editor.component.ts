@@ -6,6 +6,7 @@ import { SortMeta, SharedModule } from 'primeng/api';
 import { Observable, of, PartialObserver } from 'rxjs';
 import { ChannelService } from '../../../services/channel.service';
 import { Channel, ChannelRestoreData, CommMethod, DBChannelRequest } from '../../../services/interfaces/channel.interface';
+import { InputTextModule } from 'primeng/inputtext';
 import { VideoMultiplex } from '../../../services/interfaces/multiplex.interface';
 import { VideoSource } from '../../../services/interfaces/videosource.interface';
 import { MythService } from '../../../services/myth.service';
@@ -35,8 +36,9 @@ interface MyChannel extends Channel {
     selector: 'app-channel-editor',
     templateUrl: './channel-editor.component.html',
     styleUrls: ['./channel-editor.component.css'],
-    imports: [TableModule, SharedModule, ButtonModule, RippleModule, TooltipModule, SelectModule, FormsModule, NgClass, DialogModule, InputNumberModule, CheckboxModule, MessageModule, RadioButtonModule, ListboxModule, TranslatePipe, PanelModule]
+    imports: [TableModule, SharedModule, ButtonModule, RippleModule, TooltipModule, SelectModule, FormsModule, NgClass, DialogModule, InputNumberModule, InputTextModule, CheckboxModule, MessageModule, RadioButtonModule, ListboxModule, TranslatePipe, PanelModule]
 })
+
 export class ChannelEditorComponent implements OnInit {
 
     @ViewChild("chanform") currentForm!: NgForm;
@@ -49,7 +51,18 @@ export class ChannelEditorComponent implements OnInit {
     resSources: VideoSource[] = [];
     icons: String[] = [];
     iconDir = "";
+
     COMM_DETECT_COMMFREE = -2;
+    COMM_DETECT_AI = 1024;
+    globalOllamaEnable = false;
+    globalOllamaUrl = 'http://localhost:11434';
+    globalOllamaModel = 'qwen2.5vl:7b';
+    globalOllamaPromptFile = '';
+    ollamaEnableOptions = [
+        { label: 'common.default', value: -1 },
+        { label: 'settings.chanedit.ollama_enabled', value: 1 },
+        { label: 'settings.chanedit.ollama_disabled', value: 0 },
+    ];
     authorization = '';
     sortField = 'ChanSeq';
     sortOrder = 1;
@@ -188,6 +201,10 @@ export class ChannelEditorComponent implements OnInit {
             ChannelName: '',
             CommFree: false,
             CommMethod: -1,
+            OllamaEnable: -1,
+            OllamaUrl: '',
+            OllamaModel: '',
+            OllamaPromptFile: '',
             DefaultAuth: '',
             ExtendedVisible: 'Visible',
             FineTune: 0,
@@ -236,8 +253,31 @@ export class ChannelEditorComponent implements OnInit {
                 });
             });
         });
+
         this.channelService.GetCommMethodList().subscribe(data =>
             this.commMethods = data.CommMethodList.CommMethods);
+        this.mythService.GetSetting({ HostName: '_GLOBAL_', Key: 'AICommDetectOllamaEnable', Default: '0' })
+            .subscribe(data => this.globalOllamaEnable = (data.String === '1'));
+        this.mythService.GetSetting({ HostName: '_GLOBAL_', Key: 'AICommDetectOllamaUrl', Default: 'http://localhost:11434' })
+            .subscribe(data => this.globalOllamaUrl = data.String || 'http://localhost:11434');
+        this.mythService.GetSetting({ HostName: '_GLOBAL_', Key: 'AICommDetectOllamaModel', Default: 'qwen2.5vl:7b' })
+            .subscribe(data => this.globalOllamaModel = data.String || 'qwen2.5vl:7b');
+        this.mythService.GetSetting({ HostName: '_GLOBAL_', Key: 'AICommDetectOllamaPromptFile', Default: '' })
+            .subscribe(data => this.globalOllamaPromptFile = data.String || '');
+    }
+
+    isAiCommActive(): boolean {
+        return this.channel.CommMethod == this.COMM_DETECT_AI;
+    }
+
+    isChannelOllamaActive(): boolean {
+        if (!this.isAiCommActive())
+            return false;
+        if (this.channel.OllamaEnable == 1)
+            return true;
+        if (this.channel.OllamaEnable == 0)
+            return false;
+        return this.globalOllamaEnable;
     }
 
     loadMultiplexes(SourceID: number) {
@@ -301,6 +341,12 @@ export class ChannelEditorComponent implements OnInit {
         this.translate.stream(this.noneSelected).subscribe(data => {
             this.noneSelected = data
             this.transDone++
+        });
+        this.ollamaEnableOptions.forEach(entry => {
+            this.translate.stream(entry.label).subscribe(data => {
+                entry.label = data;
+                this.ollamaEnableOptions = [...this.ollamaEnableOptions];
+            });
         });
     }
 
@@ -421,6 +467,10 @@ export class ChannelEditorComponent implements OnInit {
             ChannelNumber: this.channel.ChanNum,
             ChannelName: this.channel.ChannelName,
             CommMethod: this.channel.CommMethod,
+            OllamaEnable: this.channel.OllamaEnable ?? -1,
+            OllamaUrl: (this.channel.OllamaUrl || '').trim(),
+            OllamaModel: (this.channel.OllamaModel || '').trim(),
+            OllamaPromptFile: (this.channel.OllamaPromptFile || '').trim(),
             // DefaultAuthority:   this.channel.DefaultAuth,
             ExtendedVisible: this.channel.ExtendedVisible,
             Format: this.channel.Format,

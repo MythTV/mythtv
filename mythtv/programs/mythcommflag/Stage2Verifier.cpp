@@ -16,10 +16,12 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLockFile>
+#include <QMap>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPainter>
+#include <QStringList>
 #include <QTimer>
 #include <QUrl>
 
@@ -716,11 +718,363 @@ std::vector<SubBlock> buildSubBlocks(double w0, double w1,
         blk.s1       = b;
         blk.midSec   = bestSec;
         blk.meanLogo = (logoCnt > 0)
-                           ? static_cast<float>(logoSum / logoCnt)
-                           : 0.5F;
+                       ? static_cast<float>(logoSum / logoCnt)
+                       : 0.5F;
         blocks.push_back(blk);
     }
     return blocks;
+}
+
+QJsonObject makeTileSchema(int maxTiles)
+{
+    return QJsonDocument::fromJson(QString(R"({
+        "type": "object",
+        "properties": {
+            "tiles": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "frame": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": %1
+                        },
+                        "observation": { "type": "string" },
+                        "type": {
+                            "type": "string",
+                            "enum": ["ad", "program"]
+                        }
+                    },
+                    "required": ["frame", "observation", "type"]
+                }
+            }
+        },
+        "required": ["tiles"]
+    })").arg(std::max(1, maxTiles)).toUtf8()).object();
+}
+
+// Parse per-tile classifications: +1 = ad, -1 = program, 0 = unknown.
+std::vector<int> parseTileTypes(const QJsonObject &resp, size_t count)
+{
+    std::vector<int> result(count, 0);
+    const QJsonArray arr = resp.value("tiles").toArray();
+    for (const auto &v : arr)
+    {
+        const QJsonObject obj = v.toObject();
+        const int fIdx = obj.value("frame").toInt(0);
+        if (fIdx < 1 || static_cast<size_t>(fIdx) > count)
+            continue;
+        const QString typ = obj.value("type").toString().trimmed();
+        if (typ.compare(QLatin1String("ad"), Qt::CaseInsensitive) == 0)
+            result[static_cast<size_t>(fIdx - 1)] = 1;
+        else if (typ.compare(QLatin1String("program"),
+                             Qt::CaseInsensitive) == 0)
+            result[static_cast<size_t>(fIdx - 1)] = -1;
+    }
+    return result;
+}
+
+// Find the 1-based tile index of the first post-transition tile
+// (program->ad when isStart=true, ad->program when isStart=false),
+// or 0 if no clear transition exists.
+int findTransitionTile(const std::vector<int> &tileClass,
+                       bool isStart,
+                       int edgeMargin)
+{
+    const int n = static_cast<int>(tileClass.size());
+    const int leftWant  = isStart ? -1 :  1;
+    const int rightWant = isStart ?  1 : -1;
+
+    int classified = 0;
+    for (int c : tileClass)
+    {
+        if (c != 0)
+            ++classified;
+    }
+    if (classified < std::max(4, edgeMargin * 2))
+        return 0;
+
+    int bestSplit   = 0;
+    int bestScore   = -1;
+    double bestDist = 1e9;
+    const double mid = 0.5 * static_cast<double>(n);
+
+    for (int split = edgeMargin; split <= n - edgeMargin; ++split)
+    {
+        int leftOk  = 0;
+        int rightOk = 0;
+        for (int i = 0; i < split; ++i)
+        {
+            if (tileClass[static_cast<size_t>(i)] == leftWant)
+                ++leftOk;
+        }
+        for (int i = split; i < n; ++i)
+        {
+            if (tileClass[static_cast<size_t>(i)] == rightWant)
+                ++rightOk;
+        }
+        if (leftOk < edgeMargin || rightOk < edgeMargin)
+            continue;
+
+        const int score = leftOk + rightOk;
+        const double dist = std::abs(static_cast<double>(split) - mid);
+        if (score > bestScore || (score == bestScore && dist < bestDist))
+        {
+            bestScore = score;
+            bestSplit = split;
+            bestDist  = dist;
+        }
+    }
+
+    if (bestSplit <= 0 || (bestScore * 4) < (classified * 3))
+        return 0;
+    return bestSplit + 1;
+}
+
+struct PromptTemplates
+{
+    int     tileCount     {kTiles}; // max grid tiles per sheet (1..25)
+    int     zoomTileCount {6};     // zoom tiles per edge sheet (4..25)
+    double  stepSecs      {5.0};    // seconds between zoom tiles (0.5..30.0)
+    bool    think         {false};  // enable native thinking for reasoning VLMs
+    QString gridPrompt;
+    QString breakStartPrompt;
+    QString breakEndPrompt;
+};
+
+PromptTemplates loadPromptTemplates(const QString &iniPath)
+{
+    PromptTemplates tpl;
+    tpl.gridPrompt =
+        QStringLiteral("This {grid_layout} contact sheet shows {tile_count} chronological "
+                                    "TV frames (#1 to #{tile_count}). Inspect EACH tile "
+                                    "(#1..#{tile_count}) in order and output an entry in tiles with "
+                                    "frame (1..{tile_count}), a brief observation (under 10 words), and "
+                                    "type ('ad' or 'program'):\n"
+                                    "- ad: commercials, product/drug/service ads, brand logos, "
+                                    "price/phone/URL overlays, network promos/trailers for upcoming "
+                                    "shows (NOTE: promos often display a TV-PG/TV-14/TV-MA rating icon "
+                                    "in the top-left corner!), station IDs, or bumpers.\n"
+                                    "- program: actual TV program content (news anchors at desk, "
+                                    "in-show news teases, field reports, weather, sports highlights, "
+                                    "drama/sitcom/courtroom/game-show scenes, or show credits).");
+    tpl.breakStartPrompt =
+        QStringLiteral("This {zoom_layout} contact sheet shows {zoom_tile_count} sequential "
+                                          "TV frames (#1 to #{zoom_tile_count}, {step_secs}s apart) around a "
+                                          "commercial break START. Earlier tiles show the TV program; later "
+                                          "tiles show commercials/promos. Inspect EACH tile "
+                                          "(#1..#{zoom_tile_count}) in order and output an entry in tiles "
+                                          "with frame, a brief observation (under 10 words), and type ('ad' "
+                                          "or 'program').");
+    tpl.breakEndPrompt =
+        QStringLiteral("This {zoom_layout} contact sheet shows {zoom_tile_count} sequential "
+                                        "TV frames (#1 to #{zoom_tile_count}, {step_secs}s apart) around a "
+                                        "commercial break END. Earlier tiles show commercials or promos "
+                                        "(note: promos for other shows with TV-PG/TV-14 boxes are still "
+                                        "ads); later tiles resume the TV program. Inspect EACH tile "
+                                        "(#1..#{zoom_tile_count}) in order and output an entry in tiles "
+                                        "with frame, a brief observation (under 10 words), and type ('ad' "
+                                        "or 'program').");
+
+    const QString path = iniPath.trimmed();
+    if (path.isEmpty())
+        return tpl;
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+            QString("Unable to open Ollama prompt INI '%1'; "
+                    "using built-in prompts.").arg(path));
+        return tpl;
+    }
+
+    QMap<QString, QString> entries;
+    QString section;
+    QString curKey;
+    QStringList curLines;
+    bool inMultiline = false;
+
+    while (!file.atEnd())
+    {
+        const QString rawLine = QString::fromUtf8(file.readLine());
+        if (inMultiline)
+        {
+            if (rawLine.trimmed().endsWith(QLatin1String("\"\"\"")))
+            {
+                const int endPos = rawLine.lastIndexOf(QLatin1String("\"\"\""));
+                if (endPos > 0)
+                    curLines.append(rawLine.left(endPos));
+                entries[curKey] = curLines.join('\n').trimmed();
+                inMultiline = false;
+                curKey.clear();
+                curLines.clear();
+            }
+            else
+            {
+                QString lineNoCr = rawLine;
+                if (lineNoCr.endsWith('\n'))
+                    lineNoCr.chop(1);
+                if (lineNoCr.endsWith('\r'))
+                    lineNoCr.chop(1);
+                curLines.append(lineNoCr);
+            }
+            continue;
+        }
+
+        const QString line = rawLine.trimmed();
+        if (line.isEmpty() || line.startsWith(';') || line.startsWith('#'))
+            continue;
+
+        if (line.startsWith('[') && line.endsWith(']'))
+        {
+            section = line.mid(1, line.size() - 2).trimmed().toLower();
+            continue;
+        }
+
+        const int eq = line.indexOf('=');
+        if (eq <= 0)
+            continue;
+
+        const QString key = line.left(eq).trimmed().toLower();
+        const QString fullKey =
+            section.isEmpty() ? key : (section + "." + key);
+        QString val = line.mid(eq + 1).trimmed();
+
+        if (val.startsWith(QLatin1String("\"\"\"")))
+        {
+            val = val.mid(3);
+            if (val.endsWith(QLatin1String("\"\"\"")) && val.size() >= 3)
+            {
+                entries[fullKey] = val.left(val.size() - 3).trimmed();
+            }
+            else
+            {
+                curKey = fullKey;
+                curLines.clear();
+                if (!val.isEmpty())
+                    curLines.append(val);
+                inMultiline = true;
+            }
+        }
+        else
+        {
+            if ((val.startsWith('"') && val.endsWith('"')) ||
+                (val.startsWith('\'') && val.endsWith('\'')))
+            {
+                val = val.mid(1, val.size() - 2);
+            }
+            val.replace(QLatin1String("\\n"), QLatin1String("\n"));
+            entries[fullKey] = val;
+        }
+    }
+
+    auto pick = [&](const QString &k, QString &target) {
+        const QString v =
+            entries.value("stage2." + k, entries.value(k)).trimmed();
+        if (!v.isEmpty())
+            target = v;
+    };
+
+    auto parseScalarStr = [&](const QString &k) -> QString {
+        QString v = entries.value("stage2." + k, entries.value(k));
+        const int semi = v.indexOf(';');
+        if (semi >= 0)
+            v = v.left(semi);
+        const int hash = v.indexOf('#');
+        if (hash >= 0)
+            v = v.left(hash);
+        return v.trimmed();
+    };
+
+    const QString tcStr = parseScalarStr("tile_count");
+    if (!tcStr.isEmpty())
+    {
+        bool ok = false;
+        const int val = tcStr.toInt(&ok);
+        if (ok && val >= 1 && val <= 25)
+        {
+            tpl.tileCount = val;
+        }
+        else
+        {
+            LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                QString("Ignoring invalid tile_count='%1' in '%2' "
+                        "(expected integer 1..25)")
+                .arg(tcStr, path));
+        }
+    }
+
+    const QString zcStr = parseScalarStr("zoom_tile_count");
+    if (!zcStr.isEmpty())
+    {
+        bool ok = false;
+        const int val = zcStr.toInt(&ok);
+        if (ok && val >= 4 && val <= 25)
+        {
+            tpl.zoomTileCount = val;
+        }
+        else
+        {
+            LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                QString("Ignoring invalid zoom_tile_count='%1' in '%2' "
+                        "(expected integer 4..25)")
+                .arg(zcStr, path));
+        }
+    }
+
+    const QString ssStr = parseScalarStr("step_secs");
+    if (!ssStr.isEmpty())
+    {
+        bool ok = false;
+        const double val = ssStr.toDouble(&ok);
+        if (ok && val >= 0.5 && val <= 30.0)
+        {
+            tpl.stepSecs = val;
+        }
+        else
+        {
+            LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                QString("Ignoring invalid step_secs='%1' in '%2' "
+                        "(expected 0.5..30.0)")
+                .arg(ssStr, path));
+        }
+    }
+
+    const QString thStr = parseScalarStr("think").toLower();
+    if (!thStr.isEmpty())
+    {
+        if (thStr == "true" || thStr == "1" || thStr == "yes")
+        {
+            tpl.think = true;
+        }
+        else if (thStr == "false" || thStr == "0" || thStr == "no")
+        {
+            tpl.think = false;
+        }
+        else
+        {
+            LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                QString("Ignoring invalid think='%1' in '%2' "
+                        "(expected true/false)")
+                .arg(thStr, path));
+        }
+    }
+
+    pick("grid_prompt", tpl.gridPrompt);
+    pick("break_start_prompt", tpl.breakStartPrompt);
+    pick("break_end_prompt", tpl.breakEndPrompt);
+
+    LOG(VB_COMMFLAG, LOG_INFO, LOC +
+        QString("Loaded Stage 2 config from '%1' "
+                "(tile_count=%2, zoom_tile_count=%3, step_secs=%4, think=%5)")
+        .arg(path)
+        .arg(tpl.tileCount)
+        .arg(tpl.zoomTileCount)
+        .arg(tpl.stepSecs, 0, 'g', 4)
+        .arg(tpl.think ? "on" : "off"));
+    return tpl;
 }
 } // namespace
 
@@ -760,11 +1114,11 @@ bool Stage2Verifier::verify(const QString &inputUrl,
                            ? 135.0
                            : (deep ? 15.0 : 0.0);
         const double r0  = (brk.startSecs <= 15.0)
-                               ? 0.0
-                               : std::max(0.0, brk.startSecs - pad);
+                           ? 0.0
+                           : std::max(0.0, brk.startSecs - pad);
         const double r1  = (brk.endSecs >= totalSecs - 20.0)
-                               ? totalSecs
-                               : std::min(totalSecs, brk.endSecs + pad);
+                           ? totalSecs
+                           : std::min(totalSecs, brk.endSecs + pad);
 
         if (!regions.empty() && deep && regions.back().deep &&
             r0 <= regions.back().w1 + 40.0)
@@ -796,31 +1150,23 @@ bool Stage2Verifier::verify(const QString &inputUrl,
         return true;
     }
 
-    const QJsonObject gridSchema = QJsonDocument::fromJson(R"({
-        "type": "object",
-        "properties": {
-            "ad_tiles": {
-                "type": "array",
-                "items": { "type": "integer", "minimum": 1, "maximum": 4 }
-            },
-            "program_tiles": {
-                "type": "array",
-                "items": { "type": "integer", "minimum": 1, "maximum": 4 }
-            },
-            "summary": { "type": "string" }
-        },
-        "required": ["ad_tiles", "program_tiles", "summary"]
-    })").object();
+    const PromptTemplates prompts =
+        loadPromptTemplates(cfg.promptConfigFile);
+    const int gridTiles = prompts.tileCount;
+    const int gridCols =
+        std::max(1, static_cast<int>(std::ceil(std::sqrt(gridTiles))));
+    const int gridRows = (gridTiles + gridCols - 1) / gridCols;
+    const int gridTileW = (gridCols <= 2) ? 480 : 320;
+    const int gridTileH = (gridCols <= 2) ? 270 : 180;
 
-    const QJsonObject edgeSchema = QJsonDocument::fromJson(R"({
-        "type": "object",
-        "properties": {
-            "has_transition": { "type": "boolean" },
-            "transition_tile": { "type": "integer", "minimum": 0, "maximum": 12 },
-            "summary": { "type": "string" }
-        },
-        "required": ["has_transition", "transition_tile", "summary"]
-    })").object();
+    const int zoomTiles = prompts.zoomTileCount;
+    const int zoomCols =
+        std::max(1, static_cast<int>(std::ceil(std::sqrt(zoomTiles))));
+    const int zoomRows = (zoomTiles + zoomCols - 1) / zoomCols;
+    const int zoomTileW = (zoomCols <= 3) ? 480 : 320;
+    const int zoomTileH = (zoomCols <= 3) ? 270 : 180;
+
+    const QJsonObject zoomSchema = makeTileSchema(zoomTiles);
 
     std::vector<CandidateBreak> rebuilt;
     int netFailures = 0;
@@ -848,19 +1194,20 @@ bool Stage2Verifier::verify(const QString &inputUrl,
         }
 
         bool regionFailed = false;
-        for (size_t b0 = 0; b0 < blocks.size(); b0 += kTiles)
+        const auto gridStep = static_cast<size_t>(gridTiles);
+        for (size_t b0 = 0; b0 < blocks.size(); b0 += gridStep)
         {
             if (shouldStop && shouldStop())
                 return false;
 
-            const size_t cnt = std::min<size_t>(kTiles, blocks.size() - b0);
+            const size_t cnt = std::min<size_t>(gridStep, blocks.size() - b0);
 
             const QString stepMsg =
                 QString("AI Stage 2: region %1/%2 scanning %3..%4")
-                    .arg(rIdx + 1)
-                    .arg(regions.size())
-                    .arg(fmtClock(blocks[b0].s0),
-                         fmtClock(blocks[b0 + cnt - 1].s1));
+                .arg(rIdx + 1)
+                .arg(regions.size())
+                .arg(fmtClock(blocks[b0].s0),
+                     fmtClock(blocks[b0 + cnt - 1].s1));
             LOG(VB_COMMFLAG, LOG_INFO, LOC + stepMsg);
             if (statusCb)
                 statusCb(stepMsg);
@@ -870,31 +1217,29 @@ bool Stage2Verifier::verify(const QString &inputUrl,
             for (size_t k = 0; k < cnt; ++k)
             {
                 const auto &blk = blocks[b0 + k];
-                tiles.push_back(grabber.grabAtSeconds(blk.midSec));
+                tiles.push_back(grabber.grabAtSeconds(blk.midSec, gridTileW,
+                                                      gridTileH));
                 labels.push_back(QString("#%1 %2")
-                                     .arg(k + 1)
-                                     .arg(fmtClock(blk.midSec)));
+                                 .arg(k + 1)
+                                 .arg(fmtClock(blk.midSec)));
             }
 
+            const int actualRows = std::clamp((static_cast<int>(cnt) +
+                                               gridCols - 1) / gridCols,
+                                              1, gridRows);
             const QByteArray jpeg =
-                buildContactSheetJpeg(tiles, labels, kCols, kRows);
-            const QString prompt = QString(
-                "This 2x2 contact sheet shows %1 chronological TV frames "
-                "(#1 to #%1). Classify EACH tile (#1..#%1) into EITHER "
-                "ad_tiles OR program_tiles:\n"
-                "- ad_tiles: commercials, product/drug/service ads, brand "
-                "logos, price/phone/URL overlays, network promos/trailers "
-                "for upcoming shows (NOTE: promos often display a TV-PG/"
-                "TV-14/TV-MA rating icon in the top-left corner!), station "
-                "IDs, or bumpers.\n"
-                "- program_tiles: actual TV program content (news anchors "
-                "at desk, in-show news teases, field reports, weather, "
-                "sports highlights, drama/sitcom/courtroom/game-show "
-                "scenes, or show credits).").arg(cnt);
+                buildContactSheetJpeg(tiles, labels, gridCols, actualRows);
+            QString prompt = prompts.gridPrompt;
+            prompt.replace(QLatin1String("{grid_layout}"),
+                           QString("%1x%2").arg(gridCols).arg(actualRows));
+            prompt.replace(QLatin1String("{tile_count}"),
+                           QString::number(cnt));
 
+            const QJsonObject gridSchema =
+                makeTileSchema(static_cast<int>(cnt));
             QJsonObject resp;
             if (!queryOllamaJson(cfg, prompt, jpeg, gridSchema,
-                                 resp, shouldStop))
+                                 resp, shouldStop, prompts.think))
             {
                 if (shouldStop && shouldStop())
                     return false;
@@ -904,17 +1249,16 @@ bool Stage2Verifier::verify(const QString &inputUrl,
             }
             netFailures = 0;
             ++sheetSeq;
-            dumpSheetDebug(
-                QString("s2_%1_grid").arg(sheetSeq, 2, 10, QChar('0')),
-                jpeg, prompt, resp,
-                blocks[b0].s0, blocks[b0 + cnt - 1].s1);
+            dumpSheetDebug(QString("s2_%1_grid")
+                           .arg(sheetSeq, 2, 10, QChar('0')),
+                           jpeg, prompt, resp,
+                           blocks[b0].s0, blocks[b0 + cnt - 1].s1);
 
-            const QJsonArray adArr = resp.value("ad_tiles").toArray();
-            for (const auto &v : adArr)
+            const std::vector<int> tileClass = parseTileTypes(resp, cnt);
+            for (size_t k = 0; k < cnt; ++k)
             {
-                const int tIdx = v.toInt(0);
-                if (tIdx >= 1 && static_cast<size_t>(tIdx) <= cnt)
-                    blocks[b0 + static_cast<size_t>(tIdx - 1)].isAd = true;
+                if (tileClass[k] > 0)
+                    blocks[b0 + k].isAd = true;
             }
         }
 
@@ -953,12 +1297,12 @@ bool Stage2Verifier::verify(const QString &inputUrl,
 
             const double rawS0 = (blocks[i].s0 <= 8.0) ? 0.0 : blocks[i].s0;
             const double rawS1 = (blocks[j].s1 >= totalSecs - 8.0)
-                                     ? totalSecs
-                                     : blocks[j].s1;
+                                 ? totalSecs
+                                 : blocks[j].s1;
             const double dur  = rawS1 - rawS0;
             const double minD = (rawS0 <= 5.0 || rawS1 >= totalSecs - 5.0)
-                                    ? 15.0
-                                    : 40.0;
+                                ? 15.0
+                                : 40.0;
             if (dur >= minD)
             {
                 const size_t sSnap = (rawS0 <= 0.5)
@@ -975,15 +1319,15 @@ bool Stage2Verifier::verify(const QString &inputUrl,
                 {
                     CandidateBreak cb;
                     cb.startFrame = (rawS0 <= 0.5)
-                                        ? 0
-                                        : telemetry[sSnap].frameNumber;
+                                    ? 0
+                                    : telemetry[sSnap].frameNumber;
                     cb.endFrame   = (rawS1 >= totalSecs - 1.0 &&
                                      totalDecodedFrames > 0)
-                                        ? (totalDecodedFrames - 1)
-                                        : telemetry[eSnap].frameNumber;
+                                    ? (totalDecodedFrames - 1)
+                                    : telemetry[eSnap].frameNumber;
                     cb.startSecs  = (rawS0 <= 0.5)
-                                        ? 0.0
-                                        : telemetry[sSnap].ptsSeconds;
+                                    ? 0.0
+                                    : telemetry[sSnap].ptsSeconds;
                     cb.endSecs    = telemetry[eSnap].ptsSeconds;
                     cb.confidence = 0.85F;
                     cb.validated  = true;
@@ -995,12 +1339,19 @@ bool Stage2Verifier::verify(const QString &inputUrl,
         }
     }
 
-    constexpr int kZoomCols  = 4;
-    constexpr int kZoomRows  = 3;
-    constexpr int kZoomTiles = kZoomCols * kZoomRows;
-    static constexpr std::array<double, kZoomTiles> kFineOffsets {
-        -27.5, -22.5, -17.5, -12.5, -7.5, -2.5,
-          2.5,   7.5,  12.5,  17.5, 22.5, 27.5};
+    const double  stepSecs     = prompts.stepSecs;
+    const QString stepStr      = QString::number(stepSecs, 'g', 4);
+    const QString zoomLayout   = QString("%1x%2").arg(zoomCols).arg(zoomRows);
+    const QString zoomCountStr = QString::number(zoomTiles);
+    const int     edgeMargin   = (zoomTiles >= 8) ? 2 : 1;
+    const double  snapRadius   = std::max(1.5, 0.7 * stepSecs);
+    const double  minDelta     = std::min(1.5, 0.4 * stepSecs);
+    std::vector<double> fineOffsets(static_cast<size_t>(zoomTiles), 0.0);
+    for (int t = 0; t < zoomTiles; ++t)
+    {
+        fineOffsets[static_cast<size_t>(t)] =
+            (static_cast<double>(t) - (0.5 * (zoomTiles - 1))) * stepSecs;
+    }
 
     for (size_t idx = 0; idx < rebuilt.size() && netFailures < 2; ++idx)
     {
@@ -1011,6 +1362,7 @@ bool Stage2Verifier::verify(const QString &inputUrl,
                 return false;
 
             const double centerSec = isStart ? brk.startSecs : brk.endSecs;
+
             if (isStart && brk.startFrame == 0)
                 continue;
             if (!isStart && centerSec >= totalSecs - 3.0)
@@ -1029,10 +1381,10 @@ bool Stage2Verifier::verify(const QString &inputUrl,
 
             const QString zoomMsg =
                 QString("AI Stage 2: refining break %1/%2 %3 (%4)")
-                    .arg(idx + 1)
-                    .arg(rebuilt.size())
-                    .arg(isStart ? "start" : "end")
-                    .arg(fmtClock(centerSec));
+                .arg(idx + 1)
+                .arg(rebuilt.size())
+                .arg(isStart ? "start" : "end")
+                .arg(fmtClock(centerSec));
             LOG(VB_COMMFLAG, LOG_INFO, LOC + zoomMsg);
             if (statusCb)
                 statusCb(zoomMsg);
@@ -1040,39 +1392,29 @@ bool Stage2Verifier::verify(const QString &inputUrl,
             std::vector<QImage>  tiles;
             std::vector<QString> labels;
             std::vector<double>  tileSecs;
-            for (int t = 0; t < kZoomTiles; ++t)
+            for (int t = 0; t < zoomTiles; ++t)
             {
-                const double off = kFineOffsets.at(static_cast<size_t>(t));
+                const double off = fineOffsets.at(static_cast<size_t>(t));
                 const double sec = std::clamp(centerSec + off, 0.0, totalSecs);
                 tileSecs.push_back(sec);
-                tiles.push_back(grabber.grabAtSeconds(sec, 320, 180));
+                tiles.push_back(grabber.grabAtSeconds(sec, zoomTileW,
+                                                      zoomTileH));
                 labels.push_back(QString("#%1 %2")
-                                     .arg(t + 1)
-                                     .arg(fmtClock(sec)));
+                                 .arg(t + 1)
+                                 .arg(fmtClock(sec)));
             }
 
-            const QByteArray jpeg = buildContactSheetJpeg(
-                tiles, labels, kZoomCols, kZoomRows);
-            const QString prompt = isStart
-                ? QStringLiteral(
-                    "This 4x3 contact sheet shows 12 sequential TV frames "
-                    "(#1 to #12, 5s apart) around a commercial break START. "
-                    "Earlier tiles show the TV program; later tiles show "
-                    "commercials/promos. Set has_transition=true and "
-                    "transition_tile (1-12) to the FIRST tile showing an "
-                    "ad/promo/bumper (0 if no transition is visible).")
-                : QStringLiteral(
-                  "This 4x3 contact sheet shows 12 sequential TV frames "
-                  "(#1 to #12, 5s apart) around a commercial break END. "
-                  "Earlier tiles show commercials or promos (note: promos "
-                  "for other shows with TV-PG/TV-14 boxes are still ads); "
-                  "later tiles resume the TV program. Set has_transition="
-                  "true and transition_tile (1-12) to the FIRST tile of "
-                  "actual TV program content (0 if all 12 tiles are ads).");
+            const QByteArray jpeg =
+                buildContactSheetJpeg(tiles, labels, zoomCols, zoomRows);
+            QString prompt = isStart ? prompts.breakStartPrompt
+                             : prompts.breakEndPrompt;
+            prompt.replace(QLatin1String("{zoom_layout}"), zoomLayout);
+            prompt.replace(QLatin1String("{zoom_tile_count}"), zoomCountStr);
+            prompt.replace(QLatin1String("{step_secs}"), stepStr);
 
             QJsonObject resp;
-            if (!queryOllamaJson(cfg, prompt, jpeg, edgeSchema,
-                                 resp, shouldStop))
+            if (!queryOllamaJson(cfg, prompt, jpeg, zoomSchema,
+                                 resp, shouldStop, prompts.think))
             {
                 if (shouldStop && shouldStop())
                     return false;
@@ -1081,56 +1423,64 @@ bool Stage2Verifier::verify(const QString &inputUrl,
             }
             netFailures = 0;
 
-            const bool hasTrans = resp.value("has_transition").toBool(false);
-            const int  tileIdx  = resp.value("transition_tile").toInt(0);
+            const std::vector<int> tileClass =
+                parseTileTypes(resp, static_cast<size_t>(zoomTiles));
+            const int tileIdx =
+                findTransitionTile(tileClass, isStart, edgeMargin);
+            const bool hasTrans = (tileIdx > 0);
             double finalEdgeSec = centerSec;
 
-            if (hasTrans && tileIdx >= 3 && tileIdx <= kZoomTiles - 2)
+            if (hasTrans)
             {
                 const size_t tPos = static_cast<size_t>(tileIdx - 1);
                 const double midTarget =
                     0.5 * (tileSecs.at(tPos - 1) + tileSecs.at(tPos));
-                const size_t snapped =
-                    snapSecondsToTelemetry(midTarget, 3.5, isStart, telemetry);
+                const size_t snapped = snapSecondsToTelemetry(midTarget,
+                                                              snapRadius,
+                                                              isStart,
+                                                              telemetry);
 
                 const double newSec   = telemetry.at(snapped).ptsSeconds;
                 const uint64_t newFrm = telemetry.at(snapped).frameNumber;
 
                 if (isStart && newSec + 20.0 < brk.endSecs &&
-                    std::abs(newSec - brk.startSecs) >= 1.5)
+                    std::abs(newSec - brk.startSecs) >= minDelta)
                 {
                     LOG(VB_COMMFLAG, LOG_INFO, LOC +
-                        QString("Refined Break #%1 start: %2s -> %3s (tile #%4)")
-                            .arg(idx + 1)
-                            .arg(brk.startSecs, 0, 'f', 1)
-                            .arg(newSec, 0, 'f', 1)
-                            .arg(tileIdx));
+                        QString("Refined Break #%1 start: %2s -> %3s "
+                                "(tile #%4)")
+                        .arg(idx + 1)
+                        .arg(brk.startSecs, 0, 'f', 1)
+                        .arg(newSec, 0, 'f', 1)
+                        .arg(tileIdx));
                     finalEdgeSec   = newSec;
                     brk.startSecs  = newSec;
                     brk.startFrame = newFrm;
                 }
                 else if (!isStart && newSec > brk.startSecs + 20.0 &&
-                         std::abs(newSec - brk.endSecs) >= 1.5)
+                         std::abs(newSec - brk.endSecs) >= minDelta)
                 {
                     LOG(VB_COMMFLAG, LOG_INFO, LOC +
                         QString("Refined Break #%1 end: %2s -> %3s (tile #%4)")
-                            .arg(idx + 1)
-                            .arg(brk.endSecs, 0, 'f', 1)
-                            .arg(newSec, 0, 'f', 1)
-                            .arg(tileIdx));
+                        .arg(idx + 1)
+                        .arg(brk.endSecs, 0, 'f', 1)
+                        .arg(newSec, 0, 'f', 1)
+                        .arg(tileIdx));
                     finalEdgeSec = newSec;
                     brk.endSecs  = newSec;
                     brk.endFrame = newFrm;
                 }
             }
 
+            resp["derived_has_transition"]  = hasTrans;
+            resp["derived_transition_tile"] = tileIdx;
+
             ++sheetSeq;
-            dumpSheetDebug(
-                QString("s2_%1_brk%2_%3")
-                    .arg(sheetSeq, 2, 10, QChar('0'))
-                    .arg(idx + 1, 2, 10, QChar('0'))
-                    .arg(isStart ? "start" : "end"),
-                jpeg, prompt, resp, centerSec, finalEdgeSec);
+            dumpSheetDebug(QString("s2_%1_brk%2_%3")
+                           .arg(sheetSeq, 2, 10, QChar('0'))
+                           .arg(idx + 1, 2, 10, QChar('0'))
+                           .arg(isStart ? "start" : "end"),
+                           jpeg, prompt, resp, centerSec, finalEdgeSec);
         }
     }
 
@@ -1165,15 +1515,15 @@ bool Stage2Verifier::verify(const QString &inputUrl,
         breakMap[brk.endFrame]   = MARK_COMM_END;
         LOG(VB_COMMFLAG, LOG_INFO, LOC +
             QString("  Final Break: %1s -> %2s (frames %3 -> %4)")
-                .arg(brk.startSecs, 0, 'f', 2)
-                .arg(brk.endSecs, 0, 'f', 2)
-                .arg(brk.startFrame)
-                .arg(brk.endFrame));
+            .arg(brk.startSecs, 0, 'f', 2)
+            .arg(brk.endSecs, 0, 'f', 2)
+            .arg(brk.startFrame)
+            .arg(brk.endFrame));
     }
 
     LOG(VB_COMMFLAG, LOG_INFO, LOC +
         QString("Stage 2 complete: %1 verified break(s) (%2 sheets).")
-            .arg(candidates.size()).arg(sheetSeq));
+        .arg(candidates.size()).arg(sheetSeq));
     return true;
 }
 

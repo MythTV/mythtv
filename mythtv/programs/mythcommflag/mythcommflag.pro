@@ -62,13 +62,15 @@ CONFIG += link_pkgconfig
 aiscripts.path = $${PREFIX}/bin
 aiscripts.files = scripts/export_transnetv2.py scripts/inspect_aicommflag.py
 aiscripts.CONFIG += executable no_strip
+aiexamples.path = $${PREFIX}/share/mythtv/commflag/example
+aiexamples.files = Example/OllamaPrompt.ini
 using_openvino {
     DEFINES += USING_OPENVINO
     PKGCONFIG += openvino
-    INSTALLS *= aiscripts
+    INSTALLS *= aiscripts aiexamples
 }
 using_libonnxruntime {
     DEFINES += USING_ONNXRUNTIME
     PKGCONFIG += libonnxruntime
-    INSTALLS *= aiscripts
+    INSTALLS *= aiscripts aiexamples
 }

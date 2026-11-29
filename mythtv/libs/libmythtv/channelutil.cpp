@@ -1540,7 +1540,11 @@ bool ChannelUtil::CreateChannel(uint db_mplexid,
                                 uint service_type,
                                 int  recpriority,
                                 int  tmOffset,
-                                int  commMethod )
+                                int  commMethod,
+                                int  ollamaEnable,
+                                const QString& ollamaUrl,
+                                const QString& ollamaModel,
+                                const QString& ollamaPromptFile)
 {
     MSqlQuery query(MSqlQuery::InitCon());
 
@@ -1558,7 +1562,8 @@ bool ChannelUtil::CreateChannel(uint db_mplexid,
         "   useonairguide, visible,    tvformat,          "
         "   icon,          xmltvid,    default_authority, "
         "   service_type,  recpriority, tmoffset,         "
-        "   commmethod ) "
+        "   commmethod, ollama_enable, ollama_url,        "
+        "   ollama_model, ollama_promptfile ) "
         "VALUES "
         "  (:CHANID,       :CHANNUM,   :SOURCEID,         "
         "   :CALLSIGN,     :NAME,      :SERVICEID,        ";
@@ -1569,7 +1574,10 @@ bool ChannelUtil::CreateChannel(uint db_mplexid,
         "   :USEOAG,       :VISIBLE,   :TVFORMAT,         "
         "   :ICON,         :XMLTVID,   :AUTHORITY,        "
         "   :SERVICETYPE, :RECPRIORITY, :TMOFFSET,        "
-        "   :COMMMETHOD ) ";
+        "   :COMMMETHOD, ";
+    qstr +=
+        "   :OLLAMAENABLE, :OLLAMAURL, :OLLAMAMODEL,       "
+        "   :OLLAMAPROMPT )";
 
     query.prepare(qstr);
 
@@ -1601,6 +1609,11 @@ bool ChannelUtil::CreateChannel(uint db_mplexid,
     query.bindValue      (":TMOFFSET",    tmOffset);
     query.bindValue      (":COMMMETHOD",  commMethod);
 
+    query.bindValue      (":OLLAMAENABLE", ollamaEnable);
+    query.bindValueNoNull(":OLLAMAURL",    ollamaUrl);
+    query.bindValueNoNull(":OLLAMAMODEL",  ollamaModel);
+    query.bindValueNoNull(":OLLAMAPROMPT", ollamaPromptFile);
+
     if (!query.exec() || !query.isActive())
     {
         MythDB::DBError("Adding Service", query);
@@ -1628,32 +1641,55 @@ bool ChannelUtil::UpdateChannel(uint db_mplexid,
                                 uint service_type,
                                 int  recpriority,
                                 int  tmOffset,
-                                int  commMethod )
+                                int  commMethod,
+                                int  ollamaEnable,
+                                const QString& ollamaUrl,
+                                const QString& ollamaModel,
+                                const QString& ollamaPromptFile)
 {
     if (!channel_id)
         return false;
 
     QString tvformat = (atsc_minor_channel > 0) ? "ATSC" : std::move(format);
     bool set_channum = !chan_num.isEmpty() && chan_num != "-1";
+
+    QString optSets;
+    if (set_channum)
+        optSets += "channum = :CHANNUM, ";
+    if (!freqid.isEmpty())
+        optSets += "freqid = :FREQID, ";
+    if (!icon.isEmpty())
+        optSets += "icon = :ICON, ";
+    if (!tvformat.isEmpty())
+        optSets += "tvformat = :TVFORMAT, ";
+    if (!xmltvid.isEmpty())
+        optSets += "xmltvid = :XMLTVID, ";
+    if (!default_authority.isEmpty())
+        optSets += "default_authority = :AUTHORITY, ";
+    if (recpriority != INT_MIN)
+        optSets += "recpriority = :RECPRIORITY, ";
+    if (tmOffset != INT_MIN)
+        optSets += "tmOffset = :TMOFFSET, ";
+    if (commMethod != INT_MIN)
+        optSets += "commmethod = :COMMMETHOD, ";
+    if (ollamaEnable != INT_MIN)
+        optSets += "ollama_enable = :OLLAMAENABLE, ";
+    if (!ollamaUrl.isNull())
+        optSets += "ollama_url = :OLLAMAURL, ";
+    if (!ollamaModel.isNull())
+        optSets += "ollama_model = :OLLAMAMODEL, ";
+    if (!ollamaPromptFile.isNull())
+        optSets += "ollama_promptfile = :OLLAMAPROMPTFILE, ";
+
     QString qstr = QString(
         "UPDATE channel "
-        "SET %1 %2 %3 %4 %5 %6 %7 %8 %9 "
+        "SET %1"
         "    mplexid         = :MPLEXID,   serviceid       = :SERVICEID, "
         "    atsc_major_chan = :MAJORCHAN, atsc_minor_chan = :MINORCHAN, "
         "    callsign        = :CALLSIGN,  name            = :NAME,      "
         "    sourceid        = :SOURCEID,  useonairguide   = :USEOAG,    "
         "    visible         = :VISIBLE,   service_type    = :SERVICETYPE "
-        "WHERE chanid=:CHANID")
-        .arg((!set_channum)       ? "" : "channum  = :CHANNUM,  ",
-             freqid.isEmpty()  ? "" : "freqid   = :FREQID,   ",
-             icon.isEmpty()    ? "" : "icon     = :ICON,     ",
-             tvformat.isEmpty() ? "" : "tvformat = :TVFORMAT, ",
-             xmltvid.isEmpty() ? "" : "xmltvid  = :XMLTVID,  ",
-             default_authority.isEmpty() ?
-                "" : "default_authority = :AUTHORITY,",
-             (recpriority == INT_MIN) ? "" : "recpriority = :RECPRIORITY, ",
-             (tmOffset    == INT_MIN) ? "" : "tmOffset    = :TMOFFSET, ",
-             (commMethod  == INT_MIN) ? "" : "commmethod  = :COMMMETHOD, ");
+        "WHERE chanid=:CHANID").arg(optSets);
 
     MSqlQuery query(MSqlQuery::InitCon());
     query.prepare(qstr);
@@ -1691,6 +1727,14 @@ bool ChannelUtil::UpdateChannel(uint db_mplexid,
         query.bindValue(":TMOFFSET", tmOffset);
     if (commMethod != INT_MIN)
         query.bindValue(":COMMMETHOD", commMethod);
+    if (ollamaEnable != INT_MIN)
+        query.bindValue(":OLLAMAENABLE", ollamaEnable);
+    if (!ollamaUrl.isNull())
+        query.bindValueNoNull(":OLLAMAURL", ollamaUrl);
+    if (!ollamaModel.isNull())
+        query.bindValueNoNull(":OLLAMAMODEL", ollamaModel);
+    if (!ollamaPromptFile.isNull())
+        query.bindValueNoNull(":OLLAMAPROMPTFILE", ollamaPromptFile);
 
     if (!query.exec())
     {
@@ -2542,6 +2586,7 @@ ChannelInfoList ChannelUtil::LoadChannels(uint startIndex, uint count,
                   "visible, outputfilters, useonairguide, mplexid, "
                   "serviceid, atsc_major_chan, atsc_minor_chan, last_record, "
                   "default_authority, commmethod, tmoffset, iptvid, "
+                  "ollama_enable, ollama_url, ollama_model, ollama_promptfile, "
                   "channel.chanid, "
                   "GROUP_CONCAT(DISTINCT `groups`.`groupids`), " // Creates a CSV list of channel groupids for this channel
                   "GROUP_CONCAT(DISTINCT capturecard.cardid "
@@ -2668,12 +2713,16 @@ ChannelInfoList ChannelUtil::LoadChannels(uint startIndex, uint count,
         channelInfo.m_atscMinorChan     = query.value(21).toUInt();
         channelInfo.m_lastRecord        = query.value(22).toDateTime();
         channelInfo.m_defaultAuthority  = query.value(23).toString();
-        channelInfo.m_commMethod        = query.value(24).toUInt();
-        channelInfo.m_tmOffset          = query.value(25).toUInt();
+        channelInfo.m_commMethod        = query.value(24).toInt();
+        channelInfo.m_tmOffset          = query.value(25).toInt();
         channelInfo.m_iptvId            = query.value(26).toUInt();
-        channelInfo.m_chanId            = query.value(27).toUInt();
+        channelInfo.m_ollamaEnable      = query.value(27).toInt();
+        channelInfo.m_ollamaUrl         = query.value(28).toString();
+        channelInfo.m_ollamaModel       = query.value(29).toString();
+        channelInfo.m_ollamaPromptFile  = query.value(30).toString();
+        channelInfo.m_chanId            = query.value(31).toUInt();
 
-        QStringList groupIDs = query.value(28).toString().split(",");
+        QStringList groupIDs = query.value(32).toString().split(",");
         groupIdList.clear();
         while (!groupIDs.isEmpty())
                 groupIdList.push_back(groupIDs.takeFirst().toUInt());
@@ -2681,7 +2730,7 @@ ChannelInfoList ChannelUtil::LoadChannels(uint startIndex, uint count,
         for (auto groupId : groupIdList)
             channelInfo.AddGroupId(groupId);
 
-        QStringList parentIDs = query.value(29).toString().split(",");
+        QStringList parentIDs = query.value(33).toString().split(",");
         while (!parentIDs.isEmpty())
         {
             auto parentId = parentIDs.takeFirst().toUInt();

@@ -19,6 +19,7 @@
 #include "libmythbase/mythdate.h"
 #include "libmythbase/mythlogging.h"
 #include "libmythtv/programinfo.h"
+#include "libmythtv/channelinfo.h"
 #include "libmythtv/tv_play.h"
 
 #include "Stage2Verifier.h"
@@ -368,15 +369,51 @@ bool AICommDetector::go()
 {
     const QString inputUrl = resolveInputFilename();
 
-    const QString ollamaUrl =
-        gCoreContext->GetSetting("AICommDetectOllamaUrl",
-                                 "http://localhost:11434").trimmed();
-    const QString ollamaModel =
-        gCoreContext->GetSetting("AICommDetectOllamaModel",
-                                 "qwen2.5vl:7b").trimmed();
+    int chanOllamaEnable = -1;
+    QString chanOllamaUrl;
+    QString chanOllamaModel;
+    QString chanOllamaPromptFile;
+
+    if (m_useDB && m_chanid > 0)
+    {
+        ChannelInfo chanInfo;
+        if (chanInfo.Load(static_cast<uint>(m_chanid)))
+        {
+            chanOllamaEnable     = chanInfo.m_ollamaEnable;
+            chanOllamaUrl        = chanInfo.m_ollamaUrl.trimmed();
+            chanOllamaModel      = chanInfo.m_ollamaModel.trimmed();
+            chanOllamaPromptFile = chanInfo.m_ollamaPromptFile.trimmed();
+        }
+    }
+
+    const bool globalOllamaEnable =
+        gCoreContext->GetBoolSetting("AICommDetectOllamaEnable", false);
+    const bool ollamaEnabled =
+        (chanOllamaEnable == 1) ||
+        (chanOllamaEnable < 0 && globalOllamaEnable);
+
+    Stage2Verifier::Config s2Cfg;
+    s2Cfg.endpointUrl = !chanOllamaUrl.isEmpty()
+        ? chanOllamaUrl
+        : gCoreContext->GetSetting("AICommDetectOllamaUrl",
+                                   "http://localhost:11434").trimmed();
+    s2Cfg.modelName = !chanOllamaModel.isEmpty()
+        ? chanOllamaModel
+        : gCoreContext->GetSetting("AICommDetectOllamaModel",
+                                   "qwen2.5vl:7b").trimmed();
+    s2Cfg.promptConfigFile = !chanOllamaPromptFile.isEmpty()
+        ? chanOllamaPromptFile
+        : gCoreContext->GetSetting("AICommDetectOllamaPromptFile", "")
+                             .trimmed();
+
+    const int envTimeout =
+        qEnvironmentVariableIntValue("AICOMMFLAG_OLLAMA_TIMEOUT_MS");
+    if (envTimeout > 0)
+        s2Cfg.requestTimeout = envTimeout;
+
     const bool useOllama =
-        gCoreContext->GetBoolSetting("AICommDetectOllamaEnable", false) &&
-        !ollamaUrl.isEmpty() && !ollamaModel.isEmpty();
+        ollamaEnabled && !s2Cfg.endpointUrl.isEmpty() &&
+        !s2Cfg.modelName.isEmpty();
 
     const QString replayPath = qEnvironmentVariable("AICOMMFLAG_REPLAY");
     if (!replayPath.isEmpty())
@@ -392,17 +429,6 @@ bool AICommDetector::go()
 
         if (useOllama && !inputUrl.isEmpty() && !m_candidates.empty())
         {
-            Stage2Verifier::Config s2Cfg;
-            s2Cfg.endpointUrl = gCoreContext->GetSetting(
-                "AICommDetectOllamaUrl", "http://localhost:11434");
-            s2Cfg.modelName   = gCoreContext->GetSetting(
-                "AICommDetectOllamaModel", "qwen2.5vl:7b");
-
-            const int envTimeout =
-                qEnvironmentVariableIntValue("AICOMMFLAG_OLLAMA_TIMEOUT_MS");
-            if (envTimeout > 0)
-                s2Cfg.requestTimeout = envTimeout;
-
             Stage2Verifier verifier;
             verifier.verify(inputUrl, s2Cfg, m_stage1.inferredFps(),
                             m_totalDecodedFrames, m_stage1.hasLearnedBug(),
@@ -418,6 +444,7 @@ bool AICommDetector::go()
 
     const QString reqOvDev = gCoreContext->GetSetting("AICommDetectDevice",
                                                       "AUTO");
+
     // Default VAAPI decode device to follow AICommDetectDevice
     // (AUTO/IGPU/DGPU) unless AICommDetectHwDevice is explicitly set
     // to a custom path/mode.
@@ -608,17 +635,6 @@ bool AICommDetector::go()
 
     if (useOllama && !m_candidates.empty())
     {
-        Stage2Verifier::Config s2Cfg;
-        s2Cfg.endpointUrl = gCoreContext->GetSetting(
-            "AICommDetectOllamaUrl", "http://localhost:11434");
-        s2Cfg.modelName   = gCoreContext->GetSetting(
-            "AICommDetectOllamaModel", "qwen2.5vl:7b");
-
-        const int envTimeout =
-            qEnvironmentVariableIntValue("AICOMMFLAG_OLLAMA_TIMEOUT_MS");
-        if (envTimeout > 0)
-            s2Cfg.requestTimeout = envTimeout;
-
         Stage2Verifier verifier;
         const bool s2Ok = verifier.verify(
             inputUrl,

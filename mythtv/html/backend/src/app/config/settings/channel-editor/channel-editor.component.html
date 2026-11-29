@@ -280,8 +280,11 @@
         </div>
 
         <div class="form-group field">
-            <label for="XMLTVID" class="label block">{{ 'settings.chanedit.xmltvid_label' | translate }}</label>
-            <input pInputText id="XMLTVID" [(ngModel)]="channel.XMLTVID" name="XMLTVID" #XMLTVID="ngModel"
+            <label for="XMLTVID" class="label block">
+                {{ 'settings.chanedit.xmltvid_label' | translate }}
+            </label>
+            <input pInputText id="XMLTVID" [(ngModel)]="channel.XMLTVID"
+                name="XMLTVID" #XMLTVID="ngModel"
                 class="mb-2 form-control w-full" />
             <small class="block">
                 {{ 'settings.chanedit.xmltvid_desc' | translate }}
@@ -289,26 +292,75 @@
         </div>
 
         <div class="form-group field">
-            <label for="TimeOffset" class="label block">{{ 'settings.chanedit.timeoffset_label' | translate
-                }}</label>
-            <p-inputNumber [(ngModel)]="channel.TimeOffset" name="TimeOffset" id="TimeOffset" [showButtons]="true"
-                [min]="-1440" [max]="1440" [step]="30"></p-inputNumber>
+            <label for="TimeOffset" class="label block">
+                {{ 'settings.chanedit.timeoffset_label' | translate }}
+            </label>
+            <p-inputNumber [(ngModel)]="channel.TimeOffset" name="TimeOffset"
+                id="TimeOffset" [showButtons]="true" [min]="-1440" [max]="1440"
+                [step]="30"></p-inputNumber>
             <small class="block">
                 {{ 'settings.chanedit.timeoffset_desc' | translate }}
             </small>
         </div>
 
         <div class="form-group field">
-            <label for="CommMethod" class="label block">{{ 'settings.chanedit.commmethod_label' | translate
-                }}</label>
-            <p-select [options]="commMethods" [(ngModel)]="channel.CommMethod" [editable]="false"
-                optionLabel="LocalizedName" optionValue="CommMethod" [maxlength]="0" [style]="{'minWidth':'400px'}"
-                name="CommMethod" #CommMethod="ngModel" appendTo="body">
+            <label for="CommMethod" class="label block">
+                {{ 'settings.chanedit.commmethod_label' | translate }}
+            </label>
+            <p-select [options]="commMethods" [(ngModel)]="channel.CommMethod"
+                [editable]="false" optionLabel="LocalizedName"
+                optionValue="CommMethod" [maxlength]="0"
+                [style]="{'minWidth':'400px'}" name="CommMethod"
+                #CommMethod="ngModel" appendTo="body">
             </p-select>
             <small class="block">
                 {{ 'settings.chanedit.commmethod_desc' | translate }}
             </small>
         </div>
+
+        @if (isAiCommActive()) {
+        <div class="form-group field">
+            <label for="OllamaEnable" class="label block">
+                {{ 'dashboard.jobs.ai_stage2_label' | translate }}
+            </label>
+            <p-select [options]="ollamaEnableOptions" [(ngModel)]="channel.OllamaEnable" [editable]="false"
+                optionLabel="label" optionValue="value" [style]="{'minWidth':'400px'}"
+                name="OllamaEnable" #OllamaEnable="ngModel" appendTo="body">
+            </p-select>
+            <small class="block">
+                {{ 'dashboard.jobs.ai_stage2_desc' | translate }}
+            </small>
+        </div>
+
+        @if (isChannelOllamaActive()) {
+        <div class="form-group field">
+            <label for="OllamaUrl" class="label block">{{ 'dashboard.jobs.ai_ollama_url_label' | translate }}</label>
+            <input pInputText id="OllamaUrl" [(ngModel)]="channel.OllamaUrl" name="OllamaUrl"
+                #OllamaUrl="ngModel" [placeholder]="globalOllamaUrl" class="mb-2 form-control w-full" />
+            <small class="block">
+                {{ 'dashboard.jobs.ai_ollama_url_desc' | translate }}
+            </small>
+        </div>
+
+        <div class="form-group field">
+            <label for="OllamaModel" class="label block">{{ 'dashboard.jobs.ai_ollama_model_label' | translate }}</label>
+            <input pInputText id="OllamaModel" [(ngModel)]="channel.OllamaModel" name="OllamaModel"
+                #OllamaModel="ngModel" [placeholder]="globalOllamaModel" class="mb-2 form-control w-full" />
+            <small class="block">
+                {{ 'dashboard.jobs.ai_ollama_model_desc' | translate }}
+            </small>
+        </div>
+
+        <div class="form-group field">
+            <label for="OllamaPromptFile" class="label block">{{ 'dashboard.jobs.ai_ollama_promptfile_label' | translate }}</label>
+            <input pInputText id="OllamaPromptFile" [(ngModel)]="channel.OllamaPromptFile" name="OllamaPromptFile"
+                #OllamaPromptFile="ngModel" [placeholder]="globalOllamaPromptFile" class="mb-2 form-control w-full" />
+            <small class="block">
+                {{ 'dashboard.jobs.ai_ollama_promptfile_desc' | translate }}
+            </small>
+        </div>
+        }
+        }
 
         <!-- Advanced Settings Panel -->
         <br>

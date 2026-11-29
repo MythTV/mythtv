@@ -226,6 +226,10 @@ bool V2FillChannelInfo( V2ChannelInfo *pChannel,
         pChannel->setRecPriority(channelInfo.m_recPriority);
         pChannel->setTimeOffset(channelInfo.m_tmOffset);
         pChannel->setCommMethod(channelInfo.m_commMethod);
+        pChannel->setOllamaEnable(channelInfo.m_ollamaEnable);
+        pChannel->setOllamaUrl(channelInfo.m_ollamaUrl);
+        pChannel->setOllamaModel(channelInfo.m_ollamaModel);
+        pChannel->setOllamaPromptFile(channelInfo.m_ollamaPromptFile);
 
         QList<uint> groupIds = channelInfo.GetGroupIds();
         QString sGroupIds;

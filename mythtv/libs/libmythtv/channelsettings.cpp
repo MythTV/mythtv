@@ -7,6 +7,7 @@
 #include <QWidget>
 
 // MythTV headers
+#include "libmythbase/mythcorecontext.h"
 #include "libmythbase/mythdirs.h"
 #include "libmythbase/mythlogging.h"
 
@@ -510,6 +511,91 @@ class CommMethod : public MythUIComboBoxSetting
     }
 };
 
+class OllamaEnable : public MythUIComboBoxSetting
+{
+  public:
+    explicit OllamaEnable(const ChannelID &id) :
+        MythUIComboBoxSetting(new ChannelDBStorage(this, id, "ollama_enable"))
+    {
+        setLabel(QCoreApplication::translate("(ChannelSettings)",
+            "Stage 2 Vision-LLM verification (Ollama)"));
+        setHelpText(QCoreApplication::translate("(ChannelSettings)",
+            "Override the global Stage 2 Ollama verification setting for "
+            "recordings on this channel."));
+
+        addSelection(QCoreApplication::translate("(Common)",
+            "Use Global Setting"), "-1");
+        addSelection(QCoreApplication::translate("(Common)",
+            "Enabled"), "1");
+        addSelection(QCoreApplication::translate("(Common)",
+            "Disabled"), "0");
+        setValue("-1");
+    }
+
+    ~OllamaEnable() override
+    {
+        delete GetStorage();
+    }
+};
+
+class OllamaUrl : public MythUITextEditSetting
+{
+  public:
+    explicit OllamaUrl(const ChannelID &id) :
+        MythUITextEditSetting(new ChannelDBStorage(this, id, "ollama_url"))
+    {
+        setLabel(QCoreApplication::translate("(ChannelSettings)",
+            "Stage 2 Ollama server URL"));
+        setHelpText(QCoreApplication::translate("(ChannelSettings)",
+            "Optional per-channel Ollama server URL override. Leave blank to "
+            "use the global setting."));
+    }
+
+    ~OllamaUrl() override
+    {
+        delete GetStorage();
+    }
+};
+
+class OllamaModel : public MythUITextEditSetting
+{
+  public:
+    explicit OllamaModel(const ChannelID &id) :
+        MythUITextEditSetting(new ChannelDBStorage(this, id, "ollama_model"))
+    {
+        setLabel(QCoreApplication::translate("(ChannelSettings)",
+            "Stage 2 Vision-LLM model"));
+        setHelpText(QCoreApplication::translate("(ChannelSettings)",
+            "Optional per-channel Ollama vision model override. Leave blank to "
+            "use the global setting."));
+    }
+
+    ~OllamaModel() override
+    {
+        delete GetStorage();
+    }
+};
+
+class OllamaPromptFile : public MythUITextEditSetting
+{
+  public:
+    explicit OllamaPromptFile(const ChannelID &id) :
+        MythUITextEditSetting(
+            new ChannelDBStorage(this, id, "ollama_promptfile"))
+    {
+        setLabel(QCoreApplication::translate("(ChannelSettings)",
+            "Stage 2 Ollama prompt INI file"));
+        setHelpText(QCoreApplication::translate("(ChannelSettings)",
+            "Optional path to an INI file with custom Stage 2 prompts for "
+            "this channel. Leave blank to use the global setting."));
+    }
+
+    ~OllamaPromptFile() override
+    {
+        delete GetStorage();
+    }
+};
+
 class Visible : public MythUIComboBoxSetting
 {
   public:
@@ -734,15 +820,30 @@ ChannelOptionsCommon::ChannelOptionsCommon(const ChannelID &id,
     addChild(m_xmltvID = new XmltvID(id, source->getValueLabel()));
     addChild(new TimeOffset(id));
 
-    addChild(new CommMethod(id));
+    m_commMethod       = new CommMethod(id);
+    m_ollamaEnable     = new OllamaEnable(id);
+    m_ollamaUrl        = new OllamaUrl(id);
+    m_ollamaModel      = new OllamaModel(id);
+    m_ollamaPromptFile = new OllamaPromptFile(id);
+
+    addChild(m_commMethod);
+    addChild(m_ollamaEnable);
+    addChild(m_ollamaUrl);
+    addChild(m_ollamaModel);
+    addChild(m_ollamaPromptFile);
     addChild(new Icon(id));
 
     connect(m_onAirGuide, &MythUICheckBoxSetting::valueChanged,
             this,         &ChannelOptionsCommon::onAirGuideChanged);
     connect(source,       qOverload<const QString&>(&StandardSetting::valueChanged),
             this,         &ChannelOptionsCommon::sourceChanged);
+    connect(m_commMethod, qOverload<StandardSetting *>(&StandardSetting::valueChanged),
+            this,         &ChannelOptionsCommon::updateOllamaVisibility);
+    connect(m_ollamaEnable, qOverload<StandardSetting *>(&StandardSetting::valueChanged),
+            this,         &ChannelOptionsCommon::updateOllamaVisibility);
 
     // Transport stream ID and frequency from dtv_multiplex
+
     MSqlQuery query(MSqlQuery::InitCon());
     query.prepare(
         "SELECT transportid, frequency, polarity, mod_sys FROM dtv_multiplex "
@@ -770,6 +871,42 @@ ChannelOptionsCommon::ChannelOptionsCommon(const ChannelID &id,
         m_frequency->setValue(frequency);
     }
 };
+
+void ChannelOptionsCommon::Load(void)
+{
+    GroupSetting::Load();
+    updateOllamaVisibility(nullptr);
+}
+
+void ChannelOptionsCommon::updateOllamaVisibility(StandardSetting * /*unused*/)
+{
+    const int chanMethod = m_commMethod->getValue().toInt();
+    const int globalMethod =
+        gCoreContext->GetNumSetting("CommercialSkipMethod", COMM_DETECT_ALL);
+    const bool isAi = (chanMethod == COMM_DETECT_AI) ||
+                      (chanMethod == COMM_DETECT_UNINIT &&
+                       globalMethod == COMM_DETECT_AI);
+
+    const int chanEnable = m_ollamaEnable->getValue().toInt();
+    const bool globalEnable =
+        gCoreContext->GetBoolSetting("AICommDetectOllamaEnable", false);
+    const bool useOllama = isAi &&
+                           ((chanEnable == 1) ||
+                            (chanEnable < 0 && globalEnable));
+
+    const bool changed = (m_ollamaEnable->isVisible() != isAi) ||
+                         (m_ollamaUrl->isVisible() != useOllama) ||
+                         (m_ollamaModel->isVisible() != useOllama) ||
+                         (m_ollamaPromptFile->isVisible() != useOllama);
+
+    m_ollamaEnable->setVisible(isAi);
+    m_ollamaUrl->setVisible(useOllama);
+    m_ollamaModel->setVisible(useOllama);
+    m_ollamaPromptFile->setVisible(useOllama);
+
+    if (changed)
+        emit settingsChanged();
+}
 
 void ChannelOptionsCommon::onAirGuideChanged([[maybe_unused]] bool fValue)
 {

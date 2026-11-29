@@ -37,12 +37,12 @@ class MTV_PUBLIC ChannelInfo
               uint _mplexid, ChannelVisibleType _visible,
               QString _name, QString _icon,
               uint _sourceid);
-    
+
     ChannelInfo& operator=(const ChannelInfo &other);
 
     bool operator == (uint chanid) const
         { return m_chanId == chanid; }
-        
+
     bool Load(uint lchanid = -1);
 
     enum ChannelFormat : std::uint8_t { kChannelShort, kChannelLong };
@@ -52,7 +52,7 @@ class MTV_PUBLIC ChannelInfo
     QString GetSourceName();
     void SetSourceName(const QString &lname) { m_sourceName = lname; }
 
-    
+
     QList<uint> GetGroupIds() const { return m_groupIdList; }
     void LoadGroupIds();
     void AddGroupId(uint lgroupid)
@@ -62,7 +62,7 @@ class MTV_PUBLIC ChannelInfo
     }
     void RemoveGroupId(uint lgroupid) { m_groupIdList.removeOne(lgroupid); }
 
-    
+
     QList<uint> GetInputIds() const { return m_inputIdList; }
     void LoadInputIds();
     // Since inputids must only appear once in a list, protect access
@@ -73,24 +73,24 @@ class MTV_PUBLIC ChannelInfo
             m_inputIdList.push_back(linputid);
     }
     void RemoveInputId(uint linputid) { m_inputIdList.removeOne(linputid); }
-    
-    
+
+
   private:
     void Init();
 
   public:
-      
+
     // Ordered to match channel table
     uint         m_chanId            {0};
     QString      m_chanNum;
     QString      m_freqId;           // May be overloaded to a
                                      // non-frequency identifier
     uint         m_sourceId          {0};
-    
+
     QString      m_callSign;
     QString      m_name;
     QString      m_icon;
-    
+
     int          m_fineTune          {0};
     QString      m_videoFilters;
     QString      m_xmltvId;
@@ -105,7 +105,7 @@ class MTV_PUBLIC ChannelInfo
     ChannelVisibleType m_visible     {kChannelVisible};
     QString      m_outputFilters;
     bool         m_useOnAirGuide     {false};
-    
+
     uint         m_mplexId           {0};
     uint         m_serviceId         {0};
     uint         m_serviceType       {0};
@@ -118,7 +118,10 @@ class MTV_PUBLIC ChannelInfo
     int          m_commMethod        {-1};
     int          m_tmOffset          {0};
     uint         m_iptvId            {0};
-
+    int          m_ollamaEnable      {-1};
+    QString      m_ollamaUrl;
+    QString      m_ollamaModel;
+    QString      m_ollamaPromptFile;
     QString      m_oldXmltvId; // Used by mythfilldatabase when updating the xmltvid
 
   private:

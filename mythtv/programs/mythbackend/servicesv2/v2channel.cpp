@@ -222,7 +222,11 @@ bool V2Channel::UpdateDBChannel( uint          MplexID,
                                uint          ServiceType,
                                int           RecPriority,
                                int           TimeOffset,
-                               int           CommMethod )
+                               int           CommMethod,
+                               int           OllamaEnable,
+                               const QString &OllamaUrl,
+                               const QString &OllamaModel,
+                               const QString &OllamaPromptFile)
 {
     if (!HAS_PARAMv2("ChannelID"))
         throw std::runtime_error("ChannelId is required");
@@ -288,6 +292,16 @@ bool V2Channel::UpdateDBChannel( uint          MplexID,
         channel.m_tmOffset = TimeOffset;
     if (HAS_PARAMv2("CommMethod"))
         channel.m_commMethod = CommMethod;
+    if (HAS_PARAMv2("OllamaEnable"))
+        channel.m_ollamaEnable = OllamaEnable;
+    if (HAS_PARAMv2("OllamaUrl"))
+        channel.m_ollamaUrl = OllamaUrl.isNull() ? QString("") : OllamaUrl;
+    if (HAS_PARAMv2("OllamaModel"))
+        channel.m_ollamaModel = OllamaModel.isNull() ? QString("") : OllamaModel;
+    if (HAS_PARAMv2("OllamaPromptFile"))
+        channel.m_ollamaPromptFile =
+            OllamaPromptFile.isNull() ? QString("") : OllamaPromptFile;
+
     bool bResult = ChannelUtil::UpdateChannel(
         channel.m_mplexId, channel.m_sourceId, channel.m_chanId,
         channel.m_callSign, channel.m_name, channel.m_chanNum,
@@ -296,7 +310,9 @@ bool V2Channel::UpdateDBChannel( uint          MplexID,
         channel.m_visible, channel.m_freqId,
         channel.m_icon, channel.m_tvFormat, channel.m_xmltvId,
         channel.m_defaultAuthority, channel.m_serviceType,
-        channel.m_recPriority, channel.m_tmOffset, channel.m_commMethod );
+        channel.m_recPriority, channel.m_tmOffset, channel.m_commMethod,
+        channel.m_ollamaEnable, channel.m_ollamaUrl,
+        channel.m_ollamaModel, channel.m_ollamaPromptFile);
 
     if (bResult)
         ScheduledRecording::RescheduleMatch(0, 0, 0,
@@ -321,7 +337,7 @@ uint V2Channel::GetAvailableChanid ( void ) {
     return chanId;
 }
 
-bool V2Channel::AddDBChannel( uint          MplexID,
+bool V2Channel::AddDBChannel(uint          MplexID,
                             uint          SourceID,
                             uint          ChannelID,
                             const QString &CallSign,
@@ -341,7 +357,11 @@ bool V2Channel::AddDBChannel( uint          MplexID,
                             uint          ServiceType,
                             int           RecPriority,
                             int           TimeOffset,
-                            int           CommMethod )
+                            int           CommMethod,
+                            int           OllamaEnable,
+                            const QString &OllamaUrl,
+                            const QString &OllamaModel,
+                            const QString &OllamaPromptFile)
 {
     ChannelVisibleType chan_visible = kChannelVisible;
     if (HAS_PARAMv2("ExtendedVisible"))
@@ -349,12 +369,16 @@ bool V2Channel::AddDBChannel( uint          MplexID,
     else if (HAS_PARAMv2("Visible"))
         chan_visible = (Visible ? kChannelVisible : kChannelNotVisible);
 
+    int ollama_enable = HAS_PARAMv2("OllamaEnable") ? OllamaEnable : -1;
+
     bool bResult = ChannelUtil::CreateChannel( MplexID, SourceID, ChannelID,
                              CallSign, ChannelName, ChannelNumber,
                              ServiceID, ATSCMajorChannel, ATSCMinorChannel,
                              UseEIT, chan_visible, FrequencyID,
                              Icon, Format, XMLTVID, DefaultAuthority,
-                             ServiceType, RecPriority, TimeOffset, CommMethod );
+                             ServiceType, RecPriority, TimeOffset, CommMethod,
+                             ollama_enable, OllamaUrl,
+                             OllamaModel, OllamaPromptFile);
 
     return bResult;
 }

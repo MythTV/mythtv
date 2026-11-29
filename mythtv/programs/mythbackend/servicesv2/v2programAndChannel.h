@@ -61,9 +61,13 @@ class V2ChannelInfo : public QObject
     SERVICE_PROPERTY2( QString     , Inputs         )
     SERVICE_PROPERTY2( uint        , ServiceType    )
     SERVICE_PROPERTY2( int         , RecPriority    )
-    SERVICE_PROPERTY2( int         , TimeOffset    )
-    SERVICE_PROPERTY2( int         , CommMethod    )
-    SERVICE_PROPERTY2( QVariantList, Programs       )
+    SERVICE_PROPERTY2( int         , TimeOffset       )
+    SERVICE_PROPERTY2( int         , CommMethod       )
+    SERVICE_PROPERTY2( int         , OllamaEnable     )
+    SERVICE_PROPERTY2( QString     , OllamaUrl        )
+    SERVICE_PROPERTY2( QString     , OllamaModel      )
+    SERVICE_PROPERTY2( QString     , OllamaPromptFile )
+    SERVICE_PROPERTY2( QVariantList, Programs         )
 
     public:
 
@@ -90,9 +94,13 @@ class V2ChannelInfo : public QObject
             m_ExtendedVisible = src->m_ExtendedVisible;
             m_ChannelGroups = src->m_ChannelGroups;
             m_Inputs        = src->m_Inputs;
-            m_RecPriority   = src->m_RecPriority;
-            m_TimeOffset    = src->m_TimeOffset;
-            m_CommMethod    = src->m_CommMethod;
+            m_RecPriority      = src->m_RecPriority;
+            m_TimeOffset       = src->m_TimeOffset;
+            m_CommMethod       = src->m_CommMethod;
+            m_OllamaEnable     = src->m_OllamaEnable;
+            m_OllamaUrl        = src->m_OllamaUrl;
+            m_OllamaModel      = src->m_OllamaModel;
+            m_OllamaPromptFile = src->m_OllamaPromptFile;
 
             CopyListContents< V2Program >( this, m_Programs, src->m_Programs );
         }

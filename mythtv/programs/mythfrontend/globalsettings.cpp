@@ -309,6 +309,18 @@ static GlobalTextEditSetting *AICommDetectOllamaModel()
     return ge;
 }
 
+static GlobalTextEditSetting *AICommDetectOllamaPromptFile()
+{
+    auto *ge = new GlobalTextEditSetting("AICommDetectOllamaPromptFile");
+    ge->setLabel(GeneralSettings::tr("Stage 2 Ollama prompt INI file"));
+    ge->setValue("");
+    ge->setHelpText(GeneralSettings::tr(
+        "Optional path to an INI file containing custom Vision-LLM prompts "
+        "for Stage 2 verification (useful for regional/international "
+        "broadcasts). Leave blank to use the built-in prompts."));
+    return ge;
+}
+
 static GlobalCheckBoxSetting *CommFlagFast()
 {
     auto *gc = new GlobalCheckBoxSetting("CommFlagFast");
@@ -4649,9 +4661,10 @@ class JobsSettings : public GroupSetting
 
         m_commMethod   = CommercialSkipMethod();
         m_aiDev        = AICommDetectDevice();
-        m_ollamaEnable = new GlobalCheckBoxSetting("AICommDetectOllamaEnable");
-        m_ollamaUrl    = AICommDetectOllamaUrl();
-        m_ollamaModel  = AICommDetectOllamaModel();
+        m_ollamaEnable     = new GlobalCheckBoxSetting("AICommDetectOllamaEnable");
+        m_ollamaUrl        = AICommDetectOllamaUrl();
+        m_ollamaModel      = AICommDetectOllamaModel();
+        m_ollamaPromptFile = AICommDetectOllamaPromptFile();
 
         m_ollamaEnable->setLabel(GeneralSettings::tr(
             "Enable Stage 2 Vision-LLM verification (Ollama)"));
@@ -4665,6 +4678,7 @@ class JobsSettings : public GroupSetting
         addChild(m_ollamaEnable);
         addChild(m_ollamaUrl);
         addChild(m_ollamaModel);
+        addChild(m_ollamaPromptFile);
         addChild(CommFlagFast());
         addChild(AggressiveCommDetect());
         addChild(DeferAutoTranscodeDays());
@@ -4692,12 +4706,14 @@ class JobsSettings : public GroupSetting
         const bool changed = (m_aiDev->isVisible() != isAi) ||
                              (m_ollamaEnable->isVisible() != isAi) ||
                              (m_ollamaUrl->isVisible() != useOllama) ||
-                             (m_ollamaModel->isVisible() != useOllama);
+                             (m_ollamaModel->isVisible() != useOllama) ||
+                             (m_ollamaPromptFile->isVisible() != useOllama);
 
         m_aiDev->setVisible(isAi);
         m_ollamaEnable->setVisible(isAi);
         m_ollamaUrl->setVisible(useOllama);
         m_ollamaModel->setVisible(useOllama);
+        m_ollamaPromptFile->setVisible(useOllama);
 
         if (changed)
             emit settingsChanged();
@@ -4708,6 +4724,7 @@ class JobsSettings : public GroupSetting
     GlobalCheckBoxSetting *m_ollamaEnable {nullptr};
     StandardSetting       *m_ollamaUrl    {nullptr};
     StandardSetting       *m_ollamaModel  {nullptr};
+    StandardSetting       *m_ollamaPromptFile {nullptr};
 };
 
 GeneralSettings::GeneralSettings()

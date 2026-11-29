@@ -127,7 +127,11 @@ class MTV_PUBLIC ChannelUtil
                                  uint service_type = 0,
                                  int  recpriority = 0,
                                  int  tmOffset = 0,
-                                 int commMethod = -1);
+                                 int commMethod = -1,
+                                 int ollamaEnable = -1,
+                                 const QString& ollamaUrl = QString(),
+                                 const QString& ollamaModel = QString(),
+                                 const QString& ollamaPromptFile = QString());
 
     static bool    UpdateChannel(uint db_mplexid,
                                  uint source_id,
@@ -148,9 +152,13 @@ class MTV_PUBLIC ChannelUtil
                                  uint service_type = 0,
                                  // note INT_MIN is invalid for these fields
                                  // to indicate that they are not to be updated
-                                 int  recpriority = INT_MIN,
-                                 int  tmOffset = INT_MIN,
-                                 int commMethod = INT_MIN);
+                                 int recpriority = INT_MIN,
+                                 int tmOffset = INT_MIN,
+                                 int commMethod = INT_MIN,
+                                 int ollamaEnable = INT_MIN,
+                                 const QString& ollamaUrl = QString(),
+                                 const QString& ollamaModel = QString(),
+                                 const QString& ollamaPromptFile = QString());
 
     static bool    CreateIPTVTuningData(
         uint channel_id, const IPTVTuningData &tuning)

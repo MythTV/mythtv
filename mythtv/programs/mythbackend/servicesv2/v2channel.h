@@ -101,7 +101,11 @@ class V2Channel : public MythHTTPService
                                                      uint          ServiceType,
                                                      int           RecPriority,
                                                      int           TimeOffset,
-                                                     int           CommMethod );
+                                                     int           CommMethod,
+                                                     int           OllamaEnable,
+                                                     const QString &OllamaUrl,
+                                                     const QString &OllamaModel,
+                                                     const QString &OllamaPromptFile);
 
         bool                   AddDBChannel        ( uint          MplexID,
                                                      uint          SourceID,
@@ -123,7 +127,11 @@ class V2Channel : public MythHTTPService
                                                      uint          ServiceType,
                                                      int           RecPriority,
                                                      int           TimeOffset,
-                                                     int           CommMethod );
+                                                     int           CommMethod,
+                                                     int           OllamaEnable,
+                                                     const QString &OllamaUrl,
+                                                     const QString &OllamaModel,
+                                                     const QString &OllamaPromptFile);
 
         static bool            RemoveDBChannel     ( uint          ChannelID );
 
