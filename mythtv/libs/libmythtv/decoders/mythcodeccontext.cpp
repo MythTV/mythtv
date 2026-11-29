@@ -71,8 +71,8 @@ extern "C" {
 QAtomicInt MythCodecContext::s_hwFramesContextCount(0);
 
 MythCodecContext::MythCodecContext(DecoderBase *Parent, MythCodecID CodecID)
-  : m_parent(Parent),
-    m_codecID(CodecID)
+    : m_parent(Parent)
+    , m_codecID(CodecID)
 {
 }
 
@@ -156,7 +156,8 @@ void MythCodecContext::GetDecoders(RenderOptions &Opts, bool Reinit /*=false*/)
 
     if (!HasMythMainWindow())
     {
-        LOG(VB_GENERAL, LOG_INFO, LOC + "No window: Ignoring hardware decoders");
+        LOG(VB_GENERAL, LOG_INFO,
+            LOC + "No window: Ignoring hardware decoders");
         return;
     }
 
@@ -239,8 +240,10 @@ void MythCodecContext::GetDecoders(RenderOptions &Opts, bool Reinit /*=false*/)
     {
         Opts.decoders->append("mmal-dec");
         (*Opts.equiv_decoders)["mmal-dec"].append("dummy");
-        auto types = MythInteropGPU::GetTypes(MythRenderOpenGL::GetOpenGLRender());
-        if (auto mmal = types.find(FMT_MMAL); (mmal != types.end()) && !mmal->second.empty())
+        auto types =
+            MythInteropGPU::GetTypes(MythRenderOpenGL::GetOpenGLRender());
+        if (auto mmal = types.find(FMT_MMAL);
+            (mmal != types.end()) && !mmal->second.empty())
         {
             Opts.decoders->append("mmal");
             (*Opts.equiv_decoders)["mmal"].append("dummy");
@@ -258,47 +261,57 @@ MythCodecID MythCodecContext::FindDecoder(const QString &Decoder,
     uint streamtype = mpeg_version((*Context)->codec_id);
 
 #if CONFIG_VDPAU
-    result = MythVDPAUContext::GetSupportedCodec(Context, Codec, Decoder, streamtype);
+    result = MythVDPAUContext::GetSupportedCodec(Context, Codec,
+                                                 Decoder, streamtype);
     if (codec_is_vdpau_hw(result) || codec_is_vdpau_dechw(result))
         return result;
 #endif
 #if CONFIG_VAAPI
-    result = MythVAAPIContext::GetSupportedCodec(Context, Codec, Decoder, streamtype);
+    result = MythVAAPIContext::GetSupportedCodec(Context, Codec,
+                                                 Decoder, streamtype);
     if (codec_is_vaapi(result) || codec_is_vaapi_dec(result))
         return result;
 #endif
 #if CONFIG_VIDEOTOOLBOX
-    result = MythVTBContext::GetSupportedCodec(Context, Codec, Decoder, streamtype);
+    result = MythVTBContext::GetSupportedCodec(Context, Codec,
+                                               Decoder, streamtype);
     if (codec_is_vtb(result) || codec_is_vtb_dec(result))
         return result;
 #endif
 #if CONFIG_DXVA2
-    result = VideoOutputD3D::GetSupportedCodec(Context, Codec, Decoder, streamtype);
+    result = VideoOutputD3D::GetSupportedCodec(Context, Codec,
+                                               Decoder, streamtype);
     if (codec_is_dxva2(result))
         return result;
 #endif
 #if CONFIG_MEDIACODEC
-    result = MythMediaCodecContext::GetBestSupportedCodec(Context, Codec, Decoder, Stream, streamtype);
+    result = MythMediaCodecContext::GetBestSupportedCodec(Context, Codec,
+                                                          Decoder, Stream,
+                                                          streamtype);
     if (codec_is_mediacodec(result) || codec_is_mediacodec_dec(result))
         return result;
 #endif
 #if CONFIG_NVDEC
-    result = MythNVDECContext::GetSupportedCodec(Context, Codec, Decoder, Stream, streamtype);
+    result = MythNVDECContext::GetSupportedCodec(Context, Codec, Decoder,
+                                                 Stream, streamtype);
     if (codec_is_nvdec(result) || codec_is_nvdec_dec(result))
         return result;
 #endif
 #if CONFIG_V4L2
-    result = MythV4L2M2MContext::GetSupportedCodec(Context, Codec, Decoder, Stream, streamtype);
+    result = MythV4L2M2MContext::GetSupportedCodec(Context, Codec, Decoder,
+                                                   Stream, streamtype);
     if (codec_is_v4l2_dec(result) || codec_is_v4l2(result))
         return result;
 #endif
 #if CONFIG_MMAL
-    result = MythMMALContext::GetSupportedCodec(Context, Codec, Decoder, Stream, streamtype);
+    result = MythMMALContext::GetSupportedCodec(Context, Codec, Decoder,
+                                                Stream, streamtype);
     if (codec_is_mmal_dec(result) || codec_is_mmal(result))
         return result;
 #endif
 #if CONFIG_EGL
-    result = MythDRMPRIMEContext::GetSupportedCodec(Context, Codec, Decoder, Stream, streamtype);
+    result = MythDRMPRIMEContext::GetSupportedCodec(Context, Codec, Decoder,
+                                                    Stream, streamtype);
     if (codec_is_drmprime(result))
         return result;
 #endif
@@ -307,7 +320,8 @@ MythCodecID MythCodecContext::FindDecoder(const QString &Decoder,
 }
 
 void MythCodecContext::InitVideoCodec(AVCodecContext *Context,
-                                      bool SelectedStream, bool &DirectRendering)
+                                      bool SelectedStream,
+                                      bool &DirectRendering)
 {
     const AVCodec *codec1 = Context->codec;
     if (codec1 && codec1->capabilities & AV_CODEC_CAP_DR1)
@@ -325,8 +339,10 @@ void MythCodecContext::InitVideoCodec(AVCodecContext *Context,
     }
 }
 
-/// \brief A generic hardware buffer initialisation method when using AVHWFramesContext.
-int MythCodecContext::GetBuffer(struct AVCodecContext *Context, AVFrame *Frame, int Flags)
+/// \brief A generic hardware buffer initialisation method when using
+/// AVHWFramesContext.
+int MythCodecContext::GetBuffer(struct AVCodecContext *Context,
+                                AVFrame *Frame, int Flags)
 {
     auto *avfd = static_cast<AvFormatDecoder*>(Context->opaque);
     MythVideoFrame *videoframe = avfd->GetPlayer()->GetNextVideoFrame();
@@ -344,29 +360,42 @@ int MythCodecContext::GetBuffer(struct AVCodecContext *Context, AVFrame *Frame, 
     if (ret < 0)
         return ret;
 
-    // set the underlying pixel format. Set here rather than guessing later.
-    if (Frame->hw_frames_ctx)
+    // Detect if we actually received a Hardware Frame or a Software Fallback
+    bool is_hw_frame = (Frame->hw_frames_ctx != nullptr);
+
+    if (is_hw_frame)
     {
-        auto *context = reinterpret_cast<AVHWFramesContext*>(Frame->hw_frames_ctx->data);
+        auto *context =
+            reinterpret_cast<AVHWFramesContext*>(Frame->hw_frames_ctx->data);
         if (context)
             videoframe->m_swPixFmt = context->sw_format;
+
+        // VAAPI/NVDEC with 10/12/16bit colour values (MSB alignment).
+        videoframe->m_colorshifted = true;
+
+        // The pointer to the hardware surface is stored in Frame->data[3].
+        videoframe->m_buffer = Frame->data[3];
+
+        // frame->hw_frames_ctx contains a reference to the AVHWFramesContext.
+        // This also contains the underlying MythInteropGPU class reference.
+        videoframe->m_priv[1] =
+            reinterpret_cast<unsigned char*>(av_buffer_ref(Frame->hw_frames_ctx));
+    }
+    else
+    {
+        // --- Software Fallback Profile ---
+        // P010/P012 are MSB-aligned (comp[0].shift > 0 -> already shifted);
+        // planar YUV420P10/12 are LSB-aligned (comp[0].shift == 0).
+        const AVPixFmtDescriptor *desc = av_pix_fmt_desc_get(Context->pix_fmt);
+        videoframe->m_colorshifted = (desc && desc->comp[0].shift > 0);
+        videoframe->m_buffer = Frame->data[0];
     }
 
-    // VAAPI 'fixes' 10/12/16bit colour values. Irrelevant for VDPAU.
-    videoframe->m_colorshifted = true;
-
-    // avcodec_default_get_buffer2 will retrieve an AVBufferRef from the pool of
-    // hardware surfaces stored within AVHWFramesContext. The pointer to the surface is stored
-    // in Frame->data[3]. Store this in VideoFrame::buf for the interop class to use.
-    videoframe->m_buffer = Frame->data[3];
-    // Frame->buf(0) also contains a reference to the buffer. Take an additional reference to this
-    // buffer to retain the surface until it has been displayed (otherwise it is
-    // reused once the decoder is finished with it).
-    videoframe->m_priv[0] = reinterpret_cast<unsigned char*>(av_buffer_ref(Frame->buf[0]));
-    // frame->hw_frames_ctx contains a reference to the AVHWFramesContext. Take an additional
-    // reference to ensure AVHWFramesContext is not released until we are finished with it.
-    // This also contains the underlying MythInteropGPU class reference.
-    videoframe->m_priv[1] = reinterpret_cast<unsigned char*>(av_buffer_ref(Frame->hw_frames_ctx));
+    // Frame->buf[0] also contains a reference to the buffer (HW or SW).
+    // Take an additional reference to this buffer to retain it until displayed.
+    if (Frame->buf[0])
+        videoframe->m_priv[0] =
+            reinterpret_cast<unsigned char*>(av_buffer_ref(Frame->buf[0]));
 
     // Set release method
     Frame->buf[1] = av_buffer_create(reinterpret_cast<uint8_t*>(videoframe), 0,
@@ -374,10 +403,9 @@ int MythCodecContext::GetBuffer(struct AVCodecContext *Context, AVFrame *Frame, 
     return ret;
 }
 
-
-/// \brief A generic hardware buffer initialisation method when AVHWFramesContext is NOT used.
-bool MythCodecContext::GetBuffer2(struct AVCodecContext *Context, MythVideoFrame* Frame,
-                                 AVFrame *AvFrame, int /*Flags*/)
+bool MythCodecContext::GetBuffer2(struct AVCodecContext *Context,
+                                  MythVideoFrame* Frame,
+                                  AVFrame *AvFrame, int /*Flags*/)
 {
     if (!AvFrame || !Context || !Frame)
         return false;
@@ -386,28 +414,57 @@ bool MythCodecContext::GetBuffer2(struct AVCodecContext *Context, MythVideoFrame
 
     Frame->m_pixFmt = Context->pix_fmt;
     Frame->m_directRendering = true;
-    Frame->m_colorshifted = true;
-
     AvFrame->opaque = Frame;
 
-    // retrieve the software format
-    if (AvFrame->hw_frames_ctx)
+    // Detect Hardware vs. Software Software decoding (DR1) will have
+    // no hw_device_ctx.
+    // Legacy HW (VDPAU) will have a hw_device_ctx and use data[3].
+    bool is_hw_accel = (Context->hw_device_ctx != nullptr);
+
+    if (is_hw_accel)
     {
-        auto *context = reinterpret_cast<AVHWFramesContext*>(AvFrame->hw_frames_ctx->data);
-        if (context)
-            Frame->m_swPixFmt = context->sw_format;
+        // --- Hardware Path (e.g. VDPAU) ---
+        Frame->m_colorshifted = true;     // HW surfaces often require shifting/packing info
+        Frame->m_buffer = AvFrame->data[3]; // The Surface Handle is in data[3]
+
+        // Retrieve SW format if available (rare for legacy, but possible)
+        if (AvFrame->hw_frames_ctx)
+        {
+            auto *context =
+                reinterpret_cast<AVHWFramesContext*>(AvFrame->hw_frames_ctx->data);
+            if (context)
+                Frame->m_swPixFmt = context->sw_format;
+        }
+
+        // Retrieve Interop Context
+        // SAFETY: Only access if we confirmed hw_device_ctx exists
+        auto *devicectx =
+            reinterpret_cast<AVHWDeviceContext*>(Context->hw_device_ctx->data);
+        if (devicectx)
+        {
+            Frame->m_priv[1] =
+                reinterpret_cast<unsigned char*>(devicectx->user_opaque);
+        }
+    }
+    else
+    {
+        // --- Software Fallback Profile ---
+        // P010/P012 are MSB-aligned (comp[0].shift > 0 -> already shifted);
+        // planar YUV420P10/12 are LSB-aligned (comp[0].shift == 0).
+        const AVPixFmtDescriptor *desc = av_pix_fmt_desc_get(Context->pix_fmt);
+        Frame->m_colorshifted = (desc && desc->comp[0].shift > 0);
+        Frame->m_buffer = AvFrame->data[0];
+        Frame->m_priv[1] = nullptr;
     }
 
-    // the hardware surface is stored in Frame->data[3]
-    Frame->m_buffer = AvFrame->data[3];
-
-    // Frame->buf[0] contains the release method. Take another reference to
-    // ensure the frame is not released before it is displayed.
-    Frame->m_priv[0] = reinterpret_cast<unsigned char*>(av_buffer_ref(AvFrame->buf[0]));
-
-    // Retrieve and set the interop class
-    auto *devicectx = reinterpret_cast<AVHWDeviceContext*>(Context->hw_device_ctx->data);
-    Frame->m_priv[1] = reinterpret_cast<unsigned char*>(devicectx->user_opaque);
+    // Frame->buf[0] contains the release method/reference. Take
+    // another reference to ensure the frame is not released before it
+    // is displayed.
+    if (AvFrame->buf[0])
+    {
+        Frame->m_priv[0] =
+            reinterpret_cast<unsigned char*>(av_buffer_ref(AvFrame->buf[0]));
+    }
 
     // Set release method
     AvFrame->buf[1] = av_buffer_create(reinterpret_cast<uint8_t*>(Frame), 0,
@@ -425,16 +482,18 @@ void MythCodecContext::ReleaseBuffer(void *Opaque, uint8_t *Data)
 
 /*! \brief Track the number of concurrent frames contexts
  *
- * More than one hardware frames context is indicative of wider issues and needs
- * to be avoided.
+ * More than one hardware frames context is indicative of wider issues
+ * and needs to be avoided.
  *
  * This currently only applies to VDPAU and VAAPI
-*/
+ */
 void MythCodecContext::NewHardwareFramesContext(void)
 {
     int count = ++s_hwFramesContextCount;
     if (count != 1)
-        LOG(VB_GENERAL, LOG_WARNING, LOC + QString("Error: %1 concurrent hardware frames contexts").arg(count));
+        LOG(VB_GENERAL, LOG_WARNING, LOC +
+            QString("Error: %1 concurrent hardware frames contexts")
+            .arg(count));
 }
 
 void MythCodecContext::FramesContextFinished(AVHWFramesContext *Context)
@@ -459,7 +518,8 @@ void MythCodecContext::DeviceContextFinished(AVHWDeviceContext* Context)
         DestroyInterop(interop);
         if (free)
         {
-            LOG(VB_PLAYBACK, LOG_INFO, LOC + "Calling default device context free");
+            LOG(VB_PLAYBACK, LOG_INFO, LOC +
+                "Calling default device context free");
             Context->user_opaque = io_user_opaque;
             free(Context);
         }
@@ -494,7 +554,8 @@ void MythCodecContext::DestroyInterop(MythInteropGPU* Interop)
                                                 destroy, Interop, nullptr);
 }
 
-void MythCodecContext::CreateDecoderCallback(void *Wait, void *Context, void *Callback)
+void MythCodecContext::CreateDecoderCallback(void *Wait, void *Context,
+                                             void *Callback)
 {
     LOG(VB_PLAYBACK, LOG_INFO, LOC + "Create decoder callback");
     auto *wait     = reinterpret_cast<QWaitCondition*>(Wait);
@@ -515,7 +576,8 @@ MythPlayerUI* MythCodecContext::GetPlayerUI(AVCodecContext *Context)
     return result;
 }
 
-bool MythCodecContext::FrameTypeIsSupported(AVCodecContext* Context, VideoFrameType Format)
+bool MythCodecContext::FrameTypeIsSupported(AVCodecContext* Context,
+                                            VideoFrameType Format)
 {
     if (auto * player = GetPlayerUI(Context); player != nullptr)
     {
@@ -526,7 +588,8 @@ bool MythCodecContext::FrameTypeIsSupported(AVCodecContext* Context, VideoFrameT
 }
 
 /// \brief Initialise a hardware decoder that is expected to use AVHWFramesContext
-int MythCodecContext::InitialiseDecoder(AVCodecContext *Context, CreateHWDecoder Callback,
+int MythCodecContext::InitialiseDecoder(AVCodecContext *Context,
+                                        CreateHWDecoder Callback,
                                         const QString &Debug)
 {
     if (!Context || !Callback)
@@ -537,13 +600,16 @@ int MythCodecContext::InitialiseDecoder(AVCodecContext *Context, CreateHWDecoder
     // Callback to MythPlayer (which will fail without a MythPlayer instance)
     MythPlayerUI* player = GetPlayerUI(Context);
     if (player)
-        player->HandleDecoderCallback(Debug, MythCodecContext::CreateDecoderCallback,
-                                      Context, reinterpret_cast<void*>(Callback));
+        player->HandleDecoderCallback(Debug,
+                                      MythCodecContext::CreateDecoderCallback,
+                                      Context,
+                                      reinterpret_cast<void*>(Callback));
     return Context->hw_frames_ctx ? 0 : -1;
 }
 
 /// \brief Initialise a hardware decoder that is NOT expected to use AVHWFramesContext
-int MythCodecContext::InitialiseDecoder2(AVCodecContext *Context, CreateHWDecoder Callback,
+int MythCodecContext::InitialiseDecoder2(AVCodecContext *Context,
+                                         CreateHWDecoder Callback,
                                          const QString &Debug)
 {
     if (!Context || !Callback)
@@ -554,26 +620,44 @@ int MythCodecContext::InitialiseDecoder2(AVCodecContext *Context, CreateHWDecode
     // Callback to MythPlayer (which will fail without a MythPlayer instance)
     MythPlayerUI* player = GetPlayerUI(Context);
     if (player)
-        player->HandleDecoderCallback(Debug, MythCodecContext::CreateDecoderCallback,
-                                      Context, reinterpret_cast<void*>(Callback));
+        player->HandleDecoderCallback(Debug,
+                                      MythCodecContext::CreateDecoderCallback,
+                                      Context,
+                                      reinterpret_cast<void*>(Callback));
     return Context->hw_device_ctx ? 0 : -1;
 }
 
-AVBufferRef* MythCodecContext::CreateDevice(AVHWDeviceType Type, MythInteropGPU* Interop, const QString& Device)
+AVBufferRef* MythCodecContext::CreateDevice(AVHWDeviceType Type,
+                                            MythInteropGPU* Interop,
+                                            const QString& Device)
 {
     AVBufferRef* result = nullptr;
-    int res = av_hwdevice_ctx_create(&result, Type, Device.isEmpty() ? nullptr :
-                                     Device.toLocal8Bit().constData(), nullptr, 0);
+    int res = av_hwdevice_ctx_create(&result, Type,
+                                     Device.isEmpty()
+                                     ? nullptr
+                                     : Device.toLocal8Bit().constData(),
+                                     nullptr, 0);
     if (res == 0)
     {
-        LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Created hardware device '%1'%2")
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("Created hardware device '%1'%2")
             .arg(av_hwdevice_get_type_name(Type),
-                 Device == nullptr ? "" : QString(" (%1)").arg(Device)));
+                 Device.isEmpty() ? "" : QString(" (%1)").arg(Device)));
         auto *context = reinterpret_cast<AVHWDeviceContext*>(result->data);
 
-        if ((context->free || context->user_opaque) && !Interop)
+        // Do NOT overwrite valid native hardware opaque structures
+        // with an 8-bit focused Dummy Interop wrapper. If the
+        // hardware context already has a user_opaque pointer, it
+        // likely contains modern color/HDR descriptors.
+        if (context->user_opaque && !Interop)
         {
-            LOG(VB_PLAYBACK, LOG_INFO, "Creating dummy interop");
+            LOG(VB_PLAYBACK, LOG_INFO, LOC +
+                "Preserving native hardware-allocated context extensions.");
+            // Pass through natively rather than overriding with a Dummy Interop
+        }
+        else if (context->free && !Interop)
+        {
+            LOG(VB_PLAYBACK, LOG_INFO, "Creating default baseline interop");
             Interop = MythInteropGPU::CreateDummy();
         }
 
@@ -582,17 +666,21 @@ AVBufferRef* MythCodecContext::CreateDevice(AVHWDeviceType Type, MythInteropGPU*
             Interop->SetDefaultFree(context->free);
             Interop->SetDefaultUserOpaque(context->user_opaque);
             Interop->IncrRef();
+
+            // Only bind our custom tracker if we are replacing or
+            // providing the interop abstraction layer
+            context->free = MythCodecContext::DeviceContextFinished;
+            context->user_opaque = Interop;
         }
 
-        context->free = MythCodecContext::DeviceContextFinished;
-        context->user_opaque = Interop;
         return result;
     }
 
     std::string error;
-    LOG(VB_PLAYBACK, LOG_ERR, LOC + QString("Failed to create hardware device '%1'%2 Error '%3'")
+    LOG(VB_PLAYBACK, LOG_ERR, LOC +
+        QString("Failed to create hardware device '%1'%2 Error '%3'")
         .arg(av_hwdevice_get_type_name(Type),
-             Device == nullptr ? "" : QString(" (%1)").arg(Device),
+             Device.isEmpty() ? "" : QString(" (%1)").arg(Device),
              av_make_error_stdstring(error, res)));
     return nullptr;
 }
@@ -600,27 +688,31 @@ AVBufferRef* MythCodecContext::CreateDevice(AVHWDeviceType Type, MythInteropGPU*
 /// Most hardware decoders do not support these codecs/profiles
 bool MythCodecContext::IsUnsupportedProfile(AVCodecContext *Context)
 {
-    if (Context->codec_id == AV_CODEC_ID_H264)
+    switch (Context->codec_id)
     {
-        switch (Context->profile)
-        {
-            case AV_PROFILE_H264_HIGH_10:
-            case AV_PROFILE_H264_HIGH_10_INTRA:
-            case AV_PROFILE_H264_HIGH_422:
-            case AV_PROFILE_H264_HIGH_422_INTRA:
-            case AV_PROFILE_H264_HIGH_444_PREDICTIVE:
-            case AV_PROFILE_H264_HIGH_444_INTRA:
-            case AV_PROFILE_H264_CAVLC_444: return true;
-            default: break;
-        }
+        case AV_CODEC_ID_H264:
+            switch (Context->profile)
+            {
+                case AV_PROFILE_H264_HIGH_10:
+                case AV_PROFILE_H264_HIGH_10_INTRA:
+                case AV_PROFILE_H264_HIGH_422:
+                case AV_PROFILE_H264_HIGH_422_INTRA:
+                case AV_PROFILE_H264_HIGH_444_PREDICTIVE:
+                case AV_PROFILE_H264_HIGH_444_INTRA:
+                case AV_PROFILE_H264_CAVLC_444: return true;
+                default: break;
+            }
+            break;
+        default: break;
     }
     return false;
 }
 
 /*! \brief Retrieve and process/filter AVFrame
  * \note This default implementation implements no processing/filtering
-*/
-int MythCodecContext::FilteredReceiveFrame(AVCodecContext *Context, AVFrame *Frame)
+ */
+int MythCodecContext::FilteredReceiveFrame(AVCodecContext *Context,
+                                           AVFrame *Frame)
 {
     return avcodec_receive_frame(Context, Frame);
 }
@@ -635,236 +727,462 @@ bool MythCodecContext::RetrieveHWFrame(MythVideoFrame *Frame, AVFrame *AvFrame)
         return false;
 
     AVPixelFormat *pixelformats = nullptr;
+    AVPixelFormat best = AV_PIX_FMT_NONE;
+    // Query which software formats the hardware context can transfer to
     int ret = av_hwframe_transfer_get_formats(AvFrame->hw_frames_ctx,
                                               AV_HWFRAME_TRANSFER_DIRECTION_FROM,
                                               &pixelformats, 0);
     if (ret == 0)
     {
-        AVPixelFormat best = DecoderBase::GetBestVideoFormat(pixelformats, Frame->m_renderFormats);
+        // Select the best format that matches our internal
+        // RenderFormats (usually YV12, P010, etc.)
+        best = DecoderBase::GetBestVideoFormat(pixelformats,
+                                               Frame->m_renderFormats);
         if (best != AV_PIX_FMT_NONE)
         {
             VideoFrameType type = MythAVUtil::PixelFormatToFrameType(best);
             bool valid = Frame->m_type == type;
-            if (!valid || (Frame->m_width != AvFrame->width) || (Frame->m_height != AvFrame->height))
-                valid = VideoBuffers::ReinitBuffer(Frame, type, m_parent->GetVideoCodecID(),
-                                                   AvFrame->width, AvFrame->height);
+
+            // Ensure the destination frame is allocated with the
+            // correct size and pitch
+            if (!valid || (Frame->m_width != AvFrame->width) ||
+                (Frame->m_height != AvFrame->height))
+                valid = VideoBuffers::ReinitBuffer(Frame, type,
+                                                   m_parent->GetVideoCodecID(),
+                                                   AvFrame->width,
+                                                   AvFrame->height);
 
             if (valid)
             {
-                // Retrieve the picture directly into the VideoFrame Buffer
+                // Configure the temp frame to wrap the existing
+                // MythVideoFrame buffer.  This allows
+                // av_hwframe_transfer_data to write directly into our
+                // memory.
                 temp->format = best;
-                uint max = MythVideoFrame::GetNumPlanes(Frame->m_type);
+                temp->width  = AvFrame->width;
+                temp->height = AvFrame->height;
+
+                // Map planes up to the limit supported by MythVideoFrame
+                uint num_planes = MythVideoFrame::GetNumPlanes(Frame->m_type);
                 for (uint i = 0; i < 3; i++)
                 {
-                    temp->data[i]     = (i < max) ? (Frame->m_buffer + Frame->m_offsets[i]) : nullptr;
-                    temp->linesize[i] = Frame->m_pitches[i];
+                    if (i < num_planes)
+                    {
+                        temp->data[i] = Frame->m_buffer + Frame->m_offsets[i];
+                        temp->linesize[i] = Frame->m_pitches[i];
+                    }
+                    else
+                    {
+                        temp->data[i]     = nullptr;
+                        temp->linesize[i] = 0;
+                    }
                 }
 
-                // Dummy release method - we do not want to free the buffer
-                temp->buf[0] = av_buffer_create(reinterpret_cast<uint8_t*>(Frame), 0,
-                                                [](void* /*unused*/, uint8_t* /*unused*/){}, this, 0);
-                temp->width = AvFrame->width;
-                temp->height = AvFrame->height;
+                // Create a dummy buffer ref so FFmpeg treats the
+                // frame as writable.  No-op deleter since
+                // MythVideoFrame owns the memory.
+                temp->buf[0] =
+                    av_buffer_create(reinterpret_cast<uint8_t*>(Frame), 0,
+                                     [](void*, uint8_t*){}, nullptr, 0);
             }
+            else
+            {
+                ret = AVERROR(EINVAL);
+            }
+        }
+        else
+        {
+            // No compatible transfer format found
+            ret = AVERROR(EINVAL);
         }
     }
     av_freep(reinterpret_cast<void*>(&pixelformats));
 
-    // retrieve data from GPU to CPU
+    // Perform the download/transfer from GPU to CPU
     if (ret >= 0)
     {
         ret = av_hwframe_transfer_data(temp, AvFrame, 0);
         if (ret < 0)
-            LOG(VB_GENERAL, LOG_ERR, LOC + QString("Error %1 transferring the data to system memory").arg(ret));
+        {
+            LOG(VB_GENERAL, LOG_ERR, LOC +
+                QString("Error %1 transferring HW data to system memory")
+                .arg(ret));
+        }
+        else
+        {
+            const AVPixFmtDescriptor *desc = av_pix_fmt_desc_get(best);
+            Frame->m_colorshifted = (desc && desc->comp[0].shift > 0);
+        }
     }
 
-    Frame->m_colorshifted = true;
     av_frame_free(&temp);
     return ret >= 0;
 }
 
-MythCodecContext::CodecProfile MythCodecContext::FFmpegToMythProfile(AVCodecID CodecID, int Profile)
+MythCodecContext::CodecProfile
+  MythCodecContext::FFmpegToMythProfile(AVCodecID CodecID, int Profile)
 {
     switch (CodecID)
     {
-        case AV_CODEC_ID_MPEG1VIDEO: return MPEG1;
+        case AV_CODEC_ID_MPEG1VIDEO:
+          return MPEG1;
         case AV_CODEC_ID_MPEG2VIDEO:
-            switch (Profile)
-            {
-                case AV_PROFILE_MPEG2_422:          return MPEG2422;
-                case AV_PROFILE_MPEG2_HIGH:         return MPEG2High;
-                case AV_PROFILE_MPEG2_SS:           return MPEG2Spatial;
-                case AV_PROFILE_MPEG2_SNR_SCALABLE: return MPEG2SNR;
-                case AV_PROFILE_MPEG2_SIMPLE:       return MPEG2Simple;
-                case AV_PROFILE_MPEG2_MAIN:         return MPEG2Main;
-                default: break;
-            }
-            break;
+          switch (Profile)
+          {
+              case AV_PROFILE_MPEG2_422:
+                return MPEG2422;
+              case AV_PROFILE_MPEG2_HIGH:
+                return MPEG2High;
+              case AV_PROFILE_MPEG2_SS:
+                return MPEG2Spatial;
+              case AV_PROFILE_MPEG2_SNR_SCALABLE:
+                return MPEG2SNR;
+              case AV_PROFILE_MPEG2_SIMPLE:
+                return MPEG2Simple;
+              case AV_PROFILE_MPEG2_MAIN:
+                return MPEG2Main;
+              default:
+                break;
+          }
+          break;
         case AV_CODEC_ID_MPEG4:
-            switch (Profile)
-            {
-                case AV_PROFILE_MPEG4_SIMPLE:             return MPEG4Simple;
-                case AV_PROFILE_MPEG4_SIMPLE_SCALABLE:    return MPEG4SimpleScaleable;
-                case AV_PROFILE_MPEG4_CORE:               return MPEG4Core;
-                case AV_PROFILE_MPEG4_MAIN:               return MPEG4Main;
-                case AV_PROFILE_MPEG4_N_BIT:              return MPEG4NBit;
-                case AV_PROFILE_MPEG4_SCALABLE_TEXTURE:   return MPEG4ScaleableTexture;
-                case AV_PROFILE_MPEG4_SIMPLE_FACE_ANIMATION:  return MPEG4SimpleFace;
-                case AV_PROFILE_MPEG4_BASIC_ANIMATED_TEXTURE: return MPEG4BasicAnimated;
-                case AV_PROFILE_MPEG4_HYBRID:             return MPEG4Hybrid;
-                case AV_PROFILE_MPEG4_ADVANCED_REAL_TIME: return MPEG4AdvancedRT;
-                case AV_PROFILE_MPEG4_CORE_SCALABLE:      return MPEG4CoreScaleable;
-                case AV_PROFILE_MPEG4_ADVANCED_CODING:    return MPEG4AdvancedCoding;
-                case AV_PROFILE_MPEG4_ADVANCED_CORE:      return MPEG4AdvancedCore;
-                case AV_PROFILE_MPEG4_ADVANCED_SCALABLE_TEXTURE: return MPEG4AdvancedScaleableTexture;
-                case AV_PROFILE_MPEG4_SIMPLE_STUDIO:      return MPEG4SimpleStudio;
-                case AV_PROFILE_MPEG4_ADVANCED_SIMPLE:    return MPEG4AdvancedSimple;
-            }
-            break;
-        case AV_CODEC_ID_H263: return H263;
+          switch (Profile)
+          {
+              case AV_PROFILE_MPEG4_SIMPLE:
+                return MPEG4Simple;
+              case AV_PROFILE_MPEG4_SIMPLE_SCALABLE:
+                return MPEG4SimpleScaleable;
+              case AV_PROFILE_MPEG4_CORE:
+                return MPEG4Core;
+              case AV_PROFILE_MPEG4_MAIN:
+                return MPEG4Main;
+              case AV_PROFILE_MPEG4_N_BIT:
+                return MPEG4NBit;
+              case AV_PROFILE_MPEG4_SCALABLE_TEXTURE:
+                return MPEG4ScaleableTexture;
+              case AV_PROFILE_MPEG4_SIMPLE_FACE_ANIMATION:
+                return MPEG4SimpleFace;
+              case AV_PROFILE_MPEG4_BASIC_ANIMATED_TEXTURE:
+                return MPEG4BasicAnimated;
+              case AV_PROFILE_MPEG4_HYBRID:
+                return MPEG4Hybrid;
+              case AV_PROFILE_MPEG4_ADVANCED_REAL_TIME:
+                return MPEG4AdvancedRT;
+              case AV_PROFILE_MPEG4_CORE_SCALABLE:
+                return MPEG4CoreScaleable;
+              case AV_PROFILE_MPEG4_ADVANCED_CODING:
+                return MPEG4AdvancedCoding;
+              case AV_PROFILE_MPEG4_ADVANCED_CORE:
+                return MPEG4AdvancedCore;
+              case AV_PROFILE_MPEG4_ADVANCED_SCALABLE_TEXTURE:
+                return MPEG4AdvancedScaleableTexture;
+              case AV_PROFILE_MPEG4_SIMPLE_STUDIO:
+                return MPEG4SimpleStudio;
+              case AV_PROFILE_MPEG4_ADVANCED_SIMPLE:
+                return MPEG4AdvancedSimple;
+          }
+          break;
+        case AV_CODEC_ID_H263:
+          return H263;
         case AV_CODEC_ID_H264:
-            switch (Profile)
-            {
-                // Mapping of H264MainExtended, H264ConstrainedHigh?
-                case AV_PROFILE_H264_BASELINE: return H264Baseline;
-                case AV_PROFILE_H264_CONSTRAINED_BASELINE: return H264ConstrainedBaseline;
-                case AV_PROFILE_H264_MAIN:     return H264Main;
-                case AV_PROFILE_H264_EXTENDED: return H264Extended;
-                case AV_PROFILE_H264_HIGH:     return H264High;
-                case AV_PROFILE_H264_HIGH_10:  return H264High10;
+          switch (Profile)
+          {
+              // Mapping of H264MainExtended, H264ConstrainedHigh?
+              case AV_PROFILE_H264_BASELINE:
+                return H264Baseline;
+              case AV_PROFILE_H264_CONSTRAINED_BASELINE:
+                return H264ConstrainedBaseline;
+              case AV_PROFILE_H264_MAIN:
+                return H264Main;
+              case AV_PROFILE_H264_EXTENDED:
+                return H264Extended;
+              case AV_PROFILE_H264_HIGH:
+                return H264High;
+              case AV_PROFILE_H264_HIGH_10:
+                return H264High10;
                 //case AV_PROFILE_H264_HIGH_10_INTRA:
                 //case AV_PROFILE_H264_MULTIVIEW_HIGH:
-                case AV_PROFILE_H264_HIGH_422: return H264High422;
+              case AV_PROFILE_H264_HIGH_422:
+                return H264High422;
                 //case AV_PROFILE_H264_HIGH_422_INTRA:
                 //case AV_PROFILE_H264_STEREO_HIGH:
-                case AV_PROFILE_H264_HIGH_444: return H264High444;
+              case AV_PROFILE_H264_HIGH_444:
+                return H264High444;
                 //case AV_PROFILE_H264_HIGH_444_PREDICTIVE:
                 //case AV_PROFILE_H264_HIGH_444_INTRA:
                 //case AV_PROFILE_H264_CAVLC_444:
-            }
-            break;
+          }
+          break;
         case AV_CODEC_ID_HEVC:
-            switch (Profile)
-            {
-                case AV_PROFILE_HEVC_MAIN:    return HEVCMain;
-                case AV_PROFILE_HEVC_MAIN_10: return HEVCMain10;
-                case AV_PROFILE_HEVC_MAIN_STILL_PICTURE: return HEVCMainStill;
-                case AV_PROFILE_HEVC_REXT:    return HEVCRext;
-            }
-            break;
+          switch (Profile)
+          {
+              case AV_PROFILE_HEVC_MAIN:
+                return HEVCMain;
+              case AV_PROFILE_HEVC_MAIN_10:
+                return HEVCMain10;
+              case AV_PROFILE_HEVC_MAIN_STILL_PICTURE:
+                return HEVCMainStill;
+              case AV_PROFILE_HEVC_REXT:
+                return HEVCRext;
+          }
+          break;
         case AV_CODEC_ID_VC1:
-            switch (Profile)
-            {
-                case AV_PROFILE_VC1_SIMPLE:   return VC1Simple;
-                case AV_PROFILE_VC1_MAIN:     return VC1Main;
-                case AV_PROFILE_VC1_COMPLEX:  return VC1Complex;
-                case AV_PROFILE_VC1_ADVANCED: return VC1Advanced;
-            }
-            break;
+          switch (Profile)
+          {
+              case AV_PROFILE_VC1_SIMPLE:
+                return VC1Simple;
+              case AV_PROFILE_VC1_MAIN:
+                return VC1Main;
+              case AV_PROFILE_VC1_COMPLEX:
+                return VC1Complex;
+              case AV_PROFILE_VC1_ADVANCED:
+                return VC1Advanced;
+          }
+          break;
         case AV_CODEC_ID_VP8: return VP8;
         case AV_CODEC_ID_VP9:
-            switch (Profile)
-            {
-                case AV_PROFILE_VP9_0: return VP9_0;
-                case AV_PROFILE_VP9_1: return VP9_1;
-                case AV_PROFILE_VP9_2: return VP9_2;
-                case AV_PROFILE_VP9_3: return VP9_3;
-            }
-            break;
+          switch (Profile)
+          {
+              case AV_PROFILE_VP9_0:
+                return VP9_0;
+              case AV_PROFILE_VP9_1:
+                return VP9_1;
+              case AV_PROFILE_VP9_2:
+                return VP9_2;
+              case AV_PROFILE_VP9_3:
+                return VP9_3;
+          }
+          break;
         case AV_CODEC_ID_AV1:
-            switch (Profile)
-            {
-                case AV_PROFILE_AV1_MAIN: return AV1Main;
-                case AV_PROFILE_AV1_HIGH: return AV1High;
-                case AV_PROFILE_AV1_PROFESSIONAL: return AV1Professional;
-            }
-            break;
-        case AV_CODEC_ID_MJPEG: return MJPEG;
-        default: break;
+          switch (Profile)
+          {
+              case AV_PROFILE_AV1_MAIN:
+                return AV1Main;
+              case AV_PROFILE_AV1_HIGH:
+                return AV1High;
+              case AV_PROFILE_AV1_PROFESSIONAL:
+                return AV1Professional;
+          }
+          break;
+        case AV_CODEC_ID_MJPEG:
+          return MJPEG;
+        default:
+          break;
     }
 
     return NoProfile;
 }
 
-QString MythCodecContext::GetProfileDescription(CodecProfile Profile, QSize Size,
-                                                VideoFrameType Format, uint ColorDepth)
+QString MythCodecContext::GetProfileDescription(CodecProfile Profile,
+                                                QSize Size,
+                                                VideoFrameType Format,
+                                                uint ColorDepth)
 {
     QString profile;
     switch (Profile)
     {
-        case NoProfile:    profile = QObject::tr("Unknown/Unsupported"); break;
-        case MPEG1:        profile = "MPEG1"; break;
-        case MPEG2:        profile = "MPEG2"; break;
-        case MPEG2Simple:  profile = "MPEG2 Simple"; break;
-        case MPEG2Main:    profile = "MPEG2 Main"; break;
-        case MPEG2422:     profile = "MPEG2 422"; break;
-        case MPEG2High:    profile = "MPEG2 High"; break;
-        case MPEG2Spatial: profile = "MPEG2 Spatial"; break;
-        case MPEG2SNR:     profile = "MPEG2 SNR"; break;
-        case MPEG4:        profile = "MPEG4"; break;
-        case MPEG4Simple:  profile = "MPEG4 Simple"; break;
-        case MPEG4SimpleScaleable: profile = "MPEG4 Simple Scaleable"; break;
-        case MPEG4Core:    profile = "MPEG4 Core"; break;
-        case MPEG4Main:    profile = "MPEG4 Main"; break;
-        case MPEG4NBit:    profile = "MPEG4 NBit"; break;
-        case MPEG4ScaleableTexture: profile = "MPEG4 Scaleable Texture"; break;
-        case MPEG4SimpleFace:     profile = "MPEG4 Simple Face"; break;
-        case MPEG4BasicAnimated:  profile = "MPEG4 Basic Animated"; break;
-        case MPEG4Hybrid:         profile = "MPEG4 Hybrid"; break;
-        case MPEG4AdvancedRT:     profile = "MPEG4 Advanced RT"; break;
-        case MPEG4CoreScaleable:  profile = "MPEG4 Core Scaleable"; break;
-        case MPEG4AdvancedCoding: profile = "MPEG4 Advanced Coding"; break;
-        case MPEG4AdvancedCore:   profile = "MPEG4 Advanced Core"; break;
-        case MPEG4AdvancedScaleableTexture: profile = "MPEG4 Advanced Scaleable Texture"; break;
-        case MPEG4SimpleStudio:   profile = "MPEG4 Simple Studio"; break;
-        case MPEG4AdvancedSimple: profile = "MPEG4 Advanced Simple"; break;
-        case H263:         profile = "H263"; break;
-        case H264:         profile = "H264"; break;
-        case H264Baseline: profile = "H264 Baseline"; break;
-        case H264ConstrainedBaseline: profile = "H264 Constrained"; break;
-        case H264Main:     profile = "H264 Main"; break;
-        case H264MainExtended: profile = "H264 Main Extended"; break;
-        case H264High:     profile = "H264 High"; break;
-        case H264High10:   profile = "H264 High10"; break;
-        case H264Extended: profile = "H264 Extended"; break;
-        case H264High422:  profile = "H264 High 422"; break;
-        case H264High444:  profile = "H264 High 444"; break;
-        case H264ConstrainedHigh: profile = "H264 Constrained High"; break;
-        case HEVC:         profile = "HEVC"; break;
-        case HEVCMain:     profile = "HEVC Main"; break;
-        case HEVCMain10:   profile = "HEVC Main10"; break;
-        case HEVCMainStill: profile = "HEVC Main Still"; break;
-        case HEVCRext:      profile = "HEVC Rext"; break;
-        case HEVCMain10HDR: profile = "HEVC Main10HDR"; break;
-        case HEVCMain10HDRPlus: profile = "HEVC Main10HDRPlus"; break;
-        case VC1:          profile = "VC1"; break;
-        case VC1Simple:    profile = "VC1 Simple"; break;
-        case VC1Main:      profile = "VC1 Main"; break;
-        case VC1Complex:   profile = "VC1 Complex"; break;
-        case VC1Advanced:  profile = "VC1 Advanced"; break;
-        case VP8:          profile = "VP8"; break;
-        case VP9:          profile = "VP9"; break;
-        case VP9_0:        profile = "VP9 Level 0"; break;
-        case VP9_1:        profile = "VP9 Level 1"; break;
-        case VP9_2:        profile = "VP9 Level 2"; break;
-        case VP9_2HDR:     profile = "VP9 Level 2 HDR"; break;
-        case VP9_2HDRPlus: profile = "VP9 Level 2 HDRPlus"; break;
-        case VP9_3:        profile = "VP9 Level 3"; break;
-        case VP9_3HDR:     profile = "VP9 Level 3 HDR"; break;
-        case VP9_3HDRPlus: profile = "VP9 Level 3 HDRPlus"; break;
-        case AV1:          profile = "AV1"; break;
-        case AV1Main:      profile = "AV1 Main"; break;
-        case AV1High:      profile = "AV1 High"; break;
-        case AV1Professional: profile = "AV1 Professional"; break;
-        case MJPEG:        profile = "MJPEG";
+        case NoProfile:
+          profile = QObject::tr("Unknown/Unsupported");
+          break;
+        case MPEG1:
+          profile = "MPEG1";
+          break;
+        case MPEG2:
+          profile = "MPEG2";
+          break;
+        case MPEG2Simple:
+          profile = "MPEG2 Simple";
+          break;
+        case MPEG2Main:
+          profile = "MPEG2 Main";
+          break;
+        case MPEG2422:
+          profile = "MPEG2 422";
+          break;
+        case MPEG2High:
+          profile = "MPEG2 High";
+          break;
+        case MPEG2Spatial:
+          profile = "MPEG2 Spatial";
+          break;
+        case MPEG2SNR:
+          profile = "MPEG2 SNR";
+          break;
+        case MPEG4:
+          profile = "MPEG4";
+          break;
+        case MPEG4Simple:
+          profile = "MPEG4 Simple";
+          break;
+        case MPEG4SimpleScaleable:
+          profile = "MPEG4 Simple Scaleable";
+          break;
+        case MPEG4Core:
+          profile = "MPEG4 Core";
+          break;
+        case MPEG4Main:
+          profile = "MPEG4 Main";
+          break;
+        case MPEG4NBit:
+          profile = "MPEG4 NBit";
+          break;
+        case MPEG4ScaleableTexture:
+          profile = "MPEG4 Scaleable Texture";
+          break;
+        case MPEG4SimpleFace:
+          profile = "MPEG4 Simple Face";
+          break;
+        case MPEG4BasicAnimated:
+          profile = "MPEG4 Basic Animated";
+          break;
+        case MPEG4Hybrid:
+          profile = "MPEG4 Hybrid";
+          break;
+        case MPEG4AdvancedRT:
+          profile = "MPEG4 Advanced RT";
+          break;
+        case MPEG4CoreScaleable:
+          profile = "MPEG4 Core Scaleable";
+          break;
+        case MPEG4AdvancedCoding:
+          profile = "MPEG4 Advanced Coding";
+          break;
+        case MPEG4AdvancedCore:
+          profile = "MPEG4 Advanced Core";
+          break;
+        case MPEG4AdvancedScaleableTexture:
+          profile = "MPEG4 Advanced Scaleable Texture";
+          break;
+        case MPEG4SimpleStudio:
+          profile = "MPEG4 Simple Studio";
+          break;
+        case MPEG4AdvancedSimple:
+          profile = "MPEG4 Advanced Simple";
+          break;
+        case H263:
+          profile = "H263";
+          break;
+        case H264:
+          profile = "H264";
+          break;
+        case H264Baseline:
+          profile = "H264 Baseline";
+          break;
+        case H264ConstrainedBaseline:
+          profile = "H264 Constrained";
+          break;
+        case H264Main:
+          profile = "H264 Main";
+          break;
+        case H264MainExtended:
+          profile = "H264 Main Extended";
+          break;
+        case H264High:
+          profile = "H264 High";
+          break;
+        case H264High10:
+          profile = "H264 High10";
+          break;
+        case H264Extended:
+          profile = "H264 Extended";
+          break;
+        case H264High422:
+          profile = "H264 High 422";
+          break;
+        case H264High444:
+          profile = "H264 High 444";
+          break;
+        case H264ConstrainedHigh:
+          profile = "H264 Constrained High";
+          break;
+        case HEVC:
+          profile = "HEVC";
+          break;
+        case HEVCMain:
+          profile = "HEVC Main";
+          break;
+        case HEVCMain10:
+          profile = "HEVC Main10";
+          break;
+        case HEVCMainStill:
+          profile = "HEVC Main Still";
+          break;
+        case HEVCRext:
+          profile = "HEVC Rext";
+          break;
+        case HEVCMain10HDR:
+          profile = "HEVC Main10HDR";
+          break;
+        case HEVCMain10HDRPlus:
+          profile = "HEVC Main10HDRPlus";
+          break;
+        case VC1:
+          profile = "VC1";
+          break;
+        case VC1Simple:
+          profile = "VC1 Simple";
+          break;
+        case VC1Main:
+          profile = "VC1 Main";
+          break;
+        case VC1Complex:
+          profile = "VC1 Complex";
+          break;
+        case VC1Advanced:
+          profile = "VC1 Advanced";
+          break;
+        case VP8:
+          profile = "VP8";
+          break;
+        case VP9:
+          profile = "VP9";
+          break;
+        case VP9_0:
+          profile = "VP9 Level 0";
+          break;
+        case VP9_1:
+          profile = "VP9 Level 1";
+          break;
+        case VP9_2:
+          profile = "VP9 Level 2";
+          break;
+        case VP9_2HDR:
+          profile = "VP9 Level 2 HDR";
+          break;
+        case VP9_2HDRPlus:
+          profile = "VP9 Level 2 HDRPlus";
+          break;
+        case VP9_3:
+          profile = "VP9 Level 3";
+          break;
+        case VP9_3HDR:
+          profile = "VP9 Level 3 HDR";
+          break;
+        case VP9_3HDRPlus:
+          profile = "VP9 Level 3 HDRPlus";
+          break;
+        case AV1:
+          profile = "AV1";
+          break;
+        case AV1Main:
+          profile = "AV1 Main";
+          break;
+        case AV1High:
+          profile = "AV1 High";
+          break;
+        case AV1Professional:
+          profile = "AV1 Professional";
+          break;
+        case MJPEG:
+          profile = "MJPEG";
     }
 
     if (Size.isEmpty())
         return profile;
 
     return QObject::tr("%1%2%3 (Max size: %4x%5)")
-            .arg(profile,
-                 Format != FMT_NONE ? QString(" %1").arg(MythVideoFrame::FormatDescription(Format)) : "",
-                 ColorDepth > 8 ? QString(" %1Bit").arg(ColorDepth) : "")
-            .arg(Size.width()).arg(Size.height());
+        .arg(profile,
+             Format != FMT_NONE ? QString(" %1").arg(MythVideoFrame::FormatDescription(Format)) : "",
+             ColorDepth > 8 ? QString(" %1Bit").arg(ColorDepth) : "")
+        .arg(Size.width()).arg(Size.height());
 }
