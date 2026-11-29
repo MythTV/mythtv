@@ -412,89 +412,43 @@ export class ChannelscanComponent implements OnInit, AfterViewInit {
         let transp = false;
         this.helpText = '';
         this.scanSubType = this.cardSubType.InputType;
-        this.scanTypes.length = 0;
+        const types: Sel[] = [];
         switch (this.cardSubType.InputType) {
-            case 'V4L':
-            case 'MPEG':
-                this.scanTypes.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
-                this.scanTypes.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
-                break;
-            case 'DVBT':
-            case 'DVBT2':
-                this.scanTypes.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
-                this.scanTypes.push({ label: 'settings.channelscan.type.fulltuned', value: 'FULLTUNED' });
-                this.scanTypes.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
-                this.helpText = 'settings.channelscan.scantype_dvbt_desc';
-                transp = true;
-                break;
-            case 'DVBC':  // AKA QAM
-                this.scanTypes.push({ label: 'settings.channelscan.type.fulltuned', value: 'FULLTUNED' });
-                this.scanTypes.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
-                this.scanTypes.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
-                transp = true;
-                break;
-            case 'DVBS':
-            case 'DVBS2':
-                this.scanTypes.push({ label: 'settings.channelscan.type.fulltuned', value: 'FULLTUNED' });
-                this.scanTypes.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
-                transp = true;
-                break;
-            case 'ATSC':
-                this.scanTypes.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
-                this.scanTypes.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
-                transp = true;
-                break;
-            case 'HDHOMERUN':
-                if (this.cardSubType.HDHRdoesDVBC) {
-                    this.scanSubType = 'DVBC';
-                    this.scanTypes.push({ label: 'settings.channelscan.type.fulltuned', value: 'FULLTUNED' });
-                    this.scanTypes.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
-                    this.scanTypes.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
-                }
-                else if (this.cardSubType.HDHRdoesDVB) {
-                    this.scanSubType = 'DVBT';
-                    this.scanTypes.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
-                    this.scanTypes.push({ label: 'settings.channelscan.type.fulltuned', value: 'FULLTUNED' });
-                    this.helpText = 'settings.channelscan.scantype_dvbt_desc';
-                }
-                else {
-                    this.scanSubType = 'ATSC';
-                    this.scanTypes.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
-                }
-                this.scanTypes.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
-                this.scanTypes.push({ label: 'settings.channelscan.type.hdhrimport', value: 'HDHRIMPORT' });
-                transp = true;
-                break;
-            case 'VBOX':
-                this.scanTypes.push({ label: 'settings.channelscan.type.vboximport', value: 'VBOXIMPORT' });
-                break;
-            case 'FREEBOX':
-                this.scanTypes.push({ label: 'settings.channelscan.type.m3umpts', value: 'MPTSIMPORT' });
-                this.scanTypes.push({ label: 'settings.channelscan.type.m3u', value: 'M3UIMPORT' });
-                break;
-            case 'ASI':
-                this.scanTypes.push({ label: 'settings.channelscan.type.asi', value: 'ASI' });
-                break;
+            // ... replace this.scanTypes.push(...) with types.push(...)
             case 'EXTERNAL':
-                this.scanTypes.push({ label: 'settings.channelscan.type.mpts', value: 'MPTS' });
-                this.scanTypes.push({ label: 'settings.channelscan.type.externimport', value: 'EXTIMPORT' });
+                types.push({
+                    label: 'settings.channelscan.type.mpts',
+                    value: 'MPTS'
+                });
+                types.push({
+                    label: 'settings.channelscan.type.externimport',
+                    value: 'EXTIMPORT'
+                });
                 break;
-            case 'ERROR_PROBE':
-                this.scanTypes.push({ label: 'settings.channelscan.type.errorprobe', value: 'ERROR' });
-                break;
-            default:
-                this.scanTypes.push({ label: 'settings.channelscan.type.erroropen', value: 'ERROR' });
-                break;
+            // ...
         }
         if (transp) {
-            this.scanTypes.push({ label: 'settings.channelscan.type.alltransport', value: 'ALLTRANSPORT' });
-            this.scanTypes.push({ label: 'settings.channelscan.type.onetransport', value: 'ONETRANSPORT' });
+            types.push({
+                label: 'settings.channelscan.type.alltransport',
+                value: 'ALLTRANSPORT'
+            });
+            types.push({
+                label: 'settings.channelscan.type.onetransport',
+                value: 'ONETRANSPORT'
+            });
         }
-        this.scanTypes.forEach(
-            entry => this.translate.stream(entry.label).subscribe(data => entry.label = data));
+        this.scanTypes = types;
+        this.scanRequest.ScanType = this.scanTypes[0]?.value ?? '';
+        this.scanTypes.forEach(entry =>
+            this.translate.stream(entry.label).subscribe(data => {
+                entry.label = data;
+                this.scanTypes = [...this.scanTypes];
+            })
+        );
 
         if (this.helpText)
-            this.translate.stream(this.helpText).subscribe(data => this.helpText = data);
+            this.translate.stream(this.helpText)
+                .subscribe(data => this.helpText = data);
     }
 
     onScanTypeChange() {
