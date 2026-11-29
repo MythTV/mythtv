@@ -17,6 +17,18 @@
 
 class QTcpSocket;
 
+#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
+// The entire point of this class is to be able to access the
+// protected member remainingChars.
+class MythUtf8Validator : public QStringDecoder
+{
+  public:
+    MythUtf8Validator() : QStringDecoder(QStringDecoder::Utf8) {}
+    bool incomplete() const { return state.remainingChars != 0; } // 'state' is protected
+};
+
+#endif
+
 class MythWebSocket : public QObject
 {
     Q_OBJECT
@@ -80,7 +92,7 @@ class MythWebSocket : public QObject
     QTextCodec* m_utf8Codec         { QTextCodec::codecForName("UTF-8") };
     QTextCodec::ConverterState* m_utf8CodecState { new QTextCodec::ConverterState };
 #else
-    QStringDecoder m_toUtf16        { };
+    MythUtf8Validator m_toUtf16;
 #endif
 
     QByteArray  m_lastPingPayload;
