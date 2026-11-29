@@ -495,12 +495,14 @@ void OSD::Draw()
 
         if ((*it2)->IsVisible())
         {
-            if (!m_uiScaleOverride)
-                OverrideUIScale(false);
-
             (*it2)->SetPainter(m_painter);
 
-            MythNotificationCenter::UpdateScreen(*it2);
+            if (MythNotificationCenter::ScreenNeedsUpdate(*it2))
+            {
+                if (!m_uiScaleOverride)
+                    OverrideUIScale(false);
+                MythNotificationCenter::UpdateScreen(*it2);
+            }
 
             visible = true;
             (*it2)->Pulse();

@@ -1392,6 +1392,14 @@ bool MythNotificationCenter::ScreenCreated(const MythScreenType *screen)
     return s->m_created;
 }
 
+bool MythNotificationCenter::ScreenNeedsUpdate(const MythScreenType *screen)
+{
+    const auto *s = qobject_cast<const MythNotificationScreen*>(screen);
+    if (!s)
+        return false;
+    return s->m_refresh;
+}
+
 void MythNotificationCenter::GetNotificationScreens(QList<MythScreenType*> &_screens)
 {
     d->GetNotificationScreens(_screens);

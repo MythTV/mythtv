@@ -87,6 +87,9 @@ public:
      * will always return true should screen not be a MythNotificationScreen
      */
     static bool ScreenCreated(const MythScreenType *screen);
+
+    static bool ScreenNeedsUpdate(const MythScreenType *screen);
+
     /**
      * Return the list of notification screens being currently displayed.
      * The list contains pointer of existing screen's copies, with \::Create()
