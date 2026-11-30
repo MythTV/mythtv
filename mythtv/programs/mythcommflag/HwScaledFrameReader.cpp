@@ -79,7 +79,7 @@ void HwScaledFrameReader::close()
         avformat_close_input(&m_fmtCtx);
     if (m_avioCtx)
     {
-        av_freep(&m_avioCtx->buffer);
+        av_freep(reinterpret_cast<void*>(&m_avioCtx->buffer));
         avio_context_free(&m_avioCtx);
         m_avioBuf = nullptr;
     }
@@ -194,7 +194,7 @@ bool HwScaledFrameReader::open(const QString &filename,
             &HwScaledFrameReader::avioSeek);
         if (!m_avioCtx)
         {
-            av_freep(&m_avioBuf);
+            av_freep(reinterpret_cast<void*>(&m_avioBuf));
             close();
             return false;
         }
@@ -475,7 +475,7 @@ bool HwScaledFrameReader::emitFilteredFrame(const AVFrame *filtFrame,
     sample.audioChans  = meta.audioChans;
 
     sample.luma192x108.resize(static_cast<size_t>(kScaleW) * kScaleH);
-    for (int y = 0; y < kScaleH; ++y)
+    for (ptrdiff_t y = 0; y < kScaleH; ++y)
     {
         std::memcpy(sample.luma192x108.data() + (static_cast<size_t>(y) * kScaleW),
                     filtFrame->data[0] + (y * filtFrame->linesize[0]),
@@ -488,15 +488,15 @@ bool HwScaledFrameReader::emitFilteredFrame(const AVFrame *filtFrame,
     const int yStride  = filtFrame->linesize[0];
     const int uvStride = filtFrame->linesize[1];
 
-    for (int my = 0; my < kModelH; ++my)
+    for (ptrdiff_t my = 0; my < kModelH; ++my)
     {
-        const int sy = my * 4;
+        const ptrdiff_t sy = my * 4;
         const uint8_t *yRow0 = filtFrame->data[0] + ((sy + 0) * yStride);
         const uint8_t *yRow1 = filtFrame->data[0] + ((sy + 1) * yStride);
         const uint8_t *yRow2 = filtFrame->data[0] + ((sy + 2) * yStride);
         const uint8_t *yRow3 = filtFrame->data[0] + ((sy + 3) * yStride);
 
-        const int uvy = my * 2;
+        const ptrdiff_t uvy = my * 2;
         const uint8_t *uvRow0 = filtFrame->data[1] + ((uvy + 0) * uvStride);
         const uint8_t *uvRow1 = filtFrame->data[1] + ((uvy + 1) * uvStride);
 
@@ -665,7 +665,7 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
             av_frame_unref(decFrame);
         }
 
-        if (keepGoing && m_bufferSrcCtx)
+        if (m_bufferSrcCtx)
         {
             if (av_buffersrc_add_frame_flags(m_bufferSrcCtx, nullptr, 0) < 0)
                 LOG(VB_COMMFLAG, LOG_DEBUG, LOC + "Filter EOF flush returned error.");

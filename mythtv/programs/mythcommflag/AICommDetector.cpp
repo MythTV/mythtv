@@ -239,18 +239,23 @@ QString AICommDetector::selectOpenVinoDevice([[maybe_unused]]const QString &requ
                 igpuDev  = qCand;
                 igpuName = qName;
             }
-            else if (devType == ov::device::Type::DISCRETE && dgpuDev.isEmpty())
-            {
-                dgpuDev  = qCand;
-                dgpuName = qName;
-            }
-            else if (dgpuDev.isEmpty() && igpuDev.isEmpty())
+            else if (dgpuDev.isEmpty() &&
+                     (devType == ov::device::Type::DISCRETE || igpuDev.isEmpty()))
             {
                 dgpuDev  = qCand;
                 dgpuName = qName;
             }
         }
-        catch (...) {}
+        catch (const ov::Exception &e)
+        {
+            LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                QString("OpenVINO: device '%1' unavailable: %2").arg(cand, e.what()));
+        }
+        catch (const std::exception &e)
+        {
+            LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                QString("OpenVINO: unexpected error probing '%1': %2").arg(cand, e.what()));
+        }
     }
 
     if (wantIgpu && !igpuDev.isEmpty())
@@ -295,7 +300,12 @@ QString AICommDetector::selectOpenVinoDevice([[maybe_unused]]const QString &requ
             QString("Selected OpenVINO device 'CPU' (%1)").arg(QString::fromStdString(name)));
         return QStringLiteral("CPU");
     }
-    catch (...) {}
+    catch (const std::exception &e)
+    {
+        LOG(VB_COMMFLAG, LOG_ERR, LOC +
+            QString("OpenVINO: CPU device unavailable (%1); no usable device found.")
+                .arg(e.what()));
+    }
 #endif
     return {};
 }

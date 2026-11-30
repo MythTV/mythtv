@@ -84,7 +84,7 @@ class Stage2Verifier::RandomAccessGrabber
                                            &RandomAccessGrabber::seekPacket);
             if (!m_avioCtx)
             {
-                av_freep(&m_avioBuf);
+                av_freep(reinterpret_cast<void*>(&m_avioBuf));
                 close();
                 return false;
             }
@@ -152,7 +152,7 @@ class Stage2Verifier::RandomAccessGrabber
             avformat_close_input(&m_fmtCtx);
         if (m_avioCtx)
         {
-            av_freep(&m_avioCtx->buffer);
+            av_freep(reinterpret_cast<void*>(&m_avioCtx->buffer));
             avio_context_free(&m_avioCtx);
             m_avioBuf = nullptr;
         }
@@ -326,14 +326,14 @@ void drawTinyLabel(QImage &img, int x0, int y0,
     for (int y = y0; y < y0 + 13 && y < img.height(); ++y)
     {
         uint8_t *row = img.scanLine(y);
-        for (int x = x0; x < x0 + boxW && x < img.width(); ++x)
+        for (ptrdiff_t x = x0; x < x0 + boxW && x < img.width(); ++x)
         {
             uint8_t *dst = row + (x * 3);
             std::fill_n(dst, 3, uint8_t{0});
         }
     }
 
-    int cx = x0 + 4;
+    ptrdiff_t cx = x0 + 4;
     for (char ch : ascii)
     {
         if (cx + 5 >= x0 + boxW)

@@ -274,7 +274,7 @@ void Stage1Analyzer::pushSample(const ScaledVideoSample &sample)
             int bitIdx = 0;
             for (int gy = 0; gy < 12; ++gy)
             {
-                const int y = oy[c] + (gy * 2);
+                const ptrdiff_t y = oy[c] + (gy * 2);
                 const uint8_t *row  = sample.luma192x108.data() + (y * W);
                 const uint8_t *rowU = sample.luma192x108.data() + ((y - 1) * W);
                 const uint8_t *rowD = sample.luma192x108.data() + ((y + 1) * W);
