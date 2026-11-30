@@ -298,7 +298,7 @@ void drawTinyLabel(QImage &img, int x0, int y0,
                    const QString &text, int tileW = kTileW)
 {
     struct Glyph { char ch; std::array<uint8_t, kGlyphCols> cols; };
-    static constexpr Glyph kFont[] = {
+    static constexpr std::array<Glyph, 18> kFont = {{
         {'0', {0x3E, 0x51, 0x49, 0x45, 0x3E}},
         {'1', {0x00, 0x42, 0x7F, 0x40, 0x00}},
         {'2', {0x42, 0x61, 0x51, 0x49, 0x46}},
@@ -317,7 +317,7 @@ void drawTinyLabel(QImage &img, int x0, int y0,
         {'(', {0x00, 0x1C, 0x22, 0x41, 0x00}},
         {')', {0x00, 0x41, 0x22, 0x1C, 0x00}},
         {' ', {0x00, 0x00, 0x00, 0x00, 0x00}},
-    };
+    },};
 
     const QByteArray ascii = text.toLatin1();
     // NOLINTNEXTLINE(readability-redundant-casting) qt5 vs qt6
@@ -367,11 +367,8 @@ bool Stage2Verifier::isDeepBlackSilence(double sec,
 {
     if (tel.empty())
         return false;
-    auto it = std::lower_bound(tel.begin(), tel.end(), sec - 1.5,
-                               [](const SampleTelemetry &s, double t)
-                               {
-                                   return s.ptsSeconds < t;
-                               });
+    auto it = std::ranges::lower_bound(tel, sec - 1.5, {},
+                                       &SampleTelemetry::ptsSeconds);
 
     float minLuma = 255.0F;
     float minDb   = 0.0F;
@@ -483,12 +480,8 @@ size_t Stage2Verifier::snapSecondsToTelemetry(double targetSecs,
                                  const std::vector<SampleTelemetry> &telemetry)
 {
     const size_t N = telemetry.size();
-    auto centerIt = std::lower_bound(telemetry.begin(), telemetry.end(),
-                                     targetSecs,
-                                     [](const SampleTelemetry &s, double sec)
-                                     {
-                                         return s.ptsSeconds < sec;
-                                     });
+    auto centerIt = std::ranges::lower_bound(telemetry, targetSecs, {},
+                                             &SampleTelemetry::ptsSeconds);
     const size_t centerIdx = (centerIt == telemetry.end())
                          ? (N - 1)
                          : static_cast<size_t>(std::distance(telemetry.begin(),
@@ -652,11 +645,8 @@ std::vector<SubBlock> buildSubBlocks(double w0, double w1,
     std::vector<double> cuts {w0};
     double lastCut = w0;
 
-    auto it = std::lower_bound(tel.begin(), tel.end(), w0 + 8.0,
-                               [](const SampleTelemetry &s, double sec)
-                               {
-                                   return s.ptsSeconds < sec;
-                               });
+    auto it = std::ranges::lower_bound(tel, w0 + 8.0, {},
+                                       &SampleTelemetry::ptsSeconds);
 
     for (; it != tel.end() && it->ptsSeconds <= w1 - 8.0; ++it)
     {
@@ -694,11 +684,8 @@ std::vector<SubBlock> buildSubBlocks(double w0, double w1,
         double logoSum  = 0.0;
         int    logoCnt  = 0;
 
-        auto sit = std::lower_bound(tel.begin(), tel.end(), a,
-                                    [](const SampleTelemetry &s, double sec)
-                                    {
-                                        return s.ptsSeconds < sec;
-                                    });
+        auto sit = std::ranges::lower_bound(tel, a, {},
+                                            &SampleTelemetry::ptsSeconds);
         for (; sit != tel.end() && sit->ptsSeconds <= b; ++sit)
         {
             logoSum += static_cast<double>(sit->logoScore);
@@ -899,9 +886,9 @@ PromptTemplates loadPromptTemplates(const QString &iniPath)
         const QString rawLine = QString::fromUtf8(file.readLine());
         if (inMultiline)
         {
-            if (rawLine.trimmed().endsWith(QLatin1String("\"\"\"")))
+            if (rawLine.trimmed().endsWith(QLatin1String(R"(""")")))
             {
-                const int endPos = rawLine.lastIndexOf(QLatin1String("\"\"\""));
+                const int endPos = rawLine.lastIndexOf(QLatin1String(R"(""")"));
                 if (endPos > 0)
                     curLines.append(rawLine.left(endPos));
                 entries[curKey] = curLines.join('\n').trimmed();
@@ -940,10 +927,10 @@ PromptTemplates loadPromptTemplates(const QString &iniPath)
             section.isEmpty() ? key : (section + "." + key);
         QString val = line.mid(eq + 1).trimmed();
 
-        if (val.startsWith(QLatin1String("\"\"\"")))
+        if (val.startsWith(QLatin1String(R"(""")")))
         {
             val = val.mid(3);
-            if (val.endsWith(QLatin1String("\"\"\"")) && val.size() >= 3)
+            if (val.endsWith(QLatin1String(R"(""")")) && val.size() >= 3)
             {
                 entries[fullKey] = val.left(val.size() - 3).trimmed();
             }
@@ -1428,7 +1415,7 @@ bool Stage2Verifier::verify(const QString &inputUrl,
 
             if (hasTrans)
             {
-                const size_t tPos = static_cast<size_t>(tileIdx - 1);
+                const auto tPos = static_cast<size_t>(tileIdx - 1);
                 const double midTarget =
                     0.5 * (tileSecs.at(tPos - 1) + tileSecs.at(tPos));
                 const size_t snapped = snapSecondsToTelemetry(midTarget,
@@ -1480,11 +1467,7 @@ bool Stage2Verifier::verify(const QString &inputUrl,
         }
     }
 
-    std::sort(rebuilt.begin(), rebuilt.end(),
-              [](const CandidateBreak &a, const CandidateBreak &b)
-              {
-                  return a.startFrame < b.startFrame;
-              });
+    std::ranges::sort(rebuilt, {}, &CandidateBreak::startFrame);
 
     candidates.clear();
     for (const auto &brk : rebuilt)

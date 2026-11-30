@@ -102,7 +102,7 @@ bool HwScaledFrameReader::initHardwareDecoder(const AVCodec *codec,
         return false;
     }
 
-    const AVHWDeviceType candidates[] = {
+    const std::array<AVHWDeviceType,6> candidates = {
         AV_HWDEVICE_TYPE_VAAPI,
         AV_HWDEVICE_TYPE_CUDA,
         AV_HWDEVICE_TYPE_QSV,
@@ -424,7 +424,7 @@ void HwScaledFrameReader::processAudioFrame(const AVFrame *aframe)
                 continue;
             for (int i = 0; i < samples; i += 4)
             {
-                const double v = static_cast<double>(plane[i]);
+                const auto v = static_cast<double>(plane[i]);
                 sumSq += v * v;
                 ++count;
             }
@@ -435,7 +435,7 @@ void HwScaledFrameReader::processAudioFrame(const AVFrame *aframe)
         const auto *data = reinterpret_cast<const float *>(aframe->data[0]);
         for (int i = 0; i < samples * channels; i += 4)
         {
-            const double v = static_cast<double>(data[i]);
+            const auto v = static_cast<double>(data[i]);
             sumSq += v * v;
             ++count;
         }

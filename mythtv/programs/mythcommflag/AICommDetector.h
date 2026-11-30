@@ -29,9 +29,9 @@ class AICommDetector : public CommDetectorBase
                    bool fullSpeed,
                    MythCommFlagPlayer* player,
                    int chanid,
-                   const QDateTime& startedAt,
-                   const QDateTime& stopsAt,
-                   const QDateTime& recordingStartedAt,
+                   QDateTime startedAt,
+                   QDateTime stopsAt,
+                   QDateTime recordingStartedAt,
                    const QDateTime& recordingStopsAt,
                    bool useDB,
                    QString filename);

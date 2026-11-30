@@ -26,6 +26,7 @@
 
 #ifdef USING_OPENVINO
 #include <openvino/openvino.hpp>
+#include <utility>
 #endif
 #ifdef USING_ONNXRUNTIME
 #pragma GCC diagnostic push
@@ -56,7 +57,7 @@ bool hasIntelRenderNode()
 
 QString resolveVaapiDevice(const QString &requested)
 {
-    const QString req = requested.trimmed();
+    QString req = requested.trimmed();
     if (req.startsWith('/'))
         return req;
     if (req.startsWith("renderD", Qt::CaseInsensitive))
@@ -156,9 +157,9 @@ AICommDetector::AICommDetector(SkipType commDetectMethod,
                                bool fullSpeed,
                                MythCommFlagPlayer* player,
                                int chanid,
-                               const QDateTime& startedAt,
-                               const QDateTime& stopsAt,
-                               const QDateTime& recordingStartedAt,
+                               QDateTime startedAt,
+                               QDateTime stopsAt,
+                               QDateTime recordingStartedAt,
                                const QDateTime& recordingStopsAt,
                                bool useDB,
                                QString filename)
@@ -167,9 +168,9 @@ AICommDetector::AICommDetector(SkipType commDetectMethod,
   , m_fullSpeed(fullSpeed)
   , m_player(player)
   , m_chanid(chanid)
-  , m_startedAt(startedAt)
-  , m_stopsAt(stopsAt)
-  , m_recordingStartedAt(recordingStartedAt)
+  , m_startedAt(std::move(startedAt))
+  , m_stopsAt(std::move(stopsAt))
+  , m_recordingStartedAt(std::move(recordingStartedAt))
   , m_recordingStopsAt(recordingStopsAt)
   , m_useDB(useDB)
   , m_filename(std::move(filename))
@@ -195,7 +196,7 @@ QString AICommDetector::selectOpenVinoDevice([[maybe_unused]]const QString &requ
 {
 #ifdef USING_OPENVINO
     ov::Core core;
-    const QString req = requested.trimmed();
+    QString req = requested.trimmed();
     const bool wantAuto = req.isEmpty() || (req.compare("AUTO", Qt::CaseInsensitive) == 0);
     const bool wantIgpu = (req.compare("IGPU", Qt::CaseInsensitive) == 0);
     const bool wantDgpu = (req.compare("DGPU", Qt::CaseInsensitive) == 0);

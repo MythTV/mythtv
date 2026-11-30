@@ -2,6 +2,7 @@
 
 // C++ headers
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <iomanip>
@@ -161,7 +162,7 @@ void Stage1Analyzer::flushAsyncInference()
     {
         m_impl->ovRequest.wait();
         const ov::Tensor outTensor = m_impl->ovRequest.get_output_tensor(0);
-        const float *ptr = outTensor.data<const float>();
+        const auto *ptr = outTensor.data<const float>();
         const size_t limit = std::min(m_asyncWriteTo, m_asyncValidCnt);
         for (size_t i = m_asyncWriteFrom; i < limit; ++i)
         {
@@ -213,12 +214,13 @@ void Stage1Analyzer::inferWindow([[maybe_unused]]const std::vector<uint8_t> &bat
             m_impl->ortMemInfo, const_cast<uint8_t *>(batchRgb.data()),
             batchRgb.size(), inShape.data(), inShape.size());
 
-        const char *inNames[]  = {"input"};
-        const char *outNames[] = {"single_frame_pred"};
+        static constexpr std::array kInNames  {"input"};
+        static constexpr std::array kOutNames {"single_frame_pred"};
         auto outs = m_impl->ortSession->Run(
-            Ort::RunOptions{nullptr}, inNames, &inTensor, 1, outNames, 1);
+            Ort::RunOptions{nullptr}, kInNames.data(), &inTensor, 1,
+            kOutNames.data(), 1);
 
-        const float *ptr = outs[0].GetTensorData<float>();
+        const auto *ptr = outs[0].GetTensorData<float>();
         const size_t limit = std::min(writeToLocal, validCount);
         for (size_t i = writeFromLocal; i < limit; ++i)
         {
@@ -265,8 +267,8 @@ void Stage1Analyzer::pushSample(const ScaledVideoSample &sample)
 
         // Spatial 24x12 binary edge grid (step=2 over 48x24 corner
         // ROIs = 288 bits = 36B/corner)
-        const int ox[4] = {2, W - 50, 2, W - 50};
-        const int oy[4] = {2, 2, H - 26, H - 26};
+        const std::array<int,4> ox = {2, W - 50, 2, W - 50};
+        const std::array<int,4> oy = {2, 2, H - 26, H - 26};
         for (int c = 0; c < 4; ++c)
         {
             int bitIdx = 0;
@@ -381,7 +383,7 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
     if (sampled < 50)
         return;
 
-    const uint32_t minHits = static_cast<uint32_t>(sampled * 0.42);
+    const auto minHits = static_cast<uint32_t>(sampled * 0.42);
     int bestCorner = -1;
     int bestMaskCount = 0;
     std::array<uint8_t, 36> bestMask {};
@@ -393,7 +395,7 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
         // touching corner), tighten threshold so we isolate only the
         // permanent core station bug (<=55 cells).
         std::array<uint32_t, 288> sortedFreq = freq[c];
-        std::sort(sortedFreq.begin(), sortedFreq.end(), std::greater<>());
+        std::ranges::sort(sortedFreq, std::greater<>());
         if (sortedFreq[55] >= minHits)
             thresh = std::max(minHits, sortedFreq[45]);
 
@@ -780,7 +782,7 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
     }
 
     const double sampleHz = (N - 1) / std::max(1.0, totalSecs);
-    const size_t snapRad  = static_cast<size_t>(4.0 * sampleHz);
+    const auto   snapRad  = static_cast<size_t>(4.0 * sampleHz);
 
     for (size_t idx = 0; idx < merged.size(); ++idx)
     {
@@ -1378,7 +1380,7 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
         breakMap[brk.endFrame]   = MARK_COMM_END;
     }
 
-    std::sort(result.begin(), result.end(),
+    std::ranges::sort(result,
               [](const CandidateBreak &a, const CandidateBreak &b) {
                   return a.startFrame < b.startFrame;
               });
