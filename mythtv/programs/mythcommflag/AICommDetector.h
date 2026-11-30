@@ -49,9 +49,9 @@ class AICommDetector : public CommDetectorBase
 
   private:
     QString resolveInputFilename() const;
-    QString selectOpenVinoDevice(const QString &requested) const;
-    bool    probeInferenceBackends(const QString &requestedOvDevice,
-                                   QString &selectedOvDevice) const;
+    static QString selectOpenVinoDevice(const QString &requested);
+    static bool    probeInferenceBackends(const QString &requestedOvDevice,
+                                          QString &selectedOvDevice);
 
     SkipType            m_commDetectMethod   {COMM_DETECT_AI};
     bool                m_showProgress       {false};

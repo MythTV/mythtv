@@ -35,7 +35,7 @@ class Stage2Verifier
     Stage2Verifier(const Stage2Verifier&) = delete;
     Stage2Verifier& operator=(const Stage2Verifier&) = delete;
 
-    bool verify(const QString &inputUrl,
+    static bool verify(const QString &inputUrl,
                 const Config &cfg,
                 double fps,
                 uint64_t totalDecodedFrames,
@@ -72,13 +72,13 @@ class Stage2Verifier
         double targetSecs, double maxRadiusSecs, bool isStart,
         const std::vector<SampleTelemetry> &telemetry);
 
-    bool queryOllamaJson(const Config &cfg,
+    static bool queryOllamaJson(const Config &cfg,
                          const QString &prompt,
                          const QByteArray &jpegBytes,
                          const QJsonObject &schema,
                          QJsonObject &outResult,
                          const std::function<bool()> &shouldStop,
-                         bool think = false) const;
+                         bool think = false);
 };
 
 #endif // STAGE2VERIFIER_H

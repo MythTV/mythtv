@@ -59,7 +59,7 @@ struct Stage1Analyzer::InferenceImpl
     Ort::Env            ortEnv {ORT_LOGGING_LEVEL_WARNING, "MythCommFlag"};
     std::unique_ptr<Ort::Session> ortSession;
     Ort::MemoryInfo     ortMemInfo {
-        Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault)};
+        Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault),};
 #endif
 };
 
@@ -74,12 +74,10 @@ Stage1Analyzer::~Stage1Analyzer()
     flushAsyncInference();
 }
 
-bool Stage1Analyzer::init(const QString &modelDir, const QString &ovDevice,
-                          bool lowPriority)
+bool Stage1Analyzer::init(const QString &modelDir,
+                          [[maybe_unused]]const QString &ovDevice,
+                          [[maybe_unused]]bool lowPriority)
 {
-    (void)ovDevice;
-    (void)lowPriority;
-
     QString dir = modelDir.trimmed();
     if (dir.isEmpty())
         dir = GetShareDir() + "commflag/models";
@@ -176,15 +174,12 @@ void Stage1Analyzer::flushAsyncInference()
 #endif
 }
 
-void Stage1Analyzer::inferWindow(const std::vector<uint8_t> &batchRgb,
+void Stage1Analyzer::inferWindow([[maybe_unused]]const std::vector<uint8_t> &batchRgb,
                                  size_t validCount,
-                                 size_t globalStartIdx,
+                                 [[maybe_unused]]size_t globalStartIdx,
                                  size_t writeFromLocal,
                                  size_t writeToLocal)
 {
-    (void)batchRgb;
-    (void)globalStartIdx;
-
     if (validCount == 0 || writeFromLocal >= writeToLocal)
         return;
 
@@ -740,8 +735,8 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                     }
                 }
                 const double gapRate = gapCuts / std::max(1.0, double(gap));
-                bool blocked = bugLocked && !(gap <= 65 && gapRate >= 0.34 &&
-                                              tot <= 360);
+                bool blocked = bugLocked && (gap > 65 || gapRate < 0.34 ||
+                                              tot > 360);
                 if (!m_hasLearnedBug && gapRate < 0.12)
                     blocked = true;
                 canBridge = !blocked;
@@ -819,7 +814,7 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                             if (darkEntryBefore && secLogo[m] < 0.25F)
                                 ++offAfterEntry;
                         }
-                        if (!(darkEntryBefore && offAfterEntry >= 8))
+                        if (!darkEntryBefore || offAfterEntry < 8)
                             lastLogoOn = k + 2;
                     }
                 }
@@ -945,8 +940,8 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
         {
             const int minRem  = isPostRollCand ? 10 : 45;
             const int search0 = std::max(1, sp.s0 - 3);
-            const int advCap  = isPostRollCand ? 360
-                                : (isDarkSilenceSec(sp.s0) ? 58 : 150);
+            const int nonPostCap = isDarkSilenceSec(sp.s0) ? 58 : 150;
+            const int advCap  = isPostRollCand ? 360 : nonPostCap;
             const int maxAdv  = std::min(sp.s1 - minRem, sp.s0 + advCap);
 
             // A) Find the earliest dark+silence boundary that isn't
@@ -1000,8 +995,8 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                         break;
                 }
 
-                const float sc = (24.0F - luma2) * 0.20F +
-                                 (-55.0F - db2) * 0.05F;
+                const float sc = ((24.0F - luma2) * 0.20F) +
+                                 ((-55.0F - db2) * 0.05F);
 
                 bool calmShowBetween = false;
                 if (darkStart > 0 && cand - darkStart >= 35)
@@ -1106,10 +1101,10 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                 !isPreRollCand && !isPostRollCand &&
                 (isDarkSilenceSec(sp.s1) ||
                  isDarkSilenceSec(std::max(1, sp.s1 - 1)));
+            const int backCap = isPostRollCand ? 175 : 90;
             const int maxBack = isPreRollCand
                                 ? (sp.s1 - 15)
-                                : std::min(isPostRollCand ? 175 : 90,
-                                           sp.s1 - sp.s0 - 12);
+                                : std::min(backCap, sp.s1 - sp.s0 - 12);
             const int minBack = isPostRollCand ? 60 : 4;
             for (int back = maxBack; back >= minBack; --back)
             {
@@ -1157,8 +1152,9 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                 // cut pacing is calm show dialogue (< 0.28 cuts/s).
                 const bool bugConfirmsShow =
                     !m_hasLearnedBug || (tailLogoOn >= 3);
+                const double darkTailRate = bugConfirmsShow ? 0.55 : 0.26;
                 const double maxTailRate = isDarkSilenceSec(cand)
-                                           ? (bugConfirmsShow ? 0.55 : 0.26)
+                                           ? darkTailRate
                                            : 0.28;
                 const bool ratingConfirmsShow =
                     ratingSec >= 3 && maxRating >= 0.65F &&
@@ -1327,14 +1323,13 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
             (isDarkSilenceSec(sp.s1) ||
              isDarkSilenceSec(std::max(1, sp.s1 - 1)));
 
-        const float midMinScore = m_hasLearnedBug
-                                  ? (bookendedDarkPod ? 0.05F : 0.32F)
-                                  : (bookendedDarkPod ? 0.08F : 0.24F);
+        const float bugMidMin   = bookendedDarkPod ? 0.05F : 0.32F;
+        const float noBugMidMin = bookendedDarkPod ? 0.08F : 0.24F;
+        const float midMinScore = m_hasLearnedBug ? bugMidMin : noBugMidMin;
         const float endMinScore = m_hasLearnedBug ? 0.18F : 0.14F;
-        const float minAvgScore = confirmedPreRoll ? -0.50F
-                                  : ((isHead || isTail)
-                                     ? endMinScore
-                                     : midMinScore);
+        const float edgeOrMidMin = (isHead || isTail) ? endMinScore
+                                                      : midMinScore;
+        const float minAvgScore = confirmedPreRoll ? -0.50F : edgeOrMidMin;
         if (avgScore < minAvgScore)
             continue;
 

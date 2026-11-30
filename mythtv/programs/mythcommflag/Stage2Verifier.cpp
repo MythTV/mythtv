@@ -248,9 +248,10 @@ class Stage2Verifier::RandomAccessGrabber
             {
                 img = QImage(outW, outH, QImage::Format_RGB888);
                 std::array<uint8_t *, kPlaneCount> dstData {
-                    img.bits(), nullptr, nullptr, nullptr};
+                    img.bits(), nullptr, nullptr, nullptr,};
                 std::array<int, kPlaneCount> dstLines {
-                    static_cast<int>(img.bytesPerLine()), 0, 0, 0};
+                    // NOLINTNEXTLINE(readability-redundant-casting) qt5 vs qt6
+                    static_cast<int>(img.bytesPerLine()), 0, 0, 0,};
                 sws_scale(m_swsCtx, best->data, best->linesize, 0,
                           best->height, dstData.data(), dstLines.data());
             }
@@ -319,6 +320,7 @@ void drawTinyLabel(QImage &img, int x0, int y0,
     };
 
     const QByteArray ascii = text.toLatin1();
+    // NOLINTNEXTLINE(readability-redundant-casting) qt5 vs qt6
     const int labelW = (static_cast<int>(ascii.size()) * 6) + 8;
     const int boxW   = std::min(tileW - 8, labelW);
     for (int y = y0; y < y0 + 13 && y < img.height(); ++y)
@@ -395,12 +397,8 @@ bool Stage2Verifier::needsDeepScan(const CandidateBreak &brk,
 
     if (!hasLearnedBug)
     {
-        if (crispBoth && brk.confidence >= 0.80F &&
-            dur >= 60.0 && dur <= 340.0)
-        {
-            return false;
-        }
-        return true;
+        return !crispBoth || brk.confidence < 0.80F ||
+            dur < 60.0 || dur > 340.0;
     }
 
     // When a persistent corner bug was learned and strongly confirms the pod
@@ -529,7 +527,7 @@ bool Stage2Verifier::queryOllamaJson(const Config &cfg, const QString &prompt,
                                      const QJsonObject &schema,
                                      QJsonObject &outResult,
                                      const std::function<bool()> &shouldStop,
-                                     bool think) const
+                                     bool think)
 {
     QLockFile hostLock(QDir::tempPath() + "/mythcommflag-ollama.lock");
     hostLock.setStaleLockTime(cfg.requestTimeout + 60000);
@@ -581,7 +579,7 @@ bool Stage2Verifier::queryOllamaJson(const Config &cfg, const QString &prompt,
                                     .toJson(QJsonDocument::Compact));
 
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    QObject::connect(&pollTimer, &QTimer::timeout, &loop, [&]() {
+    QObject::connect(&pollTimer, &QTimer::timeout, &loop, [&] {
         if (shouldStop && shouldStop())
             reply->abort();
     });
@@ -1080,7 +1078,7 @@ PromptTemplates loadPromptTemplates(const QString &iniPath)
 
 bool Stage2Verifier::verify(const QString &inputUrl,
                             const Config &cfg,
-                            double fps,
+                            [[maybe_unused]]double fps,
                             uint64_t totalDecodedFrames,
                             bool hasLearnedBug,
                             const std::vector<SampleTelemetry> &telemetry,
@@ -1089,7 +1087,6 @@ bool Stage2Verifier::verify(const QString &inputUrl,
                             const std::function<bool()> &shouldStop,
                             const std::function<void(const QString&)> &statusCb)
 {
-    (void)fps;
     if (candidates.empty() || telemetry.empty())
         return true;
 
@@ -1110,9 +1107,8 @@ bool Stage2Verifier::verify(const QString &inputUrl,
     for (const auto &brk : candidates)
     {
         const bool deep = needsDeepScan(brk, totalSecs, hasLearnedBug, telemetry);
-        const double pad = (!hasLearnedBug)
-                           ? 135.0
-                           : (deep ? 15.0 : 0.0);
+        const double bugPad = deep ? 15.0 : 0.0;
+        const double pad = (!hasLearnedBug) ? 135.0 : bugPad;
         const double r0  = (brk.startSecs <= 15.0)
                            ? 0.0
                            : std::max(0.0, brk.startSecs - pad);

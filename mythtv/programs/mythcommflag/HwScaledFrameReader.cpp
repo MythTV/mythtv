@@ -108,7 +108,7 @@ bool HwScaledFrameReader::initHardwareDecoder(const AVCodec *codec,
         AV_HWDEVICE_TYPE_QSV,
         AV_HWDEVICE_TYPE_VIDEOTOOLBOX,
         AV_HWDEVICE_TYPE_D3D11VA,
-        AV_HWDEVICE_TYPE_DRM
+        AV_HWDEVICE_TYPE_DRM,
     };
 
     const bool explicitPath = hwDevicePref.startsWith('/');
@@ -611,21 +611,18 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
                     if ((curIdx % static_cast<uint64_t>(m_frameStride)) == 0)
                     {
                         const auto fmt = static_cast<AVPixelFormat>(decFrame->format);
-                        if (!m_filterGraph || fmt != m_filterInFmt)
+                        if ((!m_filterGraph || fmt != m_filterInFmt) && (!initFilterGraph(decFrame)))
                         {
-                            if (!initFilterGraph(decFrame))
-                            {
-                                keepGoing = false;
-                                av_frame_unref(decFrame);
-                                break;
-                            }
+                            keepGoing = false;
+                            av_frame_unref(decFrame);
+                            break;
                         }
 
                         if (av_buffersrc_add_frame_flags(
                                 m_bufferSrcCtx, decFrame, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0)
                         {
                             pendingMeta.push_back({curIdx, relSec,
-                                                   m_lastAudioDb, m_lastAudioCh});
+                                                   m_lastAudioDb, m_lastAudioCh,});
                             if (!drainSink(false))
                                 keepGoing = false;
                         }
@@ -638,15 +635,12 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
                 }
             }
         }
-        else if (pkt->stream_index == m_audioStream && m_aDecCtx)
+        else if ((pkt->stream_index == m_audioStream && m_aDecCtx) && (avcodec_send_packet(m_aDecCtx, pkt) >= 0))
         {
-            if (avcodec_send_packet(m_aDecCtx, pkt) >= 0)
+            while (avcodec_receive_frame(m_aDecCtx, decFrame) >= 0)
             {
-                while (avcodec_receive_frame(m_aDecCtx, decFrame) >= 0)
-                {
-                    processAudioFrame(decFrame);
-                    av_frame_unref(decFrame);
-                }
+                processAudioFrame(decFrame);
+                av_frame_unref(decFrame);
             }
         }
         av_packet_unref(pkt);
@@ -660,15 +654,14 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
             const uint64_t curIdx = m_decodedFrames++;
             const double relSec   = calcRelPts(decFrame, curIdx);
 
-            if (m_filterGraph && (curIdx % static_cast<uint64_t>(m_frameStride)) == 0)
-            {
-                if (av_buffersrc_add_frame_flags(
-                        m_bufferSrcCtx, decFrame, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0)
+            if ((m_filterGraph && (curIdx % static_cast<uint64_t>(m_frameStride)) == 0) && (av_buffersrc_add_frame_flags(
+                        m_bufferSrcCtx, decFrame, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0))
+            
                 {
                     pendingMeta.push_back({curIdx, relSec,
-                                           m_lastAudioDb, m_lastAudioCh});
+                                           m_lastAudioDb, m_lastAudioCh,});
                 }
-            }
+            
             av_frame_unref(decFrame);
         }
 

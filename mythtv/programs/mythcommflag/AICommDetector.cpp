@@ -191,7 +191,7 @@ QString AICommDetector::resolveInputFilename() const
     return {};
 }
 
-QString AICommDetector::selectOpenVinoDevice(const QString &requested) const
+QString AICommDetector::selectOpenVinoDevice([[maybe_unused]]const QString &requested)
 {
 #ifdef USING_OPENVINO
     ov::Core core;
@@ -220,8 +220,10 @@ QString AICommDetector::selectOpenVinoDevice(const QString &requested) const
     }
 
     // Probe GPU indices without touching NPU plugins
-    QString igpuDev, igpuName;
-    QString dgpuDev, dgpuName;
+    QString igpuDev;
+    QString igpuName;
+    QString dgpuDev;
+    QString dgpuName;
     for (const char *cand : {"GPU.0", "GPU.1", "GPU.2", "GPU"})
     {
         try
@@ -293,14 +295,12 @@ QString AICommDetector::selectOpenVinoDevice(const QString &requested) const
         return QStringLiteral("CPU");
     }
     catch (...) {}
-#else
-    (void)requested;
 #endif
     return {};
 }
 
 bool AICommDetector::probeInferenceBackends(const QString &requestedOvDevice,
-                                            QString &selectedOvDevice) const
+                                            QString &selectedOvDevice)
 {
     selectedOvDevice = selectOpenVinoDevice(requestedOvDevice);
     bool ok = !selectedOvDevice.isEmpty();
@@ -429,8 +429,7 @@ bool AICommDetector::go()
 
         if (useOllama && !inputUrl.isEmpty() && !m_candidates.empty())
         {
-            Stage2Verifier verifier;
-            verifier.verify(inputUrl, s2Cfg, m_stage1.inferredFps(),
+            Stage2Verifier::verify(inputUrl, s2Cfg, m_stage1.inferredFps(),
                             m_totalDecodedFrames, m_stage1.hasLearnedBug(),
                             m_stage1.samples(), m_candidates, m_breakMap);
         }
@@ -482,7 +481,10 @@ bool AICommDetector::go()
     const bool runLowPrio = !m_fullSpeed;
     int throttleMs = 0;
     if (!m_fullSpeed)
-        throttleMs = (jobCpu == 0) ? 45 : ((jobCpu == 1) ? 20 : 0);
+    {
+        const int cpu1ms = (jobCpu == 1) ? 20 : 0;
+        throttleMs = (jobCpu == 0) ? 45 : cpu1ms;
+    }
 
     const QString modelDir = gCoreContext->GetSetting("AICommDetectModelDir",
                                                       "");
@@ -599,7 +601,7 @@ bool AICommDetector::go()
             }
             return !m_bStop;
         },
-        [this]() {
+        [this] {
             emit breathe();
             while (m_bPaused && !m_bStop)
             {
@@ -635,8 +637,7 @@ bool AICommDetector::go()
 
     if (useOllama && !m_candidates.empty())
     {
-        Stage2Verifier verifier;
-        const bool s2Ok = verifier.verify(
+        const bool s2Ok = Stage2Verifier::verify(
             inputUrl,
             s2Cfg,
             reader.frameRate(),

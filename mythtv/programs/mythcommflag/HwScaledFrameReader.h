@@ -71,9 +71,9 @@ private:
     bool initHardwareDecoder(const AVCodec *codec, const QString &hwDevicePref);
     bool initFilterGraph(const AVFrame *srcFrame);
     void processAudioFrame(const AVFrame *aframe);
-    bool emitFilteredFrame(const AVFrame *filtFrame,
+    static bool emitFilteredFrame(const AVFrame *filtFrame,
                            const PendingSampleMeta &meta,
-                           const SampleCallback &cb);
+                           const SampleCallback &onSample);
 
     MythMediaBuffer *m_mediaBuf     {nullptr};
     AVIOContext     *m_avioCtx      {nullptr};
