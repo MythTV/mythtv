@@ -72,7 +72,7 @@ QString resolveVaapiDevice(const QString &requested)
     QDir drmDir("/sys/class/drm");
     QStringList nodes =
         drmDir.entryList({"renderD*"}, QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
-    for (const QString &node : nodes)
+    for (const QString &node : std::as_const(nodes))
     {
         const QString devDir = drmDir.filePath(node + "/device");
         QFile vendorFile(devDir + "/vendor");
@@ -323,6 +323,7 @@ bool AICommDetector::probeInferenceBackends(const QString &requestedOvDevice,
         {
             auto providers = Ort::GetAvailableProviders();
             QStringList list;
+            list.reserve(providers.size());
             for (const auto &p : providers)
                 list << QString::fromStdString(p);
 

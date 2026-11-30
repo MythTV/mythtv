@@ -703,6 +703,7 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
         spans.push_back({inStart, numSec - 1});
 
     std::vector<SecSpan> merged;
+    merged.reserve(spans.size());
     for (const auto &sp : spans)
     {
         bool canBridge = false;

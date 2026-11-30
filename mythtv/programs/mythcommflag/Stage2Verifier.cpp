@@ -564,7 +564,7 @@ bool Stage2Verifier::queryOllamaJson(const Config &cfg, const QString &prompt,
     QTimer pollTimer;
     QElapsedTimer reqTimer;
 
-    pollTimer.setInterval(250);
+    pollTimer.setInterval(250ms);
     reqTimer.start();
 
     QNetworkReply *reply = nam.post(req,
@@ -1091,6 +1091,7 @@ bool Stage2Verifier::verify(const QString &inputUrl,
     // around bug-less or wide/uncertain candidates so adjacent missed pods
     // and merged hammock acts are resolved in one continuous timeline pass.
     std::vector<ScanRegion> regions;
+    regions.reserve(candidates.size());
     for (const auto &brk : candidates)
     {
         const bool deep = needsDeepScan(brk, totalSecs, hasLearnedBug, telemetry);
@@ -1366,8 +1367,7 @@ bool Stage2Verifier::verify(const QString &inputUrl,
                 QString("AI Stage 2: refining break %1/%2 %3 (%4)")
                 .arg(idx + 1)
                 .arg(rebuilt.size())
-                .arg(isStart ? "start" : "end")
-                .arg(fmtClock(centerSec));
+                .arg(isStart ? "start" : "end", fmtClock(centerSec));
             LOG(VB_COMMFLAG, LOG_INFO, LOC + zoomMsg);
             if (statusCb)
                 statusCb(zoomMsg);
@@ -1375,6 +1375,9 @@ bool Stage2Verifier::verify(const QString &inputUrl,
             std::vector<QImage>  tiles;
             std::vector<QString> labels;
             std::vector<double>  tileSecs;
+            tiles.reserve(zoomTiles);
+            labels.reserve(zoomTiles);
+            tileSecs.reserve(zoomTiles);
             for (int t = 0; t < zoomTiles; ++t)
             {
                 const double off = fineOffsets.at(static_cast<size_t>(t));
