@@ -1192,7 +1192,7 @@ void MythDisplay::ConfigureQtGUI(int SwapInterval, const MythCommandLineParser& 
     // all UI painting stops after the first frame. See QTBUG-137940.
     if (!qEnvironmentVariableIsSet("QT_WAYLAND_FRAME_CALLBACK_TIMEOUT"))
     {
-        qputenv("QT_WAYLAND_FRAME_CALLBACK_TIMEOUT", "0");
+        qputenv("QT_WAYLAND_FRAME_CALLBACK_TIMEOUT", "-1");
         LOG(VB_GENERAL, LOG_INFO, LOC + "Disabled Qt Wayland frame callback timeout");
     }
 
