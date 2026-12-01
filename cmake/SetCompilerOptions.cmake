@@ -226,7 +226,7 @@ endif()
 # MythTv apps which will make them easier to test with a tool like Valgrind.
 # Even with these changes, apps run 10 - 50 times slower under Valgrind.
 if(ENABLE_VALGRIND)
-    add_compile_definitions(CONFIG_VALGRIND=1)
+    set(CONFIG_VALGRIND ON)
     # Disabling frame pointer omission makes it
     # easier to understand reported call stacks.
     if(MSVC)

@@ -583,5 +583,4 @@ endif()
 # valgrind - needs valgrind-tools-devel
 if(ENABLE_VALGRIND)
   pkg_check_modules(VALGRIND "valgrind" IMPORTED_TARGET)
-  set(CONFIG_VALGRIND ${VALGRIND_FOUND})
 endif()
