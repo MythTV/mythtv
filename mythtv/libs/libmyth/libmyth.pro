@@ -1,7 +1,6 @@
 include ( ../../settings.pro )
 
 QT += network xml sql widgets
-android:lessThan(QT_MAJOR_VERSION, 6): QT += androidextras
 
 TEMPLATE = lib
 TARGET = myth-$$LIBVERSION

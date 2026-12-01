@@ -234,18 +234,6 @@ else(_QT_HAS_GLES)
   endif()
 endif(_QT_HAS_GLES)
 
-if ("${QT_VERSION_MAJOR}" EQUAL 5)
-  # Set the QT_FEATURE_vulkan variable that Qt6 sets.
-  get_property(
-    _guiprops
-    TARGET Qt${QT_VERSION_MAJOR}::Gui
-    PROPERTY INTERFACE_QT_ENABLED_FEATURES)
-  if("vulkan" IN_LIST _guiprops)
-    set(QT_FEATURE_vulkan ON)
-  else()
-    set(QT_FEATURE_vulkan OFF)
-  endif()
-endif()
 if(ENABLE_VULKAN AND NOT QT_FEATURE_vulkan)
   message(STATUS "Vulkan not supported by installed Qt")
   set(ENABLE_VULKAN OFF)

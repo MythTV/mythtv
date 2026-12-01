@@ -1,7 +1,6 @@
 include ( ../../settings.pro )
 
 QT += network xml sql widgets
-android:lessThan(QT_MAJOR_VERSION, 6): QT += androidextras
 
 TEMPLATE = lib
 TARGET = mythtv-$$LIBVERSION
@@ -65,9 +64,7 @@ macx {
 
     # Qt6 moved QtGui to use metal, link in QtOpenGL until migrated fully to
     # Metal per https://doc.qt.io/qt-6/opengl-changes-qt6.html
-    equals(QT_MAJOR_VERSION, 6) {
-        QT += opengl
-    }
+    QT += opengl
 }
 
 cygwin:QMAKE_LFLAGS_SHLIB += -Wl,--noinhibit-exec

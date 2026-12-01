@@ -151,7 +151,7 @@ set(FILENAME_BASES
     libz
     mp3lame
     ogg
-    Qt5
+    Qt${QT_VERSION_MAJOR}
     ssl    # openssl
     tag
     vorbis

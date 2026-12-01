@@ -57,20 +57,15 @@
         },
 
         {
-            "name": "qt5",
-            "inherits": "ci-base",
-            "displayName": "Native system qt5"
-        },
-        {
             "name": "qt6",
             "inherits": [ "ci-base", "ci-qt6" ],
             "displayName": "Native system qt6"
         },
 
         {
-            "name": "android-v7-qt5",
-            "inherits": [ "ci-base", "ci-sibling-build", "ci-android" ],
-            "displayName": "Android armeabi-v7a qt5 (separate lib install)",
+            "name": "android-v7-qt6",
+            "inherits": [ "ci-base", "ci-sibling-build", "ci-android", "ci-qt6-android" ],
+            "displayName": "Android armeabi-v7a qt6 (separate lib install)",
             "cacheVariables": {
                 "CMAKE_ANDROID_ARCH_ABI": {
                     "type": "STRING",
@@ -78,16 +73,11 @@
                 }
             }
         },
-        {
-            "name": "android-v7-qt6",
-            "inherits": [ "android-v7-qt5", "ci-sibling-build", "ci-qt6-android" ],
-            "displayName": "Android armeabi-v7a qt6 (separate lib install)"
-        },
 
         {
-            "name": "android-v8-qt5",
-            "inherits": [ "ci-base", "ci-sibling-build", "ci-android" ],
-            "displayName": "Android arm64-v8a qt5 (separate lib install)",
+            "name": "android-v8-qt6",
+            "inherits": [ "ci-base", "ci-sibling-build", "ci-android", "ci-qt6-android" ],
+            "displayName": "Android arm64-v8a qt6 (separate lib install)",
             "cacheVariables": {
                 "CMAKE_ANDROID_ARCH_ABI": {
                     "type": "STRING",
@@ -95,16 +85,11 @@
                 }
             }
         },
-        {
-            "name": "android-v8-qt6",
-            "inherits": [ "android-v8-qt5", "ci-sibling-build", "ci-qt6-android" ],
-            "displayName": "Android arm64-v8a qt6 (separate lib install)"
-        },
 
         {
-            "name": "android-x86-qt5",
-            "inherits": [ "ci-base", "ci-sibling-build", "ci-android" ],
-            "displayName": "Android x86 qt5 (separate lib install)",
+            "name": "android-x86-qt6",
+            "inherits": [ "ci-base", "ci-sibling-build", "ci-android", "ci-qt6-android" ],
+            "displayName": "Android x86 qt6 (separate lib install)",
             "cacheVariables": {
                 "CMAKE_ANDROID_ARCH_ABI": {
                     "type": "STRING",
@@ -112,27 +97,17 @@
                 }
             }
         },
-        {
-            "name": "android-x86-qt6",
-            "inherits": [ "android-x86-qt5", "ci-sibling-build", "ci-qt6-android" ],
-            "displayName": "Android x86 qt6 (separate lib install)"
-        },
 
         {
-            "name": "android-x86_64-qt5",
-            "inherits": [ "ci-base", "ci-sibling-build", "ci-android" ],
-            "displayName": "Android x86_64 qt5 (separate lib install)",
+            "name": "android-x86_64-qt6",
+            "inherits": [ "ci-base", "ci-sibling-build", "ci-android", "ci-qt6-android" ],
+            "displayName": "Android x86_64 qt6 (separate lib install)",
             "cacheVariables": {
                 "CMAKE_ANDROID_ARCH_ABI": {
                     "type": "STRING",
                     "value": "x86_64"
                 }
             }
-        },
-        {
-            "name": "android-x86_64-qt6",
-            "inherits": [ "android-x86_64-qt5", "ci-sibling-build", "ci-qt6-android" ],
-            "displayName": "Android x86_64 qt6 (separate lib install)"
         },
 
 
@@ -144,16 +119,6 @@
                 "androidver": "7.1",
                 "androidapilevel": "25"
             },
-            "name": "fire-stick-4k",
-            "inherits": [ "android-v7-qt5", "ci-sibling-build" ],
-            "displayName": "Fire Stick 4K qt5 (separate lib install)",
-            "cacheVariables": {
-                "ANDROID_MIN_SDK_VERSION": "25",
-                "ANDROID_TARGET_SDK_VERSION": "25",
-                "ANDROID_PLATFORM": "android-25"
-            }
-        },
-        {
             "name": "fire-stick-4k-qt6",
             "inherits": [ "android-v7-qt6", "ci-sibling-build" ],
             "displayName": "Fire Stick 4K qt6 (separate lib install)",
@@ -170,16 +135,6 @@
                 "androidver": "9",
                 "androidapilevel": "28"
             },
-            "name": "fire-stick-4k-max",
-            "inherits": [ "android-v7-qt5", "ci-sibling-build" ],
-            "displayName": "Fire Stick 4K Max qt5 (separate lib install)",
-            "cacheVariables": {
-                "ANDROID_MIN_SDK_VERSION": "25",
-                "ANDROID_TARGET_SDK_VERSION": "28",
-                "ANDROID_PLATFORM": "android-28"
-            }
-        },
-        {
             "name": "fire-stick-4k-max-qt6",
             "inherits": [ "android-v7-qt6", "ci-sibling-build" ],
             "displayName": "Fire Stick 4K Max qt6 (separate lib install)",
@@ -197,16 +152,6 @@
                 "androidver": "11",
                 "androidapilevel": "30"
             },
-            "name": "nvidia-shield",
-            "inherits": [ "android-v8-qt5", "ci-sibling-build" ],
-            "displayName": "Nvidia Shield qt5 (separate lib install)",
-            "cacheVariables": {
-                "ANDROID_MIN_SDK_VERSION": "25",
-                "ANDROID_TARGET_SDK_VERSION": "29",
-                "ANDROID_PLATFORM": "android-29"
-            }
-        },
-        {
             "name": "nvidia-shield-qt6",
             "inherits": [ "android-v8-qt6", "ci-sibling-build" ],
             "displayName": "Nvidia Shield qt6 (separate lib install)",
@@ -219,9 +164,9 @@
 
 
         {
-            "name": "mingw-qt5",
-            "inherits": [ "ci-base", "ci-sibling-build" ],
-            "displayName": "Windows qt5 (separate lib install)",
+            "name": "mingw-qt6",
+            "inherits": [ "ci-base", "ci-sibling-build", "ci-qt6" ],
+            "displayName": "Windows qt6 (separate lib install, not working)",
             "cacheVariables":
             {
                 "CMAKE_TOOLCHAIN_FILE": {
@@ -229,11 +174,6 @@
                     "value": "${sourceDir}/cmake/mingw-w64-x86_64.cmake"
                 }
             }
-        },
-        {
-            "name": "mingw-qt6",
-            "inherits": [ "mingw-qt5", "ci-sibling-build", "ci-qt6" ],
-            "displayName": "Windows qt6 (separate lib install, not working)"
         }
 
     ]

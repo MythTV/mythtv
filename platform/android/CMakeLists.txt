@@ -102,9 +102,8 @@ list(REMOVE_DUPLICATES CMAKE_FIND_ROOT_PATH)
 include(${CMAKE_ANDROID_NDK}/build/cmake/abis.cmake)
 
 #
-# In Qt5, these variables that will be directly referenced by the code to build
-# an apk.  In Qt6, these variables are set as properties on the executable and
-# are referenced that way.
+# These variables are set as properties on the executable and are referenced
+# that way when building the apk.
 #
 execute_process(
   COMMAND "date" "+%Y%m%d"
@@ -264,93 +263,7 @@ if(MYTH_BUILD_PLUGINS AND MYTH_BUILD_ANDROID_PLUGINS)
   list(APPEND ANDROID_EXTRA_LIBS ${PLUGINS_FOUND})
 endif()
 
-if(QT_VERSION_MAJOR EQUAL 5)
-  # IMPORTANT: All the variables necessary to describe the APK must be set
-  # before this include.  The android_deployment_settings.json file will be
-  # generated during this include process.
-  include(MythFindQt)
-
-  #
-  # Install the mythfrontend application
-  #
-  foreach(_app IN ITEMS mythfrontend)
-    execute_process(
-      COMMAND
-        ${CMAKE_COMMAND} -E copy_if_different
-        ${CMAKE_INSTALL_PREFIX}/bin/${_app}
-        ${LIBS_ARCH}/lib${_app}_${CMAKE_ANDROID_ARCH_ABI}.so
-        COMMAND_ERROR_IS_FATAL ANY)
-  endforeach()
-
-  #
-  # Codesigning in Qt5 is done by adding arguments to the command line.
-  #
-  if(QT_ANDROID_SIGN_APK)
-    set(BUNDLESIGN
-        "--sign" ${QT_ANDROID_KEYSTORE_PATH} ${QT_ANDROID_KEYSTORE_ALIAS}
-        "--storepass" ${QT_ANDROID_KEYSTORE_STORE_PASS})
-  endif()
-
-  #
-  # This is a copy of the apk target from Qt5AndroidSupport.cmake.  It is here
-  # to ensure that the JAVA_HOME environment variable is always set to the value
-  # configured in these cmake file.  Otherwise the call to 'cmake --build
-  # <builddir>' will attempt to use whatever is present (if anything) in the
-  # invoker's environment.
-  #
-  add_custom_target(
-    apk2
-    COMMAND
-      # cmake-format: off
-      echo ${CMAKE_COMMAND} -E env JAVA_HOME=${JAVA_HOME}
-        ${ANDROID_DEPLOY_QT}
-        --input "${PROJECT_BINARY_DIR}/android_deployment_settings.json"
-        --output "${PROJECT_BINARY_DIR}/android-build"
-        --apk "${PROJECT_BINARY_DIR}/android-build/${PROJECT_NAME}.apk"
-        --android-platform ${ANDROID_PLATFORM}
-        ${BUNDLESIGN}
-        --verbose
-      # cmake-format: on
-    COMMAND
-      # cmake-format: off
-      ${CMAKE_COMMAND} -E env JAVA_HOME=${JAVA_HOME}
-        ${ANDROID_DEPLOY_QT}
-        --input "${PROJECT_BINARY_DIR}/android_deployment_settings.json"
-        --output "${PROJECT_BINARY_DIR}/android-build"
-        --apk "${PROJECT_BINARY_DIR}/android-build/${PROJECT_NAME}.apk"
-        --android-platform ${ANDROID_PLATFORM}
-        ${BUNDLESIGN}
-        --verbose
-      # cmake-format: on
-    DEPENDS ${ANDROID_EXTRA_LIBS}
-    VERBATIM USES_TERMINAL)
-
-  #
-  # Force the apk to always be built
-  #
-  # By using these two targets, the apk isn't rebuilt at the install stage.
-  add_custom_target(
-    apktest1
-    DEPENDS apk2
-    COMMAND echo
-    BYPRODUCTS "${PROJECT_BINARY_DIR}/android-build/${PROJECT_NAME}.apk")
-  add_custom_target(
-    apktest2 ALL
-    DEPENDS "${PROJECT_BINARY_DIR}/android-build/${PROJECT_NAME}.apk")
-
-  #
-  # Set variables use by Qt5Core/Qt5AndroidSupport.cmake when creating the file
-  # android_deployment_settings.json.
-  #
-  # These variables aren't currently set to anything:
-  # ~~~
-  #  ANDROID_DEPLOYMENT_DEPENDENCIES
-  #  ANDROID_EXTRA_PLUGINS
-  #  QML_IMPORT_PATH
-  # ~~~
-  #
-
-elseif(QT_VERSION_MAJOR EQUAL 6)
+if(QT_VERSION_MAJOR EQUAL 6)
   set(QT_ANDROID_PLATFORM ${ANDROID_PLATFORM})
   set(QT_ENABLE_VERBOSE_DEPLOYMENT ON)
 
@@ -465,7 +378,7 @@ elseif(QT_VERSION_MAJOR EQUAL 6)
   # ~~~
 
 else()
-  message(FATAL_ERROR "Unsupported Qt version ${QT_VERSION_MAJOR EQUAL}")
+  message(FATAL_ERROR "Unsupported Qt version ${QT_VERSION_MAJOR}")
 endif()
 
 #

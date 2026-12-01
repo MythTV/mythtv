@@ -10,6 +10,9 @@ endif()
 if(NOT QT_VERSION_MAJOR)
   message(FATAL_ERROR "The QT_VERSION_MAJOR variable must be set.")
 endif()
+if(QT_VERSION_MAJOR LESS 6)
+  message(FATAL_ERROR "Qt${QT_VERSION_MAJOR} is no longer supported.")
+endif()
 
 #
 # Declare parameters passed to sub-builds.  All version specific MythTV values
@@ -38,16 +41,13 @@ set(MYTHTV_VERSION_MAJMIN ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR})
 # Qt Minimum Versions
 #
 include(VersionToNumber)
-set(QT5_MIN_VERSION_STR "5.15.2")
 set(QT6_MIN_VERSION_STR "6.4.0")
-if(QT_VERSION_MAJOR EQUAL 6)
-  set(QT_MIN_VERSION_STR ${QT6_MIN_VERSION_STR})
-else()
-  set(QT_MIN_VERSION_STR ${QT5_MIN_VERSION_STR})
+if(NOT DEFINED QT${QT_VERSION_MAJOR}_MIN_VERSION_STR)
+  message(FATAL_ERROR "Unsupported Qt version: Qt${QT_VERSION_MAJOR}")
 endif()
-version_to_number(QT_MIN_VERSION ${QT${QT_VERSION_MAJOR}_MIN_VERSION_STR} FALSE)
-version_to_number(QT_MIN_VERSION_HEX ${QT${QT_VERSION_MAJOR}_MIN_VERSION_STR}
-                  TRUE)
+set(QT_MIN_VERSION_STR ${QT${QT_VERSION_MAJOR}_MIN_VERSION_STR})
+version_to_number(QT_MIN_VERSION ${QT_MIN_VERSION_STR} FALSE)
+version_to_number(QT_MIN_VERSION_HEX ${QT_MIN_VERSION_STR} TRUE)
 set(QT_PKG_NAME Qt${QT_VERSION_MAJOR})
 set(QT_PKG_NAME_UC QT${QT_VERSION_MAJOR})
 set(QT_PKG_NAME_LC qt${QT_VERSION_MAJOR})
@@ -57,5 +57,4 @@ set(QT_PKG_NAME_LC qt${QT_VERSION_MAJOR})
 # argument is now version dependent, so its definition is in the
 # MythFindQt.cmake file after we know the current version.
 #
-set(QT5_DEPRECATION_FIXED "5.15.2")
 set(QT6_DEPRECATION_FIXED "6.10.0")

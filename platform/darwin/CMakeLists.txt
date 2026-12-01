@@ -372,30 +372,14 @@ endfunction()
 #
 # create the dummy app bundle's target
 #
-if(QT_VERSION_MAJOR EQUAL 5)
-  # IMPORTANT: All the variables necessary to describe the APP must be set
-  # before this include.
-  find_package(Qt5 COMPONENTS Core REQUIRED)
-  get_target_property(qmake_executable Qt5::qmake IMPORTED_LOCATION)
-  get_filename_component(_qt_bin_dir "${qmake_executable}" DIRECTORY)
+find_package(${QT_PKG_NAME} COMPONENTS Core REQUIRED)
+get_target_property(qmake_executable ${QT_PKG_NAME}::qmake IMPORTED_LOCATION)
+get_filename_component(_qt_bin_dir "${qmake_executable}" DIRECTORY)
 
-  # Create the dummy target which will be overwritten later
-  find_package( Qt5Widgets REQUIRED )
-  add_executable(${APP_NAME} MACOSX_BUNDLE dummy.cpp)
-  target_link_libraries(${APP_NAME} Qt5::Core Qt5::Widgets)
-
-elseif(QT_VERSION_MAJOR EQUAL 6)
-  find_package(Qt6 COMPONENTS Core REQUIRED)
-  get_target_property(qmake_executable Qt6::qmake IMPORTED_LOCATION)
-  get_filename_component(_qt_bin_dir "${qmake_executable}" DIRECTORY)
-
-  # Create the dummy target which will be overwritten later
-  find_package( Qt6Widgets REQUIRED )
-  add_executable(${APP_NAME} MACOSX_BUNDLE dummy.cpp)
-  target_link_libraries(${APP_NAME} Qt6::Core Qt6::Widgets)
-else()
-  message(FATAL_ERROR "Unsupported Qt version ${QT_VERSION_MAJOR EQUAL}")
-endif()
+# Create the dummy target which will be overwritten later
+find_package(${QT_PKG_NAME}Widgets REQUIRED)
+add_executable(${APP_NAME} MACOSX_BUNDLE dummy.cpp)
+target_link_libraries(${APP_NAME} ${QT_PKG_NAME}::Core ${QT_PKG_NAME}::Widgets)
 
 # Set default macdeployqt flags
 set(QT_DARWIN_EXTRAS -verbose=1

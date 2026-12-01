@@ -4,14 +4,8 @@ include ( ../programs-libs.pro )
 
 QT += network xml sql widgets
 using_qtwebengine {
-    equals(QT_MAJOR_VERSION, 6) {
-        QT += webenginequick
-    } else {
-        QT += webengine
-    }
-    QT += webenginewidgets
+    QT += webenginequick webenginewidgets
 }
-android:lessThan(QT_MAJOR_VERSION, 6): QT += androidextras
 using_qtdbus: QT += dbus
 
 TEMPLATE = app

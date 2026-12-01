@@ -82,9 +82,6 @@ function(find_or_build_qt)
 
   # None: Debian 11, RHEL8, Ubuntu 20.04
 
-  # Ubuntu 22.04
-  set(QT_6.2.4_SHA256
-      "cfe41905b6bde3712c65b102ea3d46fc80a44c9d1487669f14e4a6ee82ebb8fd")
   # Debian 12, Ubuntu 24.04
   set(QT_6.4.2_SHA256
       "689f53e6652da82fccf7c2ab58066787487339f28d1ec66a8765ad357f4976be")
@@ -133,7 +130,6 @@ function(find_or_build_qt)
   # built.  What are the fallback target versions to build if there isn't an
   # exact version match.  The fallback must share the same major/minor version
   # number as the host version.
-  set(QT_MAP_6.2 "6.2.4")
   set(QT_MAP_6.4 "6.4.2")
   set(QT_MAP_6.5 "6.5.2")
   set(QT_MAP_6.6 "6.6.1")

@@ -35,9 +35,9 @@ set(TARBALL_DIR
     ""
     CACHE PATH "Default location for downloading external project tarballs.")
 
-# Qt5 or Qt6
+# Qt major version
 set(QT_VERSION_MAJOR
-    "5"
+    "6"
     CACHE STRING "Qt verion to use/build.")
 
 #
@@ -306,11 +306,10 @@ will be set based on the value of CMAKE_SYSTEM_VERSION.  \
 Available values can be found in $ENV{HOME}/Android/Sdk/platforms")
   # ~~~
   # Minimum SDK Build Tools versions:
-  # Qt 5.15.11 (aka Gradle Plugin 7.0.2) requires 30.0.2
   # Qt 6.7.2 (aka Gradle Plugin 7.4.1) requires 30.0.3
   # ~~~
   set(ANDROID_SDK_BUILD_TOOLS_REVISION
-      "30.0.2"
+      "30.0.3"
       CACHE
         STRING
         "\

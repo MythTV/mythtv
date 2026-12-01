@@ -3,7 +3,6 @@ include ( ../../settings.pro )
 QT += xml sql network widgets
 using_opengl: QT += opengl
 using_qtwebengine: QT += webenginewidgets quick
-android:lessThan(QT_MAJOR_VERSION, 6): QT += androidextras
 
 TEMPLATE = lib
 TARGET = mythui-$$LIBVERSION

@@ -12,4 +12,5 @@ else()
 endif()
 
 # Tell MythFindQt.cmake where to find Qt.
-set(Qt5_DIR /usr/local/lib/qt5/cmake/Qt5)
+set(Qt${QT_VERSION_MAJOR}_DIR
+    /usr/local/lib/qt${QT_VERSION_MAJOR}/cmake/Qt${QT_VERSION_MAJOR})

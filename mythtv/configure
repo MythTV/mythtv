@@ -4269,18 +4269,18 @@ version2num(){
 }
 
 # Minimum supported Qt version
-QT5_MIN_VERSION_STR="5.15.2"
 QT6_MIN_VERSION_STR="6.4.0"
-QT5_DEPRECATION_FIXED="5.15.2"
 QT6_DEPRECATION_FIXED="6.10.0"
 
-# qmake-qt5 /usr/lib64/qt5/bin/qmake /usr/lib/x86_64-linux-gnu/qt5/bin/qmake
+# Look for a Qt6 qmake.  The generic "qmake" may belong to an older Qt, so
+# when it wasn't explicitly specified, check the Qt6 specific names first.
+QT6_QMAKE_PATHS="/usr/lib64/qt6/bin/qmake /usr/lib/x86_64-linux-gnu/qt6/bin/qmake /usr/lib/i386-linux-gnu/qt6/bin/qmake /usr/lib/arm-linux-gnueabihf/qt6/bin/qmake /usr/local/lib/qt6/bin/qmake /usr/pkg/qt6/bin/qmake"
 if [ x"$qmake" = "xqmake" ]; then
-    CHECK_QMAKE=`which qmake-qt5 2>/dev/null`" /usr/lib64/qt5/bin/qmake /usr/lib/x86_64-linux-gnu/qt5/bin/qmake /usr/lib/i386-linux-gnu/qt5/bin/qmake /usr/lib/arm-linux-gnueabihf/qt5/bin/qmake /usr/local/lib/qt5/bin/qmake /usr/pkg/qt5/bin/qmake `which $qmake 2>/dev/null`"
+    CHECK_QMAKE="`which qmake6 2>/dev/null` `which qmake-qt6 2>/dev/null` $QT6_QMAKE_PATHS `which $qmake 2>/dev/null`"
 else
-    CHECK_QMAKE=`which $qmake 2>/dev/null`" "`which qmake-qt5 2>/dev/null`" /usr/lib64/qt5/bin/qmake /usr/lib/x86_64-linux-gnu/qt5/bin/qmake /usr/lib/i386-linux-gnu/qt5/bin/qmake /usr/lib/arm-linux-gnueabihf/qt5/bin/qmake /usr/local/lib/qt5/bin/qmake /usr/pkg/qt5/bin/qmake"
+    CHECK_QMAKE="`which $qmake 2>/dev/null` `which qmake6 2>/dev/null` `which qmake-qt6 2>/dev/null` $QT6_QMAKE_PATHS"
 fi
-# try to find a qt5 qmake to use
+# try to find a supported qmake to use
 found_qmake=''
 for i in $CHECK_QMAKE; do
     if test -e $i ; then
@@ -4288,10 +4288,10 @@ for i in $CHECK_QMAKE; do
         qt_version=$(version2num $qt_version_str)
         qt_version_hex=$(printf "0x%06x" $qt_version)
         case $qt_version_str in
-            6*) QT_MIN_VERSION_STR=$QT6_MIN_VERSION_STR
-                QT_FIXED_VERSION_STR=$QT6_DEPRECATION_FIXED ;;
-            *)  QT_MIN_VERSION_STR=$QT5_MIN_VERSION_STR
-                QT_FIXED_VERSION_STR=$QT5_DEPRECATION_FIXED ;;
+            6.*) QT_MIN_VERSION_STR=$QT6_MIN_VERSION_STR
+                 QT_FIXED_VERSION_STR=$QT6_DEPRECATION_FIXED ;;
+            *)   echo "found qmake at $i but Qt $qt_version_str is not supported"
+                 continue ;;
         esac
         QT_MIN_VERSION=$(version2num $QT_MIN_VERSION_STR)
         QT_MIN_VERSION_HEX=$(printf "0x%06x" $QT_MIN_VERSION)
@@ -4300,7 +4300,7 @@ for i in $CHECK_QMAKE; do
         if [ $qt_version -ge $QT_MIN_VERSION ]; then
             found_qmake=$i
             case $qt_version_str in
-                5*|6\.[0-4]\.*)  check_cxxflags -DQT_DISABLE_DEPRECATED_BEFORE=$QT_FIXED_VERSION_HEX ;;
+                6\.[0-4]\.*) check_cxxflags -DQT_DISABLE_DEPRECATED_BEFORE=$QT_FIXED_VERSION_HEX ;;
                 6\.[567]\.*) check_cxxflags -DQT_DISABLE_DEPRECATED_UP_TO=$QT_FIXED_VERSION_HEX ;;
                 *) check_cxxflags -DQT_ENABLE_STRICT_MODE_UP_TO=$QT_FIXED_VERSION_HEX ;;
             esac
@@ -4312,7 +4312,7 @@ for i in $CHECK_QMAKE; do
     fi
 done
 if [ x"$found_qmake" = "x" ]; then
-    die "qmake for Qt $QT5_MIN_VERSION_STR or newer not found.  Please specify the correct qmake with --qmake="
+    die "qmake for Qt $QT6_MIN_VERSION_STR or newer not found.  Please specify the correct qmake with --qmake="
 else
     qmake=$found_qmake
 fi
@@ -5342,15 +5342,8 @@ esac
 # if it is disabled on the command line we will
 # not enable it here.
 if enabled qtwebengine ; then
-    case $qt_version_str in
-        6*) $(pkg-config --exists Qt6WebEngineQuick) || disable qtwebengine
-            ;;
-        5*) $(pkg-config --exists Qt5WebEngine) || disable qtwebengine
-            ;;
-        *)  warn "Unknown Qt version. Disabling QtWebEngine support."
-            disable qtwebengine
-            ;;
-    esac
+    qt_major_version=${qt_version_str%%.*}
+    $(pkg-config --exists Qt${qt_major_version}WebEngineQuick) || disable qtwebengine
 
     enabled qtwebengine || warn "QtWebEngine headers not found. MythBrowser won't build."
 else
