@@ -18,7 +18,6 @@
 #ifdef Q_OS_ANDROID
 #include <QCoreApplication>
 #include <QJniObject>
-#define QAndroidJniObject QJniObject
 #endif
 #include <QChar>     // Fix Qt6 GCC SFINAE warning
 #include <QBitArray> // Fix Qt6 GCC SFINAE warning
@@ -1582,27 +1581,27 @@ static int reloadTheme(void)
             activity.callObjectMethod("getPackageName",
             "()Ljava/lang/String;").object()  );
 
-    auto pendingIntent = QAndroidJniObject::callStaticObjectMethod
+    auto pendingIntent = QJniObject::callStaticObjectMethod
         (   "android/app/PendingIntent",
             "getActivity",
             "(Landroid/content/Context;ILandroid/content/Intent;I)Landroid/app/PendingIntent;",
             activity.object(),
             0,
             activityIntent.object(),
-            QAndroidJniObject::getStaticField<jint>("android/content/Intent",
+            QJniObject::getStaticField<jint>("android/content/Intent",
             "FLAG_ACTIVITY_CLEAR_TOP")  );
 
     auto alarmManager = activity.callObjectMethod
         (   "getSystemService",
             "(Ljava/lang/String;)Ljava/lang/Object;",
-            QAndroidJniObject::getStaticObjectField("android/content/Context",
+            QJniObject::getStaticObjectField("android/content/Context",
             "ALARM_SERVICE",
             "Ljava/lang/String;").object()  );
 
     alarmManager.callMethod<void>
         (   "set",
             "(IJLandroid/app/PendingIntent;)V",
-            QAndroidJniObject::getStaticField<jint>("android/app/AlarmManager", "RTC"),
+            QJniObject::getStaticField<jint>("android/app/AlarmManager", "RTC"),
             jlong(QDateTime::currentMSecsSinceEpoch() + 100),
             pendingIntent.object()  );
 

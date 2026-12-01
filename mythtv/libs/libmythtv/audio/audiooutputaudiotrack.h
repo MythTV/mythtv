@@ -3,7 +3,7 @@
 
 #include "audiooutputbase.h"
 
-class QAndroidJniObject;
+class QJniObject;
 /*
 
     Audio output for android based on android.media.AudioTrack.
@@ -39,7 +39,7 @@ class AudioOutputAudioTrack : public AudioOutputBase
         {}
 
   private:
-    QAndroidJniObject *m_audioTrack {nullptr};
+    QJniObject *m_audioTrack {nullptr};
     int m_bitsPer10Frames {0};
 };
 

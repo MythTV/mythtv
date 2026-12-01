@@ -6,8 +6,6 @@
 #include <QWaitCondition>
 #include <QJniEnvironment>
 #include <QJniObject>
-#define QAndroidJniEnvironment QJniEnvironment
-#define QAndroidJniObject QJniObject
 
 // MythTV
 #include "mythopenglinterop.h"
@@ -32,9 +30,9 @@ class MythMediaCodecInterop : public MythOpenGLInterop
     QWaitCondition    m_frameWait;
     QMutex            m_frameWaitLock;
     bool              m_colourSpaceInitialised { false };
-    QAndroidJniObject m_surface;
-    QAndroidJniObject m_surfaceTexture;
-    QAndroidJniObject m_surfaceListener;
+    QJniObject        m_surface;
+    QJniObject        m_surfaceTexture;
+    QJniObject        m_surfaceListener;
     jfloatArray       m_textureTransform { nullptr };
     QMatrix4x4        m_transform;
 };

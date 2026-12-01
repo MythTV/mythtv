@@ -726,10 +726,7 @@ bool MythUIText::LayoutParagraphs(const QStringList & paragraphs,
             {
                 if (range.start + range.length > para.size())
                 {
-                    range.length =
-                        // NOLINTNEXTLINE(readability-redundant-casting) qt5 vs qt6
-                        std::max(0, static_cast<int>(para.size()) -
-                                 range.start);
+                    range.length = std::max(0, static_cast<int>(para.size()) - range.start);
                 }
             }
             layout->setFormats(formats);
@@ -874,8 +871,6 @@ void MythUIText::FillCutMessage(void)
 
         QTextLine line;
         QTextOption textoption(static_cast<Qt::Alignment>(m_justification));
-        // This evaluates to different things in Qt5 and Qt6.
-        // NOLINTNEXTLINE(readability-qualified-auto)
         auto Ilayout = m_layouts.constBegin();
 
         (*Ilayout)->setTextOption(textoption);

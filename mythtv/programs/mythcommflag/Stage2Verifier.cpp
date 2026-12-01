@@ -250,7 +250,6 @@ class Stage2Verifier::RandomAccessGrabber
                 std::array<uint8_t *, kPlaneCount> dstData {
                     img.bits(), nullptr, nullptr, nullptr,};
                 std::array<int, kPlaneCount> dstLines {
-                    // NOLINTNEXTLINE(readability-redundant-casting) qt5 vs qt6
                     static_cast<int>(img.bytesPerLine()), 0, 0, 0,};
                 sws_scale(m_swsCtx, best->data, best->linesize, 0,
                           best->height, dstData.data(), dstLines.data());
@@ -320,7 +319,6 @@ void drawTinyLabel(QImage &img, int x0, int y0,
     },};
 
     const QByteArray ascii = text.toLatin1();
-    // NOLINTNEXTLINE(readability-redundant-casting) qt5 vs qt6
     const int labelW = (static_cast<int>(ascii.size()) * 6) + 8;
     const int boxW   = std::min(tileW - 8, labelW);
     for (int y = y0; y < y0 + 13 && y < img.height(); ++y)

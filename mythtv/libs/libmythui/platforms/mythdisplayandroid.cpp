@@ -3,8 +3,6 @@
 #include <QCoreApplication>
 #include <QJniEnvironment>
 #include <QJniObject>
-#define QAndroidJniEnvironment QJniEnvironment
-#define QAndroidJniObject QJniObject
 
 // MythTV
 #include "libmythbase/mythlogging.h"
@@ -19,11 +17,11 @@ MythDisplayAndroid::MythDisplayAndroid()
 
 void MythDisplayAndroid::UpdateCurrentMode(void)
 {
-    QAndroidJniEnvironment env;
+    QJniEnvironment env;
     QJniObject activity = QNativeInterface::QAndroidApplication::context();
-    QAndroidJniObject windowManager =  activity.callObjectMethod("getWindowManager", "()Landroid/view/WindowManager;");
-    QAndroidJniObject display =  windowManager.callObjectMethod("getDefaultDisplay", "()Landroid/view/Display;");
-    QAndroidJniObject displayMetrics("android/util/DisplayMetrics");
+    QJniObject windowManager =  activity.callObjectMethod("getWindowManager", "()Landroid/view/WindowManager;");
+    QJniObject display =  windowManager.callObjectMethod("getDefaultDisplay", "()Landroid/view/Display;");
+    QJniObject displayMetrics("android/util/DisplayMetrics");
     display.callMethod<void>("getRealMetrics", "(Landroid/util/DisplayMetrics;)V", displayMetrics.object());
     // check if passed or try a different method
     if (env->ExceptionCheck())

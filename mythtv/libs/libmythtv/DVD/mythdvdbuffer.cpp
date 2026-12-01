@@ -1,6 +1,5 @@
 ﻿// Std
 #include <algorithm>
-#include <limits> // workaround QTBUG-90395
 #include <thread>
 
 // Qt

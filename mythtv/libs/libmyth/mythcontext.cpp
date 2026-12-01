@@ -25,8 +25,6 @@
 #ifdef Q_OS_ANDROID
 #include <QJniEnvironment>
 #include <QJniObject>
-#define QAndroidJniEnvironment QJniEnvironment
-#define QAndroidJniObject QJniObject
 #endif
 
 #include "libmythbase/configuration.h"
@@ -626,17 +624,17 @@ QString MythContext::Impl::setLocalHostName(QString hostname)
         {
             hostname = "android";
             bool exception=false;
-            QAndroidJniEnvironment env;
-            QAndroidJniObject myID = QAndroidJniObject::fromString("android_id");
+            QJniEnvironment env;
+            QJniObject myID = QJniObject::fromString("android_id");
             QJniObject activity = QNativeInterface::QAndroidApplication::context();
             ANDROID_EXCEPTION_CHECK;
-            QAndroidJniObject appctx = activity.callObjectMethod
+            QJniObject appctx = activity.callObjectMethod
                 ("getApplicationContext", "()Landroid/content/Context;");
             ANDROID_EXCEPTION_CHECK;
-            QAndroidJniObject contentR = appctx.callObjectMethod
+            QJniObject contentR = appctx.callObjectMethod
                 ("getContentResolver", "()Landroid/content/ContentResolver;");
             ANDROID_EXCEPTION_CHECK;
-            QAndroidJniObject androidId = QAndroidJniObject::callStaticObjectMethod
+            QJniObject androidId = QJniObject::callStaticObjectMethod
                 ("android/provider/Settings$Secure", "getString",
                  "(Landroid/content/ContentResolver;Ljava/lang/String;)Ljava/lang/String;",
                  contentR.object<jobject>(),

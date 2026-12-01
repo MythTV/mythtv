@@ -37,7 +37,6 @@ extern "C" {
 #include "libavcodec/jni.h"
 }
 #include <QJniEnvironment>
-#define QAndroidJniEnvironment QJniEnvironment
 #endif // Android
 
 // regardless of building with V4L2 or not, enable IVTV VBI data
@@ -2452,7 +2451,7 @@ bool AvFormatDecoder::OpenAVCodec(AVCodecContext *avctx, const AVCodec *codec)
     m_avCodecLock.lock();
 #if CONFIG_MEDIACODEC
     if (QString("mediacodec") == codec->wrapper_name)
-        av_jni_set_java_vm(QAndroidJniEnvironment::javaVM(), nullptr);
+        av_jni_set_java_vm(QJniEnvironment::javaVM(), nullptr);
 #endif
     int ret = avcodec_open2(avctx, codec, nullptr);
     m_avCodecLock.unlock();

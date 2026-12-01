@@ -2,7 +2,6 @@
 #include "platforms/mythscreensaverandroid.h"
 #include <QCoreApplication>
 #include <QJniObject>
-#define QAndroidJniObject QJniObject
 
 // call in java is :
 //
@@ -31,7 +30,7 @@ void MythScreenSaverAndroid::Disable()
         LOG(VB_GENERAL, LOG_ERR, LOC + "Screen Saver Disable: activity is not valid");
         return;
     }
-    QAndroidJniObject::callStaticMethod<void>(
+    QJniObject::callStaticMethod<void>(
         "org/mythtv/Utility",
         "setSuspendSleep",
         "(Landroid/app/Activity;)V",
@@ -48,7 +47,7 @@ void MythScreenSaverAndroid::Restore()
         LOG(VB_GENERAL, LOG_ERR, LOC + "Screen Saver Restore: activity is not valid");
         return;
     }
-    QAndroidJniObject::callStaticMethod<void>(
+    QJniObject::callStaticMethod<void>(
         "org/mythtv/Utility",
         "setAllowSleep",
         "(Landroid/app/Activity;)V",

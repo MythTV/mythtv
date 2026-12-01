@@ -26,7 +26,6 @@
 
 #include <algorithm>
 #include <cinttypes>
-#include <limits> // workaround QTBUG-90395
 #include <sys/types.h>
 
 #include <QString>
