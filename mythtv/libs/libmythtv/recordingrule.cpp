@@ -648,7 +648,8 @@ void RecordingRule::ToMap(InfoMap &infoMap, uint date_format) const
                       Qt::LocalTime);
 #else
         QDateTime ldt =
-            QDateTime(MythDate::current().toLocalTime().date(), m_findtime, utc);
+            QDateTime(MythDate::current().toLocalTime().date(), m_findtime,
+                      QTimeZone(QTimeZone::LocalTime));
 #endif
         QString findfrom = MythDate::toString(ldt, date_format | MythDate::kTime);
         if (m_type == kWeeklyRecord)

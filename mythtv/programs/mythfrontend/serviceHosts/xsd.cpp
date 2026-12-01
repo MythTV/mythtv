@@ -256,8 +256,6 @@ bool Xsd::GetXSD( HTTPRequest *pRequest, QString sTypeName )
         metaType = QMetaType::fromName( sTypeName.toUtf8() + "*" );
     if (metaType.id() == QMetaType::UnknownType)
         metaType = QMetaType::fromName( "DTC::" + sTypeName.toUtf8() + "*" );
-    if (metaType.id() == QMetaType::UnknownType)
-        return false;
     int id = metaType.id();
 #endif
 

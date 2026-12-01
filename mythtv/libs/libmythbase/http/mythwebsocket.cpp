@@ -65,8 +65,6 @@ MythWebSocket::~MythWebSocket()
 {
 #if QT_VERSION < QT_VERSION_CHECK(6,0,0)
     delete m_utf8CodecState;
-#else
-    delete m_toUtf16;
 #endif
     delete m_timer;
 }
@@ -305,6 +303,9 @@ void MythWebSocket::Read()
                         m_dataFragments.emplace_back(payload);
 #if QT_VERSION < QT_VERSION_CHECK(6,0,0)
                         (void)m_utf8Codec->toUnicode(payload->data(), payload->size(), m_utf8CodecState);
+#else
+                        // Wrapped in a QString to force evaluation.
+                        (void)QString(m_toUtf16.decode(*payload));
 #endif
                     }
                     else
@@ -314,7 +315,7 @@ void MythWebSocket::Read()
 #if QT_VERSION < QT_VERSION_CHECK(6,0,0)
                         (*m_string).append(m_utf8Codec->toUnicode(payload->data(), payload->size(), m_utf8CodecState));
 #else
-                        (*m_string).append(m_toUtf16->decode(*payload));
+                        (*m_string).append(m_toUtf16.decode(*payload));
 #endif
                     }
 
@@ -322,7 +323,7 @@ void MythWebSocket::Read()
 #if QT_VERSION < QT_VERSION_CHECK(6,0,0)
                         m_utf8CodecState->invalidChars
 #else
-                        m_toUtf16->hasError()
+                        m_toUtf16.hasError()
 #endif
                         )
                     {
@@ -379,7 +380,7 @@ void MythWebSocket::Read()
 #if QT_VERSION < QT_VERSION_CHECK(6,0,0)
                                 m_utf8CodecState->remainingChars
 #else
-                                m_toUtf16->hasError()
+                                m_toUtf16.incomplete()
 #endif
                                 )
                             {
@@ -391,8 +392,7 @@ void MythWebSocket::Read()
                             delete m_utf8CodecState;
                             m_utf8CodecState = new QTextCodec::ConverterState;
 #else
-                            delete m_toUtf16;
-                            m_toUtf16 = new QStringDecoder;
+                            m_toUtf16.resetState();
 #endif
                         }
 
@@ -549,8 +549,10 @@ void MythWebSocket::CloseReceived(const DataPayload& Payload)
             if (state.invalidChars || state.remainingChars)
                 close = WSCloseProtocolError;
 #else
-            (void)m_toUtf16->decode(utf8);
-            if(m_toUtf16->hasError())
+            // Use a new decoder here as there might already be a frame in progress.
+            QStringDecoder decoder(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
+            (void)QString(decoder.decode(utf8));
+            if (decoder.hasError())
                 close = WSCloseProtocolError;
 #endif
         }

@@ -276,10 +276,11 @@ QDomDocument SOAPClient::SendSOAPRequest(const QString &sMethod,
     if (!parseResult)
     {
         nErrCode = UPnPResult_MythTV_XmlParseError;
+        sErrDesc = parseResult.errorMessage;
         LOG(VB_UPNP, LOG_ERR,
             QString("SendSOAPRequest(%1) - Invalid response from %2. Error %3: %4. Response: %5")
                 .arg(sMethod, url.toString(),
-                     QString::number(nErrCode), parseResult.errorMessage, sXml));
+                     QString::number(nErrCode), sErrDesc, sXml));
         return xmlResult;
     }
 #endif

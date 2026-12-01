@@ -173,7 +173,7 @@ void MythHTTPEncoding::GetXMLEncodedParameters(MythHTTPRequest* Request)
         return;
     }
 #else
-    auto parseresult = payload.setContent(Request->m_content->constData(),
+    auto parseresult = payload.setContent(*Request->m_content,
                                           QDomDocument::ParseOption::UseNamespaceProcessing);
     if (!parseresult)
     {

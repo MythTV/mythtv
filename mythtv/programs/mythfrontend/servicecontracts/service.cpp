@@ -142,6 +142,8 @@ void* Service::ConvertToParameterPtr( int            nTypeId,
 #else
             const QMetaObject *pMetaObject =
                 QMetaType::fromName( sParentFQN.toUtf8() ).metaObject();
+            if (pMetaObject == nullptr)
+                break;
 #endif
 
             // --------------------------------------------------------------

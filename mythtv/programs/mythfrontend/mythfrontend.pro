@@ -11,7 +11,7 @@ using_qtwebengine {
     }
     QT += webenginewidgets
 }
-android: QT += androidextras
+android:lessThan(QT_MAJOR_VERSION, 6): QT += androidextras
 using_qtdbus: QT += dbus
 
 TEMPLATE = app

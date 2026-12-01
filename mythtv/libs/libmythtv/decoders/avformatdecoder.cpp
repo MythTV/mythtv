@@ -3922,7 +3922,7 @@ bool AvFormatDecoder::ProcessRawTextPacket(AVPacket* Packet)
     auto text = codec->toUnicode(reinterpret_cast<const char *>(Packet->data), Packet->size - 1);
 #else
     auto toUtf16 = QStringDecoder(QStringDecoder::Utf8);
-    QString text = toUtf16.decode(Packet->data);
+    QString text = toUtf16.decode(QByteArrayView(Packet->data, std::max(Packet->size - 1, 0)));
 #endif
     auto list = text.split('\n', Qt::SkipEmptyParts);
     m_parent->GetSubReader(id)->AddRawTextSubtitle(list, std::chrono::milliseconds(Packet->duration));

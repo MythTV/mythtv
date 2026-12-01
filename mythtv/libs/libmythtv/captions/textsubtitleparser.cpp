@@ -19,7 +19,7 @@
 #include <QHash>
 #if QT_VERSION < QT_VERSION_CHECK(6,0,0)
 #include <QTextCodec>
-#elif QT_VERSION < QT_VERSION_CHECK(6,3,0)
+#else
 #include <QStringConverter>
 #endif
 #include <QWaitCondition>
@@ -334,11 +334,9 @@ void TextSubtitleParser::LoadSubtitles(bool inBackground)
     QTextCodec *textCodec = QTextCodec::codecForUtfText(qba, nullptr);
     isUtf8 = (textCodec != nullptr);
 #elif QT_VERSION < QT_VERSION_CHECK(6,3,0)
-    auto qba_encoding = QStringConverter::encodingForData(qba);
-    isUtf8 = qba_encoding.has_value()
-        && (qba_encoding.value() == QStringConverter::Utf8);
+    isUtf8 = QStringConverter::encodingForData(qba).has_value();
 #else
-    isUtf8 = qba.isValidUtf8();
+    isUtf8 = qba.isValidUtf8() || QStringConverter::encodingForData(qba).has_value();
 #endif
 
     // Create a format context and tie it to the file buffer.

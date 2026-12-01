@@ -464,7 +464,19 @@ void SubtitleFormat::Complement(MythFontProperties *font, MythUIShape *bg)
 #if QT_VERSION < QT_VERSION_CHECK(6,0,0)
     face->setWeight((face->weight() + 1) % 32);
 #else
-    // qt6: Weight has become an enum. Leave it alone.
+    QFont::Weight newWeight {QFont::Thin};
+    switch (face->weight()) {
+      case QFont::Thin:       newWeight = QFont::ExtraLight; break;
+      case QFont::ExtraLight: newWeight = QFont::Light;      break;
+      case QFont::Light:      newWeight = QFont::Normal;     break;
+      case QFont::Normal:     newWeight = QFont::Medium;     break;
+      case QFont::Medium:     newWeight = QFont::DemiBold;   break;
+      case QFont::DemiBold:   newWeight = QFont::Bold;       break;
+      case QFont::Bold:       newWeight = QFont::ExtraBold;  break;
+      case QFont::ExtraBold:  newWeight = QFont::Black;      break;
+      case QFont::Black:      newWeight = QFont::Thin;       break;
+    }
+    face->setWeight(newWeight);
 #endif
     font->SetColor(differentColor(font->color()));
 
