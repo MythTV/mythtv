@@ -1,5 +1,6 @@
 // Qt
 #include <QGuiApplication>
+#include <QFile>
 
 // MythTV
 #include "libmythbase/mythconfig.h"
@@ -137,6 +138,11 @@ MythWindowVulkan* MythRenderVulkan::GetVulkanWindow(void)
     return m_window;
 }
 
+QString MythRenderVulkan::GetDRMRenderNode(void) const
+{
+    return m_drmRenderNode;
+}
+
 void MythRenderVulkan::preInitResources(void)
 {
     LOG(VB_GENERAL, LOG_INFO, LOC + __FUNCTION__);
@@ -192,6 +198,55 @@ void MythRenderVulkan::initResources(void)
     m_devFuncs = m_window->vulkanInstance()->deviceFunctions(m_device);
     m_frameExpected = false;
     m_frameStarted  = false;
+
+#if defined(Q_OS_LINUX) && defined(VK_EXT_PHYSICAL_DEVICE_DRM_EXTENSION_NAME)
+    m_drmRenderNode.clear();
+    if (m_window->supportedDeviceExtensions()
+        .contains(VK_EXT_PHYSICAL_DEVICE_DRM_EXTENSION_NAME))
+    {
+        auto raw = m_window->vulkanInstance()
+           ->getInstanceProcAddr("vkGetPhysicalDeviceProperties2");
+        auto proc =
+            reinterpret_cast<PFN_vkGetPhysicalDeviceProperties2>(raw);
+        if (proc)
+        {
+            VkPhysicalDeviceDrmPropertiesEXT drmProps{};
+            drmProps.sType =
+                VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRM_PROPERTIES_EXT;
+
+            VkPhysicalDeviceProperties2 props2{};
+            props2.sType =
+                VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
+            props2.pNext = &drmProps;
+
+            proc(m_window->physicalDevice(), &props2);
+            if (drmProps.hasRender)
+            {
+                QFile uevent(QString("/sys/dev/char/%1:%2/uevent")
+                             .arg(drmProps.renderMajor)
+                             .arg(drmProps.renderMinor));
+                if (uevent.open(QIODevice::ReadOnly))
+                {
+                    while (!uevent.atEnd())
+                    {
+                        const QByteArray line =
+                            uevent.readLine().trimmed();
+                        if (line.startsWith("DEVNAME="))
+                        {
+                            m_drmRenderNode =
+                                QString("/dev/") +
+                                QString::fromLocal8Bit(line.mid(8));
+                            LOG(VB_GENERAL, LOG_INFO,
+                                LOC + QString("DRM render node : %1")
+                                .arg(m_drmRenderNode));
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+#endif
 
     static bool s_debugged = false;
     if (!s_debugged)
@@ -431,6 +486,7 @@ void MythRenderVulkan::releaseResources(void)
 
     LOG(VB_GENERAL, LOG_INFO, LOC + __FUNCTION__);
     emit DoFreeResources();
+    m_drmRenderNode.clear();
     m_hasMemBudget  = false;
     m_devFuncs      = nullptr;
     m_funcs         = nullptr;
