@@ -111,6 +111,7 @@ class MUI_PUBLIC MythRenderVulkan : public QObject, public QVulkanWindowRenderer
     VkPhysicalDeviceLimits   GetPhysicalDeviceLimits  () const;
     uint64_t                 GetSwapCount(void);
     std::tuple<int,int,int>  GetGPUMemory(void);
+    QString                  GetDRMRenderNode(void) const;
 
   signals:
     void DoFreeResources    (void);
@@ -137,6 +138,7 @@ class MUI_PUBLIC MythRenderVulkan : public QObject, public QVulkanWindowRenderer
     MythDebugVulkan*   m_debugMarker   { nullptr };
     uint64_t           m_swapCount     { 0       };
     bool               m_hasMemBudget  { false   };
+    QString            m_drmRenderNode;
 };
 
 #endif

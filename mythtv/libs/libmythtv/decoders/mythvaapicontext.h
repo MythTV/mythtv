@@ -48,6 +48,7 @@ class MTV_PUBLIC MythVAAPIContext : public MythCodecContext
     static AVPixelFormat FramesFormat    (AVPixelFormat Format);
     void        DestroyDeinterlacer      ();
     static const VAAPIProfiles& GetProfiles();
+    static QString GetVAAPIDevice();
 
     MythDeintType    m_deinterlacer      { DEINT_NONE };
     bool             m_deinterlacer2x    { false      };
