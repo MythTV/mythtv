@@ -491,19 +491,11 @@ void ScreenSetup::doListSelect(MythUIButtonListItem *selected)
         type_strs.reserve(si->m_types.size());
 
         TypeListMap types;
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-        for (auto it = si->m_types.constBegin(); it != si->m_types.constEnd(); ++it)
-        {
-            types.insert(it.key(), *it);
-            type_strs << it.key();
-        }
-#else
         for (auto [key, value] : std::as_const(si->m_types).asKeyValueRange())
         {
             types.insert(key, value);
             type_strs << key;
         }
-#endif
         bool hasUnits = si->m_hasUnits;
 
         QList<ScriptInfo *> tmp;

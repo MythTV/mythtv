@@ -175,21 +175,12 @@ void EITFixUp::Fix(DBEventEIT &event)
     // Are any items left unhandled? report them to allow fixups improvements
     if (!event.m_items.empty())
     {
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-        for (auto i = event.m_items.constBegin(); i != event.m_items.constEnd(); ++i)
-        {
-            LOG(VB_EIT, LOG_DEBUG, QString("Unhandled item in EIT for"
-                " channel id \"%1\", \"%2\": %3").arg(event.m_chanid)
-                .arg(i.key(), i.value()));
-        }
-#else
         for (const auto& [role, person] : std::as_const(event.m_items).asKeyValueRange())
         {
             LOG(VB_EIT, LOG_DEBUG, QString("Unhandled item in EIT for"
                 " channel id \"%1\", \"%2\": %3").arg(event.m_chanid)
                 .arg(role, person));
         }
-#endif
     }
 }
 
@@ -316,11 +307,7 @@ void EITFixUp::FixBellExpressVu(DBEventEIT &event)
     {
         // Parse out the year
         bool ok = false;
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        uint y = event.m_description.midRef(position + 1, 4).toUInt(&ok);
-#else
         uint y = QStringView(event.m_description).mid(position + 1, 4).toUInt(&ok);
-#endif
         if (ok)
         {
             event.m_originalairdate = QDate(y, 1, 1);
@@ -1525,11 +1512,7 @@ void EITFixUp::FixMCA(DBEventEIT &event)
     if (match.hasMatch())
     {
         uint matchLen = match.capturedLength(1);
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        uint evDescLen = std::max(event.m_description.length(), 1);
-#else
         uint evDescLen = std::max(event.m_description.length(), static_cast<qsizetype>(1));
-#endif
 
         if ((matchLen < lSUBTITLE_MAX_LEN) &&
             ((matchLen * 100 / evDescLen) < SUBTITLE_PCT))
@@ -1743,11 +1726,7 @@ void EITFixUp::FixRTL(DBEventEIT &event)
         if (match.hasMatch())
         {
             uint matchLen = match.capturedLength(1);
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-            uint evDescLen = std::max(event.m_description.length(), 1);
-#else
             uint evDescLen = std::max(event.m_description.length(), static_cast<qsizetype>(1));
-#endif
 
             if ((matchLen < lSUBTITLE_MAX_LEN) &&
                 (matchLen * 100 / evDescLen < SUBTITLE_PCT))

@@ -182,28 +182,12 @@ void ProgramInfoCache::Refresh(void)
         return;
     }
 
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (erases item)
-    for (auto it = m_cache.begin(); it != m_cache.end(); )
-    {
-        if ((*it)->GetAvailableStatus() == asDeleted)
-        {
-            delete (*it);
-            it = m_cache.erase(it);
-        }
-        else
-        {
-            it++;
-        }
-    }
-#else
     m_cache.removeIf( [](auto it){
             if ((*it)->GetAvailableStatus() != asDeleted)
                 return false;
             delete (*it);
             return true;
     } );
-#endif
 }
 
 /** \brief Updates a ProgramInfo in the cache.

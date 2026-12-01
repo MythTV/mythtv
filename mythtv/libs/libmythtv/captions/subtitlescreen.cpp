@@ -461,9 +461,6 @@ void SubtitleFormat::Complement(MythFontProperties *font, MythUIShape *bg)
     face->setItalic(!face->italic());
     face->setPixelSize(face->pixelSize() + 1);
     face->setUnderline(!face->underline());
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    face->setWeight((face->weight() + 1) % 32);
-#else
     QFont::Weight newWeight {QFont::Thin};
     switch (face->weight()) {
       case QFont::Thin:       newWeight = QFont::ExtraLight; break;
@@ -477,7 +474,6 @@ void SubtitleFormat::Complement(MythFontProperties *font, MythUIShape *bg)
       case QFont::Black:      newWeight = QFont::Thin;       break;
     }
     face->setWeight(newWeight);
-#endif
     font->SetColor(differentColor(font->color()));
 
     font->GetShadow(offset, color, alpha);

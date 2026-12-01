@@ -4,14 +4,10 @@
 #include <dlfcn.h>
 
 #include <QtGlobal>
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-#include <QAndroidJniEnvironment>
-#else
 #include <QJniEnvironment>
 #include <QJniObject>
 #define QAndroidJniEnvironment QJniEnvironment
 #define QAndroidJniObject QJniObject
-#endif
 
 #include "libmythbase/mythlogging.h"
 #include "audiooutputopensles.h"
@@ -78,11 +74,7 @@ int GetNativeOutputSampleRate(void)
 #if 0
 int GetNativeOutputFramesPerBuffer(void)
 {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    QAndroidJniObject activity = QtAndroid::androidActivity();
-#else
     QJniObject activity = QNativeInterface::QAndroidApplication::context();
-#endif
     //Context.getSystemService(Context.AUDIO_SERVICE)
     QAndroidJniObject audioManager = activity.callObjectMethod("getSystemService", "", );
     jstring sValue = audioManager.callMethod<jstring>("getProperty", PROPERTY_OUTPUT_FRAMES_PER_BUFFER);

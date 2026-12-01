@@ -16,13 +16,9 @@
 #include <QtSystemDetection>
 #endif
 #ifdef Q_OS_ANDROID
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-#include <QtAndroidExtras>
-#else
 #include <QCoreApplication>
 #include <QJniObject>
 #define QAndroidJniObject QJniObject
-#endif
 #endif
 #include <QChar>     // Fix Qt6 GCC SFINAE warning
 #include <QBitArray> // Fix Qt6 GCC SFINAE warning
@@ -38,11 +34,7 @@
 #endif
 #include <QTimer>
 #if CONFIG_QTWEBENGINE
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
 #include <QtWebEngineQuick>
-#else
-#include <QtWebEngine>
-#endif
 #endif
 
 // MythTV
@@ -1579,11 +1571,7 @@ static int reloadTheme(void)
     // reinitializing the main windows causes a segfault
     // with android
 
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    auto activity = QtAndroid::androidActivity();
-#else
     QJniObject activity = QNativeInterface::QAndroidApplication::context();
-#endif
     auto packageManager = activity.callObjectMethod
         (   "getPackageManager",
             "()Landroid/content/pm/PackageManager;"  );
@@ -2023,11 +2011,7 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     }
 
 #if CONFIG_QTWEBENGINE
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
     QtWebEngineQuick::initialize();
-#else
-    QtWebEngine::initialize();
-#endif
 #endif
 
     MythDisplay::ConfigureQtGUI(1, cmdline);
@@ -2127,11 +2111,9 @@ Q_DECL_EXPORT int main(int argc, char **argv)
         return GENERIC_EXIT_OK;
     }
 
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
     int maxImageSize = gCoreContext->GetNumSetting("ImageMaximumSize", -1);
     if (maxImageSize >=0)
         QImageReader::setAllocationLimit(maxImageSize);
-#endif
     LOG(VB_GENERAL, LOG_DEBUG,
         QString("Built against zlib %1, linked against %2.")
         .arg(ZLIB_VERSION, zlibVersion()));

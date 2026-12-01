@@ -1642,22 +1642,12 @@ void TV::AskAllowRecording(const QStringList &Msg, int Timeuntil, bool HasRec, b
         // remove program from list
         LOG(VB_GENERAL, LOG_INFO, LOC + "-- " +
             QString("removing '%1'").arg(info->GetTitle()));
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-        // clazy:exclude-next-line=detaching-member (erases item)
-        QMap<QString,AskProgramInfo>::iterator it = m_askAllowPrograms.find(key);
-        if (it != m_askAllowPrograms.end())
-        {
-            delete (*it).m_info;
-            m_askAllowPrograms.erase(it);
-        }
-#else
         m_askAllowPrograms.removeIf( [key](auto it){
             if (key != it.key())
                 return false;
             delete (*it).m_info;
             return true;
         } );
-#endif
         delete info;
     }
 
@@ -1684,26 +1674,6 @@ void TV::ShowOSDAskAllow()
 
     // eliminate timed out programs
     QDateTime timeNow = MythDate::current();
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (erases item)
-    QMap<QString,AskProgramInfo>::iterator it2 = m_askAllowPrograms.begin();
-    while (it2 != m_askAllowPrograms.end())
-    {
-        if ((*it2).m_expiry <= timeNow)
-        {
-#if 0
-            LOG(VB_GENERAL, LOG_DEBUG, LOC + "-- " +
-                QString("removing '%1'").arg((*it2).m_info->m_title));
-#endif
-            delete (*it2).m_info;
-            it2 = m_askAllowPrograms.erase(it2);
-        }
-        else
-        {
-            it2++;
-        }
-    }
-#else
     m_askAllowPrograms.removeIf( [timeNow](auto it2) {
         if ((*it2).m_expiry > timeNow)
             return false;
@@ -1714,7 +1684,6 @@ void TV::ShowOSDAskAllow()
         delete (*it2).m_info;
         return true;
     } );
-#endif
     std::chrono::milliseconds timeuntil = 0ms;
     QString      message;
     uint conflict_count = static_cast<uint>(m_askAllowPrograms.size());
@@ -3274,14 +3243,8 @@ QList<QKeyEvent*> TV::ConvertScreenPressKeyMap(const QString &KeyList)
         QKeySequence keySequence(str);
         for (i = 0; i < keySequence.count(); i++)
         {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-            int keynum = keySequence[i];
-            int keyCode = keynum & ~Qt::KeyboardModifierMask;
-            auto modifiers = static_cast<Qt::KeyboardModifiers>(keynum & Qt::KeyboardModifierMask);
-#else
             int keyCode = keySequence[i].key();
             Qt::KeyboardModifiers modifiers = keySequence[i].keyboardModifiers();
-#endif
             auto * keyEvent = new QKeyEvent(QEvent::None, keyCode, modifiers);
             keyPressList.append(keyEvent);
         }
@@ -5911,19 +5874,11 @@ bool TV::ProcessSmartChannel(QString &InputStr)
         return false;
 
     // Check for and remove duplicate separator characters
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    int size = chan.size();
-#else
     qsizetype size = chan.size();
-#endif
     if ((size > 2) && (chan.at(size - 1) == chan.at(size - 2)))
     {
         bool ok = false;
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        chan.rightRef(1).toUInt(&ok);
-#else
         (void)QStringView(chan).right(1).toUInt(&ok);
-#endif
         if (!ok)
         {
             chan = chan.left(chan.length()-1);
@@ -8268,11 +8223,7 @@ void TV::OSDDialogEvent(int Result, const QString& Text, QString Action)
     else if (Action.startsWith("ADJUSTSTRETCH"))
     {
         bool floatRead = false;
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        float stretch = Action.rightRef(Action.length() - 13).toFloat(&floatRead);
-#else
         float stretch = QStringView(Action).right(Action.length() - 13).toFloat(&floatRead);
-#endif
         if (floatRead &&
             stretch <= 2.0F &&
             stretch >= 0.48F)
@@ -8289,11 +8240,7 @@ void TV::OSDDialogEvent(int Result, const QString& Text, QString Action)
     }
     else if (Action.startsWith("SELECTSCAN_"))
     {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        OverrideScan(static_cast<FrameScanType>(Action.rightRef(1).toInt()));
-#else
         OverrideScan(static_cast<FrameScanType>(QStringView(Action).right(1).toInt()));
-#endif
     }
     else if (Action.startsWith(ACTION_TOGGELAUDIOSYNC))
     {
@@ -8325,11 +8272,7 @@ void TV::OSDDialogEvent(int Result, const QString& Text, QString Action)
     }
     else if (Action.startsWith("TOGGLEPICCONTROLS"))
     {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        m_adjustingPictureAttribute = static_cast<PictureAttribute>(Action.rightRef(1).toInt() - 1);
-#else
         m_adjustingPictureAttribute = static_cast<PictureAttribute>(QStringView(Action).right(1).toInt() - 1);
-#endif
         DoTogglePictureAttribute(kAdjustingPicture_Playback);
     }
     else if (Action == "TOGGLEASPECT")
@@ -8338,11 +8281,7 @@ void TV::OSDDialogEvent(int Result, const QString& Text, QString Action)
     }
     else if (Action.startsWith("TOGGLEASPECT"))
     {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        emit ChangeAspectOverride(static_cast<AspectOverrideMode>(Action.rightRef(1).toInt()));
-#else
         emit ChangeAspectOverride(static_cast<AspectOverrideMode>(QStringView(Action).right(1).toInt()));
-#endif
     }
     else if (Action == "TOGGLEFILL")
     {
@@ -8350,11 +8289,7 @@ void TV::OSDDialogEvent(int Result, const QString& Text, QString Action)
     }
     else if (Action.startsWith("TOGGLEFILL"))
     {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        emit ChangeAdjustFill(static_cast<AdjustFillMode>(Action.rightRef(1).toInt()));
-#else
         emit ChangeAdjustFill(static_cast<AdjustFillMode>(QStringView(Action).right(1).toInt()));
-#endif
     }
     else if (Action == "MENU")
     {
@@ -8482,11 +8417,7 @@ void TV::OSDDialogEvent(int Result, const QString& Text, QString Action)
         }
         else if (Action.startsWith("SWITCHTOINPUT_"))
         {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-            m_switchToInputId = Action.midRef(14).toUInt();
-#else
             m_switchToInputId = QStringView(Action).mid(14).toUInt();
-#endif
             ScheduleInputChange();
         }
         else if (Action == "EDIT")
@@ -8520,29 +8451,17 @@ void TV::OSDDialogEvent(int Result, const QString& Text, QString Action)
         }
         else if (Action.startsWith(ACTION_JUMPCHAPTER))
         {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-            int chapter = Action.rightRef(3).toInt();
-#else
             int chapter = QStringView(Action).right(3).toInt();
-#endif
             DoJumpChapter(chapter);
         }
         else if (Action.startsWith(ACTION_SWITCHTITLE))
         {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-            int title = Action.rightRef(3).toInt();
-#else
             int title = QStringView(Action).right(3).toInt();
-#endif
             DoSwitchTitle(title);
         }
         else if (Action.startsWith(ACTION_SWITCHANGLE))
         {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-            int angle = Action.rightRef(3).toInt();
-#else
             int angle = QStringView(Action).right(3).toInt();
-#endif
             DoSwitchAngle(angle);
         }
         else if (Action == "EDIT")
@@ -8556,11 +8475,7 @@ void TV::OSDDialogEvent(int Result, const QString& Text, QString Action)
         }
         else if (Action.startsWith("TOGGLECOMMSKIP"))
         {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-            SetAutoCommercialSkip(static_cast<CommSkipMode>(Action.rightRef(1).toInt()));
-#else
             SetAutoCommercialSkip(static_cast<CommSkipMode>(QStringView(Action).right(1).toInt()));
-#endif
         }
         else if (Action == "QUEUETRANSCODE")
         {

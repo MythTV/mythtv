@@ -2151,15 +2151,8 @@ void ChannelScanSM::HandleActiveScan(void)
     else if (!m_extendTransports.isEmpty())
     {
         --m_current;
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-        for (auto it = m_extendTransports.constBegin(); it != m_extendTransports.constEnd(); it++)
-        {
-            uint32_t index = it.key();
-            const DTVMultiplex& mplex = it.value();
-#else
         for (auto [index, mplex] : std::as_const(m_extendTransports).asKeyValueRange())
         {
-#endif
             if (!m_tsScanned.contains(index))
             {
                 QString name = QString("TransportID %1").arg(index & 0xffff);

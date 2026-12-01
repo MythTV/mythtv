@@ -1704,26 +1704,6 @@ void TVRec::HandlePendingRecordings(void)
 {
     QMutexLocker pendlock(&m_pendingRecLock);
 
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (replaces or erases item)
-    for (auto it = m_pendingRecordings.begin(); it != m_pendingRecordings.end();)
-    {
-        if (MythDate::current() > (*it).m_recordingStart.addSecs(30))
-        {
-            LOG(VB_RECORD, LOG_INFO, LOC + "Deleting stale pending recording " +
-                QString("[%1] '%2'")
-                    .arg((*it).m_info->GetInputID())
-                    .arg((*it).m_info->GetTitle()));
-
-            delete (*it).m_info;
-            it = m_pendingRecordings.erase(it);
-        }
-        else
-        {
-            it++;
-        }
-    }
-#else
     m_pendingRecordings.removeIf( [this](const auto it) {
         if (MythDate::current() <= (*it).m_recordingStart.addSecs(30))
             return false;
@@ -1734,7 +1714,6 @@ void TVRec::HandlePendingRecordings(void)
         delete (*it).m_info;
         return true;
     } );
-#endif
 
     if (m_pendingRecordings.empty())
         return;
@@ -3521,11 +3500,7 @@ QString TVRec::TuningGetChanNum(const TuningRequest &request,
     if (m_channel && !channum.isEmpty() && (channum.indexOf("NextChannel") >= 0))
     {
         // FIXME This is just horrible
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        int dir     = channum.rightRef(channum.length() - 12).toInt();
-#else
         int dir     = QStringView(channum).right(channum.length() - 12).toInt();
-#endif
         uint chanid = m_channel->GetNextChannel(0, static_cast<ChannelChangeDirection>(dir));
         channum     = ChannelUtil::GetChanNum(chanid);
     }

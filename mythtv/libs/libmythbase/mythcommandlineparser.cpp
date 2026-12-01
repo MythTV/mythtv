@@ -367,11 +367,7 @@ int CommandLineArg::GetKeywordLength(void) const
 QString CommandLineArg::GetHelpString(int off, const QString& group, bool force) const
 {
     QString helpstr;
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    QTextStream msg(&helpstr, QIODevice::WriteOnly);
-#else
     QTextStream msg(&helpstr, QIODeviceBase::WriteOnly);
-#endif
     int termwidth = GetTermWidth();
     if (termwidth < off)
     {
@@ -446,11 +442,7 @@ QString CommandLineArg::GetHelpString(int off, const QString& group, bool force)
 QString CommandLineArg::GetLongHelpString(QString keyword) const
 {
     QString helpstr;
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    QTextStream msg(&helpstr, QIODevice::WriteOnly);
-#else
     QTextStream msg(&helpstr, QIODeviceBase::WriteOnly);
-#endif
     int termwidth = GetTermWidth();
 
     // help called for an argument that is not me, this should not happen
@@ -994,11 +986,7 @@ void CommandLineArg::Convert(void)
         return;
     }
 
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    auto storedType = static_cast<QMetaType::Type>(m_stored.type());
-#else
     auto storedType = m_stored.typeId();
-#endif
     if (m_type == QMetaType::QString)
     {
         if (storedType == QMetaType::QByteArray)
@@ -1375,11 +1363,7 @@ CommandLineArg* MythCommandLineParser::add(QStringList arglist,
             {
                 std::cerr << "Adding " << str.toLocal8Bit().constData()
                           << " as taking type '"
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                          << QVariant::typeToName(static_cast<int>(type))
-#else
                           << QMetaType(type).name()
-#endif
                           << "'\n";
             }
             arg->IncrRef();
@@ -1422,11 +1406,7 @@ void MythCommandLineParser::PrintHelp(void) const
 QString MythCommandLineParser::GetHelpString(void) const
 {
     QString helpstr;
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    QTextStream msg(&helpstr, QIODevice::WriteOnly);
-#else
     QTextStream msg(&helpstr, QIODeviceBase::WriteOnly);
-#endif
 
     QString versionStr = QString("%1 version: %2 [%3] www.mythtv.org")
         .arg(m_appname, GetMythSourcePath(), GetMythSourceVersion());
@@ -1841,11 +1821,7 @@ CommandLineArg* MythCommandLineParser::add(const QString& arg, const QString& na
                                            QString help, QString longhelp)
 {
     return add(QStringList(arg), name, type,
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-               QVariant(static_cast<QVariant::Type>(type)),
-#else
                QVariant(QMetaType(type)),
-#endif
                std::move(help), std::move(longhelp));
 }
 
@@ -1915,11 +1891,7 @@ CommandLineArg* MythCommandLineParser::add(QStringList arglist, const QString& n
                                            QString help, QString longhelp)
 {
     return add(std::move(arglist), name, type,
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-               QVariant(static_cast<QVariant::Type>(type)),
-#else
                QVariant(QMetaType(type)),
-#endif
                std::move(help), std::move(longhelp));
 }
 
@@ -2854,22 +2826,14 @@ bool MythCommandLineParser::SetValue(const QString &key, const QVariant& value)
     if (!m_namedArgs.contains(key))
     {
         const QVariant& val(value);
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        auto type = static_cast<QMetaType::Type>(val.type());
-#else
         auto type = static_cast<QMetaType::Type>(val.typeId());
-#endif
         arg = new CommandLineArg(key, type, val);
         m_namedArgs.insert(key, arg);
     }
     else
     {
         arg = m_namedArgs.value(key);
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        auto type = static_cast<QMetaType::Type>(value.type());
-#else
         auto type = value.typeId();
-#endif
         if (arg->m_type != type)
             return false;
     }

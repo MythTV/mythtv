@@ -140,13 +140,7 @@ MythCoreContextPrivate::MythCoreContextPrivate(MythCoreContext *lparent,
     MThread::ThreadSetup("CoreContext");
 }
 
-static void delete_sock(
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    QMutexLocker &locker,
-#else
-    QMutexLocker<QMutex> &locker,
-#endif
-    MythSocket **s)
+static void delete_sock(QMutexLocker<QMutex> &locker, MythSocket **s)
 {
     if (*s)
     {
@@ -2052,16 +2046,8 @@ void MythCoreContext::WantingPlayback(QObject *sender)
     // connections for any clients in the same thread as non-blocking connection
     QThread *currentThread = QThread::currentThread();
 
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-    for (auto it = d->m_playbackClients.constBegin();
-         it != d->m_playbackClients.constEnd(); ++it)
-    {
-        auto* object = it.key();
-        auto callback = it.value();
-#else
     for (auto [object, callback] : std::as_const(d->m_playbackClients).asKeyValueRange())
     {
-#endif
         if (object == sender)
             continue;   // will be done separately, no need to do it again
 
@@ -2092,16 +2078,8 @@ void MythCoreContext::WantingPlayback(QObject *sender)
                 Qt::BlockingQueuedConnection);
     }
     // Restore blocking connections
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-    for (auto it = d->m_playbackClients.constBegin();
-         it != d->m_playbackClients.constEnd(); ++it)
-    {
-        auto* object = it.key();
-        auto callback = it.value();
-#else
     for (auto [object, callback] : std::as_const(d->m_playbackClients).asKeyValueRange())
     {
-#endif
         if (object == sender)
             continue;   // already done above, no need to do it again
 

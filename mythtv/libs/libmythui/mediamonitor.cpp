@@ -695,16 +695,8 @@ void MediaMonitor::JumpToMediaHandler(MythMediaDevice* pMedia, bool forcePlaybac
 {
     QVector<MHData>                  handlers;
 
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-    for (auto  itr = m_handlerMap.constBegin();
-         itr != m_handlerMap.constEnd(); itr++)
-    {
-        const auto& name = itr.key();
-        const auto& handler = itr.value();
-#else
     for (auto [name, handler] : std::as_const(m_handlerMap).asKeyValueRange())
     {
-#endif
         if ((handler.MythMediaType & (int)pMedia->getMediaType()))
         {
             LOG(VB_GENERAL, LOG_NOTICE,

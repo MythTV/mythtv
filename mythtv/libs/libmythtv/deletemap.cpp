@@ -414,16 +414,6 @@ void DeleteMap::NewCut(uint64_t frame)
 
     // find any existing temporary marker to determine cut range
     int64_t existing = -1;
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-    for (auto it = m_deleteMap.constBegin() ; it != m_deleteMap.constEnd(); ++it)
-    {
-        if (MARK_PLACEHOLDER == it.value())
-        {
-            existing = it.key();
-            break;
-        }
-    }
-#else
     for (auto [key, value] : std::as_const(m_deleteMap).asKeyValueRange())
     {
         if (MARK_PLACEHOLDER != value)
@@ -431,7 +421,6 @@ void DeleteMap::NewCut(uint64_t frame)
         existing = key;
         break;
     }
-#endif
 
     if (existing > -1)
     {
@@ -497,25 +486,6 @@ void DeleteMap::NewCut(uint64_t frame)
             Add(startframe, MARK_CUT_START);
             Add(endframe, MARK_CUT_END);
             // Clear out any markers between the start and end frames
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-            // clazy:exclude-next-line=detaching-member (erases item)
-            frm_dir_map_t::Iterator it = m_deleteMap.find(startframe);
-            while (it != m_deleteMap.end())
-            {
-                otherframe = it.key();
-                if (otherframe >= endframe)
-                    break;
-                if (startframe < otherframe)
-                {
-                    LOG(VB_PLAYBACK, LOG_INFO, LOC +
-                        QString("Deleting bounded marker: %1").arg(otherframe));
-                    it = m_deleteMap.erase(it);
-                    m_changed = true;
-                    continue;
-                }
-                ++it;
-            }
-#else
             m_deleteMap.removeIf( [this,startframe,endframe,&otherframe](auto it) {
                 otherframe = it.key();
                 if ((startframe >= otherframe) || (endframe <= otherframe))
@@ -525,7 +495,6 @@ void DeleteMap::NewCut(uint64_t frame)
                 m_changed = true;
                 return true;
             } );
-#endif
         }
     }
     else
@@ -621,15 +590,6 @@ bool DeleteMap::IsInDelete(uint64_t frame) const
 
     int      lasttype  = MARK_UNSET;
     uint64_t lastframe = UINT64_MAX;
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-    for (it = m_deleteMap.constBegin() ; it != m_deleteMap.constEnd(); ++it)
-    {
-        if (it.key() > frame)
-            return MARK_CUT_END == it.value();
-        lasttype  = it.value();
-        lastframe = it.key();
-    }
-#else
     for (auto [key, value] : std::as_const(m_deleteMap).asKeyValueRange())
     {
         if (key > frame)
@@ -637,7 +597,6 @@ bool DeleteMap::IsInDelete(uint64_t frame) const
         lasttype  = value;
         lastframe = key;
     }
-#endif
 
     return lasttype == MARK_CUT_START && lastframe <= frame;
 }
@@ -832,28 +791,12 @@ void DeleteMap::SaveMap(bool isAutoSave)
     if (!isAutoSave)
     {
         // Remove temporary placeholder marks
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-        // clazy:exclude-next-line=detaching-member (erases item)
-        for (auto it = m_deleteMap.begin(); it != m_deleteMap.end(); /*no inc*/)
-        {
-            if (MARK_PLACEHOLDER == it.value())
-            {
-                it = m_deleteMap.erase(it);
-                m_changed = true;
-            }
-            else
-            {
-                ++it;
-            }
-        }
-#else
         m_deleteMap.removeIf( [this] (const auto& it) {
             if (MARK_PLACEHOLDER != it.value())
                 return false;
             m_changed = true;
             return true;
         } );
-#endif
 
         CleanMap();
     }

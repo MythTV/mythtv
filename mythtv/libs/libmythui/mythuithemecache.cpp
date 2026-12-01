@@ -453,16 +453,8 @@ MythImage *MythUIThemeCache::CacheImage(const QString& URL, MythImage* Image, bo
 
         int count = 0;
 
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-        for (auto it = m_imageCache.constBegin();
-             it != m_imageCache.constEnd(); ++it)
-        {
-            const QString& key = it.key();
-            MythImage* value = it.value();
-#else
         for (auto [key, value] : std::as_const(m_imageCache).asKeyValueRange())
         {
-#endif
             if (m_cacheTrack[key] < oldestTime)
             {
                 if ((2 == value->IncrRef()) && (value != Image))

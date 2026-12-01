@@ -14,11 +14,7 @@
 #include <cmath>
 
 #include <QStringList>
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
 #include <QStringConverter>
-#else
-#include <QTextCodec>
-#endif
 #include <QTextStream>
 
 #include "upnp.h"
@@ -245,22 +241,12 @@ void Eventing::HandleSubscribe( HTTPRequest *pRequest )
 
         pInfo = new SubscriberInfo( sCallBack, nDuration );
 
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-        // clazy:exclude-next-line=detaching-member (erases item)
-        Subscribers::iterator it = m_subscribers.find(pInfo->m_sUUID);
-        if (it != m_subscribers.end())
-        {
-            delete *it;
-            m_subscribers.erase(it);
-        }
-#else
         m_subscribers.removeIf( [pInfo](auto it) {
             if (it.key() != pInfo->m_sUUID)
                 return false;
             delete *it;
             return true;
         } );
-#endif
 
         m_subscribers[pInfo->m_sUUID] = pInfo;
 
@@ -320,16 +306,6 @@ void Eventing::HandleUnsubscribe( HTTPRequest *pRequest )
 
     sSID = sSID.mid( 5 );
 
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (erases item)
-    Subscribers::iterator it = m_subscribers.find(sSID);
-    if (it != m_subscribers.end())
-    {
-        delete *it;
-        m_subscribers.erase(it);
-        pRequest->m_nResponseStatus = 200;
-    }
-#else
     m_subscribers.removeIf( [sSID,&pRequest](auto it) {
         if (it.key() != sSID)
             return false;
@@ -337,7 +313,6 @@ void Eventing::HandleUnsubscribe( HTTPRequest *pRequest )
         pRequest->m_nResponseStatus = 200;
         return true;
     } );
-#endif
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -350,31 +325,6 @@ void Eventing::Notify()
 
     m_mutex.lock();
 
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (erases item)
-    Subscribers::iterator it = m_subscribers.begin();
-    while (it != m_subscribers.end())
-    { 
-        if (!(*it))
-        {   // This should never happen, but if someone inserted bad data...
-            ++it;
-            continue;
-        }
-
-        if (tt < (*it)->m_ttExpires)
-        {
-            // Subscription not expired yet. Send event notification.
-            NotifySubscriber(*it);
-            ++it;
-        }
-        else
-        {
-            // Time to expire this subscription. Remove subscriber from list.
-            delete *it;
-            it = m_subscribers.erase(it);
-        }
-    }
-#else
     m_subscribers.removeIf( [tt,this](auto it) {
         if (!(*it))
             return false; // This should never happen, but if someone inserted bad data...
@@ -388,7 +338,6 @@ void Eventing::Notify()
         delete *it;
         return true;
     } );
-#endif
 
     m_mutex.unlock();
 }
@@ -403,13 +352,8 @@ void Eventing::NotifySubscriber( SubscriberInfo *pInfo )
         return;
 
     QByteArray   aBody;
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    QTextStream  tsBody( &aBody, QIODevice::WriteOnly );
-    tsBody.setCodec(QTextCodec::codecForName("UTF-8"));
-#else
     QTextStream tsBody(&aBody, QIODeviceBase::WriteOnly);
     tsBody.setEncoding(QStringConverter::Utf8);
-#endif
 
     // ----------------------------------------------------------------------
     // Build Body... Only send if there are changes
@@ -422,13 +366,8 @@ void Eventing::NotifySubscriber( SubscriberInfo *pInfo )
         // -=>TODO: Need to add support for more than one CallBack URL.
 
         auto *pBuffer = new QByteArray();    // UPnpEventTask will delete this pointer.
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        QTextStream  tsMsg( pBuffer, QIODevice::WriteOnly );
-        tsMsg.setCodec(QTextCodec::codecForName("UTF-8"));
-#else
         QTextStream tsMsg(pBuffer, QIODeviceBase::WriteOnly);
         tsMsg.setEncoding(QStringConverter::Utf8);
-#endif
 
         // ----------------------------------------------------------------------
         // Build Message Header 

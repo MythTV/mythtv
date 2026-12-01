@@ -303,37 +303,6 @@ void MythScreenStack::CheckDeletes(bool force)
 
     bool changed = false;
 
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (erases item)
-    QVector<MythScreenType *>::Iterator it = m_toDelete.begin();
-    // clazy:exclude-next-line=detaching-member (erases item)
-    while (it != m_toDelete.end() && !m_toDelete.isEmpty())
-    {
-        bool deleteit = false;
-
-        if (force || (*it)->GetAlpha() <= 0)
-        {
-            deleteit = true;
-        }
-
-        if (!deleteit)
-            deleteit = !m_drawOrder.contains(*it);
-
-        if (deleteit)
-        {
-            m_children.removeAll(*it);
-
-            if (*it == m_newTop)
-                m_newTop = nullptr;
-            delete (*it);
-            it = m_toDelete.erase(it);
-            changed = true;
-            continue;
-        }
-
-        ++it;
-    }
-#else
     changed = m_toDelete.removeIf( [this,force](const auto* screen) {
         bool deleteit = force;
         deleteit |= screen->GetAlpha() <= 0;
@@ -346,7 +315,6 @@ void MythScreenStack::CheckDeletes(bool force)
         delete screen;
         return true;
     } );
-#endif
 
     if (changed)
     {

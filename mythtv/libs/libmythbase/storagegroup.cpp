@@ -73,16 +73,8 @@ void StorageGroup::StaticInit(void)
     m_builtinGroups["Streaming"] = GetConfDir() + "/tmp/hls";
     m_builtinGroups["3rdParty"] = GetConfDir() + "/3rdParty";
 
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-    for (auto it = m_builtinGroups.constBegin();
-         it != m_builtinGroups.constEnd(); ++it)
+    for (const auto [name, path] : std::as_const(m_builtinGroups).asKeyValueRange())
     {
-        const auto& name = it.key();
-        const auto& path = it.value();
-#else
-        for (const auto [name, path] : std::as_const(m_builtinGroups).asKeyValueRange())
-    {
-#endif
         QDir qdir(path);
         if (!qdir.exists())
             qdir.mkpath(path);
@@ -233,9 +225,7 @@ QStringList StorageGroup::GetDirFileList(const QString &dir,
         QStringList list =
             d.entryList(QDir::Dirs|QDir::NoDotAndDotDot|QDir::Readable);
 
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
         files.reserve(files.capacity() + list.size());
-#endif
         for (const auto& p : std::as_const(list))
         {
             LOG(VB_FILE, LOG_DEBUG, LOC +
@@ -251,9 +241,7 @@ QStringList StorageGroup::GetDirFileList(const QString &dir,
     if (!onlyDirs)
     {
         QStringList list = d.entryList(QDir::Files|QDir::Readable);
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
         files.reserve(files.capacity() + list.size());
-#endif
         for (const auto& p : std::as_const(list))
         {
             LOG(VB_FILE, LOG_DEBUG, LOC +

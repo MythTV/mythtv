@@ -122,11 +122,7 @@ void JSONSerializer::RenderValue( const QVariant &vValue )
     // Handle QVariant special cases...
     // -----------------------------------------------------------------------
 
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    auto type = static_cast<QMetaType::Type>(vValue.type());
-#else
     auto type = vValue.typeId();
-#endif
     switch( type )
     {
         case QMetaType::QVariantList: RenderList      ( vValue.toList()       );  break;

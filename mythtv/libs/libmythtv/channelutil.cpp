@@ -1485,17 +1485,10 @@ int ChannelUtil::CreateChanID(uint sourceid, const QString &chan_num)
     int chansep = chan_num.indexOf(kNonDigitRE);
     if (chansep > 0)
     {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        chanid =
-            (sourceid * 10000) +
-            (chan_num.leftRef(chansep).toInt() * 100) +
-            chan_num.rightRef(chan_num.length() - chansep - 1).toInt();
-#else
         chanid =
             (sourceid * 10000) +
             (QStringView(chan_num).left(chansep).toInt() * 100) +
             QStringView(chan_num).right(chan_num.length() - chansep - 1).toInt();
-#endif
     }
     else
     {
@@ -2315,13 +2308,8 @@ inline bool lt_smart(const ChannelInfo &a, const ChannelInfo &b)
     {
         bool tmp1 = false;
         bool tmp2 = false;
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        int major = a.m_chanNum.leftRef(idxA).toUInt(&tmp1);
-        int minor = a.m_chanNum.midRef(idxA+1).toUInt(&tmp2);
-#else
         int major = QStringView(a.m_chanNum).left(idxA).toUInt(&tmp1);
         int minor = QStringView(a.m_chanNum).mid(idxA+1).toUInt(&tmp2);
-#endif
         if (tmp1 && tmp2)
             (a_major = major), (a_minor = minor), (isIntA = false);
     }
@@ -2330,13 +2318,8 @@ inline bool lt_smart(const ChannelInfo &a, const ChannelInfo &b)
     {
         bool tmp1 = false;
         bool tmp2 = false;
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        int major = b.m_chanNum.leftRef(idxB).toUInt(&tmp1);
-        int minor = b.m_chanNum.midRef(idxB+1).toUInt(&tmp2);
-#else
         int major = QStringView(b.m_chanNum).left(idxB).toUInt(&tmp1);
         int minor = QStringView(b.m_chanNum).mid(idxB+1).toUInt(&tmp2);
-#endif
         if (tmp1 && tmp2)
             (b_major = major), (b_minor = minor), (isIntB = false);
     }

@@ -1821,19 +1821,11 @@ void VBoxDeviceIDList::fillSelections(const QString &cur)
     const QString& current = cur;
 
     devs.reserve(m_deviceList->size());
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-    for (auto it = m_deviceList->constBegin(); it != m_deviceList->constEnd(); ++it)
-    {
-        devs.push_back(it.key());
-        in_use[it.key()] = (*it).m_inUse;
-    }
-#else
     for (const auto& [key, device] : std::as_const(*m_deviceList).asKeyValueRange())
     {
         devs.push_back(key);
         in_use[key] = device.m_inUse;
     }
-#endif
 
     QString man_addr = VBoxDeviceIDList::tr("Manually Enter IP Address");
     QString sel = man_addr;
@@ -4401,18 +4393,6 @@ void SatIPDeviceIDList::fillSelections(const QString &cur)
 
     names.reserve(m_deviceList->size());
     devs.reserve(m_deviceList->size());
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-    for (auto it = m_deviceList->constBegin();
-         it != m_deviceList->constEnd(); ++it)
-    {
-        QString friendlyIdentifier = QString("%1, %2, Tuner #%3")
-            .arg((*it).m_friendlyName, (*it).m_tunerType, (*it).m_tunerNo);
-        names.push_back(friendlyIdentifier);
-
-        devs.push_back(it.key());
-        in_use[it.key()] = (*it).m_inUse;
-    }
-#else
     for(const auto& [key, device] : std::as_const(*m_deviceList).asKeyValueRange())
     {
         QString friendlyIdentifier = QString("%1, %2, Tuner #%3")
@@ -4422,7 +4402,6 @@ void SatIPDeviceIDList::fillSelections(const QString &cur)
         devs.push_back(key);
         in_use[key] = device.m_inUse;
     }
-#endif
 
     for (const auto& it2s : devs)
     {

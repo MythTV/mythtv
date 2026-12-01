@@ -51,11 +51,7 @@ namespace DTC
         {
             if (m_State.contains("chaptertimes"))
             {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                auto type = static_cast<QMetaType::Type>(m_State.value("chaptertimes").type());
-#else
                 auto type = m_State.value("chaptertimes").typeId();
-#endif
                 if (type == QMetaType::QVariantList)
                     m_ChapterTimes = m_State["chaptertimes"].toList();
                 m_State.remove("chaptertimes");
@@ -63,11 +59,7 @@ namespace DTC
 
             if (m_State.contains("subtitletracks"))
             {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                auto type = static_cast<QMetaType::Type>(m_State.value("subtitletracks").type());
-#else
                 auto type = m_State.value("subtitletracks").typeId();
-#endif
                 if (type == QMetaType::QVariantMap)
                     m_SubtitleTracks = m_State["subtitletracks"].toMap();
                 m_State.remove("subtitletracks");
@@ -75,11 +67,7 @@ namespace DTC
 
             if (m_State.contains("audiotracks"))
             {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                auto type = static_cast<QMetaType::Type>(m_State.value("audiotracks").type());
-#else
                 auto type = m_State.value("audiotracks").typeId();
-#endif
                 if (type == QMetaType::QVariantMap)
                     m_AudioTracks = m_State["audiotracks"].toMap();
                 m_State.remove("audiotracks");

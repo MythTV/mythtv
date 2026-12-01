@@ -2611,20 +2611,8 @@ void Scheduler::HandleWakeSlave(RecordingInfo &ri, std::chrono::seconds prerolls
             keys.insert("something");
         }
 
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-        // clazy:exclude-next-line=detaching-member (erases item)
-        QSet<QString>::iterator sit = m_sysEvents[i].begin();
-        while (sit != m_sysEvents[i].end())
-        {
-            if (!keys.contains(*sit))
-                sit = m_sysEvents[i].erase(sit);
-            else
-                ++sit;
-        }
-#else
         m_sysEvents[i].removeIf( [&keys](const auto& key)
             { return !keys.contains(key); } );
-#endif
     }
 
     EncoderLink *nexttv = *tvit;

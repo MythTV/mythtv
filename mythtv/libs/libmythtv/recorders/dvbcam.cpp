@@ -266,22 +266,11 @@ void DVBCam::HandlePMT(void)
     if (m_pmtSent && m_pmtAdded && !m_pmtUpdated)
     {
         // Send added PMT
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-        for (auto it = m_pmtAddList.constBegin();
-             it != m_pmtAddList.constEnd(); it++)
-        {
-            const ChannelBase *chan = it.key();
-            ProgramMapTable *pmt = (*it);
-            m_pmtList[chan] = pmt;
-            SendPMT(*pmt, CPLM_ADD);
-        }
-#else
         for (auto [chan, pmt] : std::as_const(m_pmtAddList).asKeyValueRange())
         {
             m_pmtList[chan] = pmt;
             SendPMT(*pmt, CPLM_ADD);
         }
-#endif
         m_pmtAddList.clear();
 
         m_pmtUpdated = false;
@@ -290,18 +279,8 @@ void DVBCam::HandlePMT(void)
     }
 
     // Grab any added PMT
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-    for (auto it = m_pmtAddList.constBegin();
-         it != m_pmtAddList.constEnd(); it++)
-    {
-        const ChannelBase *chan = it.key();
-        ProgramMapTable *pmt = (*it);
-        m_pmtList[chan] = pmt;
-    }
-#else
     for (auto [chan, pmt] : std::as_const(m_pmtAddList).asKeyValueRange())
         m_pmtList[chan] = pmt;
-#endif
     m_pmtAddList.clear();
 
     uint length = m_pmtList.size();

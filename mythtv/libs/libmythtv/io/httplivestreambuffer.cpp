@@ -29,9 +29,7 @@
 #include <QString>
 #include <QStringList>
 #include <QtAlgorithms>
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
 #include <QStringConverter>
-#endif
 #include <QUrl>
 
 // C++
@@ -891,11 +889,7 @@ class HLSStream
             // not even size, pad with front 0
             line.insert(2, QLatin1String("0"));
         }
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        int padding = std::max(0, AES_BLOCK_SIZE - (line.size() - 2));
-#else
         int padding = std::max(static_cast<qsizetype>(0), AES_BLOCK_SIZE - (line.size() - 2));
-#endif
         QByteArray ba = QByteArray(padding, 0x0);
         ba.append(QByteArray::fromHex(QByteArray(line.toLatin1().constData() + 2)));
         std::ranges::copy(std::as_const(ba), m_aesIv.begin());
@@ -1847,11 +1841,7 @@ int HLSRingBuffer::ParseDecimalValue(const QString &line, int &target)
             break;
     if (i == p + 1)
         return RET_ERROR;
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    target = line.midRef(p+1, i - p - 1).toInt();
-#else
     target = QStringView(line).mid(p+1, i - p - 1).toInt();
-#endif
     return RET_OK;
 }
 
@@ -2183,11 +2173,7 @@ int HLSRingBuffer::ParseM3U8(const QByteArray *buffer, StreamsList *streams)
         streams = &m_streams;
     }
     QTextStream stream(*buffer);
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    stream.setCodec("UTF-8");
-#else
     stream.setEncoding(QStringConverter::Utf8);
-#endif
 
     QString line = stream.readLine();
     if (line.isNull())

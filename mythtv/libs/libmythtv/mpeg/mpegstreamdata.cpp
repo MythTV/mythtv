@@ -171,23 +171,12 @@ void MPEGStreamData::Reset(int desiredProgram)
 
 void MPEGStreamData::DeletePartialPSIP(uint pid)
 {
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (erases item)
-    pid_psip_map_t::iterator it = m_partialPsipPacketCache.find(pid);
-    if (it != m_partialPsipPacketCache.end())
-    {
-        PSIPTable *pkt = *it;
-        m_partialPsipPacketCache.erase(it);
-        delete pkt;
-    }
-#else
     m_partialPsipPacketCache.removeIf( [pid] (auto it) {
         if (pid != it.key())
             return false;
         delete it.value();
         return true;
     } );
-#endif
 }
 
 /**

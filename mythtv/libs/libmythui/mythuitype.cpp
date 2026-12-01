@@ -144,27 +144,12 @@ MythUIType *MythUIType::GetChild(const QString &name) const
  */
 void MythUIType::DeleteChild(const QString &name)
 {
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (erases item)
-    for (auto it = m_childrenList.begin(); it != m_childrenList.end(); /* no inc*/)
-    {
-        MythUIType *type = *it;
-        if (type->objectName() == name)
-        {
-            delete type;
-            it = m_childrenList.erase(it);
-            return;
-        }
-        ++it;
-    }
-#else
     m_childrenList.removeIf( [name](auto* type){
         if (type->objectName() != name)
             return false;
         delete type;
         return true;
     } );
-#endif
 }
 
 /**
@@ -178,21 +163,6 @@ void MythUIType::DeleteChild(MythUIType *child)
     if (!child)
         return;
 
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (erases item)
-    for (auto it = m_childrenList.begin(); it != m_childrenList.end(); /* no inc */)
-    {
-        MythUIType *type = *it;
-        if (type == child)
-        {
-            delete type;
-            it = m_childrenList.erase(it);
-            child = nullptr;
-            return;
-        }
-        ++it;
-    }
-#else
     m_childrenList.removeIf( [&child](auto* type){
         if (type != child)
             return false;
@@ -200,7 +170,6 @@ void MythUIType::DeleteChild(MythUIType *child)
         child = nullptr;
         return true;
     } );
-#endif
 }
 
 /**
@@ -1451,16 +1420,8 @@ void MythUIType::ConnectDependants(bool recurse)
 {
     QStringList dependees;
     QList<int> operators;
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-    for (auto it = m_dependsMap.constBegin();
-         it != m_dependsMap.constEnd(); ++it)
-    {
-        const QString& key = it.key();
-        const QString& name = it.value();
-#else
     for (const auto [key, name] : std::as_const(m_dependsMap).asKeyValueRange())
     {
-#endif
         // build list of operators and dependeees.
         dependees.clear();
         operators.clear();

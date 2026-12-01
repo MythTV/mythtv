@@ -1,5 +1,4 @@
 #include <algorithm>
-#include <limits> // workaround QTBUG-90395
 #include <thread>
 #include <utility>
 
@@ -7,9 +6,7 @@
 #include <QTextStream>
 #include <QTimer>
 #include <QtEndian>
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
 #include <QStringConverter>
-#endif
 
 #include "libmythbase/mythlogging.h"
 #include "libmythbase/mythcorecontext.h"
@@ -60,11 +57,7 @@ class RaopNetStream
 public:
     explicit RaopNetStream(QIODevice *device) : m_q(new QTextStream(device))
     {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        m_q->setCodec("UTF-8");
-#else
         m_q->setEncoding(QStringConverter::Utf8);
-#endif
     };
     ~RaopNetStream()
     {
@@ -499,22 +492,6 @@ void MythRAOPConnection::ExpireResendRequests(std::chrono::milliseconds timestam
     if (m_resends.isEmpty())
         return;
 
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (erases item)
-    for (auto it = m_resends.begin(); it != m_resends.end(); /* no inc */)
-    {
-        if (it.value() < timestamp && m_streamingStarted)
-        {
-            LOG(VB_PLAYBACK, LOG_WARNING, LOC +
-                QString("Never received resend packet %1").arg(it.key()));
-            it = m_resends.erase(it);
-        }
-        else
-        {
-            ++it;
-        }
-    }
-#else
     if (!m_streamingStarted)
         return;
     m_resends.removeIf( [timestamp](auto it) {
@@ -524,7 +501,6 @@ void MythRAOPConnection::ExpireResendRequests(std::chrono::milliseconds timestam
             QString("Never received resend packet %1").arg(it.key()));
         return true;
     } );
-#endif
 }
 
 /**
@@ -855,30 +831,6 @@ void MythRAOPConnection::ProcessAudio()
 
 int MythRAOPConnection::ExpireAudio(std::chrono::milliseconds timestamp)
 {
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    int res = 0;
-    // clazy:exclude-next-line=detaching-member (erases item)
-    for (auto packet_it = m_audioQueue.begin();
-         packet_it != m_audioQueue.end();
-         /* no inc */)
-    {
-        if (packet_it.key() >= timestamp)
-        {
-            ++packet_it;
-            continue;
-        }
-        AudioPacket frames = packet_it.value();
-        if (frames.data)
-        {
-            for (const auto & data : std::as_const(*frames.data))
-                av_free(data.data);
-            delete frames.data;
-        }
-        packet_it = m_audioQueue.erase(packet_it);
-        res++;
-    }
-    return res;
-#else
     return m_audioQueue.removeIf( [timestamp](auto packet_it) {
         if (packet_it.key() >= timestamp)
             return false;
@@ -891,7 +843,6 @@ int MythRAOPConnection::ExpireAudio(std::chrono::milliseconds timestamp)
         }
         return true;
     } );
-#endif
 }
 
 void MythRAOPConnection::ResetAudio(void)
@@ -959,11 +910,7 @@ void MythRAOPConnection::readClient(void)
             m_incomingHeaders.append(line);
             if (line.contains("Content-Length:"))
             {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                m_incomingSize = line.midRef(line.indexOf(" ") + 1).toInt();
-#else
                 m_incomingSize = QStringView(line).mid(line.indexOf(" ") + 1).toInt();
-#endif
             }
             line = stream.readLine();
         }

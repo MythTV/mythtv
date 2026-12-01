@@ -755,23 +755,6 @@ void HouseKeeper::Run(void)
 
     QMutexLocker mapLock(&m_mapLock);
     // Remove any tasks that have finished
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (erases item)
-    for (auto it = m_taskMap.begin(); it != m_taskMap.end(); )
-    {
-        if ((*it)->IsFinished())
-        {
-            LOG(VB_GENERAL, LOG_INFO,
-                QString("Removing finished  HouseKeeperTask '%1'.")
-                    .arg(it.key()));
-            it = m_taskMap.erase(it);
-        }
-        else
-        {
-            it++;
-        }
-    }
-#else
     m_taskMap.removeIf( [](const auto it){
         if (!(*it)->IsFinished())
             return false;
@@ -780,19 +763,10 @@ void HouseKeeper::Run(void)
             .arg(it.key()));
         return true;
     } );
-#endif
 
     // check if any tasks are ready to run, and add to queue
-#if QT_VERSION < QT_VERSION_CHECK(6,4,0)
-    for (auto it = m_taskMap.constBegin();
-         it != m_taskMap.constEnd(); ++it)
-    {
-        const auto& name = it.key();
-        auto* task = it.value();
-#else
     for (auto [name, task] : std::as_const(m_taskMap).asKeyValueRange())
     {
-#endif
         if (task->CheckRun(now))
         {
             LOG(VB_GENERAL, LOG_INFO,
@@ -813,23 +787,6 @@ void HouseKeeper::Run(void)
         QMutexLocker threadLock(&m_threadLock);
         int count1 = m_threadList.size();
 
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-        // clazy:exclude-next-line=detaching-member (erases item)
-        auto it = m_threadList.begin();
-        ++it; // skip the primary thread
-        while (it != m_threadList.end())
-        {
-            if ((*it)->isRunning())
-            {
-                ++it;
-            }
-            else
-            {
-                delete *it;
-                it = m_threadList.erase(it);
-            }
-        }
-#else
         int index { 0 };
         m_threadList.removeIf( [&index](auto thread){
             if (index++ == 0) // skip the primary thread
@@ -839,7 +796,6 @@ void HouseKeeper::Run(void)
             delete thread;
             return true;
         } );
-#endif
 
         int count2 = m_threadList.size();
         if (count1 > count2)

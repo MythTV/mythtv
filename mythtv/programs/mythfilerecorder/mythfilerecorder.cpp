@@ -101,11 +101,7 @@ void Streamer::SendBytes(void)
         int rate  = (delta * m_dataRate) - m_dataRead;
 
         read_sz = std::min(rate, read_sz);
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        read_sz = std::min((m_bufferMax - m_buffer.size()), read_sz);
-#else
         read_sz = std::min(static_cast<int>(m_bufferMax - m_buffer.size()), read_sz);
-#endif
 
         if (read_sz > 0)
         {
@@ -297,11 +293,7 @@ bool Commands::process_command(QString & cmd)
     }
     else if (cmd.startsWith("BlockSize"))
     {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        m_streamer->BlockSize(cmd.midRef(10).toInt());
-#else
         m_streamer->BlockSize(QStringView(cmd).mid(10).toInt());
-#endif
         send_status("OK");
     }
     else if (cmd.startsWith("StartStreaming"))

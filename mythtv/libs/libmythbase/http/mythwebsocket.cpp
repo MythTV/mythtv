@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <chrono>
 using namespace std::chrono_literals;
-#include <limits> // workaround QTBUG-90395
 
 // Qt
 #include <QThread>
@@ -63,9 +62,6 @@ MythWebSocket::MythWebSocket(bool Server, QTcpSocket *Socket, MythSocketProtocol
 
 MythWebSocket::~MythWebSocket()
 {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    delete m_utf8CodecState;
-#endif
     delete m_timer;
 }
 
@@ -301,31 +297,17 @@ void MythWebSocket::Read()
                     if (m_preferRawText)
                     {
                         m_dataFragments.emplace_back(payload);
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                        (void)m_utf8Codec->toUnicode(payload->data(), payload->size(), m_utf8CodecState);
-#else
                         // Wrapped in a QString to force evaluation.
                         (void)QString(m_toUtf16.decode(*payload));
-#endif
                     }
                     else
                     {
                         if (!m_string)
                             m_string = MythSharedString::CreateString();
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                        (*m_string).append(m_utf8Codec->toUnicode(payload->data(), payload->size(), m_utf8CodecState));
-#else
                         (*m_string).append(m_toUtf16.decode(*payload));
-#endif
                     }
 
-                    if (
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                        m_utf8CodecState->invalidChars
-#else
-                        m_toUtf16.hasError()
-#endif
-                        )
+                    if (m_toUtf16.hasError())
                     {
                         LOG(VB_HTTP, LOG_ERR, LOC + "Invalid UTF-8");
                         SendClose(WSCloseBadData, "Invalid UTF-8");
@@ -376,24 +358,13 @@ void MythWebSocket::Read()
                         // Final UTF-8 validation
                         if ((WSOpTextFrame == messageopcode))
                         {
-                            if (
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                                m_utf8CodecState->remainingChars
-#else
-                                m_toUtf16.incomplete()
-#endif
-                                )
+                            if (m_toUtf16.incomplete())
                             {
                                 LOG(VB_HTTP, LOG_ERR, LOC + "Invalid UTF-8");
                                 SendClose(WSCloseBadData, "Invalid UTF-8");
                                 valid = false;
                             }
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                            delete m_utf8CodecState;
-                            m_utf8CodecState = new QTextCodec::ConverterState;
-#else
                             m_toUtf16.resetState();
-#endif
                         }
 
                         // Echo back to the Autobahn server
@@ -543,18 +514,11 @@ void MythWebSocket::CloseReceived(const DataPayload& Payload)
         if ((*Payload).size() > 2)
         {
             auto utf8 = (*Payload).mid(2);
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-            QTextCodec::ConverterState state;
-            (void)m_utf8Codec->toUnicode(utf8.constData(), utf8.size(), &state);
-            if (state.invalidChars || state.remainingChars)
-                close = WSCloseProtocolError;
-#else
             // Use a new decoder here as there might already be a frame in progress.
             QStringDecoder decoder(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
             (void)QString(decoder.decode(utf8));
             if (decoder.hasError())
                 close = WSCloseProtocolError;
-#endif
         }
 
         if (WSCloseNormal == close)

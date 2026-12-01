@@ -9,9 +9,7 @@
 #include <QKeyEvent>
 #include <QMap>
 #include <QRegularExpression>
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
 #include <QStringConverter>
-#endif
 #include <QStringList>
 #include <QTextStream>
 
@@ -406,11 +404,7 @@ NetworkControlClient::NetworkControlClient(QTcpSocket *s)
   : m_socket(s),
     m_textStream(new QTextStream(s))
 {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    m_textStream->setCodec("UTF-8");
-#else
     m_textStream->setEncoding(QStringConverter::Utf8);
-#endif
     connect(m_socket, &QIODevice::readyRead, this, &NetworkControlClient::readClient);
 }
 
@@ -531,33 +525,8 @@ QString NetworkControl::processKey(NetworkCommand *nc)
                   nc->getArg(curToken).contains("+")))
         {
             QKeySequence a(nc->getArg(curToken));
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-            int keyCode = a[0];
-            Qt::KeyboardModifiers modifiers = Qt::NoModifier;
-
-            if (tokenLen > 1)
-            {
-                QStringList tokenParts = nc->getArg(curToken).split('+');
-
-                int partNum = 0;
-                while (partNum < (tokenParts.size() - 1))
-                {
-                    if (tokenParts[partNum].toUpper() == "CTRL")
-                        modifiers |= Qt::ControlModifier;
-                    if (tokenParts[partNum].toUpper() == "SHIFT")
-                        modifiers |= Qt::ShiftModifier;
-                    if (tokenParts[partNum].toUpper() == "ALT")
-                        modifiers |= Qt::AltModifier;
-                    if (tokenParts[partNum].toUpper() == "META")
-                        modifiers |= Qt::MetaModifier;
-
-                    partNum++;
-                }
-            }
-#else
             int keyCode = a[0].key();
             Qt::KeyboardModifiers modifiers = a[0].keyboardModifiers();
-#endif
             if ((tokenLen == 1) && (nc->getArg(curToken) == nc->getArg(curToken).toUpper()))
                 modifiers |= Qt::ShiftModifier;
 
@@ -867,15 +836,9 @@ QString NetworkControl::processPlay(NetworkCommand *nc, int clientID)
         }
         else if (nc->getArg(2).contains(kSeekTimeRE))
         {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-            int hours   = nc->getArg(2).midRef(0, 2).toInt();
-            int minutes = nc->getArg(2).midRef(3, 2).toInt();
-            int seconds = nc->getArg(2).midRef(6, 2).toInt();
-#else
             int hours   = QStringView(nc->getArg(2)).mid(0, 2).toInt();
             int minutes = QStringView(nc->getArg(2)).mid(3, 2).toInt();
             int seconds = QStringView(nc->getArg(2)).mid(6, 2).toInt();
-#endif
             message = QString("NETWORK_CONTROL SEEK POSITION %1")
                               .arg((hours * 3600) + (minutes * 60) + seconds);
         }

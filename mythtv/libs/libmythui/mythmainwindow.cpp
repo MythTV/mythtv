@@ -60,12 +60,6 @@
 #include "devices/mythinputdevicehandler.h"
 
 
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-#ifdef Q_OS_ANDROID
-#include <QtAndroid>
-#endif
-#endif
-
 static constexpr std::chrono::milliseconds GESTURE_TIMEOUT    { 1s    };
 static constexpr std::chrono::minutes      STANDBY_TIMEOUT    { 90min };
 static constexpr std::chrono::milliseconds LONGPRESS_INTERVAL { 1s    };
@@ -789,11 +783,7 @@ void MythMainWindow::DelayedAction()
     Show();
 
 #ifdef Q_OS_ANDROID
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    QtAndroid::hideSplashScreen();
-#else
     QNativeInterface::QAndroidApplication::hideSplashScreen();
-#endif
 #endif
 }
 
@@ -1202,25 +1192,11 @@ void MythMainWindow::ClearKey(const QString& Context, const QString& Action)
     if (keycontext == nullptr)
         return;
 
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    for (auto it = keycontext->m_actionMap.begin();
-         it != keycontext->m_actionMap.end();
-         /* no inc */)
-    {
-        QStringList list = it.value();
-        list.removeAll(Action);
-        if (list.isEmpty())
-            it = keycontext->m_actionMap.erase(it);
-        else
-            ++it;
-    }
-#else
     keycontext->m_actionMap.removeIf( [Action](auto it) {
         QStringList list = it.value();
         list.removeAll(Action);
         return list.isEmpty();
     } );
-#endif
 }
 
 void MythMainWindow::ClearKeyContext(const QString& Context)
@@ -1244,11 +1220,7 @@ void MythMainWindow::BindKey(const QString& Context, const QString& Action, cons
     QKeySequence keyseq(Key);
     for (unsigned int i = 0; i < static_cast<uint>(keyseq.count()); i++)
     {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        int keynum = keyseq[i];
-#else
         int keynum = keyseq[i].toCombined();
-#endif
 
         QStringList dummyaction("");
         if (keycontext->GetMapping(keynum, dummyaction))
@@ -1379,24 +1351,10 @@ void MythMainWindow::ClearJump(const QString& Destination)
        return;
     }
 
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (erases item)
-    for (auto it = m_priv->m_jumpMap.begin();
-         it != m_priv->m_jumpMap.end();
-         /* no inc */)
-    {
-        JumpData *jd = it.value();
-        if (jd->m_destination == Destination)
-            it = m_priv->m_jumpMap.erase(it);
-        else
-            ++it;
-    }
-#else
     m_priv->m_jumpMap.removeIf( [Destination](auto it){
         JumpData *jd = it.value();
         return jd->m_destination == Destination;
     } );
-#endif
 }
 
 
@@ -1413,11 +1371,7 @@ void MythMainWindow::BindJump(const QString& Destination, const QString& Key)
 
     for (unsigned int i = 0; i < static_cast<uint>(keyseq.count()); i++)
     {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        int keynum = keyseq[i];
-#else
         int keynum = keyseq[i].toCombined();
-#endif
 
         if (!m_priv->m_jumpMap.contains(keynum))
         {

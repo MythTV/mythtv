@@ -146,7 +146,6 @@ int main(int argc, char *argv[])
 
     StdinNotifier stdinNotifier;
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     QObject::connect(&stdinNotifier,
                      &StdinNotifier::apiVersionRequested,
                      &stdinNotifier,
@@ -155,16 +154,6 @@ int main(int argc, char *argv[])
                          stderrStream << "OK:3\n";
                          stderrStream.flush();
                      });
-
-#else
-    QObject::connect(&stdinNotifier,
-                     &StdinNotifier::apiVersionRequested,
-                     [&stderrStream]
-                     {
-                         stderrStream << "OK:3\n";
-                         stderrStream.flush();
-                     });
-#endif
 
     Recorder recorder(&app,
                       std::move(config),

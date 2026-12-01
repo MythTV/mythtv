@@ -71,11 +71,7 @@ void ExitPrompter::handleExit()
     {
         // Only report the first 4 problems
         QStringList problems;
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-        int limit = std::min(4, allproblems.size());
-#else
         int limit = std::min(static_cast<qsizetype>(4), allproblems.size());
-#endif
         problems.reserve(limit + 1);
         for (int i = 0; i < limit; ++i)
         {

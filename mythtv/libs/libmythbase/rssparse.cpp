@@ -511,9 +511,7 @@ private:
             QDomNodeList responses = respParents.at(0).toElement()
                 .elementsByTagNameNS(Parse::kMediaRSS,
                 "response");
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
             result.reserve(result.capacity() + responses.size());
-#endif
             for (int i = 0; i < responses.size(); ++i)
             {
                 MRSSComment comment =
@@ -533,9 +531,7 @@ private:
             QDomNodeList backlinks = backParents.at(0).toElement()
                 .elementsByTagNameNS(Parse::kMediaRSS,
                 "backLink");
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
             result.reserve(result.capacity() + backlinks.size());
-#endif
             for (int i = 0; i < backlinks.size(); ++i)
             {
                 MRSSComment comment =

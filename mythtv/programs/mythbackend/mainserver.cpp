@@ -1178,11 +1178,7 @@ void MainServer::customEvent(QEvent *e)
                 extra.push_back(msg);
                 extra.push_back(datetime);
                 extra.push_back(QString::number(data.size()));
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                quint16 checksum = qChecksum(data.constData(), data.size());
-#else
                 quint16 checksum = qChecksum(data);
-#endif
                 extra.push_back(QString::number(checksum));
                 extra.push_back(QString(data.toBase64()));
 
@@ -1190,22 +1186,12 @@ void MainServer::customEvent(QEvent *e)
                 {
                     const QString& token = me->ExtraData(i);
                     extra.push_back(token);
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-                    // clazy:exclude-next-line=detaching-member (erases item)
-                    RequestedBy::iterator it = m_previewRequestedBy.find(token);
-                    if (it != m_previewRequestedBy.end())
-                    {
-                        receivers.insert(*it);
-                        m_previewRequestedBy.erase(it);
-                    }
-#else
                     m_previewRequestedBy.removeIf( [token,&receivers](auto it) {
                         if (it.key() != token)
                             return false;
                         receivers.insert(*it);
                         return true;
                     } );
-#endif
                 }
 
                 if (receivers.empty())
@@ -1240,22 +1226,12 @@ void MainServer::customEvent(QEvent *e)
             {
                 const QString& token = me->ExtraData(i);
                 extra.push_back(token);
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-                // clazy:exclude-next-line=detaching-member (erases item)
-                RequestedBy::iterator it = m_previewRequestedBy.find(token);
-                if (it != m_previewRequestedBy.end())
-                {
-                    receivers.insert(*it);
-                    m_previewRequestedBy.erase(it);
-                }
-#else
                 m_previewRequestedBy.removeIf( [token,&receivers](auto it) {
                     if (it.key() != token)
                         return false;
                     receivers.insert(*it);
                     return true;
                 } );
-#endif
             }
 
             if (receivers.empty())
@@ -7513,11 +7489,7 @@ void MainServer::HandlePixmapGetIfModified(
                     else
                         strlist += QString::number(UINT_MAX);
                     strlist += QString::number(data.size());
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                    quint16 checksum = qChecksum(data.constData(), data.size());
-#else
                     quint16 checksum = qChecksum(data);
-#endif
                     strlist += QString::number(checksum);
                     strlist += QString(data.toBase64());
                 }
@@ -7787,18 +7759,6 @@ void MainServer::connectionClosed(MythSocket *socket)
     }
 
     bool found {false};
-#if QT_VERSION < QT_VERSION_CHECK(6,1,0)
-    // clazy:exclude-next-line=detaching-member (erases item)
-    QSet<MythSocket*>::iterator cs = m_controlSocketList.find(socket);
-    if (cs != m_controlSocketList.end())
-    {
-        LOG(VB_GENERAL, LOG_INFO, QString("Control sock(%1) disconnected")
-            .arg(quintptr(socket),0,16) );
-        (*cs)->DecrRef();
-        m_controlSocketList.erase(cs);
-        found = true;
-    }
-#else
     found = m_controlSocketList.removeIf( [socket](auto lsock) {
         if (lsock != socket)
             return false;
@@ -7807,7 +7767,6 @@ void MainServer::connectionClosed(MythSocket *socket)
         lsock->DecrRef();
         return true;
     } );
-#endif
 
     m_sockListLock.unlock();
 

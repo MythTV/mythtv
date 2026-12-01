@@ -18,9 +18,7 @@
 //qt
 #include <QCoreApplication>
 #include <QEvent>
-#if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
 #include <QStringConverter>
-#endif
 #include <QTimer>
 
 // mythtv
@@ -190,11 +188,7 @@ void LCDProcClient::sendToServer(const QString &someText)
     }
 
     QTextStream os(m_socket);
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-    os.setCodec("ISO 8859-1");
-#else
     os.setEncoding(QStringConverter::Latin1);
-#endif
 
     m_lastCommand = someText;
 
@@ -1480,13 +1474,8 @@ void LCDProcClient::scrollMenuText()
                 // Indent this item if nessicary
                 aString += bString.fill(' ', curItem->getIndent());
 
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                aString += curItem->ItemName().midRef(curItem->getScrollPos(),
-                                                   ( m_lcdWidth - lcdStartCol));
-#else
                 aString += QStringView(curItem->ItemName())
                     .mid(curItem->getScrollPos(), (m_lcdWidth - lcdStartCol));
-#endif
                 aString += "\"";
                 sendToServer(aString);
                 return;
@@ -1503,13 +1492,7 @@ void LCDProcClient::scrollMenuText()
 
     for (const auto& curItem : std::as_const(*m_lcdMenuItems))
     {
-        longest_line = std::max(
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-            curItem.ItemName().length(),
-#else
-            static_cast<int>(curItem.ItemName().length()),
-#endif
-            longest_line);
+        longest_line = std::max(static_cast<int>(curItem.ItemName().length()), longest_line);
 
         max_scroll_pos = std::max(max_scroll_pos, (int)curItem.getScrollPos());
     }
@@ -1592,13 +1575,8 @@ void LCDProcClient::scrollMenuText()
 
             if ((int)curItem->getScrollPos() <= longest_line)
             {
-#if QT_VERSION < QT_VERSION_CHECK(6,0,0)
-                aString += curItem->ItemName().midRef(curItem->getScrollPos(),
-                                                   ( m_lcdWidth-lcdStartCol));
-#else
                 aString += QStringView(curItem->ItemName())
                     .mid(curItem->getScrollPos(), (m_lcdWidth-lcdStartCol));
-#endif
             }
 
             aString += "\"";
