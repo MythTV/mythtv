@@ -733,7 +733,7 @@ void CC608Decoder::BufferCC(size_t mode, size_t len, int clr)
     {
         // calculate UTF-8 encoding length
         tmpbuf = m_ccBuf[mode].toUtf8();
-        len = std::min(tmpbuf.length(), static_cast<qsizetype>(255));
+        len = std::min<qsizetype>(tmpbuf.length(), 255);
     }
 
     unsigned char *bp = m_rbuf;

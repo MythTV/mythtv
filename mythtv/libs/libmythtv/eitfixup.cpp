@@ -1512,7 +1512,7 @@ void EITFixUp::FixMCA(DBEventEIT &event)
     if (match.hasMatch())
     {
         uint matchLen = match.capturedLength(1);
-        uint evDescLen = std::max(event.m_description.length(), static_cast<qsizetype>(1));
+        uint evDescLen = std::max<qsizetype>(event.m_description.length(), 1);
 
         if ((matchLen < lSUBTITLE_MAX_LEN) &&
             ((matchLen * 100 / evDescLen) < SUBTITLE_PCT))
@@ -1726,7 +1726,7 @@ void EITFixUp::FixRTL(DBEventEIT &event)
         if (match.hasMatch())
         {
             uint matchLen = match.capturedLength(1);
-            uint evDescLen = std::max(event.m_description.length(), static_cast<qsizetype>(1));
+            uint evDescLen = std::max<qsizetype>(event.m_description.length(), 1);
 
             if ((matchLen < lSUBTITLE_MAX_LEN) &&
                 (matchLen * 100 / evDescLen < SUBTITLE_PCT))

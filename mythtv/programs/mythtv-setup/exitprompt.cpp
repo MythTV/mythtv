@@ -71,7 +71,7 @@ void ExitPrompter::handleExit()
     {
         // Only report the first 4 problems
         QStringList problems;
-        int limit = std::min(static_cast<qsizetype>(4), allproblems.size());
+        int limit = std::min<qsizetype>(4, allproblems.size());
         problems.reserve(limit + 1);
         for (int i = 0; i < limit; ++i)
         {

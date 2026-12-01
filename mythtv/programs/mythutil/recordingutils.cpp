@@ -36,7 +36,7 @@ static QString CreateProgramInfoString(const ProgramInfo &pginfo)
     if (!pginfo.GetSubtitle().isEmpty())
     {
         extra = QString(" ~ ") + pginfo.GetSubtitle();
-        int maxll = std::max(title.length(), static_cast<qsizetype>(20));
+        int maxll = std::max<qsizetype>(title.length(), 20);
         if (extra.length() > maxll)
             extra = extra.left(maxll - 3) + "...";
     }

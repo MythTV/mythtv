@@ -275,7 +275,7 @@ QString formatTime(std::chrono::milliseconds msecs, QString fmt)
     if (match.hasMatch())
     {
         static constexpr std::array<int,4> divisor = {1000, 100, 10, 1};
-        int width = std::min(static_cast<qsizetype>(3), match.capturedLength());
+        int width = std::min<qsizetype>(3, match.capturedLength());
         int value = (msecs % 1s).count() / divisor[width];
         QString text = StringUtil::intToPaddedString(value, width);
         fmt.replace(match.capturedStart(), match.capturedLength(), text);
