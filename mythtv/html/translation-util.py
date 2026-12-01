@@ -22,49 +22,49 @@
 #   translation-util.py --listkeys --language=de
 #
 #
-# Required modules: googletrans==4.0.2 flatten-dict setuptools legacy-cgi
+# Required modules: deep-translator flatten-dict setuptools legacy-cgi
 
 import os, sys, re
 import json
 import asyncio
 from optparse import OptionParser
-from googletrans import Translator
+from deep_translator import MyMemoryTranslator
 from flatten_dict import flatten
 from flatten_dict import unflatten
 
 US_LANG = ('en_US', 'en_US.json', 'English US')
 
 DEST_LANGS = [
-            ('bg',    'bg.json',    'Bulgarian'),
-            ('ca',    'ca.json',    'Catalan'),
-            ('cs',    'cs.json',    'Czech'),
-            ('da',    'da.json',    'Danish'),
-            ('de',    'de.json',    'German'),
-            ('el',    'el.json',    'Greek'),
-            ('en_CA', 'en_CA.json', 'English Canadian'),
-            ('en_GB', 'en_GB.json', 'English UK'),
-            ('es_ES', 'es_ES.json', 'Spanish'),
-            ('es',    'es.json',    'Spanish'),
-            ('et',    'et.json',    'Estonian'),
-            ('fi',    'fi.json',    'Finnish'),
-            ('fr',    'fr.json',    'French'),
-            ('he',    'he.json',    'Hebrew'),
-            ('hr',    'hr.json',    'Croatian'),
-            ('hu',    'hu.json',    'Hungarian'),
-            ('is',    'is.json',    'Icelandic'),
-            ('it',    'it.json',    'Italian'),
-            ('ja',    'ja.json',    'Japanese'),
-            ('no',    'nb.json',    'Norwegian'),
-            ('nl',    'nl.json',    'Dutch'),
-            ('pl',    'pl.json',    'Polish'),
-            ('pt',    'pt.json',    'Portuguese'),
-            ('pt',    'pt_BR.json', 'Portuguese (Brazil)'),
-            ('ru',    'ru.json',    'Russian'),
-            ('sl',    'sl.json',    'Slovenian'),
-            ('sv',    'sv.json',    'Swedish'),
-            ('tr',    'tr.json',    'Turkish'),
-            ('zh-cn', 'zh_CN.json', 'Chinese (simplified)' ),
-            ('zh-tw', 'zh_HK.json', 'Chinese (traditional)')
+            ('bg-BG',    'bg.json',    'Bulgarian'),
+            ('ca-ES',    'ca.json',    'Catalan'),
+            ('cs-CZ',    'cs.json',    'Czech'),
+            ('da-DK',    'da.json',    'Danish'),
+            ('de-DE',    'de.json',    'German'),
+            ('el-GR',    'el.json',    'Greek'),
+            ('en-CA',    'en_CA.json', 'English Canadian'),
+            ('en-GB',    'en_GB.json', 'English UK'),
+            ('es-ES',    'es_ES.json', 'Spanish'),
+            ('es-US',    'es.json',    'Spanish'),
+            ('et-EE',    'et.json',    'Estonian'),
+            ('fi-FI',    'fi.json',    'Finnish'),
+            ('fr-FR',    'fr.json',    'French'),
+            ('he-IL',    'he.json',    'Hebrew'),
+            ('hr-HR',    'hr.json',    'Croatian'),
+            ('hu-HU',    'hu.json',    'Hungarian'),
+            ('is-IS',    'is.json',    'Icelandic'),
+            ('it-IT',    'it.json',    'Italian'),
+            ('ja-JP',    'ja.json',    'Japanese'),
+            ('nb-NO',    'nb.json',    'Norwegian'),
+            ('nl-NL',    'nl.json',    'Dutch'),
+            ('pl-PL',    'pl.json',    'Polish'),
+            ('pt-PT',    'pt.json',    'Portuguese'),
+            ('pt-BR',    'pt_BR.json', 'Portuguese (Brazil)'),
+            ('ru-RU',    'ru.json',    'Russian'),
+            ('sl-SI',    'sl.json',    'Slovenian'),
+            ('sv-SE',    'sv.json',    'Swedish'),
+            ('tr-TR',    'tr.json',    'Turkish'),
+            ('zh-CN',    'zh_CN.json', 'Chinese (simplified)' ),
+            ('zh-HK',    'zh_HK.json', 'Chinese (traditional)')
         ]
 
 def doCheckTranslations(us_flat, code, filename, desc, keylist:list):
@@ -165,18 +165,11 @@ def replaceTemplateString(srcStr, srcTemplate, destStr, destTemplate, index):
     return result
 
 def translate(src_text, lang):
-    # just pass through the UK and Canadian English strings
-    if lang == 'en_US' or lang == 'en_UK' or lang == 'en_CA':
-        return src_text
-
-    # just use Spanish for now
-    if lang == 'es_ES':
-        lang = 'es'
 
     # check for a template string which we don't want to translate
     srcMatches = re.findall(r"({.*?})", src_text)
 
-    result = asyncio.run(translator(src_text, lang))
+    result = MyMemoryTranslator(source='en-US', target=lang).translate(src_text)
 
     destMatches = re.findall(r"({.*?})", result)
 
@@ -186,12 +179,6 @@ def translate(src_text, lang):
             result = result.replace(match, srcMatches[index], 1)
 
     return result
-
-async def translator(src_text, lang):
-    async with Translator() as translator:
-        translation = await translator.translate(src_text, dest=lang, src='en')
-        result = translation.text
-        return result
 
 def sortUSTrans():
     # open source file
