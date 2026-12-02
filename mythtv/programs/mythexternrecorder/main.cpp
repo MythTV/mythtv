@@ -149,7 +149,7 @@ int main(int argc, char *argv[])
     QObject::connect(&stdinNotifier,
                      &StdinNotifier::apiVersionRequested,
                      &stdinNotifier,
-                     [&stderrStream]()
+                     [&stderrStream]
                      {
                          stderrStream << "OK:3\n";
                          stderrStream.flush();

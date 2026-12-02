@@ -265,12 +265,24 @@ bool UPNPSubscription::ProcessRequest(HTTPRequest *pRequest)
 
     // this deals with both one argument per property (compliant) and mutliple
     // arguments per property as sent by mediatomb
+#if QT_VERSION < QT_VERSION_CHECK(6,9,0)
     for (int i = 0; i < properties.size(); i++)
     {
-        QDomNodeList arguments = properties.at(i).childNodes();
+        const QDomNode property = properties.at(i);
+#else
+    for (auto && property : properties)
+    {
+#endif
+        QDomNodeList arguments = property.childNodes();
+#if QT_VERSION < QT_VERSION_CHECK(6,9,0)
         for (int j = 0; j < arguments.size(); j++)
         {
-            QDomElement e = arguments.at(j).toElement();
+            const QDomNode argument = arguments.at(j);
+#else
+        for (auto && argument : arguments)
+        {
+#endif
+            QDomElement e = argument.toElement();
             if (!e.isNull() && !e.text().isEmpty() && !e.tagName().isEmpty())
                 results.insert(e.tagName(), e.text());
         }

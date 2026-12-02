@@ -179,9 +179,15 @@ namespace
                 QList<QDomNode> result;
                 QDomNodeList unf = elem.elementsByTagNameNS(ns, name);
                 result.reserve(unf.size());
+#if QT_VERSION < QT_VERSION_CHECK(6,9,0)
                 for (int i = 0, size = unf.size(); i < size; ++i)
                         if (unf.at(i).parentNode() == elem)
                                 result << unf.at(i);
+#else
+                for (auto && node : unf)
+                        if (node.parentNode() == elem)
+                                result << node;
+#endif
                 return result;
         }
 }
@@ -269,8 +275,13 @@ public:
         QDomNodeList groups = item.elementsByTagNameNS(Parse::kMediaRSS,
             "group");
 
+#if QT_VERSION < QT_VERSION_CHECK(6,9,0)
         for (int i = 0; i < groups.size(); ++i)
             result += CollectChildren(groups.at(i).toElement());
+#else
+        for (auto && group : groups)
+            result += CollectChildren(group.toElement());
+#endif
 
         result += CollectChildren(item);
 
@@ -286,11 +297,17 @@ private:
              "content");
 
          result.reserve(entries.size());
+#if QT_VERSION < QT_VERSION_CHECK(6,9,0)
          for (int i = 0; i < entries.size(); ++i)
          {
+             const QDomNode node = entries.at(i);
+#else
+         for (auto && node : entries)
+         {
+#endif
              MRSSEntry entry;
 
-             QDomElement en = entries.at(i).toElement();
+             QDomElement en = node.toElement();
              ArbitraryLocatedData d = GetArbitraryLocatedDataFor(en);
 
              if (en.hasAttribute("url"))
@@ -492,12 +509,18 @@ private:
                 .elementsByTagNameNS(Parse::kMediaRSS,
                 "comment");
             result.reserve(comments.size());
+#if QT_VERSION < QT_VERSION_CHECK(6,9,0)
             for (int i = 0; i < comments.size(); ++i)
             {
+                const QDomNode node = comments.at(i);
+#else
+            for (auto && node : comments)
+            {
+#endif
                 MRSSComment comment =
                 {
                     .Type=QObject::tr("Comments"),
-                    .Comment=comments.at(i).toElement().text(),
+                    .Comment=node.toElement().text(),
                 };
                 result << comment;
             }
@@ -512,12 +535,18 @@ private:
                 .elementsByTagNameNS(Parse::kMediaRSS,
                 "response");
             result.reserve(result.capacity() + responses.size());
+#if QT_VERSION < QT_VERSION_CHECK(6,9,0)
             for (int i = 0; i < responses.size(); ++i)
             {
+                const QDomNode response = responses.at(i);
+#else
+            for (auto && response : responses)
+            {
+#endif
                 MRSSComment comment =
                 {
                     .Type=QObject::tr("Responses"),
-                    .Comment=responses.at(i).toElement().text(),
+                    .Comment=response.toElement().text(),
                 };
                 result << comment;
             }
@@ -532,12 +561,18 @@ private:
                 .elementsByTagNameNS(Parse::kMediaRSS,
                 "backLink");
             result.reserve(result.capacity() + backlinks.size());
+#if QT_VERSION < QT_VERSION_CHECK(6,9,0)
             for (int i = 0; i < backlinks.size(); ++i)
             {
+                const QDomNode backlink = backlinks.at(i);
+#else
+            for (auto && backlink : backlinks)
+            {
+#endif
                 MRSSComment comment =
                 {
                     .Type=QObject::tr("Backlinks"),
-                    .Comment=backlinks.at(i).toElement().text(),
+                    .Comment=backlink.toElement().text(),
                 };
                 result << comment;
             }
@@ -577,9 +612,15 @@ private:
                 .elementsByTagNameNS(Parse::kMediaRSS, "scene");
 
             result.reserve(scenesNodes.size());
+#if QT_VERSION < QT_VERSION_CHECK(6,9,0)
             for (int i = 0; i < scenesNodes.size(); ++i)
             {
                 QDomElement sceneNode = scenesNodes.at(i).toElement();
+#else
+            for (auto && node : scenesNodes)
+            {
+                QDomElement sceneNode = node.toElement();
+#endif
                 MRSSScene scene =
                 {
                     .Title=sceneNode.firstChildElement("sceneTitle").text(),
@@ -1130,9 +1171,15 @@ QList<Enclosure> Parse::GetEnclosures(const QDomElement& entry)
     QList<Enclosure> result;
     QDomNodeList links = entry.elementsByTagName("enclosure");
     result.reserve(links.size());
+#if QT_VERSION < QT_VERSION_CHECK(6,9,0)
     for (int i = 0; i < links.size(); ++i)
     {
         QDomElement link = links.at(i).toElement();
+#else
+    for (auto && node : links)
+    {
+        QDomElement link = node.toElement();
+#endif
 
         Enclosure e =
         {

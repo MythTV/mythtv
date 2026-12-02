@@ -16,6 +16,7 @@
 #include <QChar> // Fix Qt6 GCC SFINAE warning
 #include <QByteArray>
 #include <QHostAddress>
+#include <utility>
 
 #include "libmythupnp/taskqueue.h"
 
@@ -43,11 +44,11 @@ class UPnpEventTask : public Task
 
     public:
 
-        UPnpEventTask( const QHostAddress& peerAddress,
+        UPnpEventTask( QHostAddress  peerAddress,
                        int          nPeerPort,  
                        QByteArray  *pPayload ) :
             Task("UPnpEventTask"),
-            m_peerAddress(peerAddress),
+            m_peerAddress(std::move(peerAddress)),
             m_nPeerPort(nPeerPort),
             m_pPayload(pPayload)  // We take ownership of this pointer.
         {}

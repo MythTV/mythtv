@@ -287,10 +287,10 @@ void MythVisualMonoScopeVulkan::Draw(const QRect Area, MythPainter* /*Painter*/,
                                       static_cast<qreal>(vertex.second[1]));
 
         memcpy(&m_pushBuffer.transform[0], transform.constData(), sizeof(float) * 16);
-        m_pushBuffer.color[0] = static_cast<float>(color.redF());
-        m_pushBuffer.color[1] = static_cast<float>(color.greenF());
-        m_pushBuffer.color[2] = static_cast<float>(color.blueF());
-        m_pushBuffer.color[3] = static_cast<float>(color.alphaF());
+        m_pushBuffer.color[0] = color.redF();
+        m_pushBuffer.color[1] = color.greenF();
+        m_pushBuffer.color[2] = color.blueF();
+        m_pushBuffer.color[3] = color.alphaF();
 
         m_vulkanFuncs->vkCmdPushConstants(currentcmdbuf, layout, VK_SHADER_STAGE_VERTEX_BIT,
                                           0, sizeof(PushBuffer), &m_pushBuffer);
