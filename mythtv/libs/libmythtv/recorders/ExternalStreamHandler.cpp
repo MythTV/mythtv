@@ -31,6 +31,9 @@
 #include "libmythbase/exitcodes.h"
 #include "libmythbase/mythlogging.h"
 #include "libmythbase/mythrandom.h"
+#ifndef __cpp_size_t_suffix
+#include "libmythbase/sizetliteral.h"
+#endif
 
 #include "ExternalChannel.h"
 #include "ExternalStreamHandler.h"
@@ -834,7 +837,13 @@ void ExternalStreamHandler::run(void)
         if (m_replay)
         {
             m_replayBuffer += buffer.left(len - remainder);
-            if (m_replayBuffer.size() > (50 * PACKET_SIZE))
+            if (
+#ifdef __cpp_size_t_suffix
+                m_replayBuffer.size() > (50Z * PACKET_SIZE)
+#else
+                m_replayBuffer.size() > (50_Z * PACKET_SIZE)
+#endif
+                )
             {
                 m_replayBuffer.remove(0, len - remainder);
                 LOG(VB_RECORD, LOG_WARNING, LOC +

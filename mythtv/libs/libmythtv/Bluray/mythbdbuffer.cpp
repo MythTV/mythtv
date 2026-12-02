@@ -1466,7 +1466,11 @@ void MythBDBuffer::SubmitARGBOverlay(const bd_argb_overlay_s * const Overlay)
                 // clazy:exclude-next-line=detaching-member (updating item)
                 uint8_t* data = osd->m_image.bits();
                 int32_t srcOffset = 0;
-                int32_t dstOffset = (Overlay->y * osd->m_image.bytesPerLine()) + (Overlay->x * 4);
+#ifdef __cpp_size_t_suffix
+                int32_t dstOffset = (Overlay->y * osd->m_image.bytesPerLine()) + (Overlay->x * 4Z);
+#else
+                int32_t dstOffset = (Overlay->y * osd->m_image.bytesPerLine()) + (Overlay->x * 4_Z);
+#endif
                 for (uint16_t y = 0; y < Overlay->h; y++)
                 {
 #ifdef __cpp_size_t_suffix

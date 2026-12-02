@@ -89,8 +89,8 @@ bool Goom::draw(QPainter *p, const QColor &back)
     if (!m_buffer)
         return true;
 
-    int width = m_size.width();
-    int height = m_size.height();
+    ssize_t width = m_size.width();
+    ssize_t height = m_size.height();
 
     if (m_size.width() > 256)
     {

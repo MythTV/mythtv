@@ -1,4 +1,7 @@
 #include "freesat_huffman.h"
+#ifndef __cpp_size_t_suffix
+#include "libmythbase/sizetliteral.h"
+#endif
 
 static constexpr uint8_t START   { 255 };
 static constexpr uint8_t STOP    {   0 };
@@ -15,7 +18,11 @@ QString freesat_huffman_to_string(const unsigned char *compressed, uint size)
     const std::vector<uint16_t> &fsat_index = (src[1] == 1) ? fsat_index_1 : fsat_index_2;
 
     QByteArray uncompressed;
-    uncompressed.reserve(size * 3);
+#ifdef __cpp_size_t_suffix
+    uncompressed.reserve(size * 3Z);
+#else
+    uncompressed.reserve(size * 3_Z);
+#endif
     unsigned value = 0;
     unsigned byte = 2;
     unsigned bit = 0;

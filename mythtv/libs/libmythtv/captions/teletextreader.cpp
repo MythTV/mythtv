@@ -249,8 +249,8 @@ QString TeletextReader::GetPage(void)
     else
     {
         // try to centralize the selected sub page in the list
-        int startPos = selected - 5;
-        startPos = std::max(startPos, 0);
+        ssize_t startPos = selected - 5;
+        startPos = std::max<ssize_t>(startPos, 0);
         if (startPos + 9 >= count)
             startPos = count - 10;
 

@@ -2,6 +2,9 @@
 #include <QPen>
 
 // MythTV
+#ifndef __cpp_size_t_suffix
+#include "libmythbase/sizetliteral.h"
+#endif
 #include "videovisualspectrum.h"
 
 // FFmpeg
@@ -147,7 +150,11 @@ bool VideoVisualSpectrum::Initialise(const QRect Area)
     m_barWidth = std::max(m_barWidth, 6);
     m_scale.setMax(192, m_area.width() / m_barWidth);
 
-    m_magnitudes.resize(m_scale.range() * 2);
+#ifdef __cpp_size_t_suffix
+    m_magnitudes.resize(m_scale.range() * 2Z);
+#else
+    m_magnitudes.resize(m_scale.range() * 2_Z);
+#endif
     std::ranges::fill(m_magnitudes, 0.0);
     InitialisePriv();
     return true;

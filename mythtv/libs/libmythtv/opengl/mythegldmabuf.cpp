@@ -1,5 +1,8 @@
 // MythTV
 #include "libmythbase/mythlogging.h"
+#ifndef __cpp_size_t_suffix
+#include "libmythbase/sizetliteral.h"
+#endif
 #include "libmythui/opengl/mythrenderopengl.h"
 
 #include "fourcc.h"
@@ -127,7 +130,11 @@ inline std::vector<MythVideoTextureOpenGL*> MythEGLDMABUF::CreateComposed(AVDRMF
             EGL_YUV_CHROMA_HORIZONTAL_SITING_HINT_EXT, EGL_YUV_CHROMA_SITING_0_EXT,
         };
 
-        attribs.reserve(attribs.size() + (10 * layer->nb_planes) + 1);
+#ifdef __cpp_size_t_suffix
+        attribs.reserve(attribs.size() + (10Z * layer->nb_planes) + 1);
+#else
+        attribs.reserve(attribs.size() + (10_Z * layer->nb_planes) + 1);
+#endif
         for (int plane = 0; plane < layer->nb_planes; ++plane)
         {
             AVDRMPlaneDescriptor* drmplane = &layer->planes[plane];

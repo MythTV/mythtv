@@ -664,7 +664,7 @@ void TeletextScreen::DrawStatus()
         return;
 
     SetForegroundColor(kTTColorWhite);
-    for (int x = 0; x < 11; x++)
+    for (ssize_t x = 0; x < 11; x++)
     {
         if (m_teletextReader->IsTransparent())
             SetBackgroundColor(kTTColorTransparent);

@@ -1459,7 +1459,11 @@ void Spectrum::resize(const QSize &newsize)
         m_rectsR[i].setRect(w, m_size.height() / 2, m_analyzerBarWidth - 1, 1);
     }
 
-    m_magnitudes.resize( m_scale.range() * 2 );
+#ifdef __cpp_size_t_suffix
+    m_magnitudes.resize( m_scale.range() * 2Z );
+#else
+    m_magnitudes.resize( m_scale.range() * 2_Z );
+#endif
     // NOLINTNEXTLINE(modernize-loop-convert)
     for (uint os = m_magnitudes.size(); os < (uint)m_magnitudes.size(); os++)
     {
