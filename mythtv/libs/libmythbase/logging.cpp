@@ -526,13 +526,12 @@ LoggingItem *LoggingItem::create(const char *_file,
 
 /// \brief  Format and send a log message into the queue.  This is called from
 ///         the LOG() macro.  The intention is minimal blocking of the caller.
-/// \param  mask    Verbosity mask of the message (VB_*)
 /// \param  level   Log level of this message (LOG_* - matching syslog levels)
 /// \param  file    Filename of source code logging the message
 /// \param  line    Line number within the source of log message source
 /// \param  function    Function name of the log message source
 /// \param  message     log message
-void LogPrintLine( uint64_t mask, LogLevel_t level, const char *file, int line,
+void LogPrintLine( LogLevel_t level, const char *file, int line,
                    const char *function, QString message)
 {
     int type = kMessage;

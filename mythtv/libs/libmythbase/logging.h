@@ -67,7 +67,7 @@ class LoggingItem: public QObject, public ReferenceCounter
     Q_PROPERTY(QString message READ message WRITE setMessage)
 
     friend class LoggerThread;
-    friend MBASE_PUBLIC void LogPrintLine(uint64_t mask, LogLevel_t level, const char *file, int line,
+    friend MBASE_PUBLIC void LogPrintLine(LogLevel_t level, const char *file, int line,
                              const char *function, QString message);
 
   public:
@@ -145,7 +145,7 @@ class LoggerThread : public QObject, public MThread
 {
     Q_OBJECT
 
-    friend MBASE_PUBLIC void LogPrintLine(uint64_t mask, LogLevel_t level, const char *file, int line,
+    friend MBASE_PUBLIC void LogPrintLine(LogLevel_t level, const char *file, int line,
                              const char *function, QString message);
   public:
     LoggerThread(QString filename, bool progress, bool quiet, int facility, bool loglong);

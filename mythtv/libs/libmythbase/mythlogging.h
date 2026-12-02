@@ -10,7 +10,7 @@
 #include "verbosedefs.h"
 
 /* Define the external prototype */
-MBASE_PUBLIC void LogPrintLine( uint64_t mask, LogLevel_t level,
+MBASE_PUBLIC void LogPrintLine( LogLevel_t level,
                                 const char *file, int line,
                                 const char *function,
                                 QString message);
@@ -40,8 +40,7 @@ static inline bool VERBOSE_LEVEL_CHECK(uint64_t mask, LogLevel_t level)
     do {                                                                \
         if (VERBOSE_LEVEL_CHECK((_MASK_), (_LEVEL_)) && ((_LEVEL_)>=0)) \
         {                                                               \
-            LogPrintLine(_MASK_, _LEVEL_,                               \
-                         __FILE__, __LINE__, __FUNCTION__,              \
+            LogPrintLine(_LEVEL_, __FILE__, __LINE__, __FUNCTION__,     \
                          _QSTRING_);                                    \
         }                                                               \
     } while (false)
