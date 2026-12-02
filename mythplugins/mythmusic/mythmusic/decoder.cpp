@@ -76,6 +76,7 @@ QStringList Decoder::all()
 
     return std::accumulate(factories->cbegin(), factories->cend(),
                            QStringList(),
+                           // clazy:exclude-next-line=function-args-by-ref
                            [](QStringList l, const auto & factory)
                                { return l += factory->description(); } );
 }

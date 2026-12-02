@@ -124,9 +124,14 @@ bool BiopMessage::Process(DSMCCCacheModuleData *cachep, DSMCCCache *filecache,
     }
 
     /* Error */
+#if QT_VERSION < QT_VERSION_CHECK(6,9,0)
     LOG(VB_DSMCC, LOG_WARNING, QString("Unknown or unsupported format %1%2%3%4")
         .arg(m_objKind[0]).arg(m_objKind[1])
         .arg(m_objKind[2]).arg(m_objKind[3]));
+#else
+    LOG(VB_DSMCC, LOG_WARNING, QString("Unknown or unsupported format %1%2%3%4")
+        .arg(m_objKind[0], m_objKind[1], m_objKind[2], m_objKind[3]));
+#endif
     return false;
 }
 
