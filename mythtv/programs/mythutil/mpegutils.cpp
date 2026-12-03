@@ -37,7 +37,7 @@
 // Application local headers
 #include "mpegutils.h"
 
-inline static void LOG_STDIO(QString message, LogLevel_t level = LOG_ERR)
+inline static void LOG_STDIO(const QString& message, LogLevel_t level = LOG_ERR)
 {
     if (logLevel >= level)
     {

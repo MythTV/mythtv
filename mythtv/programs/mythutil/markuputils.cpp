@@ -15,7 +15,7 @@
 // Local includes
 #include "markuputils.h"
 
-inline static void LOG_STDIO(QString message)
+inline static void LOG_STDIO(const QString& message)
 {
     if (logLevel >= LOG_ERR)
     {

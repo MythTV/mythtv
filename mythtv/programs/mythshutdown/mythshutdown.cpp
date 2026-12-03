@@ -29,7 +29,7 @@
 // MythShutdown
 #include "mythshutdown_commandlineparser.h"
 
-inline static void LOG_STDIO(QString message)
+inline static void LOG_STDIO(const QString& message)
 {
     if (logLevel >= LOG_ERR)
     {
@@ -454,7 +454,7 @@ static int shutdown()
         dtPeriod2Start = temp;
         temp = dtPeriod1End;
         dtPeriod1End = dtPeriod2End;
-        dtPeriod2End = temp;
+        dtPeriod2End = std::move(temp);
     }
 
     // Check for time periods that cross midnight
@@ -498,9 +498,9 @@ static int shutdown()
     if (!dtNextDailyWakeup.isValid())
     {
         if (dtPeriod1Start != dtPeriod1End)
-            dtNextDailyWakeup = dtPeriod1Start;
+            dtNextDailyWakeup = std::move(dtPeriod1Start);
         else if (dtPeriod2Start != dtPeriod2End)
-            dtNextDailyWakeup = dtPeriod2Start;
+            dtNextDailyWakeup = std::move(dtPeriod2Start);
 
         if (dtNextDailyWakeup.isValid())
         {
@@ -586,13 +586,13 @@ static int shutdown()
         {
             LOG_STDIO(QObject::tr("Program is scheduled but will wake up at next daily wakeup",
                                   "mythshutdown"));
-            dtWakeupTime = dtNextDailyWakeup;
+            dtWakeupTime = std::move(dtNextDailyWakeup);
         }
         else
         {
             LOG_STDIO(QObject::tr("Daily wakeup is set but will wake up at next scheduled program",
                                   "mythshutdown"));
-            dtWakeupTime = dtNextRecordingStart;
+            dtWakeupTime = std::move(dtNextRecordingStart);
         }
     }
 
