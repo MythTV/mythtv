@@ -21,6 +21,8 @@ void MythPlayerAVSync::InitAVSync(void)
     m_lastFix = 0.0;
     m_avsyncAvg = 0;
     m_shortFrameDeltas = 0us;
+    m_audioDiscStart = 0us;
+    m_audioDiscHold = 0ms;
     LOG(VB_PLAYBACK | VB_TIMESTAMP, LOG_INFO, LOC + "Reset");
 }
 
@@ -51,6 +53,9 @@ void MythPlayerAVSync::GetAVSyncData(InfoMap& Map) const
 }
 
 static constexpr std::chrono::microseconds AVSYNC_MAX_LATE { 10s };
+// Timecode steps larger than this are treated as stream discontinuities
+// (e.g. reception dropouts in a recording), not as drift.
+static constexpr std::chrono::milliseconds AVSYNC_DISCONTINUITY { 1s };
 std::chrono::microseconds MythPlayerAVSync::AVSync(AudioPlayer *Audio, MythVideoFrame *Frame,
                                  std::chrono::microseconds FrameInterval, float PlaySpeed,
                                  bool HaveVideo, bool Force)
@@ -131,6 +136,22 @@ std::chrono::microseconds MythPlayerAVSync::AVSync(AudioPlayer *Audio, MythVideo
         if (videotimecode == 0ms)
             videotimecode = m_maxTcVal + intervalms;
         std::chrono::milliseconds tcincr = videotimecode - m_maxTcVal;
+
+        // Video timecode discontinuity. Rebase the clock on this frame
+        // instead of sleeping through a forward jump or dropping/racing
+        // through a backward one.
+        if (m_maxTcVal > 0ms && PlaySpeed > 0.0F &&
+            (tcincr > AVSYNC_DISCONTINUITY || tcincr < -AVSYNC_DISCONTINUITY))
+        {
+            LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Video timecode discontinuity %1 ms, rebasing")
+                .arg(tcincr.count()));
+            m_rtcBase = unow - chronodivide<std::chrono::microseconds>(videotimecode, PlaySpeed);
+            m_lastFix = 0.0F;
+            m_priorAudioTimecode = 0ms;     // skip one correction against stale audio
+            m_audioDiscStart = 0us;
+            m_numDroppedFrames = 0;
+        }
+
         if (tcincr > 0ms || tcincr < -100ms)
         {
             m_maxTcVal = videotimecode;
@@ -156,6 +177,29 @@ std::chrono::microseconds MythPlayerAVSync::AVSync(AudioPlayer *Audio, MythVideo
         {
             // Get video in sync with audio
             audio_adjustment = m_priorAudioTimecode - m_priorVideoTimecode;
+
+            // AudioOutputBase derives the audio clock from the newest
+            // timecode written minus the buffered duration, so an audio
+            // PTS jump shows up in the clock as soon as it is decoded,
+            // up to a full buffer before it is audible. Ignore a large
+            // offset for that long; video will reach the same jump.
+            // If it persists beyond that, it is a real offset.
+            bool bigOffset = audio_adjustment > AVSYNC_DISCONTINUITY ||
+                             audio_adjustment < -AVSYNC_DISCONTINUITY;
+            if (!bigOffset)
+            {
+                m_audioDiscStart = 0us;
+            }
+            else if (m_audioDiscStart == 0us)
+            {
+                m_audioDiscStart = unow;
+                m_audioDiscHold = Audio->GetAudioBufferedTime() + AVSYNC_DISCONTINUITY;
+                LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Audio timecode jump %1 ms, holding for %2 ms")
+                    .arg(audio_adjustment.count()).arg(m_audioDiscHold.count()));
+            }
+            if (bigOffset && (unow - m_audioDiscStart) < m_audioDiscHold)
+                audio_adjustment = 0ms;
+
             // If there is excess audio - throw it away.
             if (audio_adjustment < -200ms
                 && m_avsyncAudioPaused != kAVSyncAudioPausedLiveTV)
@@ -182,6 +226,11 @@ std::chrono::microseconds MythPlayerAVSync::AVSync(AudioPlayer *Audio, MythVideo
         {
             framedue = 0us;
             m_rtcBase = 0us;
+            // Drop controller state too, or the next correction re-applies
+            // the bad offset and triggers another reset.
+            m_lastFix = 0.0F;
+            m_priorAudioTimecode = 0ms;
+            m_audioDiscStart = 0us;
             if (reset)
             {
                 LOG(VB_GENERAL, LOG_ERR, LOC + QString("Resetting: lateness %1").arg(lateness.count()));

@@ -138,6 +138,8 @@ static constexpr int16_t kMaxVideoQueueSize = 220;
 static constexpr ssize_t kMaxVideoQueueSize = 220;
 #endif
 
+static constexpr std::chrono::milliseconds kMaxAudioPtsSkew { 10s };
+
 static QSize get_video_dim(const AVCodecContext &ctx)
 {
     return {ctx.width >> ctx.lowres, ctx.height >> ctx.lowres};
@@ -4519,7 +4521,24 @@ bool AvFormatDecoder::ProcessAudioPacket(AVCodecContext* context, AVStream *curs
             break;
 
         if (firstloop && pkt->pts != AV_NOPTS_VALUE)
-            m_lastAPts = millisecondsFromFloat(av_q2d(curstream->time_base) * pkt->pts * 1000);
+        {
+            auto apts = millisecondsFromFloat(av_q2d(curstream->time_base) * pkt->pts * 1000);
+            // A corrupt packet can carry a PTS far from both streams. Keep
+            // extrapolating from the last good value instead of feeding it
+            // to the audio clock. A real discontinuity is accepted once
+            // video reaches it.
+            if (m_hasVideo && m_lastVPts > 0ms && m_lastAPts > 0ms &&
+                std::chrono::abs(apts - m_lastVPts) > kMaxAudioPtsSkew)
+            {
+                LOG(VB_PLAYBACK, LOG_WARNING, LOC +
+                    QString("Ignoring audio pts %1 ms, video at %2 ms")
+                        .arg(apts.count()).arg(m_lastVPts.count()));
+            }
+            else
+            {
+                m_lastAPts = apts;
+            }
+        }
 
         m_firstVPtsInuse = false;
         m_avCodecLock.lock();

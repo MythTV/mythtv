@@ -53,6 +53,8 @@ class MythPlayerAVSync
     float      m_lastFix            { 0.0F }; //last sync adjustment to prior frame]
     std::chrono::microseconds m_refreshInterval   { 0us };
     std::chrono::microseconds m_shortFrameDeltas  { 0us };
+    std::chrono::microseconds m_audioDiscStart    { 0us }; // when a large A/V offset was first seen
+    std::chrono::milliseconds m_audioDiscHold     { 0ms }; // how long to ignore it
 };
 
 #endif
