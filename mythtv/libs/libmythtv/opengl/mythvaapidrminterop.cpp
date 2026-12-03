@@ -21,6 +21,8 @@ extern "C" {
 
 #define LOC QString("VAAPIDRM: ")
 
+static constexpr uint64_t kMaxDroppedFrameGap { 20 };
+
 MythVAAPIInteropDRM::MythVAAPIInteropDRM(MythPlayerUI *Player, MythRenderOpenGL* Context, InteropType Type)
   : MythVAAPIInterop(Player, Context, Type),
     MythEGLDMABUF(Context)
@@ -194,6 +196,11 @@ MythVAAPIInteropDRM::Acquire(MythRenderOpenGL* Context,
     // Deinterlacing
     bool needreferenceframes = false;
     auto discontinuity = qAbs(Frame->m_frameCounter - m_discontinuityCounter) > 1;
+    // Seeks/resets advance m_frameCounter by 100 (DecoderBase::SeekReset).
+    // Smaller gaps are frames dropped by AVSync (at most 10 in a row). The
+    // VPP filter copes with a missing reference, so only rebuild it on a
+    // real discontinuity. Unsigned wrap catches a backwards step.
+    auto reset = (Frame->m_frameCounter - m_discontinuityCounter) > kMaxDroppedFrameGap;
 
     if (is_interlaced(Scan))
     {
@@ -233,7 +240,7 @@ MythVAAPIInteropDRM::Acquire(MythRenderOpenGL* Context,
         // driver deinterlacing
         if (!glsldeint)
         {
-            if (discontinuity)
+            if (reset)
                 DestroyDeinterlacer();
             id = Deinterlace(Frame, id, Scan);
         }
