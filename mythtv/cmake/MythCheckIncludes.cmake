@@ -52,6 +52,9 @@ check_include_file(unistd.h HAVE_UNISTD_H)
 # Check for symbols in include files
 #
 check_symbol_exists(close_range "unistd.h" HAVE_CLOSE_RANGE)
+if(ANDROID AND ANDROID_MIN_SDK_VERSION LESS 34)
+  unset(HAVE_CLOSE_RANGE CACHE)
+endif()
 check_symbol_exists(fcntl "fcntl.h" HAVE_FCNTL)
 check_symbol_exists(getmntent_r "mntent.h" HAVE_GETMNTENT_R)
 check_symbol_exists(getopt "unistd.h" HAVE_GETOPT)
