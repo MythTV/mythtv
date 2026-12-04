@@ -88,12 +88,14 @@ MythRenderOpenGL* MythRenderOpenGL::Create(QWidget *Widget)
 #if CONFIG_X11
     if (MythXDisplay::DisplayIsRemote())
     {
-        LOG(VB_GENERAL, LOG_WARNING, LOC + "OpenGL is disabled for Remote X Session");
+        LOG(VB_GENERAL, LOG_WARNING, LOC +
+            "OpenGL is disabled for Remote X Session");
         return nullptr;
     }
 #endif
 
-    // N.B the core profiles below are designed to target compute shader availability
+    // N.B the core profiles below are designed to target compute
+    // shader availability
     bool opengles = !qEnvironmentVariableIsEmpty("MYTHTV_OPENGL_ES");
     bool core     = !qEnvironmentVariableIsEmpty("MYTHTV_OPENGL_CORE");
     QSurfaceFormat format = QSurfaceFormat::defaultFormat();
@@ -563,6 +565,17 @@ void MythRenderOpenGL::SetWidget(QWidget *Widget)
     }
 #endif
 
+    const QSurfaceFormat winFmt = m_window->format();
+    if (winFmt.alphaBufferSize() >= 0)
+    {
+        QSurfaceFormat ctxFmt = format();
+        if (ctxFmt.alphaBufferSize() != winFmt.alphaBufferSize())
+        {
+            ctxFmt.setAlphaBufferSize(winFmt.alphaBufferSize());
+            setFormat(ctxFmt);
+        }
+    }
+
     if (!create())
     {
         LOG(VB_GENERAL, LOG_CRIT, LOC + "Failed to create OpenGLContext!");
@@ -571,6 +584,15 @@ void MythRenderOpenGL::SetWidget(QWidget *Widget)
     {
         Widget->setAttribute(Qt::WA_PaintOnScreen);
     }
+
+    LOG(VB_GENERAL, LOG_DEBUG, LOC +
+        QString("Context format: %1:%2:%3:%4 Window format: %5:%6:%7:%8")
+        .arg(format().redBufferSize()).arg(format().greenBufferSize())
+        .arg(format().blueBufferSize()).arg(format().alphaBufferSize())
+        .arg(m_window->format().redBufferSize())
+        .arg(m_window->format().greenBufferSize())
+        .arg(m_window->format().blueBufferSize())
+        .arg(m_window->format().alphaBufferSize()));
 }
 
 void MythRenderOpenGL::makeCurrent()
