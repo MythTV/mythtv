@@ -571,6 +571,15 @@ void MythRenderOpenGL::SetWidget(QWidget *Widget)
     {
         Widget->setAttribute(Qt::WA_PaintOnScreen);
     }
+
+    LOG(VB_GENERAL, LOG_INFO, LOC +
+        QString("Context format: %1:%2:%3:%4 Window format: %5:%6:%7:%8")
+        .arg(format().redBufferSize()).arg(format().greenBufferSize())
+        .arg(format().blueBufferSize()).arg(format().alphaBufferSize())
+        .arg(m_window->format().redBufferSize())
+        .arg(m_window->format().greenBufferSize())
+        .arg(m_window->format().blueBufferSize())
+        .arg(m_window->format().alphaBufferSize()));
 }
 
 void MythRenderOpenGL::makeCurrent()
