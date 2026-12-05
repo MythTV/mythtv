@@ -88,12 +88,14 @@ MythRenderOpenGL* MythRenderOpenGL::Create(QWidget *Widget)
 #if CONFIG_X11
     if (MythXDisplay::DisplayIsRemote())
     {
-        LOG(VB_GENERAL, LOG_WARNING, LOC + "OpenGL is disabled for Remote X Session");
+        LOG(VB_GENERAL, LOG_WARNING, LOC +
+            "OpenGL is disabled for Remote X Session");
         return nullptr;
     }
 #endif
 
-    // N.B the core profiles below are designed to target compute shader availability
+    // N.B the core profiles below are designed to target compute
+    // shader availability
     bool opengles = !qEnvironmentVariableIsEmpty("MYTHTV_OPENGL_ES");
     bool core     = !qEnvironmentVariableIsEmpty("MYTHTV_OPENGL_CORE");
     QSurfaceFormat format = QSurfaceFormat::defaultFormat();
@@ -562,6 +564,17 @@ void MythRenderOpenGL::SetWidget(QWidget *Widget)
         setShareContext(globalcontext);
     }
 #endif
+
+    const QSurfaceFormat winFmt = m_window->format();
+    if (winFmt.alphaBufferSize() >= 0)
+    {
+        QSurfaceFormat ctxFmt = format();
+        if (ctxFmt.alphaBufferSize() != winFmt.alphaBufferSize())
+        {
+            ctxFmt.setAlphaBufferSize(winFmt.alphaBufferSize());
+            setFormat(ctxFmt);
+        }
+    }
 
     if (!create())
     {
