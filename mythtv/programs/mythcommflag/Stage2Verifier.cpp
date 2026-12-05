@@ -394,7 +394,7 @@ bool Stage2Verifier::needsDeepScan(const CandidateBreak &brk,
 
     if (!hasLearnedBug)
     {
-        return !crispBoth || brk.confidence < 0.80F ||
+        return !crispBoth || brk.confidence < 0.72F ||
             dur < 60.0 || dur > 340.0;
     }
 
@@ -820,7 +820,7 @@ int findTransitionTile(const std::vector<int> &tileClass,
 struct PromptTemplates
 {
     int     tileCount     {kTiles}; // max grid tiles per sheet (1..25)
-    int     zoomTileCount {6};     // zoom tiles per edge sheet (4..25)
+    int     zoomTileCount {8};      // zoom tiles per edge sheet (4..25)
     double  stepSecs      {5.0};    // seconds between zoom tiles (0.5..30.0)
     bool    think         {false};  // enable native thinking for reasoning VLMs
     QString gridPrompt;
@@ -832,35 +832,57 @@ PromptTemplates loadPromptTemplates(const QString &iniPath)
 {
     PromptTemplates tpl;
     tpl.gridPrompt =
-        QStringLiteral("This {grid_layout} contact sheet shows {tile_count} chronological "
-                                    "TV frames (#1 to #{tile_count}). Inspect EACH tile "
-                                    "(#1..#{tile_count}) in order and output an entry in tiles with "
-                                    "frame (1..{tile_count}), a brief observation (under 10 words), and "
-                                    "type ('ad' or 'program'):\n"
-                                    "- ad: commercials, product/drug/service ads, brand logos, "
-                                    "price/phone/URL overlays, network promos/trailers for upcoming "
-                                    "shows (NOTE: promos often display a TV-PG/TV-14/TV-MA rating icon "
-                                    "in the top-left corner!), station IDs, or bumpers.\n"
-                                    "- program: actual TV program content (news anchors at desk, "
-                                    "in-show news teases, field reports, weather, sports highlights, "
-                                    "drama/sitcom/courtroom/game-show scenes, or show credits).");
+        QStringLiteral(
+            "This {grid_layout} contact sheet shows {tile_count} chronological "
+            "TV frames (#1 to #{tile_count}). Inspect EACH tile "
+            "(#1..#{tile_count}) in order, checking all corners for overlays. "
+            "Output an entry in tiles with frame (1..{tile_count}), a brief "
+            "observation (under 10 words noting corner overlays), and type "
+            "('ad' or 'program'):\n"
+            "- ad: commercials, product/drug/service ads, brand logos, "
+            "QR codes, price/phone/URL overlays, full-screen promos/trailers "
+            "for other shows (day/time text, premiere dates, promo title "
+            "cards), station IDs, or sponsorship bumpers.\n"
+            "- program: ONLY the main TV program itself (typically carrying "
+            "the channel's translucent corner network bug) and black "
+            "transition frames carrying that network bug. In-show lower-third "
+            "banners or \"coming up next\" / title overlays at the bottom of a "
+            "live program scene are still 'program' (only full-screen "
+            "promos/title cards are 'ad').");
     tpl.breakStartPrompt =
-        QStringLiteral("This {zoom_layout} contact sheet shows {zoom_tile_count} sequential "
-                                          "TV frames (#1 to #{zoom_tile_count}, {step_secs}s apart) around a "
-                                          "commercial break START. Earlier tiles show the TV program; later "
-                                          "tiles show commercials/promos. Inspect EACH tile "
-                                          "(#1..#{zoom_tile_count}) in order and output an entry in tiles "
-                                          "with frame, a brief observation (under 10 words), and type ('ad' "
-                                          "or 'program').");
+        QStringLiteral(
+            "This {zoom_layout} contact sheet shows {zoom_tile_count} "
+            "sequential TV frames (#1 to #{zoom_tile_count}, {step_secs}s "
+            "apart) around a commercial break START. Earlier tiles show the "
+            "main TV program; later tiles show commercials, promos, or "
+            "bumpers. Inspect EACH tile (#1..#{zoom_tile_count}) in order and "
+            "output an entry in tiles with frame, a brief observation (under "
+            "10 words noting corner overlays), and type ('ad' or 'program'):\n"
+            "- ad: commercials, product/brand ads, QR codes, station IDs, "
+            "sponsorship bumpers, or full-screen promos/trailers for other "
+            "shows.\n"
+            "- program: the main TV program itself (typically with the "
+            "channel's translucent corner network bug). In-show lower-third "
+            "banners or \"coming up next\" / title overlays at the bottom of a "
+            "live program scene are still 'program' (only full-screen "
+            "promos/title cards are 'ad').");
     tpl.breakEndPrompt =
-        QStringLiteral("This {zoom_layout} contact sheet shows {zoom_tile_count} sequential "
-                                        "TV frames (#1 to #{zoom_tile_count}, {step_secs}s apart) around a "
-                                        "commercial break END. Earlier tiles show commercials or promos "
-                                        "(note: promos for other shows with TV-PG/TV-14 boxes are still "
-                                        "ads); later tiles resume the TV program. Inspect EACH tile "
-                                        "(#1..#{zoom_tile_count}) in order and output an entry in tiles "
-                                        "with frame, a brief observation (under 10 words), and type ('ad' "
-                                        "or 'program').");
+        QStringLiteral(
+            "This {zoom_layout} contact sheet shows {zoom_tile_count} "
+            "sequential TV frames (#1 to #{zoom_tile_count}, {step_secs}s "
+            "apart) around a commercial break END. Earlier tiles show "
+            "commercials, promos, or bumpers; later tiles resume the main TV "
+            "program. Inspect EACH tile (#1..#{zoom_tile_count}) in order and "
+            "output an entry in tiles with frame, a brief observation (under "
+            "10 words noting corner overlays), and type ('ad' or 'program'):\n"
+            "- ad: commercials, product/brand ads, QR codes, station IDs, "
+            "sponsorship bumpers, or full-screen promos/trailers for other "
+            "shows.\n"
+            "- program: the resumed main TV program (typically with the "
+            "channel's translucent corner network bug). In-show lower-third "
+            "banners or \"coming up next\" / title overlays at the bottom of a "
+            "live program scene are still 'program' (only full-screen "
+            "promos/title cards are 'ad').");
 
     const QString path = iniPath.trimmed();
     if (path.isEmpty())
@@ -1094,15 +1116,16 @@ bool Stage2Verifier::verify(const QString &inputUrl,
     regions.reserve(candidates.size());
     for (const auto &brk : candidates)
     {
-        const bool deep = needsDeepScan(brk, totalSecs, hasLearnedBug, telemetry);
-        const double bugPad = deep ? 15.0 : 0.0;
-        const double pad = (!hasLearnedBug) ? 135.0 : bugPad;
+        const bool deep = needsDeepScan(brk, totalSecs,
+                                        hasLearnedBug, telemetry);
+        const double padStart = (!hasLearnedBug) ? 135.0 : (deep ? 75.0 : 0.0);
+        const double padEnd   = (!hasLearnedBug) ? 135.0 : (deep ? 15.0 : 0.0);
         const double r0  = (brk.startSecs <= 15.0)
                            ? 0.0
-                           : std::max(0.0, brk.startSecs - pad);
+                           : std::max(0.0, brk.startSecs - padStart);
         const double r1  = (brk.endSecs >= totalSecs - 20.0)
                            ? totalSecs
-                           : std::min(totalSecs, brk.endSecs + pad);
+                           : std::min(totalSecs, brk.endSecs + padEnd);
 
         if (!regions.empty() && deep && regions.back().deep &&
             r0 <= regions.back().w1 + 40.0)
@@ -1253,14 +1276,17 @@ bool Stage2Verifier::verify(const QString &inputUrl,
             continue;
         }
 
-        // Bridge isolated <=32s promo/trailer islands (1-2 sub-blocks)
-        // sandwiched between confirmed ad blocks; real show segments are >=60s.
-        for (size_t i = 1; i + 1 < blocks.size(); ++i)
+        // Bridge isolated <=32s promo/trailer islands sandwiched between
+        // confirmed ad runs (require >=2 ad blocks after the island so a
+        // single stray post-break banner tile cannot drag the break end
+        // into the resumed program).
+        for (size_t i = 1; i + 2 < blocks.size(); ++i)
         {
             const double bDur = blocks[i].s1 - blocks[i].s0;
             const bool bugMissing = hasLearnedBug &&
                                     (blocks[i].meanLogo < 0.45F);
-            if (!blocks[i].isAd && blocks[i - 1].isAd && blocks[i + 1].isAd &&
+            if (!blocks[i].isAd && blocks[i - 1].isAd &&
+                blocks[i + 1].isAd && blocks[i + 2].isAd &&
                 (bDur <= 32.0 || (bugMissing && bDur <= 45.0)))
             {
                 blocks[i].isAd = true;
@@ -1286,7 +1312,7 @@ bool Stage2Verifier::verify(const QString &inputUrl,
             const double dur  = rawS1 - rawS0;
             const double minD = (rawS0 <= 5.0 || rawS1 >= totalSecs - 5.0)
                                 ? 15.0
-                                : 40.0;
+                                : 60.0;
             if (dur >= minD)
             {
                 const size_t sSnap = (rawS0 <= 0.5)

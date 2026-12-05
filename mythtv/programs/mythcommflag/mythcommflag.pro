@@ -63,14 +63,17 @@ aiscripts.path = $${PREFIX}/bin
 aiscripts.files = scripts/export_transnetv2.py scripts/inspect_aicommflag.py
 aiscripts.CONFIG += executable no_strip
 aiexamples.path = $${PREFIX}/share/mythtv/commflag/example
-aiexamples.files = Example/OllamaPrompt.ini
+aiexamples.files = Example/OllamaPrompt.ini Example/OllamaPrompt-YTTV.ini
+aiexamples_exec.path = $${PREFIX}/share/mythtv/commflag/example
+aiexamples_exec.files = Example/ai-commflag-1.sh Example/ai-commflag-2.sh
+aiexamples_exec.CONFIG += executable no_strip
 using_openvino {
     DEFINES += USING_OPENVINO
     PKGCONFIG += openvino
-    INSTALLS *= aiscripts aiexamples
+    INSTALLS *= aiscripts aiexamples aiexamples_exec
 }
 using_libonnxruntime {
     DEFINES += USING_ONNXRUNTIME
     PKGCONFIG += libonnxruntime
-    INSTALLS *= aiscripts aiexamples
+    INSTALLS *= aiscripts aiexamples aiexamples_exec
 }

@@ -324,6 +324,7 @@ void Stage1Analyzer::pushSample(const ScaledVideoSample &sample)
 void Stage1Analyzer::computeLogoScores(bool quiet)
 {
     m_hasLearnedBug = false;
+    m_weakBug       = false;
     const size_t N = m_samples.size();
     if (N < 300)
         return;
@@ -386,6 +387,7 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
     const auto minHits = static_cast<uint32_t>(sampled * 0.42);
     int bestCorner = -1;
     int bestMaskCount = 0;
+    size_t bestHighLogoCount = 0;
     std::array<uint8_t, 36> bestMask {};
 
     for (int c = 0; c < 4; ++c)
@@ -409,21 +411,64 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
                 ++maskBits;
             }
         }
-        if (maskBits > bestMaskCount)
+
+        if (maskBits < 6 || maskBits > 180)
+            continue;
+
+        const int base = c * 36;
+        const float bgCells = static_cast<float>(std::max(1, 288 - maskBits));
+        size_t highLogoCount = 0;
+        for (size_t i = 0; i < N; ++i)
         {
-            bestMaskCount = maskBits;
-            bestMask      = mask;
-            bestCorner    = c;
+            int maskHits = 0;
+            int clutterHits = 0;
+            for (int byteIdx = 0; byteIdx < 36; ++byteIdx)
+            {
+                const uint8_t edges = m_samples[i].cornerEdgeBits[base + byteIdx];
+                const uint8_t m     = mask[byteIdx];
+                maskHits    += __builtin_popcount(static_cast<unsigned int>(edges & m));
+                clutterHits += __builtin_popcount(static_cast<unsigned int>(edges & ~m));
+            }
+            const float recall  = static_cast<float>(maskHits) /
+                                  static_cast<float>(maskBits);
+            const float clutter = static_cast<float>(clutterHits) / bgCells;
+            const float excessClutter = std::max(0.0F, clutter - 0.30F);
+            const float score = std::clamp(recall - (excessClutter * 1.20F),
+                                           0.0F, 1.0F);
+            if (score >= 0.55F)
+                ++highLogoCount;
+        }
+
+        // A real station bug stays locked on for >=45% of all frames;
+        // a transient news lower-third banner only fires sporadically
+        // (~30-35% of frames).
+        if (highLogoCount < (N * 55) / 100)
+        {
+            if (!quiet)
+            {
+                LOG(VB_COMMFLAG, LOG_INFO, LOC +
+                    QString("Rejecting transient corner %1 mask "
+                            "(only %2% persistent)")
+                    .arg(c).arg((highLogoCount * 100) / N));
+            }
+            continue;
+        }
+
+        if (highLogoCount > bestHighLogoCount ||
+            (highLogoCount == bestHighLogoCount && maskBits > bestMaskCount))
+        {
+            bestHighLogoCount = highLogoCount;
+            bestMaskCount     = maskBits;
+            bestMask          = mask;
+            bestCorner        = c;
         }
     }
 
-    if (bestCorner < 0 || bestMaskCount < 6 || bestMaskCount > 180)
+    if (bestCorner < 0)
         return;
 
     const int base = bestCorner * 36;
     const float bgCells = static_cast<float>(std::max(1, 288 - bestMaskCount));
-
-    size_t highLogoCount = 0;
     for (size_t i = 0; i < N; ++i)
     {
         int maskHits = 0;
@@ -431,9 +476,9 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
         for (int byteIdx = 0; byteIdx < 36; ++byteIdx)
         {
             const uint8_t edges = m_samples[i].cornerEdgeBits[base + byteIdx];
-            const uint8_t mask  = bestMask[byteIdx];
-            maskHits    += __builtin_popcount(static_cast<unsigned int>(edges & mask));
-            clutterHits += __builtin_popcount(static_cast<unsigned int>(edges & ~mask));
+            const uint8_t m     = bestMask[byteIdx];
+            maskHits    += __builtin_popcount(static_cast<unsigned int>(edges & m));
+            clutterHits += __builtin_popcount(static_cast<unsigned int>(edges & ~m));
         }
         const float recall  = static_cast<float>(maskHits) /
                               static_cast<float>(bestMaskCount);
@@ -442,33 +487,18 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
         m_samples[i].logoScore = std::clamp(recall -
                                             (excessClutter * 1.20F),
                                             0.0F, 1.0F);
-        if (m_samples[i].logoScore >= 0.55F)
-            ++highLogoCount;
-    }
-
-    // A real station bug stays locked on for >=45% of all frames; a transient
-    // news lower-third banner only fires sporadically (~30-35% of frames).
-    if (highLogoCount < (N * 45) / 100)
-    {
-        if (!quiet)
-        {
-            LOG(VB_COMMFLAG, LOG_INFO, LOC +
-                QString("Rejecting transient corner %1 mask "
-                        "(only %2% persistent)")
-                .arg(bestCorner).arg((highLogoCount * 100) / N));
-        }
-        for (auto &s : m_samples)
-            s.logoScore = 0.5F;
-        return;
     }
 
     m_hasLearnedBug = true;
+    const size_t persistPct = (bestHighLogoCount * 100) / N;
+    m_weakBug = (bestMaskCount < 16 || persistPct < 58);
+
     if (!quiet)
     {
         LOG(VB_COMMFLAG, LOG_INFO, LOC +
             QString("Learned spatial bug mask in corner %1 "
                     "(%2 active edge cells, %3% persistent)")
-            .arg(bestCorner).arg(bestMaskCount).arg((highLogoCount * 100) / N));
+            .arg(bestCorner).arg(bestMaskCount).arg(persistPct));
     }
 }
 
@@ -977,16 +1007,27 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                 {
                     int preCuts = 0;
                     double sumMinLuma = 0.0;
+                    double sumPreLogo = 0.0;
+                    double sumPreMad  = 0.0;
                     for (int k = sp.s0 + 1; k < cand; ++k)
                     {
-                        preCuts += secCuts[k];
+                        preCuts    += secCuts[k];
                         sumMinLuma += static_cast<double>(secMinLuma[k]);
+                        sumPreLogo += static_cast<double>(secLogo[k]);
+                        sumPreMad  += static_cast<double>(secMad[k]);
                     }
                     const double preDur =
                         std::max(1.0, double(cand - 1 - sp.s0));
                     const double avgPreLuma = sumMinLuma / preDur;
+                    const double avgPreLogo = sumPreLogo / preDur;
+                    const double avgPreMad  = sumPreMad  / preDur;
+
+                    const bool alreadyInAds =
+                        m_hasLearnedBug && !isPostRollCand &&
+                        avgPreLogo < 0.20 && avgPreMad >= 2.5;
 
                     const bool allowActOutScan =
+                        !alreadyInAds &&
                         unmistakableActOut && !isDarkSilenceSec(sp.s0) &&
                         (isPostRollCand ||
                          (darkStart < 0 && cand - sp.s0 <= 55 &&
@@ -1355,7 +1396,14 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                          : m_samples[eIdx].frameNumber;
         brk.startSecs  = isHead ? 0.0 : m_samples[sIdx].ptsSeconds;
         brk.endSecs    = m_samples[eIdx].ptsSeconds;
-        brk.confidence = std::clamp(0.5F + (avgScore * 0.5F), 0.0F, 1.0F);
+
+        float conf = std::clamp(0.5F + (avgScore * 0.5F), 0.0F, 1.0F);
+        if (!isHead && !isTail && !bookendedDarkPod &&
+            (!m_hasLearnedBug || m_weakBug))
+        {
+            conf = std::min(conf, 0.82F);
+        }
+        brk.confidence = conf;
         brk.reason     = QString("dur=%1s,score=%2,bug=%3")
                          .arg(brk.endSecs - brk.startSecs, 0, 'f', 1)
                          .arg(avgScore, 0, 'f', 2)
@@ -1457,6 +1505,7 @@ bool Stage1Analyzer::loadTelemetry(const QString &tsvPath)
     m_samples.clear();
     m_ringRgb.clear();
     m_hasLearnedBug   = false;
+    m_weakBug         = false;
     m_replayedFromTsv = true;
 
     QTextStream in(&f);
@@ -1502,7 +1551,10 @@ bool Stage1Analyzer::loadTelemetry(const QString &tsvPath)
     }
 
     m_hasLearnedBug = (maxLogo > 0.65) &&
-                      (highLogoCount >= (m_samples.size() * 45) / 100);
+                      (highLogoCount >= (m_samples.size() * 55) / 100);
+    m_weakBug       = m_hasLearnedBug &&
+                      (highLogoCount < (m_samples.size() * 58) / 100);
+
     if (!m_hasLearnedBug && maxLogo > 0.65)
     {
         for (auto &s : m_samples)

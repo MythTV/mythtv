@@ -90,6 +90,8 @@ install(TARGETS mythcommflag RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 if(AI_COMMFLAG_RUNTIMES)
   install(PROGRAMS scripts/export_transnetv2.py scripts/inspect_aicommflag.py
           DESTINATION ${CMAKE_INSTALL_BINDIR})
-  install(FILES Example/OllamaPrompt.ini
+  install(FILES Example/OllamaPrompt.ini Example/OllamaPrompt-YTTV.ini
+          DESTINATION ${CMAKE_INSTALL_DATADIR}/mythtv/commflag/example)
+  install(PROGRAMS Example/ai-commflag-1.sh Example/ai-commflag-2.sh
           DESTINATION ${CMAKE_INSTALL_DATADIR}/mythtv/commflag/example)
 endif()

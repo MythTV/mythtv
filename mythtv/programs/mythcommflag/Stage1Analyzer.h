@@ -99,6 +99,7 @@ class Stage1Analyzer
     size_t                       m_totalPushed     {0};
     size_t                       m_nextInferAt     {100};
     bool                         m_hasLearnedBug   {false};
+    bool                         m_weakBug         {false};
     bool                         m_replayedFromTsv {false};
 
 };

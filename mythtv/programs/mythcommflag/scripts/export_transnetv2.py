@@ -12,6 +12,7 @@ import os
 import shutil
 import sys
 import tempfile
+import subprocess
 import urllib.request
 from pathlib import Path
 
@@ -88,8 +89,6 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        import numpy as np
-        import onnx
         import torch
         import torch.nn as nn
     except ImportError as exc:
@@ -175,31 +174,55 @@ def main() -> int:
             export_kwargs["dynamo"] = False
 
         print(f"Exporting ONNX model (opset {args.opset}) to {args.output} ...")
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            torch.onnx.export(
-                wrapper,
-                dummy_input,
-                str(args.output),
-                **export_kwargs,
-            )
+        saved_stderr_fd = os.dup(2)
+        try:
+            with tempfile.TemporaryFile() as err_buf:
+                os.dup2(err_buf.fileno(), 2)
+                try:
+                    with warnings.catch_warnings():
+                        warnings.simplefilter("ignore")
+                        torch.onnx.export(
+                            wrapper,
+                            dummy_input,
+                            str(args.output),
+                            **export_kwargs,
+                        )
+                except Exception:
+                    os.dup2(saved_stderr_fd, 2)
+                    err_buf.seek(0)
+                    sys.stderr.buffer.write(err_buf.read())
+                    raise
+                finally:
+                    os.dup2(saved_stderr_fd, 2)
+        finally:
+            os.close(saved_stderr_fd)
 
-    try:
-        import onnxruntime as ort
-
-        sess = ort.InferenceSession(str(args.output), providers=["CPUExecutionProvider"])
-        in_meta = sess.get_inputs()[0]
-        out_meta = sess.get_outputs()[0]
-        test_out = sess.run(
-            ["single_frame_pred"],
-            {"input": np.zeros((1, 100, 27, 48, 3), dtype=np.uint8)},
-        )[0]
+    verify_code = (
+        "import sys, numpy as np, onnxruntime as ort\n"
+        "sess = ort.InferenceSession(sys.argv[1], providers=['CPUExecutionProvider'])\n"
+        "in_m, out_m = sess.get_inputs()[0], sess.get_outputs()[0]\n"
+        "out = sess.run(['single_frame_pred'], "
+        "{'input': np.zeros((1, 100, 27, 48, 3), dtype=np.uint8)})[0]\n"
+        "print(f'Verified ONNX graph: input={in_m.name} {in_m.shape} ({in_m.type}), "
+        "output={out_m.name} {out.shape}')\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", verify_code, str(args.output)],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode == 0:
+        print(proc.stdout.strip())
+    elif "No module named 'onnxruntime'" in proc.stderr:
         print(
-            f"Verified ONNX graph: input={in_meta.name} {in_meta.shape} ({in_meta.type}), "
-            f"output={out_meta.name} {test_out.shape}"
+            "onnxruntime not installed; skipping runtime verification.\n"
+            "To enable verification, install it with:\n"
+            "  pip install onnxruntime\n"
+            "  # or on Fedora: sudo dnf install python3-onnxruntime"
         )
-    except ImportError:
-        print("onnxruntime not installed; skipping runtime verification.")
+    else:
+        print(f"ONNX verification failed:\n{proc.stderr}", file=sys.stderr)
+        return 1
 
     size_mb = os.path.getsize(args.output) / (1024 * 1024)
     print(f"Done! Wrote {args.output} ({size_mb:.1f} MB)")

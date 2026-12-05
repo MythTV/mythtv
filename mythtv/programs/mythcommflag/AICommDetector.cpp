@@ -248,13 +248,15 @@ QString AICommDetector::selectOpenVinoDevice([[maybe_unused]]const QString &requ
         }
         catch (const ov::Exception &e)
         {
-            LOG(VB_COMMFLAG, LOG_WARNING, LOC +
-                QString("OpenVINO: device '%1' unavailable: %2").arg(cand, e.what()));
+            LOG(VB_COMMFLAG, LOG_DEBUG, LOC +
+                QString("OpenVINO: probe '%1' not present: %2")
+                    .arg(cand, e.what()));
         }
         catch (const std::exception &e)
         {
-            LOG(VB_COMMFLAG, LOG_WARNING, LOC +
-                QString("OpenVINO: unexpected error probing '%1': %2").arg(cand, e.what()));
+            LOG(VB_COMMFLAG, LOG_DEBUG, LOC +
+                QString("OpenVINO: probe '%1' failed: %2")
+                    .arg(cand, e.what()));
         }
     }
 
