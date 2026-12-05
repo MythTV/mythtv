@@ -362,6 +362,9 @@ void drawTinyLabel(QImage &img, int x0, int y0,
 }
 } // namespace
 
+// Check +/-1.5s around a boundary for a true black+silence fade.
+// Limited-range YUV black sits near 16 (<19.5 allows slight compression
+// lift); <-62 dB filters out quiet room tone while catching digital mute.
 bool Stage2Verifier::isDeepBlackSilence(double sec,
                                         const std::vector<SampleTelemetry> &tel)
 {
@@ -392,22 +395,27 @@ bool Stage2Verifier::needsDeepScan(const CandidateBreak &brk,
     const bool crispBoth = isDeepBlackSilence(brk.startSecs, tel) &&
                            isDeepBlackSilence(brk.endSecs, tel);
 
+    // Without a learned bug, trust Stage 1 only when BOTH edges have crisp
+    // black+silence fades, confidence >=0.72, and normal pod length (60..340s).
     if (!hasLearnedBug)
     {
         return !crispBoth || brk.confidence < 0.72F ||
             dur < 60.0 || dur > 340.0;
     }
 
-    // When a persistent corner bug was learned and strongly confirms the pod
-    // (up to 7-minute Hallmark breaks), trust Stage 1's exact bug boundaries!
+    // With a learned bug, strongly confirmed pods (conf >=0.88, up to 7-min
+    // Hallmark breaks) skip Stage 2 even without black+silence bookends.
     if (brk.confidence >= 0.88F && dur <= 420.0 &&
         (dur >= 60.0 || isHead || isTail))
     {
         return false;
     }
 
+    // Moderate bug-learned pods (0.78..0.88) still skip Stage 2 if bookended
+    // by black+silence; anything below 0.78 or outside 60..420s gets scanned.
     if (brk.confidence < 0.78F || dur < 60.0 || dur > 420.0)
         return true;
+
     if (!isDeepBlackSilence(brk.startSecs, tel) ||
         !isDeepBlackSilence(brk.endSecs, tel))
     {
@@ -496,8 +504,14 @@ size_t Stage2Verifier::snapSecondsToTelemetry(double targetSecs,
         if (dt > maxRadiusSecs)
             continue;
 
+        // Match Stage1Analyzer::snapBoundary(): strongly prefer true black
+        // (<18.5 luma, +1.50) and digital silence (<-65 dB, +0.85), with
+        // smaller bonuses for near-black (<25.0) and audio dips (<-50 dB).
+        // Distance penalty (0.08/s) keeps snaps local; on break ends, ties
+        // within 0.02 prefer the later frame so playback resumes cleanly.
         const auto &s = telemetry[i];
         float w = s.cutProb;
+
         if (s.lumaMean < 18.5F)      w += 1.50F;
         else if (s.lumaMean < 25.0F) w += 0.65F;
 
@@ -650,6 +664,9 @@ std::vector<SubBlock> buildSubBlocks(double w0, double w1,
 
     for (; it != tel.end() && it->ptsSeconds <= w1 - 8.0; ++it)
     {
+        // Enforce a 10s minimum block length so rapid ad cuts don't flood
+        // Ollama with tiny tiles; force a split at 20s max so long calm
+        // shots still get sampled regularly.
         const double gap = it->ptsSeconds - lastCut;
         if (gap < 10.0)
             continue;
@@ -673,10 +690,13 @@ std::vector<SubBlock> buildSubBlocks(double w0, double w1,
     {
         const double a = cuts[i];
         const double b = cuts[i + 1];
+
+        // Drop slivers (<6s) left over at the tail of a scan window.
         if (b - a < 6.0)
             continue;
 
-        // Pick brightest non-fade sample near the middle 50% of [a..b]
+        // Pick the brightest non-cut (cutProb < 0.35) frame in the middle
+        // 50% of [a..b] so the VLM sees clear scene content, not a fade.
         const double m0 = a + (0.25 * (b - a));
         const double m1 = a + (0.75 * (b - a));
         double bestSec  = 0.5 * (a + b);
@@ -777,6 +797,9 @@ int findTransitionTile(const std::vector<int> &tileClass,
         if (c != 0)
             ++classified;
     }
+
+    // Require at least 4 classified tiles (and edgeMargin per side) so a
+    // single misclassified frame on a zoom sheet cannot invent a transition.
     if (classified < std::max(4, edgeMargin * 2))
         return 0;
 
@@ -812,8 +835,11 @@ int findTransitionTile(const std::vector<int> &tileClass,
         }
     }
 
+    // Require >=75% agreement (3/4 of classified tiles) with the step
+    // function; ties prefer the split closest to the sheet midpoint.
     if (bestSplit <= 0 || (bestScore * 4) < (classified * 3))
         return 0;
+
     return bestSplit + 1;
 }
 
@@ -1118,6 +1144,11 @@ bool Stage2Verifier::verify(const QString &inputUrl,
     {
         const bool deep = needsDeepScan(brk, totalSecs,
                                         hasLearnedBug, telemetry);
+
+        // Bug-less scans pad +/-135s to catch adjacent missed pods or merged
+        // hammock acts. Bug-learned scans pad asymmetrically (-75s / +15s):
+        // wide before start to catch leading promos, tight after end so
+        // post-break in-show banners don't drag the break into the show.
         const double padStart = (!hasLearnedBug) ? 135.0 : (deep ? 75.0 : 0.0);
         const double padEnd   = (!hasLearnedBug) ? 135.0 : (deep ? 15.0 : 0.0);
         const double r0  = (brk.startSecs <= 15.0)
@@ -1127,6 +1158,8 @@ bool Stage2Verifier::verify(const QString &inputUrl,
                            ? totalSecs
                            : std::min(totalSecs, brk.endSecs + padEnd);
 
+        // Merge nearby deep-scan regions (gap <=40s) into one continuous pass
+        // to avoid scanning the same shoulder twice.
         if (!regions.empty() && deep && regions.back().deep &&
             r0 <= regions.back().w1 + 40.0)
         {
@@ -1305,6 +1338,9 @@ bool Stage2Verifier::verify(const QString &inputUrl,
             while (j + 1 < blocks.size() && blocks[j + 1].isAd)
                 ++j;
 
+            // Snap within 8s of file start/end to the file boundary. Require
+            // >=60s for mid-roll pods (>=15s for pre/post-roll) so isolated
+            // 15-30s false-positive tiles cannot create bogus mid-show breaks.
             const double rawS0 = (blocks[i].s0 <= 8.0) ? 0.0 : blocks[i].s0;
             const double rawS1 = (blocks[j].s1 >= totalSecs - 8.0)
                                  ? totalSecs
@@ -1313,6 +1349,7 @@ bool Stage2Verifier::verify(const QString &inputUrl,
             const double minD = (rawS0 <= 5.0 || rawS1 >= totalSecs - 5.0)
                                 ? 15.0
                                 : 60.0;
+
             if (dur >= minD)
             {
                 const size_t sSnap = (rawS0 <= 0.5)
@@ -1353,9 +1390,14 @@ bool Stage2Verifier::verify(const QString &inputUrl,
     const QString stepStr      = QString::number(stepSecs, 'g', 4);
     const QString zoomLayout   = QString("%1x%2").arg(zoomCols).arg(zoomRows);
     const QString zoomCountStr = QString::number(zoomTiles);
+
+    // Require 2 agreeing tiles per side on >=8-tile zoom sheets (1 on
+    // smaller sheets). Snap within 0.7*stepSecs (min 1.5s) and ignore
+    // sub-threshold nudges (<0.4*stepSecs, capped at 1.5s).
     const int     edgeMargin   = (zoomTiles >= 8) ? 2 : 1;
     const double  snapRadius   = std::max(1.5, 0.7 * stepSecs);
     const double  minDelta     = std::min(1.5, 0.4 * stepSecs);
+
     std::vector<double> fineOffsets(static_cast<size_t>(zoomTiles), 0.0);
     for (int t = 0; t < zoomTiles; ++t)
     {
@@ -1455,6 +1497,8 @@ bool Stage2Verifier::verify(const QString &inputUrl,
                 const double newSec   = telemetry.at(snapped).ptsSeconds;
                 const uint64_t newFrm = telemetry.at(snapped).frameNumber;
 
+                // Keep at least 20s of break remaining after refinement so a
+                // noisy zoom sheet cannot collapse a valid pod.
                 if (isStart && newSec + 20.0 < brk.endSecs &&
                     std::abs(newSec - brk.startSecs) >= minDelta)
                 {
@@ -1501,6 +1545,8 @@ bool Stage2Verifier::verify(const QString &inputUrl,
     candidates.clear();
     for (const auto &brk : rebuilt)
     {
+        // Merge adjacent verified breaks separated by <=15s (e.g. a brief
+        // station bumper between two ad runs).
         if (!candidates.empty() &&
             brk.startSecs <= candidates.back().endSecs + 15.0)
         {

@@ -87,6 +87,8 @@ QString resolveVaapiDevice(const QString &requested)
         const QString canonical = QFileInfo(devDir).canonicalFilePath();
         const QString pciAddr = QFileInfo(canonical).fileName(); // e.g. "0000:00:02.0"
 
+        // Intel iGPUs live at PCI slot 00:02.0; on bus 0000:00:*, absence of
+        // dedicated VRAM sysfs (mem_info_vram_total) identifies other APUs.
         bool isIntegrated = pciAddr.endsWith(":00:02.0");
         if (!isIntegrated && pciAddr.startsWith("0000:00:"))
             isIntegrated = !QFileInfo::exists(devDir + "/mem_info_vram_total");
@@ -220,7 +222,8 @@ QString AICommDetector::selectOpenVinoDevice([[maybe_unused]]const QString &requ
         }
     }
 
-    // Probe GPU indices without touching NPU plugins
+    // Probe GPU indices directly instead of core.get_available_devices()
+    // so OpenVINO does not load/initialize NPU plugins.
     QString igpuDev;
     QString igpuName;
     QString dgpuDev;
@@ -400,6 +403,7 @@ bool AICommDetector::go()
         }
     }
 
+    // Channel setting is tri-state: -1 = inherit global, 0 = off, 1 = on.
     const bool globalOllamaEnable =
         gCoreContext->GetBoolSetting("AICommDetectOllamaEnable", false);
     const bool ollamaEnabled =
@@ -429,6 +433,8 @@ bool AICommDetector::go()
         ollamaEnabled && !s2Cfg.endpointUrl.isEmpty() &&
         !s2Cfg.modelName.isEmpty();
 
+    // Offline replay mode: re-run Stage 1 (and optional Stage 2) from a
+    // previously dumped TSV telemetry file without re-decoding video.
     const QString replayPath = qEnvironmentVariable("AICOMMFLAG_REPLAY");
     if (!replayPath.isEmpty())
     {
@@ -489,9 +495,12 @@ bool AICommDetector::go()
 
     emit statusUpdate(tr("AI Commercial Detection"));
 
-    // Honor MythTV's JobQueueCPU (0=Low, 1=Medium, 2=High) unless
-    // fullSpeed was requested (CLI run or JobQueueCPU == High)
+    // Honor MythTV's JobQueueCPU (0=Low, 1=Medium, 2=High) unless fullSpeed
+    // was requested (CLI run or JobQueueCPU == High). Per-batch sleep
+    // (45ms Low, 20ms Medium) prevents background flagging from starving
+    // live playback or recordings.
     const int jobCpu = gCoreContext->GetNumSetting("JobQueueCPU", 0);
+
     const bool runLowPrio = !m_fullSpeed;
     int throttleMs = 0;
     if (!m_fullSpeed)
@@ -538,6 +547,8 @@ bool AICommDetector::go()
 
             m_stage1.pushSample(s);
 
+            // At ~30 Hz AI sample rate: breathe every ~10s (300 samples) to
+            // stay responsive to pause/stop; emit progress every ~50s (1500).
             if ((aiSamples % 300) == 0)
             {
                 emit breathe();
@@ -584,6 +595,9 @@ bool AICommDetector::go()
                             .arg(speedX, 0, 'f', 1));
                 }
 
+                // During in-progress recordings, wait until >=3 min (5400
+                // samples) so bug-learning has enough context, then push
+                // interim break lists every ~5 min (9000 samples).
                 const bool periodicLiveSync =
                     m_isRecording && ((aiSamples % 9000) == 0);
                 if ((m_sendBreakMapUpdate || periodicLiveSync) &&
@@ -622,6 +636,9 @@ bool AICommDetector::go()
                 std::this_thread::sleep_for(std::chrono::milliseconds(250));
                 emit breathe();
             }
+
+            // Allow a 2-minute grace period past recordingStopsAt in case
+            // recordingFinished() was missed or the file is still flushing.
             if (m_isRecording && m_recordingStopsAt.isValid() &&
                 MythDate::current() > m_recordingStopsAt.addSecs(120))
             {

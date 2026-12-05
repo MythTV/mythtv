@@ -30,8 +30,12 @@
 #define LOC QString("Stage1Analyzer: ")
 
 namespace {
+// TransNetV2 expects 100-frame windows. Striding by 80 and writing only the
+// interior [10..90) discards the 10-frame borders where the network lacks
+// symmetric temporal context for shot-cut prediction.
 constexpr size_t kWinLen    = 100;
 constexpr size_t kWinStride = 80;
+
 constexpr size_t kFrameBytes =
     static_cast<size_t>(HwScaledFrameReader::kModelW) *
     HwScaledFrameReader::kModelH * 3; // 3888 bytes
@@ -285,6 +289,10 @@ void Stage1Analyzer::pushSample(const ScaledVideoSample &sample)
                                             static_cast<int>(row[x - 1]));
                     const int dy = std::abs(static_cast<int>(rowD[x]) -
                                             static_cast<int>(rowU[x]));
+
+                    // Manhattan gradient >=28 on 192x108 luma rejects MPEG
+                    // block noise and soft backgrounds while retaining
+                    // translucent station bugs.
                     if ((dx + dy) >= 28)
                     {
                         t.cornerEdgeBits[(c * 36) + (bitIdx >> 3)] |=
@@ -326,13 +334,13 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
     m_hasLearnedBug = false;
     m_weakBug       = false;
     const size_t N = m_samples.size();
+    // Need >=10s of samples so short clips cannot learn static title cards.
     if (N < 300)
         return;
 
     // Detect top-left (corner 0) stationary TV-PG / TV-14 rating box:
-    // A rating badge has 12..95 edge cells in corner 0 that stay >75%
-    // identical across a 5-second (~150-sample) span right after a
-    // cut.
+    // a typical badge occupies 12..95 edge cells and stays >75% identical
+    // across a 5-second (~150-sample) span right after a cut.
     const size_t fiveSec = std::min<size_t>(150, N / 10);
     for (size_t i = 0; i + fiveSec < N; ++i)
     {
@@ -356,6 +364,8 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
         }
     }
 
+    // Sample the interior 10%..90% of the recording (skipping pre/post-roll)
+    // and ignore dark fades (<22 luma) where a translucent bug disappears.
     const size_t startIdx = N / 10;
     const size_t endIdx   = (N * 9) / 10;
     const size_t step     = std::max<size_t>(1, (endIdx - startIdx) / 600);
@@ -384,6 +394,8 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
     if (sampled < 50)
         return;
 
+    // A permanent station bug appears in >42% of mid-show frames even after
+    // subtracting ~25-30% commercial time and occasional dark/washed-out shots.
     const auto minHits = static_cast<uint32_t>(sampled * 0.42);
     int bestCorner = -1;
     int bestMaskCount = 0;
@@ -412,6 +424,8 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
             }
         }
 
+        // Reject tiny noise specks (<6 cells) and full-corner tickers/banners
+        // (>180 of 288 cells).
         if (maskBits < 6 || maskBits > 180)
             continue;
 
@@ -432,6 +446,10 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
             const float recall  = static_cast<float>(maskHits) /
                                   static_cast<float>(maskBits);
             const float clutter = static_cast<float>(clutterHits) / bgCells;
+
+            // Allow up to 30% background scene edges in the corner without
+            // penalty; penalize busy full-corner ad graphics at 1.2x.
+            // Score >=0.55 means the learned bug is present on this frame.
             const float excessClutter = std::max(0.0F, clutter - 0.30F);
             const float score = std::clamp(recall - (excessClutter * 1.20F),
                                            0.0F, 1.0F);
@@ -439,10 +457,10 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
                 ++highLogoCount;
         }
 
-        // A real station bug stays locked on for >=45% of all frames;
-        // a transient news lower-third banner only fires sporadically
-        // (~30-35% of frames).
-        if (highLogoCount < (N * 55) / 100)
+        // A reliable station bug stays locked on for >=58% of all frames.
+        // Transient lower-thirds (~30-35%) and faint cursive bugs (~50-55%,
+        // which vary slightly across GPU scalers) fall back to bug-less mode.
+        if (highLogoCount < (N * 58) / 100)
         {
             if (!quiet)
             {
@@ -491,6 +509,10 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
 
     m_hasLearnedBug = true;
     const size_t persistPct = (bestHighLogoCount * 100) / N;
+
+    // Flag sparse bugs (<16 edge cells) as weak so unbookended breaks get
+    // capped at conf=0.82 and routed to Stage 2. (persistPct < 58 is already
+    // rejected above, kept here as a defensive guard.)
     m_weakBug = (bestMaskCount < 16 || persistPct < 58);
 
     if (!quiet)
@@ -520,6 +542,10 @@ size_t Stage1Analyzer::snapBoundary(size_t approxIdx, size_t searchRadius,
     for (size_t i = lo; i <= hi; ++i)
     {
         const auto &s = m_samples[i];
+
+        // Limited-range YUV black sits at luma ~16: <18.5 is a true black
+        // fade (+1.60), <25.0 is a near-black dip (+0.70). Digital silence
+        // (<-65 dB) adds +0.85; a quiet audio dip (<-50 dB) adds +0.35.
         float w = s.cutProb;
         if (s.lumaMean < 18.5F)
             w += 1.60F;
@@ -531,6 +557,9 @@ size_t Stage1Analyzer::snapBoundary(size_t approxIdx, size_t searchRadius,
         else if (s.audioRmsDb < -50.0F)
             w += 0.35F;
 
+        // Slight distance penalty keeps the snap near approxIdx; on break
+        // ends (!isStart), ties within 0.02 prefer the later frame so
+        // playback resumes after the last black frame.
         const float distPen =
             0.002F * static_cast<float>((i > approxIdx)
                                         ? (i - approxIdx)
@@ -618,6 +647,8 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
             secMaxCut[s]  = std::max(secMaxCut[s],  m_samples[j].cutProb);
             secMinLuma[s] = std::min(secMinLuma[s], m_samples[j].lumaMean);
             secMinDb[s]   = std::min(secMinDb[s],   m_samples[j].audioRmsDb);
+            // Rising-edge shot cut (>=0.40 catches real cuts without
+            // double-counting multi-frame dissolves).
             if (m_samples[j].cutProb >= 0.40F &&
                 (j == 0 || m_samples[j - 1].cutProb < 0.40F))
             {
@@ -635,6 +666,11 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
         }
     }
 
+    // A dark+silence act-out / pod boundary over a 2-second pair:
+    //  1) Standard fade-to-black (<21 luma) with digital silence (<-65 dB),
+    //  2) Deep black (<18.5 luma) with moderate audio dip (<-49 dB) + cut,
+    //  3) Pure limited-range black (<17.5 luma) on a hard cut (>=0.85) when
+    //     background music bridges the audio across the cut.
     auto isDarkSilenceSec = [&](int s) -> bool
     {
         if (s <= 0 || s + 1 >= numSec)
@@ -647,6 +683,9 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
             (luma2 < 17.5F && cut2 >= 0.85F);
     };
 
+    // Broader pod/spot transition detector that also catches hot-switched ads
+    // lacking a black frame. Require a deeper audio dip (-58 dB vs -47 dB)
+    // when no bug is learned so normal action cuts are not misclassified.
     auto isPodTransitionSec = [&](int s) -> bool
     {
         if (s <= 0 || s >= numSec)
@@ -683,6 +722,11 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
         const double meanLogo = sumLogo / winDur;
         const double meanMad  = sumMad  / winDur;
 
+        // 21-second sliding window smooths over single slow shots
+        // inside a pod.  Typical commercials cut every 2-4s
+        // (>=0.24-0.38 cuts/s) with the bug off (<0.30); scripted
+        // drama/news averages <0.12 cuts/s with bug >0.58.  Without a
+        // learned bug, rely more heavily on cut cadence alone.
         float score = 0.0F;
         if (m_hasLearnedBug)
         {
@@ -701,6 +745,7 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
             else if (cutRate < 0.14)  score -= 0.35F;
         }
 
+        // 15s/30s spot boundaries inside a pod create clusters of transitions.
         if (winTrans >= 2)        score += 0.25F;
         else if (winTrans == 1)   score += 0.10F;
 
@@ -717,6 +762,8 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
     struct SecSpan { int s0; int s1; };
     std::vector<SecSpan> spans;
     int inStart = -1;
+    // Low positive threshold (>0.12) captures full span edges; weak false
+    // spans are filtered out later by minAvgScore and duration checks.
     for (int s = 0; s < numSec; ++s)
     {
         if (adProb[s] > 0.12F)
@@ -741,16 +788,18 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
         {
             const int gap = sp.s0 - merged.back().s1;
             const int tot = sp.s1 - merged.back().s0;
+
+            // Always bridge gaps <=42s (e.g. one slow 30s spot + transition)
+            // within a normal <=380s (~6.3m) pod.
             if (gap <= 42 && tot <= 380)
             {
                 canBridge = true;
             }
             else if (gap <= 75 && tot <= 350)
             {
-                // Bridge a 45-75s spot / in-house promo inside a pod
-                // if the station bug stayed OFF, OR if a bug-on
-                // network promo kept rapid commercial cut pacing
-                // (>=0.45 cuts/s).
+                // Bridge a 45-75s spot/promo inside a pod unless a learned bug
+                // stayed locked on (>0.58 for >=6s) with calm show pacing
+                // (<0.34 cuts/s), or bug-less pacing dropped below 0.12 cuts/s.
                 int bugRun = 0;
                 bool bugLocked = false;
                 int gapCuts = 0;
@@ -782,8 +831,9 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
             merged.push_back(sp);
     }
 
-    // Ensure pre-roll is considered if station bug first turns ON
-    // between 20s..110s
+    // If a recording starts mid-break or during the previous program, the
+    // station bug often first locks on (>0.60 for >=8s) between 20s..220s;
+    // seed a pre-roll candidate [0..firstBugSec] so Step 3 can refine it.
     if (m_hasLearnedBug)
     {
         int firstBugSec = -1;
@@ -886,10 +936,10 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
             }
         }
 
-        // 1B) If a mid-roll pod ended early because a trailing 15-45s
-        // spot/promo had few internal cuts, extend sp.s1 up to +50s
-        // while bug stays OFF if it lands on a clean dark+silence pod
-        // exit.
+        // 1B) Extend sp.s1 up to +50s (+65s bug-less) if a slow trailing spot
+        // ended the span early, stopping if the bug returns for 3s or total
+        // pod length exceeds 320s. If baseS1 was already dark+silence, require
+        // >=0.20 cuts/s in the extension so calm show scenes are not swallowed.
         if (!isPreRollCand && !isPostRollCand &&
             (!isDarkSilenceSec(sp.s1) ||
              (!m_hasLearnedBug && (sp.s1 - sp.s0) < 245)))
@@ -919,9 +969,10 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
             }
         }
 
-        // 1D) Prepend leading in-house promos (45s/90s/150s) that kept the
-        // channel's corner bug ON after a true black+silence act-out
-        // (e.g. Smithsonian 760.8->805.9s, 1445.6->1535.8s, 2753.8->2903.9s).
+        // 1D) Prepend leading bug-on in-house promos (14..160s before sp.s0,
+        // total <=285s) that start after a deep black+silence act-out
+        // (<=17.5 luma, <=-70 dB) and keep fast promo pacing (>=0.36 cuts/s)
+        // after calmer preceding show content (<0.30 cuts/s or bug >=0.55).
         if (m_hasLearnedBug && !isPreRollCand && !isPostRollCand &&
             (sp.s1 - sp.s0) < 225)
         {
@@ -994,6 +1045,8 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                                         ? std::min(secMinDb[cand],
                                                    secMinDb[cand + 1])
                                         : secMinDb[cand];
+                // Deep black (<17.0 luma) + near-total silence (<-80 dB mid,
+                // <-68 dB post-roll) marks an unmistakable act-out fade.
                 const bool unmistakableActOut =
                     (luma2 < 17.0F && db2 < (isPostRollCand
                                              ? -68.0F
@@ -1022,6 +1075,8 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                     const double avgPreLogo = sumPreLogo / preDur;
                     const double avgPreMad  = sumPreMad  / preDur;
 
+                    // Bug off (<0.20) + active motion (>=2.5 MAD) means ads
+                    // are already running, so do not advance past them.
                     const bool alreadyInAds =
                         m_hasLearnedBug && !isPostRollCand &&
                         avgPreLogo < 0.20 && avgPreMad >= 2.5;
@@ -1035,6 +1090,9 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                          (avgPreLuma < 38.0 && cand - sp.s0 <= 65) ||
                          ((sp.s1 - sp.s0) > 320 && cand - sp.s0 <= 90));
 
+                    // Stop advancing if >15s of rapid-cut (>=0.38 cuts/s)
+                    // content precedes cand, unless allowActOutScan permits
+                    // skipping a washed-out dark scene (<38 luma) or long span.
                     if (!allowActOutScan && (preCuts / preDur) >= 0.38)
                         break;
                 }
@@ -1340,6 +1398,9 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
         const bool isHead = (sp.s0 <= 5);
         const bool isTail = isFinal && (sp.s1 >= numSec - 5);
 
+        // Head/tail breaks can be short (>=15s); mid-roll pods must be
+        // 55s..440s (440s accommodates ~7-minute Hallmark pods while
+        // rejecting full scripted acts).
         const double minDur = (isHead || isTail) ? 15.0 : 55.0;
         if (rawDur < minDur || rawDur > 440.0)
             continue;
@@ -1359,6 +1420,9 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                 continue;
         }
 
+        // A 110..360s pod bookended by dark+silence on both ends is strong
+        // structural evidence on its own, so it needs a much lower avgScore
+        // (0.05/0.08) than an unbookended span (0.32/0.24).
         const bool bookendedDarkPod =
             !isHead && !isTail &&
             rawDur >= 110.0 && rawDur <= 360.0 &&
@@ -1397,6 +1461,10 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
         brk.startSecs  = isHead ? 0.0 : m_samples[sIdx].ptsSeconds;
         brk.endSecs    = m_samples[eIdx].ptsSeconds;
 
+        // Map avgScore into [0..1] confidence (0.0 -> 0.50, 1.0 -> 1.00).
+        // Cap unbookended bug-less/weak-bug pods at 0.82 so Stage2Verifier's
+        // needsDeepScan() (which trusts bug-learned pods at >=0.88) verifies
+        // them with Ollama instead of accepting them blindly.
         float conf = std::clamp(0.5F + (avgScore * 0.5F), 0.0F, 1.0F);
         if (!isHead && !isTail && !bookendedDarkPod &&
             (!m_hasLearnedBug || m_weakBug))
@@ -1550,8 +1618,10 @@ bool Stage1Analyzer::loadTelemetry(const QString &tsvPath)
         m_samples.push_back(t);
     }
 
+    // Match computeLogoScores(): require >=58% persistence so faint or
+    // borderline bugs fall back cleanly to bug-less mode.
     m_hasLearnedBug = (maxLogo > 0.65) &&
-                      (highLogoCount >= (m_samples.size() * 55) / 100);
+                      (highLogoCount >= (m_samples.size() * 58) / 100);
     m_weakBug       = m_hasLearnedBug &&
                       (highLogoCount < (m_samples.size() * 58) / 100);
 
