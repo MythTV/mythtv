@@ -1739,8 +1739,9 @@ bool MythMainWindow::eventFilter(QObject* Watched, QEvent* Event)
             auto *ie = dynamic_cast<QInputMethodEvent*>(Event);
             if (!ie)
                 return MythUIScreenBounds::eventFilter(Watched, Event);
+
             QWidget *widget = QApplication::focusWidget();
-            if (widget)
+            if (widget && widget != this && widget != Watched)
             {
                 ie->accept();
                 if (widget->isEnabled())
