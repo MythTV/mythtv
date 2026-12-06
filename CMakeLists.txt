@@ -555,7 +555,23 @@ include(StaticAnalysis)
 
 # Install mythtv.  This does nothing more than copy everything from
 # the temporary install directory to CMAKE_INSTALL_PREFIX.
-if(MYTH_STAGING_PREFIX)
+if(MYTH_STAGING_PREFIX AND DEFINED ENV{VIRTUAL_ENV} AND NOT $ENV{VIRTUAL_ENV} STREQUAL "")
+  execute_process(
+    COMMAND python3 -c "import sys;print(f'{sys.version_info.major}.{sys.version_info.minor}')"
+      OUTPUT_VARIABLE PYTHON_DOT_VERSION
+      RESULT_VARIABLE PYTHON_DOT_RESULT
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+  )
+  install(DIRECTORY ${MYTH_STAGING_PREFIX}/ DESTINATION . USE_SOURCE_PERMISSIONS
+          PATTERN "ffnvcodec.pc" EXCLUDE # these headers are not installed
+          PATTERN "*.pc" EXCLUDE # these point inside MYTH_STAGING_PREFIX
+          PATTERN "lib/python${PYTHON_DOT_VERSION}" EXCLUDE # Install venv files next
+          )
+  install(DIRECTORY ${MYTH_STAGING_PREFIX}/lib/python${PYTHON_DOT_VERSION}/
+          DESTINATION $ENV{VIRTUAL_ENV}/lib/python${PYTHON_DOT_VERSION}
+          USE_SOURCE_PERMISSIONS
+          )
+elseif(MYTH_STAGING_PREFIX)
   install(DIRECTORY ${MYTH_STAGING_PREFIX}/ DESTINATION . USE_SOURCE_PERMISSIONS
           PATTERN "ffnvcodec.pc" EXCLUDE # these headers are not installed
           PATTERN "*.pc" EXCLUDE # these point inside MYTH_STAGING_PREFIX
