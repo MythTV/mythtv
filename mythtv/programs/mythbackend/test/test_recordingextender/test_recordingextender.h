@@ -56,6 +56,8 @@ class TestRecordingExtender : public RecordingExtender
     void test_parseJson(void);
     static void test_parseEspn_data(void);
     void test_parseEspn(void);
+    static void test_parseEspnSummary_data(void);
+    void test_parseEspnSummary(void);
     static void test_parseMlb_data(void);
     void test_parseMlb(void);
     static void test_processNewRecordings_data(void);

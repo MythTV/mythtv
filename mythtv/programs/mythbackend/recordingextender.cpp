@@ -421,8 +421,8 @@ static QString normalizeString(const QString& s)
 // This shows all the scheduled games.
 // http://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?date=20220126&groups=50&limit=500
 
-static const QString espnInfoUrlFmt {"http://site.api.espn.com/apis/site/v2/sports/%1/%2/scoreboard"};
-static const QString espnGameUrlFmt {"http://sports.core.api.espn.com/v2/sports/%1/leagues/%2/events/%3/competitions/%3/status"};
+static const QString espnInfoUrlFmt {"https://site.api.espn.com/apis/site/v2/sports/%1/%2/scoreboard"};
+static const QString espnGameUrlFmt {"https://site.api.espn.com/apis/site/v2/sports/%1/%2/summary?event=%3"};
 
 /// A list of the ESPN status that mean the game is over.
 const QList<RecExtEspnDataPage::GameStatus> RecExtEspnDataPage::kFinalStatuses {
@@ -547,17 +547,45 @@ GameState RecExtEspnDataPage::findGameScore(ActiveGame& game)
     if (json.isEmpty())
         return {};
 
-    int period {-1};
+    // The ".../summary?event=N" page nests the status object at
+    // header/competitions[0]/status. The older core API
+    // ".../competitions/N/status" page is the status object itself.
+    QJsonObject status = json;
+    if (json.contains("header"))
+    {
+        QJsonObject header;
+        QJsonArray competitions;
+        if (!getJsonObject(json, "header", header) ||
+            !getJsonArray(header, "competitions", competitions) ||
+            competitions.isEmpty() ||
+            !competitions.first().isObject())
+        {
+            LOG(VB_GENERAL, LOG_INFO, LOC +
+                QString("malformed json document, step %1.").arg(5));
+            return {};
+        }
+        QJsonObject competition = competitions.first().toObject();
+        if (!getJsonObject(competition, "status", status))
+        {
+            LOG(VB_GENERAL, LOG_INFO, LOC +
+                QString("malformed json document, step %1.").arg(6));
+            return {};
+        }
+    }
+
+    int period {0};
     QString typeId;
     QString detail;
     QString description;
-    if (!getJsonInt(json, "period", period) ||
-        !getJsonString(json, "type/id", typeId) ||
-        !getJsonString(json, "type/description", description) ||
-        !getJsonString(json, "type/detail", detail))
+    if (status.contains("period"))
+        getJsonInt(status, "period", period);
+    if (!getJsonString(status, "type/id", typeId) ||
+        !getJsonString(status, "type/description", description) ||
+        !getJsonString(status, "type/detail", detail))
     {
         LOG(VB_GENERAL, LOG_INFO, LOC +
-            QString("malformed json document, step %1.").arg(5));
+            QString("malformed json document, step %1. url %2")
+            .arg(QString::number(7), game.getGameUrl().url()));
         return {};
     }
     auto stateId = static_cast<GameStatus>(typeId.toInt());
