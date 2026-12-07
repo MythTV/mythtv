@@ -265,7 +265,9 @@ endif()
 #
 include(CheckIPOSupported)
 check_ipo_supported(RESULT has_ipo)
-if(ENABLE_LTO AND has_ipo AND NOT CMAKE_CROSSCOMPILING)
+if(ENABLE_LTO AND has_ipo
+    AND NOT CMAKE_CROSSCOMPILING
+    AND NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
   message(STATUS "Enabling link-time optimization.")
   set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 endif()
