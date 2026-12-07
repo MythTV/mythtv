@@ -266,7 +266,11 @@ void Stage1Analyzer::pushSample(const ScaledVideoSample &sample)
         m_prevLuma = sample.luma192x108;
 
         // Spatial 24x12 binary edge grid (step=2 over 48x24 corner
-        // ROIs = 288 bits = 36B/corner)
+        // ROIs = 288 bits = 36B/corner), combining luma + NV12 chroma
+        // edges so colored bugs (e.g. red text on warm/dark scenes)
+        // register reliably.
+        const bool hasUv =
+            (sample.uv96x54.size() == static_cast<size_t>(W) * (H / 2));
         const std::array<int,4> ox = {2, W - 50, 2, W - 50};
         const std::array<int,4> oy = {2, 2, H - 26, H - 26};
         for (int c = 0; c < 4; ++c)
@@ -278,6 +282,12 @@ void Stage1Analyzer::pushSample(const ScaledVideoSample &sample)
                 const uint8_t *row  = sample.luma192x108.data() + (y * W);
                 const uint8_t *rowU = sample.luma192x108.data() + ((y - 1) * W);
                 const uint8_t *rowD = sample.luma192x108.data() + ((y + 1) * W);
+
+                const ptrdiff_t cy = y / 2;
+                const uint8_t *uvRow  = hasUv ? (sample.uv96x54.data() + (cy * W))       : nullptr;
+                const uint8_t *uvRowU = hasUv ? (sample.uv96x54.data() + ((cy - 1) * W)) : nullptr;
+                const uint8_t *uvRowD = hasUv ? (sample.uv96x54.data() + ((cy + 1) * W)) : nullptr;
+
                 for (int gx = 0; gx < 24; ++gx, ++bitIdx)
                 {
                     const int x = ox[c] + (gx * 2);
@@ -285,7 +295,26 @@ void Stage1Analyzer::pushSample(const ScaledVideoSample &sample)
                                             static_cast<int>(row[x - 1]));
                     const int dy = std::abs(static_cast<int>(rowD[x]) -
                                             static_cast<int>(rowU[x]));
-                    if ((dx + dy) >= 28)
+                    bool isEdge = ((dx + dy) >= 28);
+
+                    if (!isEdge && hasUv)
+                    {
+                        const int uIdx = x;       // (x / 2) * 2
+                        const int vIdx = x + 1;
+                        const int uGrad =
+                            std::abs(static_cast<int>(uvRow[uIdx + 2]) -
+                                     static_cast<int>(uvRow[uIdx - 2])) +
+                            std::abs(static_cast<int>(uvRowD[uIdx]) -
+                                     static_cast<int>(uvRowU[uIdx]));
+                        const int vGrad =
+                            std::abs(static_cast<int>(uvRow[vIdx + 2]) -
+                                     static_cast<int>(uvRow[vIdx - 2])) +
+                            std::abs(static_cast<int>(uvRowD[vIdx]) -
+                                     static_cast<int>(uvRowU[vIdx]));
+                        isEdge = (uGrad >= 20 || vGrad >= 20);
+                    }
+
+                    if (isEdge)
                     {
                         t.cornerEdgeBits[(c * 36) + (bitIdx >> 3)] |=
                             static_cast<uint8_t>(1U << (bitIdx & 7));
@@ -550,7 +579,8 @@ size_t Stage1Analyzer::snapBoundary(size_t approxIdx, size_t searchRadius,
 std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                                                      uint64_t totalDecodedFrames,
                                                      frm_dir_map_t &breakMap,
-                                                     bool isFinal)
+                                                     bool isFinal,
+                                                     bool hasStage2)
 {
     breakMap.clear();
     std::vector<CandidateBreak> result;
@@ -741,9 +771,30 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
         {
             const int gap = sp.s0 - merged.back().s1;
             const int tot = sp.s1 - merged.back().s0;
+
+            // Bridge gaps <=42s (e.g. one slow 30s spot + transition) within
+            // a normal <=380s pod, unless a learned bug stayed solidly locked
+            // on (>=10s) with calm show pacing (<0.30 cuts/s).
             if (gap <= 42 && tot <= 380)
             {
-                canBridge = true;
+                bool calmBugShow = false;
+                if (m_hasLearnedBug && gap >= 10)
+                {
+                    int bugRun = 0;
+                    int maxBugRun = 0;
+                    int gapCuts = 0;
+                    for (int k = merged.back().s1; k < sp.s0; ++k)
+                    {
+                        gapCuts += secCuts[k];
+                        if (secLogo[k] > 0.58F)
+                            maxBugRun = std::max(maxBugRun, ++bugRun);
+                        else
+                            bugRun = 0;
+                    }
+                    const double gapRate = gapCuts / std::max(1.0, double(gap));
+                    calmBugShow = (maxBugRun >= 10 && gapRate < 0.30);
+                }
+                canBridge = !calmBugShow;
             }
             else if (gap <= 75 && tot <= 350)
             {
@@ -1302,7 +1353,12 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
             }
             else if (!m_hasLearnedBug)
             {
-                continue;
+                // Without Stage 2 to verify unbookended bug-less spans, drop
+                // them to avoid false positives. When Stage 2 is enabled,
+                // keep plausible-length spans (>= 90s) so Ollama can verify or
+                // reject them.
+                if (!hasStage2 || (sp.s1 - sp.s0) < 90 || (sp.s1 - sp.s0) > 380)
+                    continue;
             }
         }
 

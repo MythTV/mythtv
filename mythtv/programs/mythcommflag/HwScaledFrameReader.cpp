@@ -482,6 +482,14 @@ bool HwScaledFrameReader::emitFilteredFrame(const AVFrame *filtFrame,
                     kScaleW);
     }
 
+    sample.uv96x54.resize(static_cast<size_t>(kScaleW) * (kScaleH / 2));
+    for (ptrdiff_t y = 0; y < kScaleH / 2; ++y)
+    {
+        std::memcpy(sample.uv96x54.data() + (static_cast<size_t>(y) * kScaleW),
+                    filtFrame->data[1] + (y * filtFrame->linesize[1]),
+                    kScaleW);
+    }
+
     // Fast 4x4 box-average NV12 (192x108) -> RGB24 (48x27) using integer BT.709
     sample.rgb48x27.resize(static_cast<size_t>(kModelW) * kModelH * 3);
     uint8_t *dst = sample.rgb48x27.data();
@@ -656,12 +664,12 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
 
             if ((m_filterGraph && (curIdx % static_cast<uint64_t>(m_frameStride)) == 0) && (av_buffersrc_add_frame_flags(
                         m_bufferSrcCtx, decFrame, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0))
-            
+
                 {
                     pendingMeta.push_back({curIdx, relSec,
                                            m_lastAudioDb, m_lastAudioCh,});
                 }
-            
+
             av_frame_unref(decFrame);
         }
 

@@ -57,9 +57,10 @@ class Stage1Analyzer
               bool lowPriority = true);
     void pushSample(const ScaledVideoSample &sample);
     std::vector<CandidateBreak> finalize(double fps,
-                                         uint64_t totalDecodedFrames,
-                                         frm_dir_map_t &breakMap,
-                                         bool isFinal = true);
+                                     uint64_t totalDecodedFrames,
+                                     frm_dir_map_t &breakMap,
+                                     bool isFinal = true,
+                                     bool hasStage2 = false);
 
     double   inferredFps()     const;
     bool     hasLearnedBug()   const { return m_hasLearnedBug; }

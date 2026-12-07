@@ -27,6 +27,7 @@ struct ScaledVideoSample
     float                audioRmsDb  {-90.0F};
     std::vector<uint8_t> rgb48x27;
     std::vector<uint8_t> luma192x108;
+    std::vector<uint8_t> uv96x54;
 };
 
 class HwScaledFrameReader

@@ -439,7 +439,8 @@ bool AICommDetector::go()
 
         m_totalDecodedFrames = m_stage1.lastFrameNumber() + 2;
         m_candidates = m_stage1.finalize(m_stage1.inferredFps(),
-                                         m_totalDecodedFrames, m_breakMap);
+                                         m_totalDecodedFrames, m_breakMap,
+                                         /*isFinal=*/true, useOllama);
 
         if (useOllama && !inputUrl.isEmpty() && !m_candidates.empty())
         {
@@ -634,7 +635,8 @@ bool AICommDetector::go()
 
     m_totalDecodedFrames = reader.totalDecodedFrames();
     m_candidates = m_stage1.finalize(reader.frameRate(),
-                                     m_totalDecodedFrames, m_breakMap);
+                                     m_totalDecodedFrames, m_breakMap,
+                                     /*isFinal=*/true, useOllama);
 
     if (m_bStop)
     {
