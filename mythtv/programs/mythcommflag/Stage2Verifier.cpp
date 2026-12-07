@@ -1149,8 +1149,18 @@ bool Stage2Verifier::verify(const QString &inputUrl,
         // hammock acts. Bug-learned scans pad asymmetrically (-75s / +15s):
         // wide before start to catch leading promos, tight after end so
         // post-break in-show banners don't drag the break into the show.
-        const double padStart = (!hasLearnedBug) ? 135.0 : (deep ? 75.0 : 0.0);
-        const double padEnd   = (!hasLearnedBug) ? 135.0 : (deep ? 15.0 : 0.0);
+        double padStart {0.0};
+        double padEnd   {0.0};
+        if (!hasLearnedBug)
+        {
+            padStart = 135.0;
+            padEnd   = 135.0;
+        }
+        else if (deep)
+        {
+            padStart = 75.0;
+            padEnd   = 15.0;
+        }
         const double r0  = (brk.startSecs <= 15.0)
                            ? 0.0
                            : std::max(0.0, brk.startSecs - padStart);
