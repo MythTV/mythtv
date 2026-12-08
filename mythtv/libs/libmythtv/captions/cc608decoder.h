@@ -95,12 +95,10 @@ class CC608Decoder
 
     void FormatCC(std::chrono::milliseconds tc, int code1, int code2);
     void FormatCCField(std::chrono::milliseconds tc, size_t field, int data);
-    bool FalseDup(std::chrono::milliseconds tc, size_t field, int data);
+    bool FalseDup(size_t field, int data);
 
     void DecodeVPS(const unsigned char *buf);
     void DecodeWSS(const unsigned char *buf);
-
-    void SetIgnoreTimecode(bool val) { m_ignoreTimeCode = val; }
 
     uint    GetRatingSystems(bool future) const;
     uint    GetRating(uint i, bool future) const;
@@ -133,8 +131,6 @@ class CC608Decoder
     bool XDSPacketCRC(const std::vector<unsigned char> &xds_buf);
 
     CC608Input     *m_reader                {nullptr};
-
-    bool            m_ignoreTimeCode        {false};
 
     std::array<SystemTime,4> m_lastSeen     {};
 
