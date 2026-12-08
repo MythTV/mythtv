@@ -497,54 +497,57 @@ bool VideoMetadataImp::IsHostSet() const
 void VideoMetadataImp::fillGenres()
 {
     m_genres.clear();
-    VideoGenreMap &vgm = VideoGenreMap::getGenreMap();
-    VideoGenreMap::entry genres;
-    if (vgm.get(m_id, genres))
+    const VideoGenreMap::entry *genres =
+        VideoGenreMap::getGenreMap().find(m_id);
+    if (genres == nullptr)
+        return;
+
+    VideoGenre &vg = VideoGenre::getGenre();
+    m_genres.reserve(genres->values.size());
+    for (long value : genres->values)
     {
-        VideoGenre &vg = VideoGenre::getGenre();
-        for (long value : genres.values)
-        {
-            // Just add empty string for no-name genres
-            QString name;
-            vg.get(value, name);
-            m_genres.emplace_back(value, name);
-        }
+        // Just add empty string for no-name genres
+        QString name;
+        vg.get(value, name);
+        m_genres.emplace_back(value, name);
     }
 }
 
 void VideoMetadataImp::fillCountries()
 {
     m_countries.clear();
-    VideoCountryMap &vcm = VideoCountryMap::getCountryMap();
-    VideoCountryMap::entry countries;
-    if (vcm.get(m_id, countries))
+    const VideoCountryMap::entry *countries =
+        VideoCountryMap::getCountryMap().find(m_id);
+    if (countries == nullptr)
+        return;
+
+    VideoCountry &vc = VideoCountry::getCountry();
+    m_countries.reserve(countries->values.size());
+    for (long value : countries->values)
     {
-        VideoCountry &vc = VideoCountry::getCountry();
-        for (long value : countries.values)
-        {
-            // Just add empty string for no-name countries
-            QString name;
-            vc.get(value, name);
-            m_countries.emplace_back(value, name);
-        }
+        // Just add empty string for no-name countries
+        QString name;
+        vc.get(value, name);
+        m_countries.emplace_back(value, name);
     }
 }
 
 void VideoMetadataImp::fillCast()
 {
     m_cast.clear();
-    VideoCastMap &vcm = VideoCastMap::getCastMap();
-    VideoCastMap::entry cast;
-    if (vcm.get(m_id, cast))
+    const VideoCastMap::entry *cast =
+        VideoCastMap::getCastMap().find(m_id);
+    if (cast == nullptr)
+        return;
+
+    VideoCast &vc = VideoCast::GetCast();
+    m_cast.reserve(cast->values.size());
+    for (long value : cast->values)
     {
-        VideoCast &vc = VideoCast::GetCast();
-        for (long value : cast.values)
-        {
-            // Just add empty string for no-name cast
-            QString name;
-            vc.get(value, name);
-            m_cast.emplace_back(value, name);
-        }
+        // Just add empty string for no-name cast
+        QString name;
+        vc.get(value, name);
+        m_cast.emplace_back(value, name);
     }
 }
 
