@@ -595,16 +595,16 @@ bool CC608Decoder::FalseDup(size_t field, int data)
 {
     int b1 = data & 0x7f;
 
-        // most digital streams with encoded VBI
-        // have duplicate control codes;
-        // suppress every other repeated control code
-        if ((data == m_lastCode[field]) &&
-            ((b1 & 0x70) == 0x10))
-        {
-            m_lastCode[field] = -1;
-            return true;
-        }
-        return false;
+    // most digital streams with encoded VBI
+    // have duplicate control codes;
+    // suppress every other repeated control code
+    if ((data == m_lastCode[field]) &&
+        ((b1 & 0x70) == 0x10))
+    {
+        m_lastCode[field] = -1;
+        return true;
+    }
+    return false;
 }
 
 void CC608Decoder::ResetCC(size_t mode)
