@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <vector>
 #include <map>
+#include <unordered_map>
 
 #include "libmythbase/mythdb.h"
 #include "libmythbase/stringutil.h"
@@ -31,7 +32,7 @@ class SingleValueImp
     using entry_list = std::vector<entry>;
 
   private:
-    using entry_map = std::map<int, QString>;
+    using entry_map = std::unordered_map<int, QString>;
 
   public:
     SingleValueImp(QString table_name, QString id_name, QString value_name)
@@ -42,6 +43,7 @@ class SingleValueImp
                 .arg(m_tableName, m_valueName);
         m_fillSql = QString("SELECT %1, %2 FROM %3")
                 .arg(m_idName, m_valueName, m_tableName);
+        m_countSql = QString("SELECT COUNT(*) FROM %1").arg(m_tableName);
         m_deleteSql = QString("DELETE FROM %1 WHERE %2 = :ID")
                 .arg(m_tableName, m_idName);
     }
@@ -179,14 +181,24 @@ class SingleValueImp
 
         MSqlQuery query(MSqlQuery::InitCon());
 
-        if (query.exec(m_fillSql))
+        if (query.exec(m_countSql) && query.next())
         {
-            while (query.next())
-            {
-                int id = query.value(0).toInt();
-                QString val = query.value(1).toString();
-                m_entries.insert(entry_map::value_type(id, val));
-            }
+            qulonglong rows = query.value(0).toULongLong();
+            if (rows > 0)
+                m_entries.reserve(rows);
+        }
+
+        if (!query.exec(m_fillSql))
+        {
+            MythDB::DBError("single value fill", query);
+            return;
+        }
+
+        while (query.next())
+        {
+            int id = query.value(0).toInt();
+            QString val = query.value(1).toString();
+            m_entries.insert(entry_map::value_type(id, val));
         }
     }
 
@@ -197,6 +209,7 @@ class SingleValueImp
 
     QString m_insertSql;
     QString m_fillSql;
+    QString m_countSql;
     QString m_deleteSql;
 
     bool m_ready {false};
