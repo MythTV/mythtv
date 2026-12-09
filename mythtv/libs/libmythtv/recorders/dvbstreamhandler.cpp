@@ -420,7 +420,11 @@ void DVBStreamHandler::CycleFiltersByPriority(void)
             if (closed == priority_queue[i].end())
                 break; // something is broken
 
-            if (m_pidInfo.value(*closed)->Open(m_device, m_usingSectionReader))
+            PIDInfo *closedInfo = m_pidInfo.value(*closed);
+            if (closedInfo == nullptr)
+                break; // something is broken
+
+            if (closedInfo->Open(m_device, m_usingSectionReader))
             {
                 m_openPidFilters++;
                 priority_open_cnt[i]++;
@@ -439,7 +443,7 @@ void DVBStreamHandler::CycleFiltersByPriority(void)
                 for (uint k = 0; (k < priority_queue[j].size()) && !freed; k++)
                 {
                     PIDInfo *info = m_pidInfo.value(priority_queue[j][k]);
-                    if (!info->IsOpen())
+                    if (info == nullptr || !info->IsOpen())
                         continue;
 
                     if (info->Close(m_device))
@@ -450,8 +454,7 @@ void DVBStreamHandler::CycleFiltersByPriority(void)
                 }
             }
 
-            if (freed &&
-                m_pidInfo.value(*closed)->Open(m_device, m_usingSectionReader))
+            if (freed && closedInfo->Open(m_device, m_usingSectionReader))
             {
                 // if we can open a filter, just do it
                 m_openPidFilters++;
@@ -464,17 +467,17 @@ void DVBStreamHandler::CycleFiltersByPriority(void)
             if (m_cycleTimer.elapsed() < 1s)
                 break; // we don't want to cycle too often
 
-            if (!m_pidInfo[*open]->IsOpen())
+            PIDInfo *openInfo = m_pidInfo.value(*open);
+            if (openInfo == nullptr || !openInfo->IsOpen())
                 break; // nothing to close..
 
             // close "open"
-            bool ok = m_pidInfo.value(*open)->Close(m_device);
+            bool ok = openInfo->Close(m_device);
             m_openPidFilters--;
             priority_open_cnt[i]--;
 
             // open "closed"
-            if (ok && m_pidInfo.value(*closed)->
-                Open(m_device, m_usingSectionReader))
+            if (ok && closedInfo->Open(m_device, m_usingSectionReader))
             {
                 m_openPidFilters++;
                 priority_open_cnt[i]++;
