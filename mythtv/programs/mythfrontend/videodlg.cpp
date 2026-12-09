@@ -889,8 +889,9 @@ VideoDialog::VideoDialog(MythScreenStack *lparent, const QString& lname,
     m_metadataFactory(new MetadataFactory(this)),
     m_d(new VideoDialogPrivate(video_list, type, browse))
 {
-    m_d->m_videoList->setCurrentVideoFilter(VideoFilterSettings(true,
-                    lname));
+    VideoList *videoList = m_d->m_videoList.get();
+    if (videoList)
+        videoList->setCurrentVideoFilter(VideoFilterSettings(true, lname));
 
     m_d->m_parentalLevel.SetLevel(ParentalLevel(gCoreContext->
                     GetNumSetting("VideoDefaultParentalLevel",
@@ -1148,7 +1149,11 @@ void VideoDialog::scanFinished(bool dbChanged)
     m_d->m_scanner = nullptr;
 
     if (dbChanged)
-        m_d->m_videoList->InvalidateCache();
+    {
+        VideoList *videoList = m_d->m_videoList.get();
+        if (videoList)
+            videoList->InvalidateCache();
+    }
 
     m_d->m_currentNode = nullptr;
     reloadData();
@@ -1376,22 +1381,22 @@ void VideoDialog::fetchVideos()
 {
     m_d->m_playbackState.Initialize();
     MythGenericTree *oldroot = m_d->m_rootNode;
+    VideoList *videoList = m_d->m_videoList.get();
     if (!m_d->m_treeLoaded)
     {
-        m_d->m_rootNode = m_d->m_videoList->buildVideoList(m_d->m_isFileBrowser,
-                m_d->m_isFlatList, m_d->m_groupType,
-                m_d->m_parentalLevel.GetLevel(), true);
-    }
-    else
-    {
-        if (m_d->m_videoList)
+        if (videoList)
         {
-            m_d->m_videoList->refreshList(m_d->m_isFileBrowser,
-                m_d->m_parentalLevel.GetLevel(),
-                m_d->m_isFlatList, m_d->m_groupType);
+            m_d->m_rootNode = videoList->buildVideoList(m_d->m_isFileBrowser,
+                    m_d->m_isFlatList, m_d->m_groupType,
+                    m_d->m_parentalLevel.GetLevel(), true);
         }
-        if(m_d->m_videoList)
-            m_d->m_rootNode = m_d->m_videoList->GetTreeRoot();
+    }
+    else if (videoList)
+    {
+        videoList->refreshList(m_d->m_isFileBrowser,
+            m_d->m_parentalLevel.GetLevel(),
+            m_d->m_isFlatList, m_d->m_groupType);
+        m_d->m_rootNode = videoList->GetTreeRoot();
     }
 
     m_d->m_treeLoaded = true;
@@ -2793,7 +2798,8 @@ void VideoDialog::handleDirSelect(MythGenericTree *node)
 void VideoDialog::handleDynamicDirSelect(MythGenericTree *node)
 {
     QStringList route = node->getRouteByString();
-    if (m_d->m_videoList && m_d->m_videoList->refreshNode(node))
+    VideoList *videoList = m_d->m_videoList.get();
+    if (videoList && videoList->refreshNode(node))
         reloadData();
     if (m_d->m_type == DLG_TREE)
     {
@@ -3015,12 +3021,13 @@ void VideoDialog::ViewPlot()
 bool VideoDialog::DoItemDetailShow()
 {
     VideoMetadata *metadata = GetMetadata(GetItemCurrent());
+    VideoList *videoList = m_d->m_videoList.get();
 
-    if (metadata)
+    if (metadata && videoList)
     {
         MythScreenStack *mainStack = GetMythMainWindow()->GetMainStack();
         auto *idp = new ItemDetailPopup(mainStack, metadata,
-                m_d->m_videoList->getListCache(), m_d->m_playbackState);
+                videoList->getListCache(), m_d->m_playbackState);
 
         if (idp->Create())
         {
@@ -3093,8 +3100,9 @@ void VideoDialog::ShowHomepage()
 void VideoDialog::playVideo()
 {
     VideoMetadata *metadata = GetMetadata(GetItemCurrent());
-    if (metadata && m_d->m_videoList)
-        PlayVideo(metadata->GetFilename(), m_d->m_videoList->getListCache());
+    VideoList *videoList = m_d->m_videoList.get();
+    if (metadata && videoList)
+        PlayVideo(metadata->GetFilename(), videoList->getListCache());
 }
 
 /** \fn VideoDialog::playVideoAlt()
@@ -3104,8 +3112,9 @@ void VideoDialog::playVideo()
 void VideoDialog::playVideoAlt()
 {
     VideoMetadata *metadata = GetMetadata(GetItemCurrent());
-    if (metadata && m_d->m_videoList)
-        PlayVideo(metadata->GetFilename(), m_d->m_videoList->getListCache(), true);
+    VideoList *videoList = m_d->m_videoList.get();
+    if (metadata && videoList)
+        PlayVideo(metadata->GetFilename(), videoList->getListCache(), true);
 }
 
 /** \fn VideoDialog::playFolder()
@@ -3124,6 +3133,9 @@ void VideoDialog::playFolder()
     int list_count = node->childCount();
     if (list_count <= 0)
         return;
+    VideoList *videoList = m_d->m_videoList.get();
+    if (videoList == nullptr)
+        return;
 
     for (int i = 0; i < list_count; i++)
     {
@@ -3131,11 +3143,11 @@ void VideoDialog::playFolder()
         if (!subnode)
             continue;
         VideoMetadata *metadata = GetMetadataPtrFromNode(subnode);
-        if (!metadata || !m_d->m_videoList)
+        if (!metadata)
             continue;
         QElapsedTimer playing_time;
         playing_time.start();
-        PlayVideo(metadata->GetFilename(), m_d->m_videoList->getListCache());
+        PlayVideo(metadata->GetFilename(), videoList->getListCache());
         if (!playing_time.hasExpired(WATCHED_WATERMARK))
             break;
     }
@@ -3185,7 +3197,9 @@ namespace
 void VideoDialog::playVideoWithTrailers()
 {
     VideoMetadata *metadata = GetMetadata(GetItemCurrent());
-    if (!metadata) return;
+    VideoList *videoList = m_d->m_videoList.get();
+    if (!metadata || !videoList)
+        return;
 
     QStringList trailers = GetTrailersInDirectory(gCoreContext->
             GetSetting("mythvideo.TrailersDir"));
@@ -3208,7 +3222,7 @@ void VideoDialog::playVideoWithTrailers()
         VideoPlayerCommand::PlayerFor(trailer).Play();
     }
 
-    PlayVideo(metadata->GetFilename(), m_d->m_videoList->getListCache());
+    PlayVideo(metadata->GetFilename(), videoList->getListCache());
 }
 
 /** \fn VideoDialog::playTrailer()
@@ -3558,14 +3572,15 @@ void VideoDialog::OnParentalChange(int amount)
 void VideoDialog::EditMetadata()
 {
     VideoMetadata *metadata = GetMetadata(GetItemCurrent());
-    if (!metadata)
+    VideoList *videoList = m_d->m_videoList.get();
+    if (!metadata || !videoList)
         return;
 
     MythScreenStack *screenStack = GetScreenStack();
 
     auto *md_editor = new EditMetadataDialog(screenStack,
             "mythvideoeditmetadata", metadata,
-            m_d->m_videoList->getListCache());
+            videoList->getListCache());
 
     connect(md_editor, &EditMetadataDialog::Finished, this, &VideoDialog::refreshData);
 
@@ -3605,7 +3620,8 @@ void VideoDialog::OnRemoveVideo(bool dodelete)
     if (!metadata)
         return;
 
-    if (m_d->m_videoList && m_d->m_videoList->Delete(metadata->GetID()))
+    VideoList *videoList = m_d->m_videoList.get();
+    if (videoList && videoList->Delete(metadata->GetID()))
     {
         if (m_videoButtonTree)
             m_videoButtonTree->RemoveItem(item, false); // FIXME Segfault when true
