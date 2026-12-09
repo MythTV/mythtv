@@ -140,8 +140,12 @@ PTSOffsetQueue::PTSOffsetQueue(int vidid, QList<int> keys, int64_t initPTS)
 
 int64_t PTSOffsetQueue::Get(int idx, AVPacket *pkt)
 {
-    QList<poq_idx_t>::iterator it;
-    int64_t value = m_offset.value(idx).constFirst().newPTS;
+    auto oit = m_offset.find(idx);
+    if (oit == m_offset.end() || oit->isEmpty())
+        return 0;
+    QList<poq_idx_t> &offsets = *oit;
+
+    int64_t value = offsets.constFirst().newPTS;
     bool done = false;
 
     if (!pkt)
@@ -149,16 +153,16 @@ int64_t PTSOffsetQueue::Get(int idx, AVPacket *pkt)
 
     //Be aware: the key for offset can be either a file position OR a PTS
     //The type is defined by type (0==PTS, 1==Pos)
-    while (m_offset.value(idx).count() > 1 && !done)
+    while (offsets.count() > 1 && !done)
     {
-        it = ++m_offset[idx].begin();
-        if (((static_cast<int>((*it).type) == 0) &&
-             (pkt->pts >= (*it).pos_pts) /* PTS type */) ||
-            ((*it).type /* Pos type */ &&
-             ((pkt->pos >= (*it).pos_pts) || (pkt->duration > (*it).framenum))))
+        const poq_idx_t &next = offsets.at(1);
+        if (((static_cast<int>(next.type) == 0) &&
+             (pkt->pts >= next.pos_pts) /* PTS type */) ||
+            (next.type /* Pos type */ &&
+             ((pkt->pos >= next.pos_pts) || (pkt->duration > next.framenum))))
         {
-            m_offset[idx].pop_front();
-            value = m_offset.value(idx).constFirst().newPTS;
+            offsets.pop_front();
+            value = offsets.constFirst().newPTS;
         }
         else
         {
