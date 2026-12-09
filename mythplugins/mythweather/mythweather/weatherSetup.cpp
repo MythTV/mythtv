@@ -224,9 +224,10 @@ void ScreenSetup::updateHelpText()
                 tr("English Units") : tr("SI Units");
             text += "   ";
         }
-        if (!si->m_multiLoc && !si->m_types.empty())
+        auto it = si->m_types.cbegin();
+        if (!si->m_multiLoc && it != si->m_types.cend())
         {
-            TypeListInfo ti = *si->m_types.begin();
+            const TypeListInfo &ti = it.value();
             text += tr("Location: ");
             text += ti.m_location.isEmpty() ? tr("Not Defined") : ti.m_location;
             text += "\n";
@@ -1011,12 +1012,10 @@ void LocationDialog::itemClicked(MythUIButtonListItem *item)
     auto *ri = item->GetData().value<ResultListInfo *>();
     if (ri)
     {
-        // NOLINTNEXTLINE(modernize-loop-convert) clazy:exclude-next-line=detaching-member (modifies item)
-        for (auto it = m_screenListInfo->m_types.begin();
-             it != m_screenListInfo->m_types.end(); ++it)
+        for (auto &type : m_screenListInfo->m_types)
         {
-            (*it).m_location = ri->idstr;
-            (*it).m_src      = ri->src;
+            type.m_location = ri->idstr;
+            type.m_src      = ri->src;
         }
     }
 
