@@ -70,7 +70,6 @@ MythGenericTree::MythGenericTree(QString a_string, int an_int,
       m_subnodes(new SortableMythGenericTreeList),
       m_selectable(selectable_flag)
 {
-    ensureSortFields();
 }
 
 MythGenericTree::~MythGenericTree()
@@ -79,11 +78,14 @@ MythGenericTree::~MythGenericTree()
     delete m_subnodes;
 }
 
-void MythGenericTree::ensureSortFields(void)
+// The sort text is computed on first use.  Most trees (e.g. the video
+// browser) never sort their nodes, so this avoids a toLower() and regex
+// replacement for every node created.
+QString MythGenericTree::GetSortText() const
 {
-    std::shared_ptr<MythSortHelper>sh = getMythSortHelper();
-    if (m_sortText.isEmpty() and not m_text.isEmpty())
-        m_sortText = sh->doTitle(m_text);
+    if (m_sortText.isEmpty() && !m_text.isEmpty())
+        m_sortText = getMythSortHelper()->doTitle(m_text);
+    return m_sortText;
 }
 
 MythGenericTree* MythGenericTree::addNode(const QString &a_string, int an_int,
@@ -531,8 +533,7 @@ void MythGenericTree::SetText(const QString &text, const QString &name,
     else
     {
         m_text = text;
-        m_sortText = nullptr;
-        ensureSortFields();
+        m_sortText.clear();
     }
 }
 
