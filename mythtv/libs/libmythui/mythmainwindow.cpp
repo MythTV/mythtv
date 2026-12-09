@@ -1157,27 +1157,27 @@ bool MythMainWindow::TranslateKeyPress(const QString& Context, QKeyEvent* Event,
 
     QStringList localActions;
     auto * keycontext = m_priv->m_keyContexts.value(Context);
-    if (AllowJumps && m_priv->m_jumpMap.contains(keynum) &&
-        !m_priv->m_jumpMap[keynum]->m_localAction.isEmpty() &&
+    auto * jump = m_priv->m_jumpMap.value(keynum);
+    if (AllowJumps && jump != nullptr &&
+        !jump->m_localAction.isEmpty() &&
         keycontext && keycontext->GetMapping(keynum, localActions) &&
-        localActions.contains(m_priv->m_jumpMap.value(keynum)->m_localAction))
+        localActions.contains(jump->m_localAction))
     {
         AllowJumps = false;
     }
 
-    if (AllowJumps && m_priv->m_jumpMap.contains(keynum) &&
-            !m_priv->m_jumpMap[keynum]->m_exittomain && m_priv->m_exitMenuCallback == nullptr)
+    if (AllowJumps && jump != nullptr &&
+            !jump->m_exittomain && m_priv->m_exitMenuCallback == nullptr)
     {
-        void (*callback)(void) = m_priv->m_jumpMap.value(keynum)->m_callback;
+        void (*callback)(void) = jump->m_callback;
         callback();
         return true;
     }
 
-    if (AllowJumps &&
-        m_priv->m_jumpMap.contains(keynum) && m_priv->m_exitMenuCallback == nullptr)
+    if (AllowJumps && jump != nullptr && m_priv->m_exitMenuCallback == nullptr)
     {
         m_priv->m_exitingtomain = true;
-        m_priv->m_exitMenuCallback = m_priv->m_jumpMap.value(keynum)->m_callback;
+        m_priv->m_exitMenuCallback = jump->m_callback;
         QCoreApplication::postEvent(
             this, new QEvent(MythEvent::kExitToMainMenuEventType));
         return true;

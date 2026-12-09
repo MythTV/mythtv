@@ -405,11 +405,12 @@ MythImage* MythUIThemeCache::GetImageFromCache(const QString& URL)
 {
     QMutexLocker locker(&m_cacheLock);
 
-    if (m_imageCache.contains(URL))
+    MythImage *image = m_imageCache.value(URL);
+    if (image != nullptr)
     {
         m_cacheTrack[URL] = SystemClock::now();
-        m_imageCache.value(URL)->IncrRef();
-        return m_imageCache.value(URL);
+        image->IncrRef();
+        return image;
     }
 
     /*
@@ -443,8 +444,12 @@ MythImage *MythUIThemeCache::CacheImage(const QString& URL, MythImage* Image, bo
     while ((m_cacheSize.fetchAndAddOrdered(0) + Image->sizeInBytes()) >=
            m_maxCacheSize.fetchAndAddOrdered(0) && !m_imageCache.empty())
     {
+        auto first = m_imageCache.cbegin();
+        if (first == m_imageCache.cend())
+            break;
+
         auto oldestTime = SystemClock::now();
-        QString oldestKey = m_imageCache.firstKey();
+        QString oldestKey = first.key();
 
         int count = 0;
 
@@ -477,9 +482,12 @@ MythImage *MythUIThemeCache::CacheImage(const QString& URL, MythImage* Image, bo
                 .arg(m_cacheSize.fetchAndAddOrdered(0) + Image->sizeInBytes())
                 .arg(oldestKey));
 
-            m_imageCache.value(oldestKey)->SetIsInCache(false);
-            m_imageCache.value(oldestKey)->DecrRef();
-            m_imageCache.remove(oldestKey);
+            MythImage *oldest = m_imageCache.take(oldestKey);
+            if (oldest != nullptr)
+            {
+                oldest->SetIsInCache(false);
+                oldest->DecrRef();
+            }
             m_cacheTrack.remove(oldestKey);
         }
         else

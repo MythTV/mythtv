@@ -2084,10 +2084,9 @@ bool MythCommandLineParser::ReconcileLinks(void)
 QVariant MythCommandLineParser::operator[](const QString &name)
 {
     QVariant var("");
-    if (!m_namedArgs.contains(name))
-        return var;
-
     CommandLineArg *arg = m_namedArgs.value(name);
+    if (arg == nullptr)
+        return var;
 
     if (arg->m_given)
         var = arg->m_stored;

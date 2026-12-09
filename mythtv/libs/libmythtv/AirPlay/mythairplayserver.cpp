@@ -615,18 +615,19 @@ void MythAirplayServer::read(void)
 
     QByteArray buf = socket->readAll();
 
-    if (!m_incoming.contains(socket))
+    APHTTPRequest *request = m_incoming.value(socket);
+    if (request == nullptr)
     {
-        auto *request = new APHTTPRequest(buf);
+        request = new APHTTPRequest(buf);
         m_incoming.insert(socket, request);
     }
     else
     {
-        m_incoming.value(socket)->Append(buf);
+        request->Append(buf);
     }
-    if (!m_incoming.value(socket)->IsComplete())
+    if (!request->IsComplete())
         return;
-    HandleResponse(m_incoming.value(socket), socket);
+    HandleResponse(request, socket);
     if (m_incoming.contains(socket))
     {
         delete m_incoming.value(socket);
