@@ -1280,6 +1280,16 @@ static bool doUpgradeTVDatabaseSchema(void)
             return false;
     }
 
+#ifdef ESPN_CFL_LISTINGS_VERIFIED
+    if (dbver == "1387")
+    {
+        // Add football listings for the Canadian Football League.
+        DBUpdates updates = getRecordingExtenderDbInfo(4);
+        if (!performActualUpdate("MythTV", "DBSchemaVer",
+                                 updates, "1388", dbver))
+            return false;
+    }
+#endif
     return true;
 }
 
@@ -3744,6 +3754,27 @@ DBUpdates getRecordingExtenderDbInfo (int version)
             R"(DELETE FROM sportslisting WHERE api=1000 AND title LIKE '%World Series%')",
         };
 
+      case 4:
+        return {
+            // Fix patterns from update 2 where single backslashes
+            // were eaten by MySQL, leaving capture groups instead of
+            // literal parentheses.
+            R"(UPDATE sportscleanup SET pattern='Loyola \\(Md.\\)'
+               WHERE provider=1 AND key1='basketball' AND name='Loyola (Md.)';)",
+            R"(UPDATE sportscleanup SET pattern='Miami \\(Ohio\\)'
+               WHERE provider=1 AND key1='basketball' AND name='Miami (OH)';)",
+
+            // Canadian Football League
+            R"(INSERT INTO sportslisting (api,title)
+            VALUES
+              -- English
+              (  23, '\\A(?:CFL Football)\\z'),
+              (  23, '\\A(?:(CFL )?(\\d+(st|nd|rd|th) )?Grey Cup)\\z'),
+             -- French
+              (  23, '\\A(?:Football (de la )?LCF)\\z'),
+              (  23, '\\A(?:(La )?(\\d+(e|è|ème|ᵉ) )?Coupe Grey)\\z');
+              )",
+        };
       default:
         return {};
     }
