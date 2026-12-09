@@ -2924,6 +2924,8 @@ long long HLSRingBuffer::SeekInternal(long long pos, int whence)
     int count       = NumSegments();
     int segnum      = m_playback->Segment();
     HLSStream  *hls = GetStreamForSegment(segnum);
+    if (hls == nullptr)
+        return -1;
 
     /* restore current segment's file position indicator to 0 */
     HLSSegment *segment = hls->GetSegment(segnum);

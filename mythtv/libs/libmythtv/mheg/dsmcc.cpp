@@ -184,6 +184,11 @@ void Dsmcc::ProcessDownloadServerInitiate(const unsigned char *data,
     gatewayProfile.AddTap(this);
 
     DSMCCCacheReference *ref = gatewayProfile.m_profileBody->GetReference();
+    if (ref == nullptr)
+    {
+        LOG(VB_DSMCC, LOG_WARNING, "[dsmcc] DSI IOR has no object reference");
+        return; /* error */
+    }
     unsigned carouselId = ref->m_nCarouselId;
     ObjCarousel *car = GetCarouselById(carouselId);
 
