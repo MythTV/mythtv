@@ -114,7 +114,7 @@ bool HLSReader::Open(const QString & m3u, int bitrate_index)
     }
     else
     {
-        if (m_streams.size() < m_bitrateIndex)
+        if (m_bitrateIndex < 0 || m_streams.size() < m_bitrateIndex)
         {
             LOG(VB_RECORD, LOG_ERR, LOC +
                 QString("Open '%1': Only %2 bitrates, %3 is not a valid index")
@@ -125,10 +125,7 @@ bool HLSReader::Open(const QString & m3u, int bitrate_index)
             return false;
         }
 
-        auto it = m_streams.constBegin();
-        for (auto i = 0; i < m_bitrateIndex - 1; i++)
-            it++;
-        m_curstream = *it;
+        m_curstream = *std::next(m_streams.cbegin(), m_bitrateIndex - 1);
     }
 
     if (!m_curstream)
