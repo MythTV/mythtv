@@ -634,6 +634,7 @@ void MythVulkanPlaceboVideo::ResetFrameFormat()
             }
         }
         m_vaapiCache.clear();
+        m_vaapiFramesCtx = nullptr;
         m_activePlanes.fill(nullptr);
         for (auto& plane : m_plPlanes)
         {
@@ -657,6 +658,26 @@ void MythVulkanPlaceboVideo::ResetFrameFormat()
 
 void MythVulkanPlaceboVideo::ResetTextures()
 {
+    if (m_plVulkan && m_plVulkan->gpu)
+    {
+        if (m_vulkanFuncs && m_vulkanWindow && m_vulkanWindow->graphicsQueue())
+            m_vulkanFuncs->vkQueueWaitIdle(m_vulkanWindow->graphicsQueue());
+
+        for (auto it = m_vaapiCache.begin(); it != m_vaapiCache.end(); ++it)
+        {
+            for (auto& p : it->planes)
+            {
+                if (p)
+                    pl_tex_destroy(m_plVulkan->gpu, &p);
+            }
+        }
+        m_vaapiCache.clear();
+        m_vaapiFramesCtx = nullptr;
+        m_activePlanes.fill(nullptr);
+    }
+    if (m_plRenderer)
+        pl_renderer_flush_cache(m_plRenderer);
+    m_planeCount = 0;
 }
 
 void MythVulkanPlaceboVideo::StartFrame()
@@ -699,12 +720,13 @@ bool MythVulkanPlaceboVideo::PrepareVAAPIFrame(MythVideoFrame* Frame)
 
     if (Frame->m_width != m_videoDim.width() ||
         Frame->m_height != m_videoDim.height() || m_inputType != FMT_VAAPI ||
-        m_outputType != swType)
+        m_outputType != swType || hwFrames != m_vaapiFramesCtx)
     {
         ResetFrameFormat();
-        m_inputType  = FMT_VAAPI;
-        m_outputType = swType;
-        m_videoDim   = QSize(Frame->m_width, Frame->m_height);
+        m_inputType      = FMT_VAAPI;
+        m_outputType     = swType;
+        m_videoDim       = QSize(Frame->m_width, Frame->m_height);
+        m_vaapiFramesCtx = hwFrames;
     }
 
     vaSyncSurface(vaDpy, vaSurf);
@@ -1686,9 +1708,18 @@ bool MythVulkanPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame)
         m_texHeld            = pl_vulkan_hold_ex(m_plVulkan->gpu, &holdParams);
     }
 
-    // Flush (do NOT block CPU with pl_gpu_finish!) — libplacebo and
-    // QVulkanWindow submit in-order on the same VkQueue.
-    pl_gpu_flush(m_plVulkan->gpu);
+    if (m_inputType == FMT_VAAPI || m_inputType == FMT_DRMPRIME)
+    {
+        // Guaranty libplacebo has finished reading m_activePlanes
+        // into m_plOutputTex before the surface is returned to FFmpeg
+        pl_gpu_finish(m_plVulkan->gpu);
+    }
+    else
+    {
+        // Flush (do NOT block CPU with pl_gpu_finish!) — libplacebo and
+        // QVulkanWindow submit in-order on the same VkQueue.
+        pl_gpu_flush(m_plVulkan->gpu);
+    }
 
     return ok;
 }
