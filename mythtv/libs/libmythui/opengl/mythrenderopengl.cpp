@@ -1431,12 +1431,7 @@ void MythRenderOpenGL::ExpireVBOS(int Max)
     {
         uint64_t ref = m_vboExpiry.constFirst();
         m_vboExpiry.removeFirst();
-        if (m_cachedVBOS.contains(ref))
-        {
-            QOpenGLBuffer *vbo = m_cachedVBOS.value(ref);
-            delete vbo;
-            m_cachedVBOS.remove(ref);
-        }
+        delete m_cachedVBOS.take(ref);
     }
 }
 

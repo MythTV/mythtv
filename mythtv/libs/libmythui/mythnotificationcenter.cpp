@@ -819,11 +819,7 @@ void NCPrivate::ScreenDeleted(void)
     }
 
     // remove the converted equivalent screen if any
-    if (m_converted.contains(screen))
-    {
-        delete m_converted.value(screen);
-    }
-    m_converted.remove(screen);
+    delete m_converted.take(screen);
 
     // search if an application had registered for it
     if (m_registrations.contains(screen->m_id))

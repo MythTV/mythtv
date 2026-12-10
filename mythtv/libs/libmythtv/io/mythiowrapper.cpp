@@ -211,17 +211,13 @@ int MythfileClose(int FileID)
     QReadLocker locker(&s_fileWrapperLock);
     if (s_buffers.contains(FileID))
     {
-        MythMediaBuffer *buffer = s_buffers[FileID];
-        s_buffers.remove(FileID);
-        delete buffer;
+        delete s_buffers.take(FileID);
         return 0;
     }
 
     if (s_remotefiles.contains(FileID))
     {
-        RemoteFile *rf = s_remotefiles[FileID];
-        s_remotefiles.remove(FileID);
-        delete rf;
+        delete s_remotefiles.take(FileID);
         return 0;
     }
 

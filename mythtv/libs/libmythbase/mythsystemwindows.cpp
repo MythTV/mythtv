@@ -36,8 +36,7 @@
 if( (x) ) { \
     CloseHandle((x)); \
     fdLock.lock(); \
-    delete fdMap.value((x)); \
-    fdMap.remove((x)); \
+    delete fdMap.take((x)); \
     fdLock.unlock(); \
     (x) = nullptr; \
 }

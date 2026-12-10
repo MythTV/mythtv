@@ -673,9 +673,7 @@ void OSD::RemoveWindow(const QString &Window)
         return;
 
     HideWindow(Window);
-    MythScreenType *child = m_children.value(Window);
-    m_children.remove(Window);
-    delete child;
+    delete m_children.take(Window);
 }
 
 void OSD::SetFunctionalWindow(const QString &window, enum OSDFunctionalType Type)

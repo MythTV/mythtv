@@ -114,13 +114,13 @@ void UPNPSubscription::Unsubscribe(const QString &usn)
     QString path;
     QString uuid = QString();
     m_subscriptionLock.lock();
-    if (m_subscriptions.contains(usn))
+    Subscription *sub = m_subscriptions.take(usn);
+    if (sub != nullptr)
     {
-        url  = m_subscriptions[usn]->m_url;
-        path = m_subscriptions[usn]->m_path;
-        uuid = m_subscriptions[usn]->m_uuid;
-        delete m_subscriptions.value(usn);
-        m_subscriptions.remove(usn);
+        url  = sub->m_url;
+        path = sub->m_path;
+        uuid = sub->m_uuid;
+        delete sub;
     }
     m_subscriptionLock.unlock();
 
@@ -169,11 +169,11 @@ void UPNPSubscription::Remove(const QString &usn)
     // object initiate the removal avoids temoporary race conditions during
     // periods of UPnP/SSDP activity
     m_subscriptionLock.lock();
-    if (m_subscriptions.contains(usn))
+    Subscription *sub = m_subscriptions.take(usn);
+    if (sub != nullptr)
     {
         LOG(VB_UPNP, LOG_INFO, LOC + QString("Removing %1").arg(usn));
-        delete m_subscriptions.value(usn);
-        m_subscriptions.remove(usn);
+        delete sub;
     }
     m_subscriptionLock.unlock();
 }

@@ -1624,9 +1624,8 @@ void AllMusic::resync()
     // remove the no longer available tracks
     for (uint id : deleteList)
     {
-        MusicMetadata *mdata = m_musicMap.value(id);
+        MusicMetadata *mdata = m_musicMap.take(id);
         m_allMusic.removeAll(mdata);
-        m_musicMap.remove(id);
         removed++;
         delete mdata;
     }

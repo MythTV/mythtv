@@ -594,11 +594,7 @@ void MythAirplayServer::deleteConnection(QTcpSocket *socket)
 
     socket->deleteLater();
 
-    if (m_incoming.contains(socket))
-    {
-        delete m_incoming.value(socket);
-        m_incoming.remove(socket);
-    }
+    delete m_incoming.take(socket);
 }
 
 void MythAirplayServer::read(void)
@@ -626,11 +622,7 @@ void MythAirplayServer::read(void)
     if (!request->IsComplete())
         return;
     HandleResponse(request, socket);
-    if (m_incoming.contains(socket))
-    {
-        delete m_incoming.value(socket);
-        m_incoming.remove(socket);
-    }
+    delete m_incoming.take(socket);
 }
 
 QByteArray MythAirplayServer::StatusToString(uint16_t status)
@@ -1184,11 +1176,7 @@ void MythAirplayServer::DisconnectAllClients(const QByteArray &session)
             socket->close();
             m_sockets.removeOne(socket);
             socket->deleteLater();
-            if (m_incoming.contains(socket))
-            {
-                delete m_incoming.value(socket);
-                m_incoming.remove(socket);
-            }
+            delete m_incoming.take(socket);
         }
         socket = cnx.m_controlSocket;
         if (socket)
@@ -1197,11 +1185,7 @@ void MythAirplayServer::DisconnectAllClients(const QByteArray &session)
             socket->close();
             m_sockets.removeOne(socket);
             socket->deleteLater();
-            if (m_incoming.contains(socket))
-            {
-                delete m_incoming.value(socket);
-                m_incoming.remove(socket);
-            }
+            delete m_incoming.take(socket);
         }
         it = m_connections.erase(it);
     }

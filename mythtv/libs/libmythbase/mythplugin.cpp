@@ -143,8 +143,7 @@ bool MythPluginManager::init_plugin(const QString &plugname)
 
     if (result == -1)
     {
-        delete m_dict.value(newname);
-        m_dict.remove(newname);
+        delete m_dict.take(newname);
         LOG(VB_GENERAL, LOG_ERR,
                  QString("Unable to initialize plugin '%1'.") .arg(plugname));
         return false;

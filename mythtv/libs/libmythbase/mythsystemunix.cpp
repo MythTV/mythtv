@@ -64,8 +64,7 @@ static inline void CLOSE(int& fd)
         return;
     close(fd);
     fdLock.lock();
-    delete fdMap.value(fd);
-    fdMap.remove(fd);
+    delete fdMap.take(fd);
     fdLock.unlock();
     fd = -1;
 }
