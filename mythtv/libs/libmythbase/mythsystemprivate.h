@@ -39,8 +39,19 @@ class MythSystemLegacyPrivate : public QObject, public ReferenceCounter
     // FIXME: QPointer uses global hash & is deprecated for good reason
     QPointer<MythSystemLegacy> m_parent;
 
-    uint GetStatus(void)             { return m_parent->GetStatus(); }
-    void SetStatus(uint status)      { m_parent->SetStatus(status); }
+    uint GetStatus(void)
+    {
+        MythSystemLegacy *p = m_parent.data();
+        if (p != nullptr)
+            return p->GetStatus();
+        return GENERIC_EXIT_NOT_OK;
+    }
+    void SetStatus(uint status)
+    {
+        MythSystemLegacy *p = m_parent.data();
+        if (p != nullptr)
+            p->SetStatus(status);
+    }
 
     // FIXME: We should not return a reference here
     QString& GetLogCmd(void)         { return m_parent->GetLogCmd(); }
@@ -48,7 +59,10 @@ class MythSystemLegacyPrivate : public QObject, public ReferenceCounter
     QString& GetDirectory(void)      { return m_parent->GetDirectory(); }
 
     bool GetSetting(const char *setting)
-        { return m_parent->GetSetting(setting); }
+    {
+        MythSystemLegacy *p = m_parent.data();
+        return (p != nullptr) && p->GetSetting(setting);
+    }
 
     // FIXME: We should not return a reference here
     QString& GetCommand(void)        { return m_parent->GetCommand(); }

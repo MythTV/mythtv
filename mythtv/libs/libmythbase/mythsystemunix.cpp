@@ -395,8 +395,9 @@ void MythSystemLegacyManager::run(void)
             auto pid2 = it.key();
             const auto& ms = it.value();
 #else
-        for (auto [pid2, ms] : std::as_const(m_pMap).asKeyValueRange())
+        for (auto [pid2, msp] : std::as_const(m_pMap).asKeyValueRange())
         {
+            MythSystemLegacyUnix *ms = msp.data();
 #endif
             if (!ms)
                 continue;

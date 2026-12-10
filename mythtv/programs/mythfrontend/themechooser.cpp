@@ -339,6 +339,8 @@ bool ThemeChooser::LoadVersion(const QString &version,
             if (themesSeen.contains(dirName))
             {
                 ThemeInfo *localTheme = m_themeNameInfos.value(dirName);
+                if (localTheme == nullptr)
+                    continue;
 
                 themeName = remoteTheme.GetName();
 

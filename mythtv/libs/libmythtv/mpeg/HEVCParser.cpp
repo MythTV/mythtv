@@ -751,14 +751,15 @@ bool HEVCParser::profileTierLevel(BitReader& br,
        sub_layer_profile_present_flag[i] shall be equal to 0.
     */
 
-    std::vector<bool> sub_layer_profile_present_flag;
-    std::vector<bool> sub_layer_level_present_flag;
-    sub_layer_profile_present_flag.reserve(maxNumSubLayersMinus1);
-    sub_layer_level_present_flag.reserve(maxNumSubLayersMinus1);
+    // maxNumSubLayersMinus1 is u(3), so at most 7 entries.
+    if (maxNumSubLayersMinus1 < 0 || maxNumSubLayersMinus1 > 7)
+        return false;
+    std::array<bool, 8> sub_layer_profile_present_flag {};
+    std::array<bool, 8> sub_layer_level_present_flag   {};
     for (i = 0; i < maxNumSubLayersMinus1; ++i)
     {
-        sub_layer_profile_present_flag.push_back(br.get_bits(1)); // u(1)
-        sub_layer_level_present_flag.push_back(  br.get_bits(1)); // u(1)
+        sub_layer_profile_present_flag[i] = br.get_bits(1) != 0; // u(1)
+        sub_layer_level_present_flag[i]   = br.get_bits(1) != 0; // u(1)
     }
 
     if (maxNumSubLayersMinus1 > 0)

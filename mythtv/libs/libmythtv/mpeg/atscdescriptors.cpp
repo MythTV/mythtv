@@ -98,7 +98,10 @@ QString MultipleStringStructure::GetBestMatch(QMap<uint,uint> &langPrefs) const
 
 QString MultipleStringStructure::GetSegment(uint i, uint j) const
 {
-    const unsigned char* buf = (Offset(i, j)+3);
+    const unsigned char *seg = Offset(i, j);
+    if (seg == nullptr)
+        return "";
+    const unsigned char *buf = seg + 3;
     int len = Bytes(i, j);
 
     if (len <= 0)
@@ -161,15 +164,21 @@ QString MultipleStringStructure::Uncompressed(
 void MultipleStringStructure::Parse(void) const
 {
     m_ptrs.clear();
-    m_ptrs[Index(0,-1)] = m_data + 1;
+    const unsigned char *str = m_data + 1;
     for (uint i = 0; i < StringCount(); i++)
     {
-        m_ptrs[Index(i,0)] = Offset(i,-1) + 4;
-        uint j = 0;
-        for (; j < SegmentCount(i); j++)
-            m_ptrs[Index(i,j+1)] = Offset(i,j) + Bytes(i,j) + 3;
-        m_ptrs[Index(i+1,-1)] = Offset(i,j);
+        m_ptrs[Index(i,-1)] = str;
+        uint nseg = str[3];
+        const unsigned char *seg = str + 4;
+        for (uint j = 0; j < nseg; j++)
+        {
+            m_ptrs[Index(i,j)] = seg;
+            seg += seg[2] + 3;
+        }
+        m_ptrs[Index(i,nseg)] = seg;
+        str = seg;
     }
+    m_ptrs[Index(StringCount(),-1)] = str;
 }
 
 QString CaptionServiceDescriptor::toString(void) const

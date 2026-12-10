@@ -290,10 +290,11 @@ bool UPNPScanner::GetMetadata(QVariant &data)
     QString object = list[1];
 
     m_lock.lock();
-    bool valid = m_servers.contains(usn);
-    if (valid)
+    bool valid = false;
+    UpnpMediaServer *server = m_servers.value(usn, nullptr);
+    if (server != nullptr)
     {
-        MediaServerItem* item = m_servers.value(usn)->Find(object);
+        MediaServerItem* item = server->Find(object);
         valid = item ? !item->m_scanned : false;
     }
     m_lock.unlock();
@@ -310,9 +311,10 @@ bool UPNPScanner::GetMetadata(QVariant &data)
     {
         std::this_thread::sleep_for(100ms);
         m_lock.lock();
-        if (m_servers.contains(usn))
+        server = m_servers.value(usn, nullptr);
+        if (server != nullptr)
         {
-            MediaServerItem *item = m_servers.value(usn)->Find(object);
+            MediaServerItem *item = server->Find(object);
             if (item)
             {
                 found = item->m_scanned;
@@ -665,11 +667,12 @@ void UPNPScanner::customEvent(QEvent *event)
             const QString& usn = me->ExtraData(0);
             const QString& objectid = me->ExtraData(1);
             m_lock.lock();
-            if (m_servers.contains(usn))
+            UpnpMediaServer *server = m_servers.value(usn, nullptr);
+            if (server != nullptr)
             {
-                url = m_servers.value(usn)->m_controlURL;
+                url = server->m_controlURL;
                 LOG(VB_GENERAL, LOG_INFO, QString("UPNP_BROWSEOBJECT: %1->%2")
-                    .arg(m_servers.value(usn)->m_friendlyName, objectid));
+                    .arg(server->m_friendlyName, objectid));
             }
             m_lock.unlock();
             if (!url.isEmpty())
@@ -691,12 +694,13 @@ void UPNPScanner::customEvent(QEvent *event)
             return;
 
         m_lock.lock();
-        if (m_servers.contains(usn))
+        UpnpMediaServer *server = m_servers.value(usn, nullptr);
+        if (server != nullptr)
         {
             int newid = id.toInt();
-            if (m_servers.value(usn)->m_systemUpdateID != newid)
+            if (server->m_systemUpdateID != newid)
             {
-                m_scanComplete &= m_servers.value(usn)->ResetContent(newid);
+                m_scanComplete &= server->ResetContent(newid);
                 LOG(VB_GENERAL, LOG_INFO, LOC +
                     QString("New SystemUpdateID '%1' for %2").arg(id, usn));
                 Debug();
@@ -953,13 +957,12 @@ void UPNPScanner::AddServer(const QString &usn, const QString &url)
 void UPNPScanner::RemoveServer(const QString &usn)
 {
     m_lock.lock();
-    if (m_servers.contains(usn))
+    UpnpMediaServer *old = m_servers.take(usn);
+    if (old != nullptr)
     {
         LOG(VB_GENERAL, LOG_INFO, LOC + QString("Removing: %1").arg(usn));
-        UpnpMediaServer* old = m_servers.value(usn);
         if (old->m_renewalTimerId)
             killTimer(old->m_renewalTimerId);
-        m_servers.remove(usn);
         delete old;
         if (m_subscription)
             m_subscription->Remove(usn);
@@ -979,8 +982,9 @@ void UPNPScanner::ScheduleRenewal(const QString &usn, std::chrono::seconds timeo
     std::chrono::seconds renew = std::clamp(timeout - 10s, 10s, twelvehours);
 
     m_lock.lock();
-    if (m_servers.contains(usn))
-        m_servers[usn]->m_renewalTimerId = startTimer(renew);
+    UpnpMediaServer *server = m_servers.value(usn, nullptr);
+    if (server != nullptr)
+        server->m_renewalTimerId = startTimer(renew);
     m_lock.unlock();
 }
 
@@ -1334,23 +1338,28 @@ bool UPNPScanner::ParseDescription(const QUrl &url, QNetworkReply *reply)
     std::chrono::seconds timeout = 0s;
 
     m_lock.lock();
+    UpnpMediaServer *server = nullptr;
     auto it = std::ranges::find(std::as_const(m_servers), url,
                                 &UpnpMediaServer::m_serverURL);
     if (it != m_servers.cend())
     {
         usn = it.key();
-        UpnpMediaServer* server = it.value();
+        server = it.value();
+    }
+
+    if (server != nullptr)
+    {
         server->m_controlURL   = controlURL;
         server->m_eventSubURL  = eventURL;
         server->m_eventSubPath = eventURL;
         server->m_friendlyName = friendlyName;
         server->m_name         = friendlyName;
-    }
 
-    if (m_subscription && !usn.isEmpty())
-    {
-        timeout = m_subscription->Subscribe(usn, eventURL, eventURL.toString());
-        m_servers[usn]->m_subscribed = (timeout > 0s);
+        if (m_subscription && !usn.isEmpty())
+        {
+            timeout = m_subscription->Subscribe(usn, eventURL, eventURL.toString());
+            server->m_subscribed = (timeout > 0s);
+        }
     }
     m_lock.unlock();
 

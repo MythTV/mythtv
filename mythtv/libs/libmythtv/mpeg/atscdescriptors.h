@@ -24,7 +24,10 @@ class MTV_PUBLIC MultipleStringStructure
     //uimsbf for (i= 0;i< number_strings;i++) {
     //  ISO_639_language_code 24;
     int LanguageKey(uint i) const
-        { return iso639_str3_to_key(Offset(i,-1)); }
+    {
+        const unsigned char *p = Offset(i,-1);
+        return (p != nullptr) ? iso639_str3_to_key(p) : 0;
+    }
     QString LanguageString(uint i) const
         { return iso639_key_to_str3(LanguageKey(i)); }
     int CanonicalLanguageKey(uint i) const
@@ -34,16 +37,32 @@ class MTV_PUBLIC MultipleStringStructure
     //   uimsbf cc_type         1  3.0
 
     //  uimsbf number_segments 8;
-    uint SegmentCount(uint i) const { return *(Offset(i,-1)+3); }
+    uint SegmentCount(uint i) const
+    {
+        const unsigned char *p = Offset(i,-1);
+        return (p != nullptr) ? p[3] : 0;
+    }
 
     //  uimsbf for (j=0;j<number_segments;j++) {
     //    compression_type 8;
-    uint CompressionType(uint i, uint j) const { return *Offset(i,j); }
+    uint CompressionType(uint i, uint j) const
+    {
+        const unsigned char *p = Offset(i,j);
+        return (p != nullptr) ? p[0] : 0;
+    }
     QString CompressionTypeString(uint i, uint j) const;
     //    uimsbf mode 8;
-    int Mode(int i, int j) const { return *(Offset(i,j)+1); }
+    int Mode(int i, int j) const
+    {
+        const unsigned char *p = Offset(i,j);
+        return (p != nullptr) ? p[1] : 0;
+    }
     //    uimsbf number_bytes 8;
-    int Bytes(int i, int j) const { return *(Offset(i,j)+2); }
+    int Bytes(int i, int j) const
+    {
+        const unsigned char *p = Offset(i,j);
+        return (p != nullptr) ? p[2] : 0;
+    }
     //    uimsbf for (k= 0;k<number_bytes;k++)
     //      compressed_string_byte [k] 8 bslbf;
     //  }

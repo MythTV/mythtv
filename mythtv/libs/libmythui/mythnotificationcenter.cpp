@@ -1241,9 +1241,8 @@ void NCPrivate::GetNotificationScreens(QList<MythScreenType*> &_screens)
             if ((screen->m_visibility & MythNotification::kPlayback) == 0)
                 continue;
 
-            MythNotificationScreen *newscreen = nullptr;
-
-            if (!m_converted.contains(screen))
+            MythNotificationScreen *newscreen = m_converted.value(screen);
+            if (newscreen == nullptr)
             {
                 // screen hasn't been created, return it
                 newscreen = new MythNotificationScreen(nullptr, *screen);
@@ -1252,7 +1251,6 @@ void NCPrivate::GetNotificationScreens(QList<MythScreenType*> &_screens)
             }
             else
             {
-                newscreen = m_converted.value(screen);
                 // Copy new content in case it has changed
                 newscreen->UpdateFrom(*screen);
             }

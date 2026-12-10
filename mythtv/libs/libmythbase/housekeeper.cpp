@@ -715,8 +715,9 @@ void HouseKeeper::Start(void)
             QString tag = query.value(0).toString();
             QDateTime lastrun = MythDate::as_utc(query.value(1).toDateTime());
 
-            if (m_taskMap.contains(tag))
-                m_taskMap.value(tag)->SetLastRun(lastrun);
+            auto *task = m_taskMap.value(tag);
+            if (task != nullptr)
+                task->SetLastRun(lastrun);
         }
     }
 
@@ -922,18 +923,16 @@ void HouseKeeper::customEvent(QEvent *e)
             bool successful = me->Message().contains("SUCCESSFUL");
 
             QMutexLocker mapLock(&m_mapLock);
-            if (m_taskMap.contains(tag))
+            auto *task = m_taskMap.value(tag);
+            if ((task != nullptr) &&
+                ((task->GetScope() == kHKGlobal) ||
+                 ((task->GetScope() == kHKLocal) &&
+                  (gCoreContext->GetHostName() == hostname))))
             {
-                auto *task = m_taskMap.value(tag);
-                if ((task->GetScope() == kHKGlobal) ||
-                    ((task->GetScope() == kHKLocal) &&
-                         (gCoreContext->GetHostName() == hostname)))
-                {
-                    // task being run in the same scope as us.
-                    // update the run time so we don't attempt to run
-                    //      it ourselves
-                    task->SetLastRun(last, successful);
-                }
+                // task being run in the same scope as us.
+                // update the run time so we don't attempt to run
+                //      it ourselves
+                task->SetLastRun(last, successful);
             }
         }
     }

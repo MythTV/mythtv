@@ -223,9 +223,9 @@ QString ActionSet::GetKeyString(const ActionID &id) const
     if (cit == m_contexts.end())
         return {};
 
-    ActionContext::const_iterator it = (*cit).find(id.GetAction());
-    if (it != (*cit).end())
-        return (*it)->GetKeyString();
+    const Action *action = cit->value(id.GetAction(), nullptr);
+    if (action != nullptr)
+        return action->GetKeyString();
 
     return {};
 }
@@ -241,9 +241,9 @@ QStringList ActionSet::GetKeys(const ActionID &id) const
     if (cit == m_contexts.end())
         return keys;
 
-    ActionContext::const_iterator it = (*cit).find(id.GetAction());
-    if (it != (*cit).end())
-        keys = (*it)->GetKeys();
+    const Action *action = cit->value(id.GetAction(), nullptr);
+    if (action != nullptr)
+        keys = action->GetKeys();
     return keys;
 }
 

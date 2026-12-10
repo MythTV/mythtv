@@ -88,8 +88,9 @@ DVBChannel::DVBChannel(QString aDevice, TVRec *parent)
         m_key += QString(":%1")
             .arg(CardUtil::GetSourceID(m_pParent->GetInputId()));
 
-    s_master_map[m_key].push_back(this); // == RegisterForMaster
-    auto *master = dynamic_cast<DVBChannel*>(s_master_map.value(m_key).constFirst());
+    auto &channels = s_master_map[m_key];
+    channels.push_back(this); // == RegisterForMaster
+    auto *master = dynamic_cast<DVBChannel*>(channels.constFirst());
     if (master == this)
     {
         m_dvbCam = new DVBCam(m_device);
@@ -110,23 +111,27 @@ DVBChannel::~DVBChannel()
     // Set a new master if there are other instances and we're the master
     // whether we are the master or not remove us from the map..
     s_master_map_lock.lockForWrite();
-    auto *master = dynamic_cast<DVBChannel*>(s_master_map.value(m_key).constFirst());
-    if (master == this)
+    auto it = s_master_map.find(m_key);
+    if (it != s_master_map.end() && !it->isEmpty())
     {
-        s_master_map[m_key].pop_front();
-        DVBChannel *new_master = nullptr;
-        if (!s_master_map.value(m_key).empty())
-            new_master = dynamic_cast<DVBChannel*>(s_master_map.value(m_key).constFirst());
-        if (new_master)
+        auto &channels = *it;
+        if (channels.constFirst() == this)
         {
-            QMutexLocker master_locker(&master->m_hwLock);
-            QMutexLocker new_master_locker(&new_master->m_hwLock);
-            new_master->m_isOpen = master->m_isOpen;
+            channels.pop_front();
+            DVBChannel *new_master = nullptr;
+            if (!channels.isEmpty())
+                new_master = dynamic_cast<DVBChannel*>(channels.constFirst());
+            if (new_master)
+            {
+                QMutexLocker master_locker(&m_hwLock);
+                QMutexLocker new_master_locker(&new_master->m_hwLock);
+                new_master->m_isOpen = m_isOpen;
+            }
         }
-    }
-    else
-    {
-        s_master_map[m_key].removeAll(this);
+        else
+        {
+            channels.removeAll(this);
+        }
     }
     s_master_map_lock.unlock();
 
@@ -134,8 +139,7 @@ DVBChannel::~DVBChannel()
 
     // If we're the last one out delete dvbcam
     s_master_map_lock.lockForRead();
-    auto mit = s_master_map.constFind(m_key);
-    if ((*mit).empty())
+    if (s_master_map.value(m_key).isEmpty())
         delete m_dvbCam;
     m_dvbCam = nullptr;
     s_master_map_lock.unlock();

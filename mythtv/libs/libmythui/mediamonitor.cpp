@@ -47,10 +47,21 @@ void MonitorThread::run(void)
     RunProlog();
     QMutex mtx;
     mtx.lock();
-    while (m_monitor && m_monitor->IsActive())
+
+    auto activeMonitor = [this]() -> MediaMonitor *
     {
-        m_monitor->CheckDevices();
-        m_monitor->m_wait.wait(&mtx, m_interval);
+        MediaMonitor *monitor = m_monitor.data();
+        if (monitor == nullptr || !monitor->IsActive())
+            return nullptr;
+        return monitor;
+    };
+
+    for (MediaMonitor *monitor = activeMonitor();
+         monitor != nullptr;
+         monitor = activeMonitor())
+    {
+        monitor->CheckDevices();
+        monitor->m_wait.wait(&mtx, m_interval);
         QDateTime now(QDateTime::currentDateTimeUtc());
         // if 10 seconds have elapsed instead of 5 seconds
         // assume the system was suspended and reconnect

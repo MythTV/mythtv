@@ -746,9 +746,8 @@ static void RunVideoScreen(VideoDialog::DialogType type, bool fromJump = false)
     VideoDialog::VideoListPtr video_list;
     if (fromJump)
     {
-        VideoDialog::VideoListDeathDelayPtr &saved =
-                VideoDialog::GetSavedVideoList();
-        if (!saved.isNull())
+        VideoListDeathDelay *saved = VideoDialog::GetSavedVideoList().data();
+        if (saved != nullptr)
         {
             video_list = saved->GetSaved();
             LOG(VB_GENERAL, LOG_INFO,
