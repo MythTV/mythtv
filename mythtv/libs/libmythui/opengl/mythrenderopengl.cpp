@@ -918,10 +918,10 @@ void MythRenderOpenGL::DrawBitmap(MythGLTexture *Texture, QOpenGLFramebufferObje
                                   const QRect Source, const QRect Destination,
                                   QOpenGLShaderProgram *Program, int Alpha, qreal Scale)
 {
-    makeCurrent();
-
     if (!Texture || !((Texture->m_texture || Texture->m_textureId) && Texture->m_vbo))
         return;
+
+    makeCurrent();
 
     if (Program == nullptr)
         Program = m_defaultPrograms[kShaderDefault];
@@ -979,16 +979,15 @@ void MythRenderOpenGL::DrawBitmap(std::vector<MythGLTexture *> &Textures,
     if (Textures.empty())
         return;
 
-    makeCurrent();
-    BindFramebuffer(Target);
-
-    if (Program == nullptr)
-        Program = m_defaultPrograms[kShaderDefault];
-
     MythGLTexture* first = Textures[0];
     if (!first || !((first->m_texture || first->m_textureId) && first->m_vbo))
         return;
 
+    if (Program == nullptr)
+        Program = m_defaultPrograms[kShaderDefault];
+
+    makeCurrent();
+    BindFramebuffer(Target);
     SetShaderProjection(Program);
     SetShaderOSDHDR(Program, Target);
 

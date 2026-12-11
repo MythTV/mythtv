@@ -52,8 +52,18 @@ void MythOpenGLPainter::FreeResources(void)
         }
         m_mappedBufferPoolReady = false;
     }
-    for (auto * proc : std::as_const(m_procedurals))
-        delete proc;
+    // Use DeleteShaderProgram so MythRenderOpenGL drops its cached active
+    // program and uniform state; otherwise a new program allocated at the
+    // same address (or with the same GL id) inherits stale state.
+    if (m_render)
+    {
+        for (auto * proc : std::as_const(m_procedurals))
+            m_render->DeleteShaderProgram(proc);
+    }
+    else
+    {
+        qDeleteAll(m_procedurals);
+    }
     m_procedurals.clear();
     MythPainterGPU::FreeResources();
 }
