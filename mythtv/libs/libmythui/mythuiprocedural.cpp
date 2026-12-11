@@ -88,7 +88,9 @@ void MythUIProcedural::CreateCopy(MythUIType* Parent)
 void MythUIProcedural::Pulse()
 {
     MythUIType::Pulse();
-    SetRedraw();
+    // Only animate while actually on screen
+    if (IsVisible(true))
+        SetRedraw();
 }
 
 void MythUIProcedural::Finalize(void)

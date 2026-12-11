@@ -309,9 +309,12 @@ void MythUIType::SetChildNeedsRedraw(MythUIType *child)
     if (childRegion.isEmpty())
         return;
 
+    // Children are not clipped to their parent's area when drawn, and a
+    // parent's area only grows to the largest child *size* (see
+    // ExpandArea), so a child positioned at an offset can lie partly or
+    // wholly outside it.  Don't intersect with m_area here, otherwise the
+    // child's dirty region is dropped and the screen never repaints it.
     childRegion.translate(m_area.x(), m_area.y());
-
-    childRegion = childRegion.intersected(m_area.toQRect());
 
     m_needsRedraw = true;
 
@@ -471,12 +474,16 @@ void MythUIType::Draw(MythPainter *p, int xoffset, int yoffset, int alphaMod,
     QRect realArea = m_area.toQRect();
     realArea.translate(xoffset, yoffset);
 
-    if (!realArea.intersects(clipRect))
+    // Children may extend beyond this widget's area, so only skip drawing
+    // this widget itself when it is outside the clip rect, not its children.
+    bool drawSelf = realArea.intersects(clipRect);
+    if (!drawSelf && m_childrenList.isEmpty())
         return;
 
     p->PushTransformation(m_effects, m_effects.GetCentre(m_area, xoffset, yoffset));
 
-    DrawSelf(p, xoffset, yoffset, alphaMod, clipRect);
+    if (drawSelf)
+        DrawSelf(p, xoffset, yoffset, alphaMod, clipRect);
 
     QList<MythUIType *>::Iterator it;
 
@@ -486,7 +493,7 @@ void MythUIType::Draw(MythPainter *p, int xoffset, int yoffset, int alphaMod,
                     CalcAlpha(alphaMod), clipRect);
     }
 
-    if (p->ShowBorders())
+    if (drawSelf && p->ShowBorders())
     {
         static const QBrush kNullBrush(Qt::NoBrush);
         QPen pen(m_borderColor);

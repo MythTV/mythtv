@@ -397,7 +397,9 @@ void MythMainWindow::drawScreen(QPaintEvent* Event)
             {
                 if (screen->NeedsRedraw())
                 {
-                    for (const QRect& wrect: screen->GetDirtyArea())
+                    // Children can extend off screen. m_repaintRegion has
+                    // been clipped to the screen, so clip here to match.
+                    for (const QRect& wrect: screen->GetDirtyArea().intersected(m_uiScreenRect))
                     {
                         bool foundThisRect = false;
                         for (const QRect& drect: m_repaintRegion)
