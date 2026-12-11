@@ -706,12 +706,19 @@ void ServerPool::newUdpDatagram(void)
            socket->hasPendingDatagrams())
     {
         QByteArray buffer;
+#if QT_VERSION >= QT_VERSION_CHECK(6,8,0)
+        buffer.resizeForOverwrite(socket->pendingDatagramSize());
+#else
         buffer.resize(socket->pendingDatagramSize());
+#endif
         QHostAddress sender;
         quint16 senderPort = 0;
 
-        socket->readDatagram(buffer.data(), buffer.size(),
-                             &sender, &senderPort);
+        qint64 bytesRead = socket->readDatagram(buffer.data(), buffer.size(),
+                                                &sender, &senderPort);
+        if (bytesRead < 0)
+            continue;
+        buffer.truncate(bytesRead);
         if (gCoreContext->CheckSubnet(sender))
             emit newDatagram(buffer, sender, senderPort);
     }

@@ -524,8 +524,12 @@ QString MythDB::GetSetting(const QString &_key, const QString &defaultval)
         d->m_settingsCacheLock.lockForWrite();
         // another thread may have inserted a value into the cache
         // while we did not have the lock, check first then save
+#if QT_VERSION >= QT_VERSION_CHECK(6,9,0)
+        d->m_settingsCache.tryInsert(key, value);
+#else
         if (!d->m_settingsCache.contains(key))
             d->m_settingsCache[key] = value;
+#endif
         d->m_settingsCacheLock.unlock();
     }
 
@@ -767,8 +771,12 @@ QString MythDB::GetSettingOnHost(const QString &_key, const QString &_host,
         myKey.squeeze();
         value.squeeze();
         d->m_settingsCacheLock.lockForWrite();
+#if QT_VERSION >= QT_VERSION_CHECK(6,9,0)
+        d->m_settingsCache.tryInsert(myKey, value);
+#else
         if (!d->m_settingsCache.contains(myKey))
             d->m_settingsCache[myKey] = value;
+#endif
         d->m_settingsCacheLock.unlock();
     }
 
