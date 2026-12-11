@@ -331,12 +331,7 @@ QString IPTVChannelFetcher::DownloadPlaylist(const QString &url)
             return ret;
         }
 
-        while (!file.atEnd())
-        {
-            QByteArray data = file.readLine();
-            ret += QString(data);
-        }
-
+        ret = QString::fromUtf8(file.readAll());
         file.close();
         return ret;
     }

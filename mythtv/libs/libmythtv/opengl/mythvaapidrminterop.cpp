@@ -422,14 +422,14 @@ MythVAAPIInteropDRM::AcquirePrime([[maybe_unused]] VASurfaceID Id,
                                   [[maybe_unused]] MythRenderOpenGL* Context,
                                   [[maybe_unused]] MythVideoFrame* Frame)
 {
-    std::vector<MythVideoTextureOpenGL*> result;
-
-    if (!m_drmFrames.contains(Id))
-        m_drmFrames.insert(Id, GetDRMFrameDescriptor(Id));
-    if (!m_drmFrames.contains(Id))
-        return result;
-    result = CreateTextures(m_drmFrames[Id], Context, Frame, false);
-    return result;
+    AVDRMFrameDescriptor *desc = m_drmFrames.value(Id, nullptr);
+    if (desc == nullptr)
+    {
+        desc = GetDRMFrameDescriptor(Id);
+        if (desc != nullptr)
+            m_drmFrames.insert(Id, desc);
+    }
+    return CreateTextures(desc, Context, Frame, false);
 }
 
 AVDRMFrameDescriptor* MythVAAPIInteropDRM::GetDRMFrameDescriptor([[maybe_unused]] VASurfaceID Id)
@@ -533,9 +533,14 @@ bool MythVAAPIInteropDRM::HandleDRMVideo(MythVideoColourSpace* ColourSpace, VASu
     {
         if (m_drm->IsValid())
         {
-            if (!m_drmFrames.contains(Id))
-                m_drmFrames.insert(Id, GetDRMFrameDescriptor(Id));
-            if (m_drm->RenderFrame(m_drmFrames.value(Id), Frame))
+            AVDRMFrameDescriptor *desc = m_drmFrames.value(Id, nullptr);
+            if (desc == nullptr)
+            {
+                desc = GetDRMFrameDescriptor(Id);
+                if (desc != nullptr)
+                    m_drmFrames.insert(Id, desc);
+            }
+            if (m_drm->RenderFrame(desc, Frame))
                 return true;
         }
 
