@@ -4,6 +4,8 @@
 
 #include <array>
 #include <cstdint>
+#include <map>
+#include <vector>
 
 extern "C" {
 #include "libavcodec/avcodec.h"
@@ -19,6 +21,7 @@ extern "C" {
 #include "io/mythavformatbuffer.h"
 #include "mpeg/AVCParser.h"
 #include "mpeg/HEVCParser.h"
+#include "mpeg/mpeg2ccextractor.h"
 #include "mythcodeccontext.h"
 #include "mythplayer.h"
 #include "programinfo.h"
@@ -280,6 +283,9 @@ class AvFormatDecoder : public DecoderBase
     bool               m_allowedQuit                  {false};
 
     uint32_t           m_startCodeState               {0xffffffff};
+    bool               m_top_field_first              {false};
+    Mpeg2ClosedCaptionsExtractor m_captions_extractor;
+    std::map<int64_t, std::vector<uint8_t>> m_pendingCaptions;
 
     std::chrono::milliseconds  m_lastVPts             {0ms};
     std::chrono::milliseconds  m_lastAPts             {0ms};
