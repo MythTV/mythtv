@@ -110,16 +110,9 @@ bool MythTranslation::LanguageChanged(void)
 void MythTranslation::reload()
 {
     // Update our translators if necessary.
-    // We need two loops, as the QMap wasn't happy with
-    // me changing its contents during my iteration.
     if (LanguageChanged())
     {
-        QStringList keys;
-        keys.reserve(d.m_translators.size());
-        for (auto it = d.m_translators.keyBegin();
-             it != d.m_translators.keyEnd();
-             ++it)
-            keys.append(*it);
+        QStringList keys = d.m_translators.keys();
 
         for (const auto& key : std::as_const(keys))
             load_real(key);
