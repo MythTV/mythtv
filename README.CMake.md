@@ -124,12 +124,12 @@
   following commands.  You do not need to run `configure`.
 
   ```
-  $ cmake --preset qt5 -DCMAKE_INSTALL_PREFIX=<install_location>
-  $ cmake --build build-qt5
-  $ cmake --install build-qt5
+  $ cmake --preset qt6 -DCMAKE_INSTALL_PREFIX=<install_location>
+  $ cmake --build build-qt6
+  $ cmake --install build-qt6
   ```
 
-  The first line will create a new directory named "build-qt5", and
+  The first line will create a new directory named "build-qt6", and
   then install into that directory the framework to compile MythTV
   using the Ninja build tool.  The second line will
   download/compile/install all dependencies, then compile/install
@@ -142,12 +142,7 @@
   command(s):
 
   ```
-  $ cmake --build build-qt5/MythTV-prefix/src/MythTV-build
-  ```
-  or
-  ```
-  $ cd build-qt5/MythTV-prefix/src/MythTV-build
-  $ cmake --build .
+  $ cmake --build build-qt6 -t MythTV
   ```
 
   You can also delete the build directory and recreate it at any time.
@@ -157,29 +152,20 @@
   clean -xfd ; configure ; make` sequence since all of the build
   artifacts are contained within the build directory.
 
-  If you want to build a qt6 version of MythTV, use these commands
-  instead:
-
-  ```
-  $ cmake --preset qt6 -DCMAKE_INSTALL_PREFIX=<install_location>
-  $ cmake --build build-qt6
-  $ cmake --install build-qt6
-  ```
-
   If you want more control over the build process, look at the first
   few lines of output from the first cmake command to see what
   variables are specified by that preset.  To create a custom build
   without using a preset, you would issue commands like this:
 
   ```
-  $ cmake -S . -B build-qt5 -G Ninja -DCMAKE_INSTALL_PREFIX=<install_location>
-  $ cmake --build build-qt5
-  $ cmake --install build-qt5
+  $ cmake -S . -B build-qt6 -G Ninja -DCMAKE_INSTALL_PREFIX=<install_location>
+  $ cmake --build build-qt6
+  $ cmake --install build-qt6
   ```
 
   This will use the current directory as the source (-S) directory,
-  create a build (-B) directory named build-qt5, and use the Ninja
-  generator (-G) to create the build framework in the build-qt5
+  create a build (-B) directory named build-qt6, and use the Ninja
+  generator (-G) to create the build framework in the build-qt6
   directory.  The build directory can be named anything, but
   traditionally begins with the string "build".  The build directory
   can also be located anywhere.  It doesn't need to be a subdirectory
@@ -233,15 +219,15 @@
   following commands.
 
   ```
-  $ cmake --preset android-v8-qt5
-  $ cmake --build build-android-v8-qt5
+  $ cmake --preset android-v8-qt6
+  $ cmake --build build-android-v8-qt6
   ```
 
   To build a 32bit arm version of android, use the following commands.
 
   ```
-  $ cmake --preset android-v7-qt5
-  $ cmake --build build-android-v7-qt5
+  $ cmake --preset android-v7-qt6
+  $ cmake --build build-android-v7-qt6
   ```
 
   To see the other available presets, use this command.
@@ -286,8 +272,8 @@
   commands.
 
   ```
-  $ cmake --preset mingw-qt5
-  $ cmake --build build-mingw-qt5
+  $ cmake --preset mingw-qt6
+  $ cmake --build build-mingw-qt6
   ```
 
   As with android, these builds will download/compile/install a much
@@ -300,8 +286,8 @@
 
   Also as with android, the external libraries that are downloaded and
   compiled will be installed the directory
-  <builddir>/tmp-libsinstall-win-qt5 and the mythtv components will
-  be installed into the directory <builddir>/tmp-install-win-qt5.
+  <builddir>/tmp-libsinstall-win-qt6 and the mythtv components will
+  be installed into the directory <builddir>/tmp-install-win-qt6.
   (There should be no need to modify these directory locations, but
   they could be change by setting values into the LIBS_INSTALL_PREFIX
   and CMAKE_INSTALL_PREFIX directories.)  Because these directories
@@ -323,19 +309,31 @@
   to invoke this target directly.
 
   ```
-  $ cmake --build build --target external_libs
+  $ cmake --build <builddir> --target external_libs
   ```
 
-### Building just the libraries
+### Building just the embedded libraries
 
   CMake will create a special target named `libs` that can be used to
-  compile only the external libraries that are downloaded and build
-  for an android or windows compile, plus the external libraries that
-  are embedded in the MythTV source code.  It shouldn't be necessary
-  to invoke this target directly.
+  compile only the external libraries that are embedded in the MythTV
+  source code.  This target is dependent on the previous external_libs
+  target, so it will build those libraries as well if they don't
+  exist.  It shouldn't be necessary to invoke this target directly.
 
   ```
-  $ cmake --build build --target libs
+  $ cmake --build <builddir> -t libs
+  ```
+
+### Building just the embedded libraries
+
+  As mentioned earlier, you can rebuild just the mythtv directory or
+  the plugins directory with the following commands:
+
+  ```
+  $ cmake --build <builddir> -t MythTV
+  $ cmake --build <builddir> -t mythtv
+  $ cmake --build <builddir> -t MythPlugins
+  $ cmake --build <builddir> -t plugins
   ```
 
 ## Additional targets
@@ -343,7 +341,7 @@
   To run the test suites, use the following command:
 
   ```
-  $ cmake --build build -t MythTV-tests
+  $ cmake --build <builddir> -t tests
   ```
 
   Tests are only built for native compiles. Cross compiling for
@@ -352,24 +350,29 @@
   To build the documentation, use the following command:
 
   ```
-  $ cmake --build build -t MythTV-docs
+  $ cmake --build <builddir> -t docs
   ```
 
   To build the tags files for ctags/etags/gtags, use the following
   commands:
 
   ```
-  $ cmake --build build -t ctags
-  $ cmake --build build -t etags
-  $ cmake --build build -t gtags
+  $ cmake --build <builddir> -t ctags
+  $ cmake --build <builddir> -t etags
+  $ cmake --build <builddir> -t gtags
   ```
 
-  To run clang-tidy or cppcheck over the sources, use the following
-  commands:
+  To run clang-tidy over the sources, use the following commands:
 
   ```
-  $ cmake --build build -t run-clang-tidy
-  $ cmake --build build -t run-cppcheck
+  $ cmake --build <builddir> -t compdb
+  $ cmake --build <builddir> -t run-clang-tidy
+  ```
+
+  To run cppcheck over the sources, use the following command:
+
+  ```
+  $ cmake --build <builddir> -t run-cppcheck
   ```
 
   Its also possible to run these two tools as part of the normal build
@@ -379,6 +382,8 @@
 
 ## Options {#options}
 
+### Per-Build
+
   The file cmake/MythOptions.cmake contains default values for all of
   the options that can be enabled/disabled/modified as part off the
   build process.  This is a project wide file and should not be
@@ -386,27 +391,49 @@
   command are booleans, and should be set to "ON" or "OFF".  The rest
   of the entries are strings.
 
+  If you don't want to build the plugins, you can prevent cmake from
+  configuring the plugins as part of the build process.
+
+```
+$ cmake --preset qt6 -DMYTH_BUILD_PLUGINS=OFF -DCMAKE_INSTALL_PREFIX=<install_location>
+$ cmake --build build-qt6
+```
+
+  Note that this is different from letting cmake configure building
+  the plugins, but using "cmake --build build-qt6 -t mythtv" after the
+  first build to only rebuild MythTV and not the plugins.
+
+  If you don't want to build and of the MythTV self tests, can also
+  prevent cmake from configuring the tests as part of the build.
+
+```
+$ cmake --preset qt6 -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX=<install_location>
+$ cmake --build build-qt6
+```
+
   To build applications which will be easier to debug using Valgrind,
   turn on the ENABLE_VALGRIND option.
 
 ```
-$ cmake --preset <qt5|qt6> -DENABLE_VALGRIND=ON -DCMAKE_INSTALL_PREFIX=<install_location>
-$ cmake --build build-<qt5|qt6>
+$ cmake --preset qt6 -DENABLE_VALGRIND=ON -DCMAKE_INSTALL_PREFIX=<install_location>
+$ cmake --build build-qt6
 ```
 
   To build applications with Address Sanitizer, turn on the ENABLE_ASAN option.
 
 ```
-$ cmake --preset <qt5|qt6> -DENABLE_ASAN=ON -DCMAKE_INSTALL_PREFIX=<install_location>
-$ cmake --build build-<qt5|qt6>
+$ cmake --preset qt6 -DENABLE_ASAN=ON -DCMAKE_INSTALL_PREFIX=<install_location>
+$ cmake --build build-qt6
 ```
 
   To build applications with Thread Sanitizer, turn on the ENABLE_TSAN option.
 
 ```
-$ cmake --preset <qt5|qt6> -DENABLE_TSAN=ON -DCMAKE_INSTALL_PREFIX=<install_location>
-$ cmake --build build-<qt5|qt6>
+$ cmake --preset qt6 -DENABLE_TSAN=ON -DCMAKE_INSTALL_PREFIX=<install_location>
+$ cmake --build build-qt6
 ```
+
+### Permanent
 
   The build also loads two per-user options files (by default named
   `.config/MythTV/BuildOverridesPre.cmake` and
@@ -414,12 +441,20 @@ $ cmake --build build-<qt5|qt6>
   permanently disable an option for all your builds, or adjust other
   aspects of the build.  For example, creating the file
   `.config/MythTV/BuildOverridesPost.cmake` with the following
-  contents will disable the python bindings for all builds, and set
-  the location of your Android ndk.
+  contents will disable the python bindings and the tests for all
+  builds.
 
   ```
   set(ENABLE_BINDINGS_PYTHON OFF)
-  set(CMAKE_ANDROID_NDK $ENV{HOME}/Android/Sdk/ndk/26.1.10909125)
+  set(BUILD_TESTING OFF)
+  ```
+
+  The `.config/MythTV/BuildOverridesPre.cmake` is rarely needed.  The
+  only settings that must be done in this file are Android specific
+  settings like the location of the Android NDK.
+
+  ```
+  set(CMAKE_ANDROID_NDK $ENV{HOME}/Android/Sdk/ndk/30.0.15729638)
   ```
 
   These file contain cmake commands, so you can add programming to
@@ -431,6 +466,33 @@ $ cmake --build build-<qt5|qt6>
   ```
   if(CMAKE_INSTALL_PREFIX MATCHES "some-string")
     set(MYTH_BUILD_PLUGINS OFF)
+  else()
+    set(SOME_OTHER_OPTION ON)
+  endif()
+  ```
+
+Here's a slightly more complex example, that shows the flexability
+available in these files.
+
+  ```
+  if(EXISTS ${PROJECT_SOURCE_DIR}/.git)
+    execute_process(
+      COMMAND git branch --contains
+      COMMAND sed "-e" "/^[^*]/d"
+      RESULT_VARIABLE _result
+      OUTPUT_VARIABLE _branches
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    if(_branches MATCHES "^[*].* ([-+_0-9A-Za-z]+)[)]?$")
+      set(_branch ${CMAKE_MATCH_1})
+      message(STATUS "  Building in branch: ${_branch}")
+    endif()
+
+    # Set the C++ version based on the branch name
+    if(_branch MATCHES ".*(20|23|26).*")
+      set(CMAKE_CXX_STANDARD ${CMAKE_MATCH_1})
+      message(STATUS "  Custom overrides: CMAKE_CXX_STANDARD=${CMAKE_CXX_STANDARD}")
+    endif()
   endif()
   ```
 

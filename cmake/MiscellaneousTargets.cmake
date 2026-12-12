@@ -15,10 +15,8 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     EXCLUDE_FROM_MAIN TRUE)
   ExternalProject_Add_StepTargets(MythTV tests)
 
-  add_custom_target(
-    tests
-    COMMAND cmake --build . -t MythTV-tests
-    USES_TERMINAL)
+  add_custom_target(tests)
+  add_dependencies(tests MythTV-tests)
 endif()
 
 ExternalProject_Add_Step(
@@ -30,6 +28,8 @@ ExternalProject_Add_Step(
   ALWAYS TRUE
   EXCLUDE_FROM_MAIN TRUE)
 ExternalProject_Add_StepTargets(MythTV docs)
+add_custom_target(docs)
+add_dependencies(docs MythTV-docs)
 
 #
 # Build a script in the project binary directory to handle making the various

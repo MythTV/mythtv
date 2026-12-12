@@ -484,6 +484,8 @@ ExternalProject_Add(
   USES_TERMINAL_INSTALL TRUE
   USES_TERMINAL_TEST TRUE
   DEPENDS all_libs)
+add_custom_target(mythtv)
+add_dependencies(mythtv MythTV)
 
 include(MiscellaneousTargets)
 
@@ -510,6 +512,8 @@ if(MYTH_BUILD_PLUGINS)
     USES_TERMINAL_BUILD TRUE
     USES_TERMINAL_INSTALL TRUE
     DEPENDS MythTV)
+  add_custom_target(plugins)
+  add_dependencies(plugins MythPlugins)
 else()
   add_custom_target(MythPlugins) # Dummy
   message(VERBOSE
