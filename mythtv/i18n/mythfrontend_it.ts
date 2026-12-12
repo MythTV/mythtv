@@ -47,17 +47,9 @@
         <translation>Sport</translation>
     </message>
     <message>
-        <source>Other</source>
-        <translation type="vanished">Altro</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="400"/>
         <source>Action</source>
         <translation>Azione</translation>
-    </message>
-    <message>
-        <source>Advertisement</source>
-        <translation type="vanished">Pubblicità</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="408"/>
@@ -68,10 +60,6 @@
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="410"/>
         <source>Anthology</source>
         <translation>Antologia</translation>
-    </message>
-    <message>
-        <source>Automobile</source>
-        <translation type="vanished">Automobilismo</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="416"/>
@@ -89,47 +77,15 @@
         <translation>Pallacanestro</translation>
     </message>
     <message>
-        <source>Bulletin</source>
-        <translation type="vanished">Notiziario</translation>
-    </message>
-    <message>
-        <source>Business</source>
-        <translation type="vanished">Affari</translation>
-    </message>
-    <message>
-        <source>Classical</source>
-        <translation type="vanished">Classico</translation>
-    </message>
-    <message>
-        <source>College</source>
-        <translation type="vanished">College</translation>
-    </message>
-    <message>
-        <source>Combat</source>
-        <translation type="vanished">Combattimento</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="444"/>
         <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="390"/>
         <source>Comedy</source>
         <translation>Commedia</translation>
     </message>
     <message>
-        <source>Commentary</source>
-        <translation type="vanished">Telecronaca</translation>
-    </message>
-    <message>
-        <source>Concert</source>
-        <translation type="vanished">Concerto</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="634"/>
         <source>Consumer</source>
         <translation>Consumatori</translation>
-    </message>
-    <message>
-        <source>Contemporary</source>
-        <translation type="vanished">Contemporaneo</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="452"/>
@@ -154,14 +110,6 @@
         <translation>Dramma</translation>
     </message>
     <message>
-        <source>Elementary</source>
-        <translation type="vanished">Elementare</translation>
-    </message>
-    <message>
-        <source>Erotica</source>
-        <translation type="vanished">Erotico</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="466"/>
         <source>Exercise</source>
         <translation>Esercizio</translation>
@@ -172,22 +120,10 @@
         <translation>Fantasia</translation>
     </message>
     <message>
-        <source>Farm</source>
-        <translation type="vanished">Fattoria</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="470"/>
         <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="501"/>
         <source>Fashion</source>
         <translation>Moda</translation>
-    </message>
-    <message>
-        <source>Fiction</source>
-        <translation type="vanished">Finzione</translation>
-    </message>
-    <message>
-        <source>Food</source>
-        <translation type="vanished">Cibo</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="474"/>
@@ -196,21 +132,9 @@
         <translation>Calcio</translation>
     </message>
     <message>
-        <source>Foreign</source>
-        <translation type="vanished">Estero</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="478"/>
         <source>Fundraiser</source>
         <translation>Raccolta fondi</translation>
-    </message>
-    <message>
-        <source>Game/Quiz</source>
-        <translation type="vanished">Gioco/Quiz</translation>
-    </message>
-    <message>
-        <source>Garden</source>
-        <translation type="vanished">Giardino</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="482"/>
@@ -218,17 +142,9 @@
         <translation>Golf</translation>
     </message>
     <message>
-        <source>Government</source>
-        <translation type="vanished">Governo</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="486"/>
         <source>Health</source>
         <translation>Salute</translation>
-    </message>
-    <message>
-        <source>High School</source>
-        <translation type="vanished">Scuola superiore</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="488"/>
@@ -236,17 +152,9 @@
         <translation>Storia</translation>
     </message>
     <message>
-        <source>Hobby</source>
-        <translation type="vanished">Hobby</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="492"/>
         <source>Hockey</source>
         <translation>Hockey</translation>
-    </message>
-    <message>
-        <source>Home</source>
-        <translation type="vanished">Casa</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="502"/>
@@ -254,50 +162,14 @@
         <translation>Horror</translation>
     </message>
     <message>
-        <source>Information</source>
-        <translation type="vanished">Informazione</translation>
-    </message>
-    <message>
-        <source>Instruction</source>
-        <translation type="vanished">Istruzione</translation>
-    </message>
-    <message>
-        <source>International</source>
-        <translation type="vanished">Internazionale</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="510"/>
         <source>Interview</source>
         <translation>Intervista</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation type="vanished">Lingua</translation>
-    </message>
-    <message>
-        <source>Legal</source>
-        <translation type="vanished">Legale</translation>
-    </message>
-    <message>
-        <source>Live</source>
-        <translation type="vanished">In diretta</translation>
-    </message>
-    <message>
-        <source>Local</source>
-        <translation type="vanished">Locale</translation>
-    </message>
-    <message>
-        <source>Math</source>
-        <translation type="vanished">Matematica</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="516"/>
         <source>Medical</source>
         <translation>Medicina</translation>
-    </message>
-    <message>
-        <source>Meeting</source>
-        <translation type="vanished">Incontri</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="700"/>
@@ -320,62 +192,14 @@
         <translation>Mistero</translation>
     </message>
     <message>
-        <source>National</source>
-        <translation type="vanished">Nazionale</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="536"/>
         <source>Nature</source>
         <translation>Natura</translation>
     </message>
     <message>
-        <source>Police</source>
-        <translation type="vanished">Polizia</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="674"/>
         <source>Politics</source>
         <translation>Politica</translation>
-    </message>
-    <message>
-        <source>Premiere</source>
-        <translation type="vanished">Prima visione</translation>
-    </message>
-    <message>
-        <source>Prerecorded</source>
-        <translation type="vanished">In differita</translation>
-    </message>
-    <message>
-        <source>Product</source>
-        <translation type="vanished">Prodotti</translation>
-    </message>
-    <message>
-        <source>Professional</source>
-        <translation type="vanished">Professionale</translation>
-    </message>
-    <message>
-        <source>Public</source>
-        <translation type="vanished">Publico</translation>
-    </message>
-    <message>
-        <source>Racing</source>
-        <translation type="vanished">Gare</translation>
-    </message>
-    <message>
-        <source>Reading</source>
-        <translation type="vanished">Lettura</translation>
-    </message>
-    <message>
-        <source>Repair</source>
-        <translation type="vanished">Ripara</translation>
-    </message>
-    <message>
-        <source>Repeat</source>
-        <translation type="vanished">Ripeti</translation>
-    </message>
-    <message>
-        <source>Review</source>
-        <translation type="vanished">Recencisci</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="552"/>
@@ -389,21 +213,9 @@
         <translation>Scienza</translation>
     </message>
     <message>
-        <source>Series</source>
-        <translation type="vanished">Serie</translation>
-    </message>
-    <message>
-        <source>Service</source>
-        <translation type="vanished">Servizio</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="566"/>
         <source>Shopping</source>
         <translation>Shopping</translation>
-    </message>
-    <message>
-        <source>Soap Opera</source>
-        <translation type="vanished">Soap Opera</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="578"/>
@@ -421,10 +233,6 @@
         <translation>Talk</translation>
     </message>
     <message>
-        <source>Technical</source>
-        <translation type="vanished">Tecnico</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="590"/>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="692"/>
         <source>Tennis</source>
@@ -439,10 +247,6 @@
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="596"/>
         <source>Variety</source>
         <translation>Varietà</translation>
-    </message>
-    <message>
-        <source>Video</source>
-        <translation type="vanished">Video</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="604"/>
@@ -1045,10 +849,6 @@
         <translation>Scienza finzione/ fantasia/ horror</translation>
     </message>
     <message>
-        <source>Soap/melodrama/folkloric</source>
-        <translation type="vanished">Soap/ melodramma/ folclore</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="400"/>
         <source>Serious/Classical/Religious/Historical Movie/Drama</source>
         <translation>Serio/ classico/ religioso/ film storico/ dramma</translation>
@@ -1058,14 +858,6 @@
         <source>Adult</source>
         <comment>Adult Movie</comment>
         <translation>Adulti</translation>
-    </message>
-    <message>
-        <source>News/weather report</source>
-        <translation type="vanished">Notiziario/ previsioni meteo</translation>
-    </message>
-    <message>
-        <source>News magazine</source>
-        <translation type="vanished">Rivista Informazione</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="393"/>
@@ -1278,10 +1070,6 @@
         <translation>Natura/ Animali/ Ambiente</translation>
     </message>
     <message>
-        <source>Social/Policical/Economics</source>
-        <translation type="vanished">Sociale/ Politico/ Economico</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="505"/>
         <source>Magazines/Reports/Documentary</source>
         <translation>Riviste/ Reportage/ Documentari</translation>
@@ -1300,10 +1088,6 @@
         <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="512"/>
         <source>Education/Science/Factual</source>
         <translation>Istruzione/ Scienza/ Fatti reali</translation>
-    </message>
-    <message>
-        <source>Nature/animals/Environment</source>
-        <translation type="vanished">Natura/ Animali/ Ambiente</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="516"/>
@@ -2320,30 +2104,6 @@ Controlla se il video esiste</translation>
         <translation>Dimensioni schermo</translation>
     </message>
     <message>
-        <source>Auto</source>
-        <translation type="vanished">Auto</translation>
-    </message>
-    <message>
-        <source>21:9</source>
-        <translation type="vanished">21:9</translation>
-    </message>
-    <message>
-        <source>32:9</source>
-        <translation type="vanished">32:9</translation>
-    </message>
-    <message>
-        <source>256:135</source>
-        <translation type="vanished">256:135</translation>
-    </message>
-    <message>
-        <source>3:2</source>
-        <translation type="vanished">3:2</translation>
-    </message>
-    <message>
-        <source>5:4</source>
-        <translation type="vanished">5:4</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="2199"/>
         <source>16:18 (16:9 Above and below)</source>
         <translation>16:18 (16:9 Sopra e sotto)</translation>
@@ -2357,10 +2117,6 @@ Controlla se il video esiste</translation>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="2201"/>
         <source>16:20 (16:10 Above and below)</source>
         <translation>16:20 (16:10 Sopra e sotto)</translation>
-    </message>
-    <message>
-        <source>The aspect ratio of the screen (or screens) is usually automatically detected from the connected display (&apos;Auto&apos;). If automatic detection fails, the correct aspect ratio can be specified here. Note: Some values (e.g 32:10) are primarily intended for multiscreen setups.</source>
-        <translation type="vanished">La dimensione dello schermo (o schermi) è normalmente identificata in base allo schermo collegato (&apos;Auto&apos;). Se l&apos;identificazione fallisce, è possibile specificarla qui. Nota: Alcuni valori (es. 32:10) sono prevalentemente intesi per impostazioni multi-schermo.</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="2709"/>
@@ -2438,18 +2194,6 @@ Controlla se il video esiste</translation>
         <translation>Eseguito sullo schermo specificato o esteso a tutti gli schermi.</translation>
     </message>
     <message>
-        <source>16:9</source>
-        <translation type="vanished">16:9</translation>
-    </message>
-    <message>
-        <source>16:10</source>
-        <translation type="vanished">16:10</translation>
-    </message>
-    <message>
-        <source>4:3</source>
-        <translation type="vanished">4:3</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="2189"/>
         <source>Auto (Assume square pixels)</source>
         <translation>Auto (Assume pixel quadri)</translation>
@@ -2458,10 +2202,6 @@ Controlla se il video esiste</translation>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="2190"/>
         <source>Auto (Detect from display)</source>
         <translation>Auto (Rileva dal display)</translation>
-    </message>
-    <message>
-        <source>Most modern displays have square pixels and the aspect ratio of the screen can be computed from the resolution (default). The aspect ratio can also be automatically detected from the connected display - though this may be slightly less accurate. If automatic detection fails, the correct aspect ratio can be specified here. Note: Some values (e.g 32:10) are primarily intended for multiscreen setups.</source>
-        <translation type="vanished">Molti display moderni hanno pixel quadri e le proporzioni dello schermo possono essere calcolate dalla risoluzione (default). Le proporzioni possono anche essere desunte dal diplay collegato - sebbene ciò sia leggermente meno accurato. Se il rilevamento automatico fallisce, le proporzioni possono essere specificate qui. Nota: Alcuni valori (es. 32:10) sono prevalentemente legate a setup multischermo.</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="2202"/>
@@ -2616,10 +2356,6 @@ Controlla se il video esiste</translation>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="2874"/>
         <source>Enable (recommended) to supply full range RGB output to your display device. Disable to supply limited range RGB output. This setting applies to both the GUI and media playback. Ideally the value of this setting should match a similar setting on your TV or monitor.</source>
         <translation>Abilitato (consigliato): all&apos;uscita RGB connessa al dispositivo di visualizzazione viene fornita la gamma completa. Disabilitato: all&apos;uscita RGB viene fornito un range limitato. Questa impostazione si applica sia alla GUI che alla riproduzione multimediale. Idealmente il valore di questa impostazione dovrebbe corrispondere a un&apos;impostazione simile sulla TV o sul monitor.</translation>
-    </message>
-    <message>
-        <source>Language</source>
-        <translation type="vanished">Lingua</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="3252"/>
@@ -2992,108 +2728,6 @@ Controlla se il video esiste</translation>
     </message>
 </context>
 <context>
-    <name>AudioOutput</name>
-    <message>
-        <source>Invalid or unuseable audio device</source>
-        <translation type="vanished">Dispositivo audio errato o non utilizzabile</translation>
-    </message>
-    <message>
-        <source> (%1 connected to %2)</source>
-        <translation type="vanished"> (%1 connesso a %2)</translation>
-    </message>
-    <message>
-        <source> (No connection detected)</source>
-        <translation type="vanished"> (nessuna connessione rilevata)</translation>
-    </message>
-    <message>
-        <source>
-Device supports up to %1</source>
-        <translation type="vanished">
-Dispositivo supporta fino a %1</translation>
-    </message>
-    <message>
-        <source>OSS device</source>
-        <translation type="vanished">Dispositivo OSS</translation>
-    </message>
-    <message>
-        <source>Use JACK default sound server.</source>
-        <translation type="vanished">Usa JACK come server audio predefinito .</translation>
-    </message>
-    <message>
-        <source>CoreAudio default output</source>
-        <translation type="vanished">Uscita predefinita CoreAudio</translation>
-    </message>
-    <message>
-        <source>PulseAudio default sound server.</source>
-        <translation type="vanished">Server audio predefinito PulseAudio.</translation>
-    </message>
-    <message>
-        <source>OpenSLES default output. Stereo support only.</source>
-        <translation type="vanished">Uscita audio OpenSLES. Solo stereo.</translation>
-    </message>
-    <message>
-        <source>Android AudioTrack output. Supports surround sound.</source>
-        <translation type="vanished">Uscita traccia audio Android. Supporta audio surround.</translation>
-    </message>
-</context>
-<context>
-    <name>AudioOutputJACK</name>
-    <message>
-        <source>Cannot start/connect to jack server (to check supported rate/channels)</source>
-        <translation type="vanished">Non riesco a avviare/connettere il server jack (verificare la velocità supportata/canali)</translation>
-    </message>
-    <message>
-        <source>Unable to retrieve jack server sample rate</source>
-        <translation type="vanished">Impossibile recuperare la frequenza di campionamento del server jack</translation>
-    </message>
-    <message>
-        <source>No ports available to connect to</source>
-        <translation type="vanished">Nessuna porta disponibile per la connessione</translation>
-    </message>
-    <message>
-        <source>Requested more channels: (%1), than the maximum: %2</source>
-        <translation type="vanished">Richiesti più canali: (%1), del massimo possibile: %2</translation>
-    </message>
-    <message>
-        <source>Cannot start/connect to jack server</source>
-        <translation type="vanished">Impossibile avviare/connettersi al server jack</translation>
-    </message>
-    <message>
-        <source>Not enough ports available to connect to</source>
-        <translation type="vanished">Non ci sono porte sufficenti per connettersi</translation>
-    </message>
-    <message>
-        <source>Error while registering new jack port: %1</source>
-        <translation type="vanished">Errore durante la registrazione di una nuova porta jack: %1</translation>
-    </message>
-    <message>
-        <source>Error. Unable to set process callback?!</source>
-        <translation type="vanished">Errore. Impossibile impostare il processo di callback?!</translation>
-    </message>
-    <message>
-        <source>Error. Unable to set xrun callback?!</source>
-        <translation type="vanished">Errore. Impossibile impostare xrun callback?!</translation>
-    </message>
-    <message>
-        <source>Error. Unable to set graph order change callback?!</source>
-        <translation type="vanished">Errore. Impossibile impostare l&apos;ordine cambio grafica di callback?!</translation>
-    </message>
-    <message>
-        <source>Calling jack_activate failed</source>
-        <translation type="vanished">Chiamata a jack_activate fallita</translation>
-    </message>
-    <message>
-        <source>Calling jack_connect failed on port: %1
-</source>
-        <translation type="vanished">Chiamata a jack_connect fallita su porta: %1
-</translation>
-    </message>
-    <message>
-        <source>Error closing Jack output device. Error: %1</source>
-        <translation type="vanished">Errore alla chiusura del dispositivo di uscita Jack. Errore: %1</translation>
-    </message>
-</context>
-<context>
     <name>AudioPlayer</name>
     <message>
         <location filename="../libs/libmythtv/audioplayer.cpp" line="158"/>
@@ -3306,43 +2940,6 @@ Dispositivo supporta fino a %1</translation>
     </message>
 </context>
 <context>
-    <name>AudioTestThread</name>
-    <message>
-        <source>Unable to create AudioOutput.</source>
-        <translation type="vanished">Impossibile creare AudioOutput.</translation>
-    </message>
-</context>
-<context>
-    <name>BDInfo</name>
-    <message>
-        <source>Could not open Blu-ray device: %1</source>
-        <translation type="vanished">Impossibile aprire il dispositivo Blu-ray: %1</translation>
-    </message>
-</context>
-<context>
-    <name>BDRingBuffer</name>
-    <message>
-        <source>Title %1 chapter %2</source>
-        <translation type="vanished">Titolo %1 capitolo %2</translation>
-    </message>
-    <message>
-        <source>Could not open Blu-ray device: %1</source>
-        <translation type="vanished">Impossibile aprire il dispositivo Blue-ray: %1</translation>
-    </message>
-    <message>
-        <source>Could not open Blu-ray device %1, failed to decrypt</source>
-        <translation type="vanished">Impossibile aprire il dispositivo Blu ray %1, fallita la decriptazione</translation>
-    </message>
-    <message>
-        <source>Unable to find any Blu-ray compatible titles</source>
-        <translation type="vanished">Impossibile trovare un titolo compatibile Bluray</translation>
-    </message>
-    <message>
-        <source>Unable to find any usable Blu-ray titles</source>
-        <translation type="vanished">Impossibile trovare un titolo compatibile Bluray</translation>
-    </message>
-</context>
-<context>
     <name>BackendSelection</name>
     <message>
         <location filename="../libs/libmyth/backendselect.cpp" line="307"/>
@@ -3486,13 +3083,6 @@ Dispositivo supporta fino a %1</translation>
     </message>
 </context>
 <context>
-    <name>CetonConfigurationGroup</name>
-    <message>
-        <source>Description</source>
-        <translation type="vanished">Descrizione</translation>
-    </message>
-</context>
-<context>
     <name>CetonDeviceID</name>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="2207"/>
@@ -3549,19 +3139,11 @@ Dispositivo supporta fino a %1</translation>
         <translation>Nome canale</translation>
     </message>
     <message>
-        <source>Delete all channels on currently selected source(s).</source>
-        <translation type="vanished">Elimina tutti i canali dalle sorgenti attualmente selezionati.</translation>
-    </message>
-    <message>
         <location filename="../programs/mythtv-setup/channeleditor.cpp" line="116"/>
         <location filename="../programs/mythtv-setup/channeleditor.cpp" line="322"/>
         <location filename="../programs/mythtv-setup/channeleditor.cpp" line="401"/>
         <source>Channel Number</source>
         <translation>Numero canale</translation>
-    </message>
-    <message>
-        <source>Multiplex Frequency</source>
-        <translation type="vanished">Frequenza Multiplex</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/channeleditor.cpp" line="127"/>
@@ -3921,17 +3503,6 @@ Dispositivo supporta fino a %1</translation>
         <translation>
             <numerusform>Trovato %n nuovo canale %1.</numerusform>
             <numerusform>Trovato %n nuovi canali %1.</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>Found %n transport(s):
-</source>
-        <extracomment>%n is the number of transports</extracomment>
-        <translation type="vanished">
-            <numerusform>Trovato %n trasporto:
-</numerusform>
-            <numerusform>Trovati %n trasporti:
-</numerusform>
         </translation>
     </message>
     <message>
@@ -4707,17 +4278,6 @@ Dispositivo supporta fino a %1</translation>
     </message>
 </context>
 <context>
-    <name>DVDRingBuffer</name>
-    <message>
-        <source>Title %1 chapter %2</source>
-        <translation type="vanished">Titolo %1 capitolo %2</translation>
-    </message>
-    <message>
-        <source>Failed to open DVD device at %1</source>
-        <translation type="vanished">Apertura dispositivo DVD %1 fallita</translation>
-    </message>
-</context>
-<context>
     <name>DatabaseSettings</name>
     <message>
         <location filename="../libs/libmythui/dbsettings.cpp" line="77"/>
@@ -4738,14 +4298,6 @@ Dispositivo supporta fino a %1</translation>
         <location filename="../libs/libmythui/dbsettings.cpp" line="36"/>
         <source>The host name or IP address of the machine hosting the database. This information is required.</source>
         <translation>Il nome host e l&apos;indirizzo IP del computer che ospita il database. Questa informazione è obbligatoria.</translation>
-    </message>
-    <message>
-        <source>Ping test server?</source>
-        <translation type="vanished">Ping test sul server?</translation>
-    </message>
-    <message>
-        <source>Test basic host connectivity using the ping command. Turn off if your host or network don&apos;t support ping (ICMP ECHO) packets</source>
-        <translation type="vanished">Prova la connessione al base dell&apos;host usando il comando ping. Disattivarla se l&apos;host o la rete non supportano i pacchetti ping (ICMP ECHO)</translation>
     </message>
     <message>
         <location filename="../libs/libmythui/dbsettings.cpp" line="46"/>
@@ -5199,10 +4751,6 @@ Dispositivo supporta fino a %1</translation>
         <location filename="../libs/libmythtv/diseqcsettings.cpp" line="590"/>
         <source>Userband</source>
         <translation>Userband</translation>
-    </message>
-    <message>
-        <source>Unicable userband ID (0-7) or sometimes (1-8)</source>
-        <translation type="vanished">Unicable userband ID (0-7) o talvolta (1-8)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/diseqcsettings.cpp" line="618"/>
@@ -5783,32 +5331,6 @@ Usa percorso assoluto o relativo alla directory attuale.</translation>
         <location filename="../programs/mythfrontend/videofileassoc.cpp" line="432"/>
         <source>Enter the new extension:</source>
         <translation>Inserisci la nuova estensione:</translation>
-    </message>
-</context>
-<context>
-    <name>FileRingBuffer</name>
-    <message>
-        <source>Could not open %1</source>
-        <extracomment>%1 is the filename</extracomment>
-        <translation type="vanished">Impossibile aprire %1</translation>
-    </message>
-    <message>
-        <source>File too small (%1B)</source>
-        <extracomment>%1 is the file size</extracomment>
-        <translation type="vanished">File troppo piccolo (%1B)</translation>
-    </message>
-    <message>
-        <source>Improper permissions</source>
-        <translation type="vanished">Autorizzazioni improprie</translation>
-    </message>
-    <message>
-        <source>Cannot seek in file</source>
-        <translation type="vanished">Impossibile cercare nel file</translation>
-    </message>
-    <message>
-        <source>Failed to open remote file %1</source>
-        <extracomment>%1 is the filename</extracomment>
-        <translation type="vanished">Impossibile aprire file remoto %1</translation>
     </message>
 </context>
 <context>
@@ -7419,17 +6941,9 @@ Attendere...</translation>
         <translation>Registrazione con codifica HEVC/H.265</translation>
     </message>
     <message>
-        <source>Recording is in HD using H.264 codec</source>
-        <translation type="vanished">La registrazione è in HD e usa il codec H.264</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/playbackbox.cpp" line="5552"/>
         <source>Recording has been watched</source>
         <translation>La registrazione è stata vista</translation>
-    </message>
-    <message>
-        <source>Recording is in 1080i/p High Definition</source>
-        <translation type="vanished">La registrazione è in alta definizione 1080i/p</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/playbackbox.cpp" line="5575"/>
@@ -7440,1028 +6954,6 @@ Attendere...</translation>
         <location filename="../programs/mythfrontend/playbackbox.cpp" line="5573"/>
         <source>Recording is Widescreen</source>
         <translation>La registrazione è in widescreen</translation>
-    </message>
-</context>
-<context>
-    <name>HtmlUI</name>
-    <message>
-        <source>Installing</source>
-        <translation type="vanished">Sto installando</translation>
-    </message>
-    <message>
-        <source>Loading</source>
-        <translation type="vanished">Sto caricando</translation>
-    </message>
-    <message>
-        <source>No</source>
-        <translation type="vanished">No</translation>
-    </message>
-    <message>
-        <source>Package installed</source>
-        <translation type="vanished">Pacchetto installato</translation>
-    </message>
-    <message>
-        <source>Unable to install package.</source>
-        <translation type="vanished">Impossibile installare il pacchetto.</translation>
-    </message>
-    <message>
-        <source>Unable to retrieve setting.</source>
-        <translation type="vanished">Impossibile recuperare le impostazioni.</translation>
-    </message>
-    <message>
-        <source>Unable to save setting.</source>
-        <translation type="vanished">Impossibile salvare le impostazioni.</translation>
-    </message>
-    <message>
-        <source>Unable to send message.</source>
-        <translation type="vanished">Impossibile inviare il messaggio.</translation>
-    </message>
-    <message>
-        <source>Yes</source>
-        <translation type="vanished">Sì</translation>
-    </message>
-    <message>
-        <source>Current Tuner Activity</source>
-        <translation type="vanished">Attuale attività sintonizzatore</translation>
-    </message>
-    <message>
-        <source>Encoder %1 is currently idle.</source>
-        <translatorcomment>The &quot;encoder&quot; word is actually accepted in current speech</translatorcomment>
-        <translation type="vanished">L&apos;encoder %1 è libero.</translation>
-    </message>
-    <message>
-        <source>Encoder %1 is currently recording &quot;%2.&quot;  This program is being viewed.</source>
-        <translatorcomment>The &quot;encoder&quot; word is actually accepted in current speech</translatorcomment>
-        <translation type="vanished">L&apos;encoder %1 sta registrando &quot;%2&quot;. La visualizzazione del programma è in corso.</translation>
-    </message>
-    <message>
-        <source>Encoder %1 is currently recording &quot;%2.&quot;  This recording will end at %3.</source>
-        <translatorcomment>The &quot;encoder&quot; word is actually accepted in current speech</translatorcomment>
-        <translation type="vanished">L&apos;encoder %1 sta registrando &quot;%2&quot;. La registrazione terminerà alle %3.</translation>
-    </message>
-    <message>
-        <source>Encoder %1 is currently watching &quot;%2&quot; on Live TV.</source>
-        <translatorcomment>The &quot;encoder&quot; word is actually accepted in current speech</translatorcomment>
-        <translation type="vanished">L&apos;encoder %1 sta inviando &quot;%2&quot; su Diretta TV.</translation>
-    </message>
-    <message>
-        <source>Last Ten Recordings</source>
-        <translation type="vanished">Ultime dieci registrazioni</translation>
-    </message>
-    <message>
-        <source>MythTV System Overview</source>
-        <translation type="vanished">Panoramica del sistema MythTV</translation>
-    </message>
-    <message>
-        <source>3rd Party Software</source>
-        <translation type="vanished">Software di terze parti</translation>
-    </message>
-    <message>
-        <source>API</source>
-        <translation type="vanished">API</translation>
-    </message>
-    <message>
-        <source>Advanced Setup</source>
-        <translation type="vanished">Impostazioni avanzate</translation>
-    </message>
-    <message>
-        <source>Backend Status</source>
-        <translation type="vanished">Stato backend</translation>
-    </message>
-    <message>
-        <source>Capture Card Service</source>
-        <translation type="vanished">Servizio schede di acquisizione</translation>
-    </message>
-    <message>
-        <source>Change Password</source>
-        <translation type="vanished">Cambia password</translation>
-    </message>
-    <message>
-        <source>Channel Editor</source>
-        <translation type="vanished">Editor canali</translation>
-    </message>
-    <message>
-        <source>Channel Service</source>
-        <translation type="vanished">Servizio canali</translation>
-    </message>
-    <message>
-        <source>Content Service</source>
-        <translation type="vanished">Servizio contenuti</translation>
-    </message>
-    <message>
-        <source>DVR Service</source>
-        <translation type="vanished">Servizio DVR</translation>
-    </message>
-    <message>
-        <source>Database</source>
-        <translation type="vanished">Database</translation>
-    </message>
-    <message>
-        <source>Database Tools</source>
-        <translation type="vanished">Strumenti database</translation>
-    </message>
-    <message>
-        <source>Examples</source>
-        <translation type="vanished">Esempi</translation>
-    </message>
-    <message>
-        <source>Expert/Dev Setup</source>
-        <translation type="vanished">Impostaz. esperto/sviluppatore</translation>
-    </message>
-    <message>
-        <source>General</source>
-        <translation type="vanished">Generale</translation>
-    </message>
-    <message>
-        <source>GetStorageGroups()</source>
-        <translation type="vanished">GetStorageGroups()</translation>
-    </message>
-    <message>
-        <source>Guide Data</source>
-        <translation type="vanished">Dati guida</translation>
-    </message>
-    <message>
-        <source>Guide Service</source>
-        <translation type="vanished">Servizio guida</translation>
-    </message>
-    <message>
-        <source>HTTP Live Streaming</source>
-        <translation type="vanished">Streaming HTTP in diretta</translation>
-    </message>
-    <message>
-        <source>Hardware Profile</source>
-        <translation type="vanished">Profilo hardware</translation>
-    </message>
-    <message>
-        <source>Information</source>
-        <translation type="vanished">Informazione</translation>
-    </message>
-    <message>
-        <source>JW Player&amp;trade;</source>
-        <translation type="vanished">JW Player&amp;trade;</translation>
-    </message>
-    <message>
-        <source>Job Queue</source>
-        <translation type="vanished">Coda processi</translation>
-    </message>
-    <message>
-        <source>Myth Service</source>
-        <translation type="vanished">Servizio Myth</translation>
-    </message>
-    <message>
-        <source>Overview</source>
-        <translation type="vanished">Panoramica</translation>
-    </message>
-    <message>
-        <source>Program Guide</source>
-        <translation type="vanished">Guida TV</translation>
-    </message>
-    <message>
-        <source>Program Search</source>
-        <translation type="vanished">Ricerca programma</translation>
-    </message>
-    <message>
-        <source>Recording Devices</source>
-        <translation type="vanished">Dispositivi di registrazione</translation>
-    </message>
-    <message>
-        <source>Recording Rules</source>
-        <translation type="vanished">Regole registrazione</translation>
-    </message>
-    <message>
-        <source>Recordings</source>
-        <translation type="vanished">Registrazioni</translation>
-    </message>
-    <message>
-        <source>Send a Message</source>
-        <translation type="vanished">Invia un messaggio</translation>
-    </message>
-    <message>
-        <source>Server Side Scripting</source>
-        <translation type="vanished">Scripting lato server</translation>
-    </message>
-    <message>
-        <source>Setup</source>
-        <translation type="vanished">Impostazioni</translation>
-    </message>
-    <message>
-        <source>Setup Wizard</source>
-        <translation type="vanished">Impostaz. guidata</translation>
-    </message>
-    <message>
-        <source>Storage Groups</source>
-        <translation type="vanished">Gruppi di archiviazione</translation>
-    </message>
-    <message>
-        <source>System Events</source>
-        <translation type="vanished">Eventi sistema</translation>
-    </message>
-    <message>
-        <source>TV</source>
-        <translation type="vanished">TV</translation>
-    </message>
-    <message>
-        <source>Upcoming Recordings</source>
-        <translation type="vanished">Prossime registrazioni</translation>
-    </message>
-    <message>
-        <source>Utilities</source>
-        <translation type="vanished">Utilità</translation>
-    </message>
-    <message>
-        <source>Video</source>
-        <translation type="vanished">Video</translation>
-    </message>
-    <message>
-        <source>Video Gallery</source>
-        <translation type="vanished">Galleria video</translation>
-    </message>
-    <message>
-        <source>Video Library Service</source>
-        <translation type="vanished">Servizio videoteca</translation>
-    </message>
-    <message>
-        <source>View Logs</source>
-        <translation type="vanished">Visualizza registro</translation>
-    </message>
-    <message>
-        <source>WSDL Links</source>
-        <translation type="vanished">Collegamenti WSDL</translation>
-    </message>
-    <message>
-        <source>WebFrontend</source>
-        <translation type="vanished">WebFrontend</translation>
-    </message>
-    <message>
-        <source>Frontend Status</source>
-        <translation type="vanished">Stato Frontend</translation>
-    </message>
-    <message>
-        <source>Offline</source>
-        <translation type="vanished">Offline</translation>
-    </message>
-    <message>
-        <source>Online</source>
-        <translation type="vanished">Online</translation>
-    </message>
-    <message>
-        <source>Recorded %2 at %3.</source>
-        <translation type="vanished">Registrato %2 di %3.</translation>
-    </message>
-    <message>
-        <source>Actions</source>
-        <translation type="vanished">Azioni</translation>
-    </message>
-    <message>
-        <source>Commercial Flagger</source>
-        <translation type="vanished">Marcatore pubblicità</translation>
-    </message>
-    <message>
-        <source>Commercial Flagging</source>
-        <translation type="vanished">Marcatura pubblicità</translation>
-    </message>
-    <message>
-        <source>Description</source>
-        <translation type="vanished">Descrizione</translation>
-    </message>
-    <message>
-        <source>Edit</source>
-        <translation type="vanished">Modifica</translation>
-    </message>
-    <message>
-        <source>Transcoder</source>
-        <translation type="vanished">Convertitore</translation>
-    </message>
-    <message>
-        <source>Transcoding</source>
-        <translation type="vanished">Transcodifico</translation>
-    </message>
-    <message>
-        <source>User Job #%1</source>
-        <translation type="vanished">Processo utente #%1</translation>
-    </message>
-    <message>
-        <source>Appearance</source>
-        <translation type="vanished">Aspetto</translation>
-    </message>
-    <message>
-        <source>CA Certificate Path</source>
-        <translation type="vanished">Percorso CA Certificate</translation>
-    </message>
-    <message>
-        <source>Changes Saved</source>
-        <translation type="vanished">Modifiche salvate</translation>
-    </message>
-    <message>
-        <source>Enable Animations</source>
-        <translation type="vanished">Attiva animazioni</translation>
-    </message>
-    <message>
-        <source>Enable TLS</source>
-        <translation type="vanished">Attiva TLS</translation>
-    </message>
-    <message>
-        <source>Host Certificate Path</source>
-        <translation type="vanished">Percorso Host Certificate</translation>
-    </message>
-    <message>
-        <source>Optional</source>
-        <translation type="vanished">Opzionale</translation>
-    </message>
-    <message>
-        <source>Private Key Path</source>
-        <translation type="vanished">Percorso chiave privata</translation>
-    </message>
-    <message>
-        <source>Save Changes</source>
-        <translation type="vanished">Salva modifiche</translation>
-    </message>
-    <message>
-        <source>Save Failed!</source>
-        <translation type="vanished">Salvataggio fallito!</translation>
-    </message>
-    <message>
-        <source>Security</source>
-        <translation type="vanished">Sicurezza</translation>
-    </message>
-    <message>
-        <source>TLS Options</source>
-        <translation type="vanished">Opzioni TLS</translation>
-    </message>
-    <message>
-        <source>WebFrontend Settings</source>
-        <translation type="vanished">Impostazioni WebFrontend</translation>
-    </message>
-    <message>
-        <source>Local Backend</source>
-        <translation type="vanished">Backend Locale</translation>
-    </message>
-    <message>
-        <source>Local Backend (IPv6)</source>
-        <translation type="vanished">Backend locale (IPv6)</translation>
-    </message>
-    <message>
-        <source>Make this server the master backend</source>
-        <translation type="vanished">Rendi questo server il backend principale</translation>
-    </message>
-    <message>
-        <source>Master Backend</source>
-        <translation type="vanished">Backend principale</translation>
-    </message>
-    <message>
-        <source>Security PIN</source>
-        <translation type="vanished">PIN di sicurezza</translation>
-    </message>
-    <message>
-        <source>Use Link-Local</source>
-        <translation type="vanished">Usa link-locale</translation>
-    </message>
-    <message>
-        <source>Category:</source>
-        <translation type="vanished">Categoria:</translation>
-    </message>
-    <message>
-        <source>Duration:</source>
-        <translation type="vanished">Durata:</translation>
-    </message>
-    <message>
-        <source>Episode:</source>
-        <translation type="vanished">Episodio:</translation>
-    </message>
-    <message>
-        <source>No matching program found</source>
-        <translation type="vanished">Non ho trovato programma associato</translation>
-    </message>
-    <message>
-        <source>Recording Group:</source>
-        <translation type="vanished">Gruppo di registrazione:</translation>
-    </message>
-    <message>
-        <source>Recording Status:</source>
-        <translation type="vanished">Stato registrazione:</translation>
-    </message>
-    <message>
-        <source>Season:</source>
-        <translation type="vanished">Stagione:</translation>
-    </message>
-    <message>
-        <source>Size:</source>
-        <translation type="vanished">Dimensione:</translation>
-    </message>
-    <message>
-        <source>Start/End Times:</source>
-        <translation type="vanished">Ora Inizio/Fine:</translation>
-    </message>
-    <message>
-        <source>All Channels</source>
-        <translation type="vanished">Tutti i canali</translation>
-    </message>
-    <message>
-        <source>Date</source>
-        <translation type="vanished">Data</translation>
-    </message>
-    <message>
-        <source>Delete Recording Rule</source>
-        <translation type="vanished">Elimina regola registrazione</translation>
-    </message>
-    <message>
-        <source>Don&apos;t Record</source>
-        <translation type="vanished">Non registrare</translation>
-    </message>
-    <message>
-        <source>Edit recording rule</source>
-        <translation type="vanished">Modifica regola registrazione</translation>
-    </message>
-    <message>
-        <source>Movie</source>
-        <translation type="vanished">Film</translation>
-    </message>
-    <message>
-        <source>Never Record</source>
-        <translation type="vanished">Non Registrare</translation>
-    </message>
-    <message>
-        <source>Record all showings</source>
-        <translation type="vanished">Regista tutti i programmi</translation>
-    </message>
-    <message>
-        <source>Record all showings (this channel)</source>
-        <translation type="vanished">Regista tutti i programmi (questo canale)</translation>
-    </message>
-    <message>
-        <source>Record one showing</source>
-        <translation type="vanished">Regista un programma</translation>
-    </message>
-    <message>
-        <source>Record this showing</source>
-        <translation type="vanished">Registra questo programma</translation>
-    </message>
-    <message>
-        <source>Scheduling</source>
-        <translation type="vanished">Programmazione</translation>
-    </message>
-    <message>
-        <source>There are no channels to display.</source>
-        <translation type="vanished">Non ci sono canali da visualizzare.</translation>
-    </message>
-    <message>
-        <source>Time</source>
-        <translation type="vanished">Ora</translation>
-    </message>
-    <message>
-        <source>%1-%2 of %3 Matches</source>
-        <translation type="vanished">%1-%2 di %3 corrsispondenze</translation>
-    </message>
-    <message>
-        <source>All</source>
-        <translation type="vanished">Tutti</translation>
-    </message>
-    <message>
-        <source>Category</source>
-        <translation type="vanished">Categoria</translation>
-    </message>
-    <message>
-        <source>Channel</source>
-        <translation type="vanished">Canale</translation>
-    </message>
-    <message>
-        <source>Duration</source>
-        <translation type="vanished">Durata</translation>
-    </message>
-    <message>
-        <source>Ep %1</source>
-        <comment>Episode x</comment>
-        <translation type="vanished">Ep %1</translation>
-    </message>
-    <message>
-        <source>Ep %1/%2</source>
-        <comment>Episode x of y</comment>
-        <translation type="vanished">Ep %1/%2</translation>
-    </message>
-    <message>
-        <source>Keyword</source>
-        <translation type="vanished">Parola chiave</translation>
-    </message>
-    <message>
-        <source>No Matches</source>
-        <translation type="vanished">Nessuna corrispondenza</translation>
-    </message>
-    <message>
-        <source>People</source>
-        <translation type="vanished">Persone</translation>
-    </message>
-    <message>
-        <source>Person</source>
-        <translation type="vanished">Persona</translation>
-    </message>
-    <message>
-        <source>S %1</source>
-        <comment>Season x</comment>
-        <translation type="vanished">S %1</translation>
-    </message>
-    <message>
-        <source>Search</source>
-        <translation type="vanished">Cerca</translation>
-    </message>
-    <message>
-        <source>Sort</source>
-        <translation type="vanished">Ordina</translation>
-    </message>
-    <message>
-        <source>Start Time</source>
-        <translation type="vanished">Ora Inizio</translation>
-    </message>
-    <message>
-        <source>There are no matching programs.</source>
-        <translation type="vanished">Non ci sono programmi corrispondenti.</translation>
-    </message>
-    <message>
-        <source>Title</source>
-        <translation type="vanished">Titolo</translation>
-    </message>
-    <message>
-        <source>Any</source>
-        <translation type="vanished">Qualsiasi</translation>
-    </message>
-    <message>
-        <source>Ascending</source>
-        <translation type="vanished">Crescente</translation>
-    </message>
-    <message>
-        <source>Descending</source>
-        <translation type="vanished">Decrescente</translation>
-    </message>
-    <message>
-        <source>Disable Rule</source>
-        <translation type="vanished">Disabilita regole</translation>
-    </message>
-    <message>
-        <source>Enable Rule</source>
-        <translation type="vanished">Abilita regole</translation>
-    </message>
-    <message>
-        <source>Last Recorded</source>
-        <translation type="vanished">Ultimo registrato</translation>
-    </message>
-    <message>
-        <source>Next Recording</source>
-        <translation type="vanished">Prossima registrazione</translation>
-    </message>
-    <message>
-        <source>Order</source>
-        <translation type="vanished">Ordine</translation>
-    </message>
-    <message>
-        <source>Priority</source>
-        <translation type="vanished">Priorità</translation>
-    </message>
-    <message>
-        <source>Sort By</source>
-        <translation type="vanished">Ordina per</translation>
-    </message>
-    <message>
-        <source>There are no conflicting or errored recordings.</source>
-        <translation type="vanished">Non ci sono registrazioni in conflitto o errati.</translation>
-    </message>
-    <message>
-        <source>There are no recording rules defined.</source>
-        <translation type="vanished">Non ci sono regole di registrazione definti.</translation>
-    </message>
-    <message>
-        <source>Type</source>
-        <translation type="vanished">Tipo</translation>
-    </message>
-    <message>
-        <source>ASX</source>
-        <translation type="vanished">ASX</translation>
-    </message>
-    <message>
-        <source>Auto-Expire</source>
-        <translation type="vanished">Autocancellazione</translation>
-    </message>
-    <message>
-        <source>Bookmark</source>
-        <translation type="vanished">Segnalibro</translation>
-    </message>
-    <message>
-        <source>Commercial Flagged</source>
-        <translation type="vanished">Pubblicità marcata</translation>
-    </message>
-    <message>
-        <source>Delete Forever</source>
-        <translation type="vanished">Elimina definitivamente</translation>
-    </message>
-    <message>
-        <source>Delete and Re-Record</source>
-        <translation type="vanished">Elimina e ri-registra</translation>
-    </message>
-    <message>
-        <source>Download</source>
-        <translation type="vanished">Scarica</translation>
-    </message>
-    <message>
-        <source>HD</source>
-        <translation type="vanished">HD</translation>
-    </message>
-    <message>
-        <source>HD 1080</source>
-        <translation type="vanished">HD 1080</translation>
-    </message>
-    <message>
-        <source>HD 720</source>
-        <translation type="vanished">HD 720</translation>
-    </message>
-    <message>
-        <source>M3U8</source>
-        <translation type="vanished">M3U8</translation>
-    </message>
-    <message>
-        <source>Play in Browser</source>
-        <translation type="vanished">Riproduci nel browser</translation>
-    </message>
-    <message>
-        <source>Play on Frontend</source>
-        <translation type="vanished">Riproduci sul Frontend</translation>
-    </message>
-    <message>
-        <source>Stop Recording</source>
-        <translation type="vanished">Interrompi la registrazione</translation>
-    </message>
-    <message>
-        <source>There are no deleted recordings.</source>
-        <translation type="vanished">Non ci sono registrazioni eliminate.</translation>
-    </message>
-    <message>
-        <source>There are no recordings available.</source>
-        <translation type="vanished">Non ci sono registrazioni disponibili.</translation>
-    </message>
-    <message>
-        <source>There are no recordings matching the given filters.</source>
-        <translation type="vanished">Non ci sono registrazioni corrispondenti ai filtri forniti.</translation>
-    </message>
-    <message>
-        <source>Undelete</source>
-        <translation type="vanished">Incancellabile</translation>
-    </message>
-    <message>
-        <source>Wastebin</source>
-        <translation type="vanished">Cestino</translation>
-    </message>
-    <message>
-        <source>Watch</source>
-        <translation type="vanished">Guarda</translation>
-    </message>
-    <message>
-        <source>Watched</source>
-        <translation type="vanished">Gia visti</translation>
-    </message>
-    <message>
-        <source>XSPF</source>
-        <translation type="vanished">XSPF</translation>
-    </message>
-    <message>
-        <source>Allow Auto-Expire</source>
-        <translation type="vanished">Permetti autocancellazione</translation>
-    </message>
-    <message>
-        <source>Commercial Flag</source>
-        <translation type="vanished">Pubblicità marcata</translation>
-    </message>
-    <message>
-        <source>Default</source>
-        <translation type="vanished">Predefinito</translation>
-    </message>
-    <message>
-        <source>Delete old and record new</source>
-        <translation type="vanished">Elimina vecchie e nuove registrazioni</translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation type="vanished">Dettagli</translation>
-    </message>
-    <message>
-        <source>Don&apos;t record new</source>
-        <translation type="vanished">Non registrare nuovo</translation>
-    </message>
-    <message>
-        <source>Duplicate Matching</source>
-        <translation type="vanished">Duplicati corrispondenti</translation>
-    </message>
-    <message>
-        <source>End Early/Late</source>
-        <translation type="vanished">Fine Presto/tardi</translation>
-    </message>
-    <message>
-        <source>Episode</source>
-        <translation type="vanished">Episodio</translation>
-    </message>
-    <message>
-        <source>Episode Limit</source>
-        <translation type="vanished">Limite episodio</translation>
-    </message>
-    <message>
-        <source>Episodes</source>
-        <translation type="vanished">Episodi</translation>
-    </message>
-    <message>
-        <source>Filters</source>
-        <translation type="vanished">Filtri</translation>
-    </message>
-    <message>
-        <source>High Quality</source>
-        <translation type="vanished">Qualità alta</translation>
-    </message>
-    <message>
-        <source>Input</source>
-        <translation type="vanished">Ingresso</translation>
-    </message>
-    <message>
-        <source>LiveTV</source>
-        <translation type="vanished">LiveTV</translation>
-    </message>
-    <message>
-        <source>Look Up Metadata</source>
-        <translation type="vanished">Ricerca metadati</translation>
-    </message>
-    <message>
-        <source>Lookup Metadata</source>
-        <translation type="vanished">Ricerca metadati</translation>
-    </message>
-    <message>
-        <source>Low Quality</source>
-        <translation type="vanished">Qualità bassa</translation>
-    </message>
-    <message>
-        <source>Metadata Options</source>
-        <translation type="vanished">Opzioni metadati</translation>
-    </message>
-    <message>
-        <source>Minutes</source>
-        <translation type="vanished">Minuti</translation>
-    </message>
-    <message>
-        <source>Next 5 Conflicts</source>
-        <translation type="vanished">Prossimi 5 conflitti</translation>
-    </message>
-    <message>
-        <source>Next 5 Showings</source>
-        <translation type="vanished">Prossimi 5 programmi</translation>
-    </message>
-    <message>
-        <source>No Conflicts</source>
-        <translation type="vanished">Nessun conflitto</translation>
-    </message>
-    <message>
-        <source>No Upcoming Showings</source>
-        <translation type="vanished">Nessun programma imminente</translation>
-    </message>
-    <message>
-        <source>Playback Group</source>
-        <translation type="vanished">Gruppo di riproduzione</translation>
-    </message>
-    <message>
-        <source>Post Processing</source>
-        <translation type="vanished">Post elaborazione</translation>
-    </message>
-    <message>
-        <source>Recording Profile</source>
-        <translation type="vanished">Profilo di registrazione</translation>
-    </message>
-    <message>
-        <source>Rule Type</source>
-        <translation type="vanished">Tipo regola</translation>
-    </message>
-    <message>
-        <source>Run User Job 1</source>
-        <translation type="vanished">Esegui processo utente 1</translation>
-    </message>
-    <message>
-        <source>Run User Job 2</source>
-        <translation type="vanished">Esegui processo utente 2</translation>
-    </message>
-    <message>
-        <source>Run User Job 3</source>
-        <translation type="vanished">Esegui processo utente 3</translation>
-    </message>
-    <message>
-        <source>Run User Job 4</source>
-        <translation type="vanished">Esegui processo utente 4</translation>
-    </message>
-    <message>
-        <source>Schedule Options</source>
-        <translation type="vanished">Opzioni di programmazione</translation>
-    </message>
-    <message>
-        <source>Season</source>
-        <translation type="vanished">Stagione</translation>
-    </message>
-    <message>
-        <source>Start Early/Late</source>
-        <translation type="vanished">Avvio Anticipo/Ritardo</translation>
-    </message>
-    <message>
-        <source>Storage Options</source>
-        <translation type="vanished">Opzioni archivio</translation>
-    </message>
-    <message>
-        <source>TVDB or TMDB ID</source>
-        <translation type="vanished">TVDB o TMDB ID</translation>
-    </message>
-    <message>
-        <source>Transcode</source>
-        <translation type="vanished">Transcodifica</translation>
-    </message>
-    <message>
-        <source>Use any available Input</source>
-        <translation type="vanished">Usa qualunque ingresso disponibile</translation>
-    </message>
-    <message>
-        <source>MythTV PlayList</source>
-        <translation type="vanished">PlayList MythTV</translation>
-    </message>
-    <message>
-        <source>360p (Mobile)</source>
-        <translation type="vanished">360p (Mobile)</translation>
-    </message>
-    <message>
-        <source>720p (WiFi)</source>
-        <translation type="vanished">720p (WiFi)</translation>
-    </message>
-    <message>
-        <source>Playing</source>
-        <translation type="vanished">Riproduzione</translation>
-    </message>
-    <message>
-        <source>Quality</source>
-        <translation type="vanished">Qualità</translation>
-    </message>
-    <message>
-        <source>All scheduler matches</source>
-        <translation type="vanished">Tutte le programmazioni corrispondenti</translation>
-    </message>
-    <message>
-        <source>Conflicting or Failed Schedules</source>
-        <translation type="vanished">Programmazioni in conflitto o fallite</translation>
-    </message>
-    <message>
-        <source>Important</source>
-        <translation type="vanished">Importante</translation>
-    </message>
-    <message>
-        <source>Inactive rule matches</source>
-        <translation type="vanished">Regole inattive corrispondenti</translation>
-    </message>
-    <message>
-        <source>Show</source>
-        <translation type="vanished">Mostra</translation>
-    </message>
-    <message>
-        <source>There are no upcoming recordings.</source>
-        <translation type="vanished">Non ci sono ulteriori registrazioni.</translation>
-    </message>
-    <message>
-        <source>Upcoming Records</source>
-        <translation type="vanished">Prossime registrazioni</translation>
-    </message>
-    <message>
-        <source>Filter</source>
-        <translation type="vanished">Filtro</translation>
-    </message>
-    <message>
-        <source>List Files</source>
-        <translation type="vanished">Elenco file</translation>
-    </message>
-    <message>
-        <source>Sample Storage Group browser</source>
-        <translation type="vanished">Esempio di gruppo di archiviazione</translation>
-    </message>
-    <message>
-        <source>Storage Group</source>
-        <translation type="vanished">Gruppo di archiviazione</translation>
-    </message>
-    <message>
-        <source>Loading ...</source>
-        <translation type="vanished">Caricamento...</translation>
-    </message>
-    <message>
-        <source>Idle</source>
-        <translation type="vanished">Inattivo</translation>
-    </message>
-    <message>
-        <source>Unknown</source>
-        <translation type="vanished">Sconosciuto</translation>
-    </message>
-    <message>
-        <source>Watching Blu-ray Disc</source>
-        <translation type="vanished">Blu-ray Disc in visione</translation>
-    </message>
-    <message>
-        <source>Watching DVD</source>
-        <translation type="vanished">DVD in visione</translation>
-    </message>
-    <message>
-        <source>Watching Live TV</source>
-        <translation type="vanished">DirettaTV in visione</translation>
-    </message>
-    <message>
-        <source>Watching Recording</source>
-        <translation type="vanished">Registrazione in visione</translation>
-    </message>
-    <message>
-        <source>Watching Video</source>
-        <translation type="vanished">Video in visione</translation>
-    </message>
-    <message>
-        <source>Data Sources</source>
-        <translation type="vanished">Sorgenti dati</translation>
-    </message>
-    <message>
-        <source>Add Stream</source>
-        <translation type="vanished">Aggiungi flusso</translation>
-    </message>
-    <message>
-        <source>Audio</source>
-        <translation type="vanished">Audio</translation>
-    </message>
-    <message>
-        <source>Bitrate</source>
-        <translation type="vanished">Bitrate</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation type="vanished">Elimina</translation>
-    </message>
-    <message>
-        <source>Filename</source>
-        <translation type="vanished">Nome file</translation>
-    </message>
-    <message>
-        <source>Group</source>
-        <translation type="vanished">Gruppo</translation>
-    </message>
-    <message>
-        <source>HTTP Live Stream Demo</source>
-        <translation type="vanished">Stream demo HTTP in diretta</translation>
-    </message>
-    <message>
-        <source>Height</source>
-        <translation type="vanished">Altezza</translation>
-    </message>
-    <message>
-        <source>List Recordings</source>
-        <translation type="vanished">Elenca registrazioni</translation>
-    </message>
-    <message>
-        <source>Play</source>
-        <translation type="vanished">Riproduci</translation>
-    </message>
-    <message>
-        <source>Recordings:</source>
-        <translation type="vanished">Registrazioni:</translation>
-    </message>
-    <message>
-        <source>Refresh</source>
-        <translation type="vanished">Aggiorna</translation>
-    </message>
-    <message>
-        <source>Size</source>
-        <translation type="vanished">Dimensione</translation>
-    </message>
-    <message>
-        <source>Status</source>
-        <translation type="vanished">Stato</translation>
-    </message>
-    <message>
-        <source>Stop</source>
-        <translation type="vanished">Stop</translation>
-    </message>
-    <message>
-        <source>Waiting</source>
-        <translation type="vanished">In attesa</translation>
-    </message>
-    <message>
-        <source>Width</source>
-        <translation type="vanished">Larghezza</translation>
-    </message>
-    <message>
-        <source>install JW Player&amp;trade;</source>
-        <translation type="vanished">Installa JW Player&amp;trade;</translation>
-    </message>
-    <message>
-        <source>HTTP Live Stream Demo2</source>
-        <translation type="vanished">Stream demo2 HTTP in diretta</translation>
-    </message>
-    <message>
-        <source>HTTP Live Streams Demo2</source>
-        <translation type="vanished">Stream demo2 HTTP in diretta</translation>
-    </message>
-    <message>
-        <source>Recording Group</source>
-        <translation type="vanished">Gruppo di registrazione</translation>
-    </message>
-    <message>
-        <source>HTTP Live Streams Demo</source>
-        <translation type="vanished">Stream demo HTTP in diretta</translation>
     </message>
 </context>
 <context>
@@ -8636,11 +7128,6 @@ Attendere...</translation>
         <location filename="../programs/mythtv-setup/importicons.cpp" line="410"/>
         <source>Downloading %1 (%2 of %3)</source>
         <translation>Scaricamento %1 (%2 of %3)</translation>
-    </message>
-    <message>
-        <source>Downloading %1 of %2</source>
-        <extracomment>%1 is the current channel position, * %2 is the total number of channels,</extracomment>
-        <translation type="vanished">Scaricamento %1 di %2</translation>
     </message>
     <message numerus="yes">
         <location filename="../programs/mythtv-setup/importicons.cpp" line="423"/>
@@ -8875,10 +7362,6 @@ Attendere...</translation>
         <translation>Non riesco ad aprire una nuova connessione per la ricerca dei metadati.</translation>
     </message>
     <message>
-        <source>Metadata Lookup Starting</source>
-        <translation type="vanished">Ricerca dei metadati avviata</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/jobqueue.cpp" line="2219"/>
         <source>Unable to find mythmetadatalookup</source>
         <translation>Impossibile trovare mythmetadatalookup</translation>
@@ -8910,10 +7393,6 @@ Attendere...</translation>
         <location filename="../libs/libmythtv/jobqueue.cpp" line="2307"/>
         <source>Could not open new database connection for commercial detector.</source>
         <translation>Non riesco ad aprire una nuova connessione per il rilevatore della pubbilicità.</translation>
-    </message>
-    <message>
-        <source>Commercial Detection Starting</source>
-        <translation type="vanished">Individuazione pubblicità iniziata</translation>
     </message>
     <message numerus="yes">
         <location filename="../libs/libmythtv/jobqueue.cpp" line="2375"/>
@@ -10410,34 +8889,6 @@ Attendere...</translation>
         <translation>Commuta upmixer audio</translation>
     </message>
     <message>
-        <source>Toggle Picture-in-Picture view</source>
-        <translation type="vanished">Commuta vista Picture-in-Picture</translation>
-    </message>
-    <message>
-        <source>Toggle Picture-by-Picture view</source>
-        <translation type="vanished">Commuta vista Picture-by-Picture</translation>
-    </message>
-    <message>
-        <source>Create Picture-in-Picture view</source>
-        <translation type="vanished">Crea vista Picture-in-Picture</translation>
-    </message>
-    <message>
-        <source>Create Picture-by-Picture view</source>
-        <translation type="vanished">Crea vista Picture-by-Picture</translation>
-    </message>
-    <message>
-        <source>Toggle active PIP/PBP window</source>
-        <translation type="vanished">Commuta finestra attiva PIP/PBP</translation>
-    </message>
-    <message>
-        <source>Swap PBP/PIP Windows</source>
-        <translation type="vanished">Scambia finestre PBP/PIP</translation>
-    </message>
-    <message>
-        <source>Change PxP view</source>
-        <translation type="vanished">Cambia vista PxP</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="655"/>
         <source>Move BottomLine off screen</source>
         <translation>Sposta riga inferiore display</translation>
@@ -10718,10 +9169,6 @@ Attendere...</translation>
         <translation>Ignora 3D</translation>
     </message>
     <message>
-        <source>Toggle night mode</source>
-        <translation type="vanished">Commuta modalità notte</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="767"/>
         <source>Set the picture brightness</source>
         <translation>Imposta luminosità immagine</translation>
@@ -10927,21 +9374,9 @@ Attendere...</translation>
         <translation>Commuta informazioni di riproduzione OSD</translation>
     </message>
     <message>
-        <source>No 3D</source>
-        <translation type="vanished">No 3D</translation>
-    </message>
-    <message>
-        <source>3D Side by Side</source>
-        <translation type="vanished">3D fianco a fianco</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="934"/>
         <source>Discard 3D Side by Side</source>
         <translation>Scarta 3D Fianco a Fianco</translation>
-    </message>
-    <message>
-        <source>3D Top and Bottom</source>
-        <translation type="vanished">3D alto e basso</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="936"/>
@@ -11861,41 +10296,34 @@ Attendere...</translation>
         <translation>Modi disponibili:</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="890"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="895"/>
         <source>Video mode override</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="903"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="908"/>
         <source>Override</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="913"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="918"/>
         <source>Multiscreen estimate</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="928"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="933"/>
         <source>Square pixels</source>
         <translation>Pixel quadri</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="936"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="941"/>
         <source>Detected</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="941"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="946"/>
         <source>Guessed</source>
         <translation></translation>
-    </message>
-</context>
-<context>
-    <name>MythMainWindow</name>
-    <message>
-        <source>Warning: OpenGL is not available.</source>
-        <translation type="vanished">Attenzione: OpenGL non è disponibile.</translation>
     </message>
 </context>
 <context>
@@ -11939,152 +10367,9 @@ Attendere...</translation>
         <translation>Impossibile aprire il decoder</translation>
     </message>
     <message>
-        <source>TXT CAP</source>
-        <translation type="vanished">TXT CAP</translation>
-    </message>
-    <message>
-        <source>Text subtitles</source>
-        <translation type="vanished">Testo sottotitoli</translation>
-    </message>
-    <message>
-        <source>Off</source>
-        <translation type="vanished">Disattivato</translation>
-    </message>
-    <message>
-        <source>TXT %1</source>
-        <translation type="vanished">TXT %1</translation>
-    </message>
-    <message>
-        <source>On</source>
-        <translation type="vanished">Attivato</translation>
-    </message>
-    <message>
-        <source>No captions</source>
-        <comment>CC/Teletext/Subtitle text not available</comment>
-        <translation type="vanished">Nessun testo CC/teletext/sottotitolo disponibile</translation>
-    </message>
-    <message>
-        <source>Forced Subtitles On</source>
-        <translation type="vanished">Sottotitoli forzati ON</translation>
-    </message>
-    <message>
-        <source>Forced Subtitles Off</source>
-        <translation type="vanished">Sottotitoli forzati OFF</translation>
-    </message>
-    <message>
-        <source>Failed to initialize A/V Sync</source>
-        <translation type="vanished">Inizializzazione A/V Sync fallita</translation>
-    </message>
-    <message>
-        <source>Serious error detected in Video Output</source>
-        <translation type="vanished">Errore serio rilevato nell&apos;uscita video</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/mythplayer.cpp" line="822"/>
         <source>Video frame buffering failed too many times.</source>
         <translation>Video frame buffering fallito per troppe volte.</translation>
-    </message>
-    <message>
-        <source>Error opening switch program buffer</source>
-        <translation type="vanished">Errore apertura buffer cambio programma</translation>
-    </message>
-    <message>
-        <source>Error opening switch program file</source>
-        <translation type="vanished">Errore apertura file cambio programma</translation>
-    </message>
-    <message>
-        <source>Error opening jump program file buffer</source>
-        <translation type="vanished">Errore apertura buffer su cambio programma</translation>
-    </message>
-    <message>
-        <source>Error opening jump program file</source>
-        <translation type="vanished">Errore apertura  file cambio programma</translation>
-    </message>
-    <message>
-        <source>Error reopening video decoder</source>
-        <translation type="vanished">Errore riapertura decoder video</translation>
-    </message>
-    <message>
-        <source>Irrecoverable recorder error</source>
-        <translation type="vanished">Errore registrazione irrecuperabile</translation>
-    </message>
-    <message>
-        <source>Not Flagged</source>
-        <extracomment>The commercials/adverts have not been flagged</extracomment>
-        <translation type="vanished">Non marcato</translation>
-    </message>
-    <message>
-        <source>Searching</source>
-        <translation type="vanished">Ricerca</translation>
-    </message>
-    <message>
-        <source>No Seektable</source>
-        <translation type="vanished">Nessuna tabella di ricerca</translation>
-    </message>
-    <message>
-        <source>Using previously auto-saved cuts</source>
-        <translation type="vanished">Uso tagli auto-salvati in precedenza</translation>
-    </message>
-    <message>
-        <source>Paused</source>
-        <translation type="vanished">In pausa</translation>
-    </message>
-    <message>
-        <source>New cut added.</source>
-        <translation type="vanished">Aggiunto nuovo taglio.</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation type="vanished">Elimina</translation>
-    </message>
-    <message>
-        <source>Undo Changes</source>
-        <translation type="vanished">Annulla modifiche</translation>
-    </message>
-    <message>
-        <source>Undo - %1</source>
-        <extracomment>%1 is the undo message</extracomment>
-        <translation type="vanished">Annulla - %1</translation>
-    </message>
-    <message>
-        <source>Redo - %1</source>
-        <extracomment>%1 is the redo message</extracomment>
-        <translation type="vanished">Ripeti - %1</translation>
-    </message>
-    <message>
-        <source>%1 ms</source>
-        <translation type="vanished">%1 ms</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n second(s)</source>
-        <translation type="vanished">
-            <numerusform>%n secondo</numerusform>
-            <numerusform>%n secondi</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Still Frame</source>
-        <translation type="vanished">Fermo fotogramma</translation>
-    </message>
-    <message>
-        <source>%1 of %2</source>
-        <translation type="vanished">%1 di %2</translation>
-    </message>
-    <message>
-        <source>Error opening remote stream buffer</source>
-        <translation type="vanished">Errore aperture buffer stream remoto</translation>
-    </message>
-    <message>
-        <source>Error opening remote stream</source>
-        <translation type="vanished">Errore apertura stream remoto</translation>
-    </message>
-    <message>
-        <source>Enabled Night Mode</source>
-        <translation type="vanished">Abilita modalità notte</translation>
-    </message>
-    <message>
-        <source>Disabled Night Mode</source>
-        <translation type="vanished">Disabilita modalità notte</translation>
     </message>
 </context>
 <context>
@@ -12775,14 +11060,6 @@ Attendere...</translation>
         <source>Zoom: %1%</source>
         <translation>Zoom: %1%</translation>
     </message>
-    <message>
-        <source>Sending key presses to web page</source>
-        <translation type="vanished">Invio del tasto premuto alla pagina web</translation>
-    </message>
-    <message>
-        <source>Sending key presses to MythTV</source>
-        <translation type="vanished">Invio del tasto premuto a Mythtv</translation>
-    </message>
 </context>
 <context>
     <name>MythVideoProfile</name>
@@ -13121,52 +11398,6 @@ Attendere...</translation>
         <location filename="../libs/libmythui/mythuiwebbrowser.cpp" line="403"/>
         <source>Cancel</source>
         <translation>Annulla</translation>
-    </message>
-</context>
-<context>
-    <name>MythWebPage</name>
-    <message>
-        <source>Error loading page: %1</source>
-        <translation type="vanished">Errore caricamento pagina: %1</translation>
-    </message>
-</context>
-<context>
-    <name>MythWebView</name>
-    <message>
-        <source>Enter filename to save file</source>
-        <translation type="vanished">Inserire un nome per salvare il file</translation>
-    </message>
-    <message>
-        <source>Downloading file. Please wait...</source>
-        <translation type="vanished">Scaricamento file. Attendere...</translation>
-    </message>
-    <message>
-        <source>Downloading...</source>
-        <translation type="vanished">Scaricamento...</translation>
-    </message>
-    <message>
-        <source>Play the file</source>
-        <translation type="vanished">Riproduci il file</translation>
-    </message>
-    <message>
-        <source>Download the file</source>
-        <translation type="vanished">Scarica il file</translation>
-    </message>
-    <message>
-        <source>Download and play the file</source>
-        <translation type="vanished">Scarica e riproduci il file</translation>
-    </message>
-    <message>
-        <source>ERROR downloading file.</source>
-        <translation type="vanished">ERRORE scaricamento file.</translation>
-    </message>
-    <message>
-        <source>What do you want to do with this file?</source>
-        <translation type="vanished">Che cosa vuoi fare con questo file?</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation type="vanished">Annulla</translation>
     </message>
 </context>
 <context>
@@ -14200,7 +12431,7 @@ Vuo veramentei eliminare:</translation>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="758"/>
         <source> Valid formats for the setting are [nnnn - nnnn], [&gt; nnnn], [&gt;= nnnn], [&lt; nnnn], [&lt;= nnnn]. Also [nnnn] for an exact match. You can also use more than 1 expression with &amp; between.</source>
-        <translation> Formati validi per l&apos;impostazione sono [nnnn - nnnn], [&gt; nnnn], [&gt;= nnnn], [&lt; nnnn], [&lt;= nnnn]. Oppure [nnnn] per una corrispondenza esatta. Puoi anche usare più  espressioni separate da &amp;.</translation>
+        <translation> Formati validi per l&apos;impostazione sono [nnnn - nnnn], [&gt; nnnn], [&gt;= nnnn], [&lt; nnnn], [&lt;= nnnn]. Oppure [nnnn] per una corrispondenza esatta. Puoi anche usare più  espressioni separate da &amp;&amp;.</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="762"/>
@@ -14313,10 +12544,6 @@ Vuo veramentei eliminare:</translation>
         <translation>Imposta la qualità per deinterlaccia doppia velocità. Usa &apos;Nessuna&apos; per disabilitare. I deinterlacciatori di maggior qualità richiedono maggior potenza e risorse di sistema. I deinterlacciatori software sono utilizzati di default a meno che OpenGL o sono abilitate le preferenze hardware.</translation>
     </message>
     <message>
-        <source> Multithreaded decoding disabled-only one CPU will be used, please recompile with --enable-ffmpeg-pthreads to enable.</source>
-        <translation type="vanished"> Decodifica multithread disabilitata. Verrà utilizzata solo una CPU, Ricompila con --enable-ffmpeg-pthreads per abilitarla.</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="845"/>
         <source>When unchecked the deblocking loopfilter will be disabled. </source>
         <translation>Se deselezionata il deblocking loopfilter verrà sisabilitato. </translation>
@@ -14376,21 +12603,6 @@ Vuo veramentei eliminare:</translation>
         <translation>&amp;</translation>
     </message>
     <message>
-        <source>width</source>
-        <comment>video formats</comment>
-        <translation type="vanished">Larghezza</translation>
-    </message>
-    <message>
-        <source>height</source>
-        <comment>video formats</comment>
-        <translation type="vanished">Altezza</translation>
-    </message>
-    <message>
-        <source>formats</source>
-        <comment>video formats</comment>
-        <translation type="vanished">Formati</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1222"/>
         <source>framerate</source>
         <translation>framerate</translation>
@@ -14442,18 +12654,6 @@ Vuo veramentei eliminare:</translation>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="138"/>
         <source>Use FFmpeg&apos;s original MPEG-TS demuxer</source>
         <translation>Usa demuxer originale MPEG-TS di FFmpeg</translation>
-    </message>
-    <message>
-        <source>Experimental: Enable this setting to use FFmpeg&apos;s native demuxer. Things will be broken.</source>
-        <translation type="vanished">Sperimentale: abilita questa impostazione per usare il demultiplatore nativo di FFmpeg. Gli elementi sarannno rotti.</translation>
-    </message>
-    <message>
-        <source>PIP video location</source>
-        <translation type="vanished">Posizione video PIP</translation>
-    </message>
-    <message>
-        <source>Location of PIP Video window.</source>
-        <translation type="vanished">Posizione finestra video PIP.</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="152"/>
@@ -14722,14 +12922,6 @@ non può essere vuoto.</translation>
         <translation>Modifica questo valore per spostare l&apos;immagine in senso verticale.</translation>
     </message>
     <message>
-        <source>Clear bookmark on playback</source>
-        <translation type="vanished">Cancella segnalibri in riproduzione</translation>
-    </message>
-    <message>
-        <source>If enabled, automatically clear the bookmark on a recording when the recording is played back. If disabled, you can mark the beginning with rewind then save position.</source>
-        <translation type="vanished">Se abilitato, i segnalibri verranno cancellati all&apos;avvio riproduzione della registrazione. Se disabilitato, puoi marcare l&apos;inizio riavvolgendo quindi salvare la posizione.</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1763"/>
         <source>Playback from start of program</source>
         <translation>Riproduci il programma dall&apos;inizio</translation>
@@ -14742,7 +12934,7 @@ non può essere vuoto.</translation>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1783"/>
         <source>Clear last played position and exit</source>
-        <translation>Cancella l&apos;ultima posizione e esci.</translation>
+        <translation>Cancella l&apos;ultima posizione e esci</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1790"/>
@@ -14825,10 +13017,6 @@ non può essere vuoto.</translation>
         <translation>Esci</translation>
     </message>
     <message>
-        <source>Save position and exit</source>
-        <translation type="vanished">Salva posizione ed esci</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1784"/>
         <source>Always prompt (excluding Live TV)</source>
         <translation>Avverti sempre (esclusa DirettaTV)</translation>
@@ -14842,10 +13030,6 @@ non può essere vuoto.</translation>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1788"/>
         <source>Prompt for Live TV only</source>
         <translation>Avverti solo per DirettaTV</translation>
-    </message>
-    <message>
-        <source>If set to prompt, a menu will be displayed when you exit playback mode. The options available will allow you to save your position, delete the recording, or continue watching.</source>
-        <translation type="vanished">Se impostata la notifica, all&apos;uscita della riproduzione verrà visualizzato un menù. Le opzioni disponibili permettono di: salvare la posizione, eliminare la registrazione o continuare la visione.</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1802"/>
@@ -15394,10 +13578,6 @@ non può essere vuoto.</translation>
         <translation>Risoluzione 720p</translation>
     </message>
     <message>
-        <source>1080i/p Resolution</source>
-        <translation type="vanished">Risoluzione 1080i/p</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/progdetails.cpp" line="475"/>
         <source>Damaged</source>
         <translation>Rovinato</translation>
@@ -15763,7 +13943,7 @@ non può essere vuoto.</translation>
     <message>
         <location filename="../programs/mythfrontend/progfind.cpp" line="236"/>
         <source>Sort/Group</source>
-        <translation>Ordinam./Raggrup.</translation>
+        <translation>Ordinam./Raggrup</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/progfind.cpp" line="237"/>
@@ -15947,7 +14127,7 @@ non può essere vuoto.</translation>
     <message>
         <location filename="../programs/mythfrontend/proglist.cpp" line="358"/>
         <source>Sort/Group</source>
-        <translation>Ordinam./Raggrup.</translation>
+        <translation>Ordinam./Raggrup</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/proglist.cpp" line="365"/>
@@ -16053,10 +14233,6 @@ non può essere vuoto.</translation>
         <translation>Scegli la frase di ricerca...</translation>
     </message>
     <message>
-        <source>Sort</source>
-        <translation type="vanished">Ordinamento</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/proglist.cpp" line="361"/>
         <source>Record</source>
         <translation>Registra</translation>
@@ -16090,10 +14266,6 @@ non può essere vuoto.</translation>
         <location filename="../programs/mythfrontend/proglist.cpp" line="800"/>
         <source>Cancel</source>
         <translation>Annulla</translation>
-    </message>
-    <message>
-        <source>Sort Options</source>
-        <translation type="vanished">Opzioni di ordinamento</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/proglist.cpp" line="340"/>
@@ -16838,22 +15010,6 @@ non può essere vuoto.</translation>
         <translation>Dispositivo audio non valido o non utilizzabile.</translation>
     </message>
     <message>
-        <source>Top Left</source>
-        <translation type="vanished">Sinistra in alto</translation>
-    </message>
-    <message>
-        <source>Bottom Left</source>
-        <translation type="vanished">Sinistra in basso</translation>
-    </message>
-    <message>
-        <source>Top Right</source>
-        <translation type="vanished">Destra in alto</translation>
-    </message>
-    <message>
-        <source>Bottom Right</source>
-        <translation type="vanished">Destra in basso</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/programtypes.cpp" line="109"/>
         <source>Blank Frame + Scene Change</source>
         <translation>Frame vuoto + cambio scena</translation>
@@ -17019,14 +15175,6 @@ Molti DVB-C transponder trasmettono a 6900000 o 6875000 simboli al secondo.</tra
         <translation>Sistema di modulazione (Default: DVB-T2)</translation>
     </message>
     <message>
-        <source>Remove duplicate channels</source>
-        <translation type="obsolete">Elimina canali duplicati</translation>
-    </message>
-    <message>
-        <source>If set, select the channel with the strongest signal when there are duplicate transports and channels. This option is useful for DVB-T2 and ATSC/OTA when the same channel can sometimes be received from different transmitters.</source>
-        <translation type="obsolete">Se abilitato, nel caso di trasport (stream) o canali duplicati, seleziona quello con il segnale più forte. Questa opzione è utile nel caso di DVB-T2 e ATSC/OTA quando lo stesso canale è ricevuto da trasmettitori diversi.</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="195"/>
         <source>Add full Transport Stream channels</source>
         <translation>Aggiungi tutti i canali delTransport Stream</translation>
@@ -17085,12 +15233,6 @@ La frequenza di questo transport (multiplex) in Hz.</translation>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="512"/>
         <source>Symbol Rate</source>
         <translation>Symbol Rate</translation>
-    </message>
-    <message>
-        <source>Symbol Rate (symbols/second).
-Most DVB-S transponders transmit at 27.5 million symbols per second.</source>
-        <translation type="vanished">Symbol Rate (simboli/secondo).
-La maggior parte dei transponder DVB-S trasmette a 27,5 milioni di simboli per secondo.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="514"/>
@@ -17180,18 +15322,6 @@ La maggior parte delle schede ora può rilevarla automaticamente, per cui lascia
         <location filename="../libs/libmythtv/transporteditor.cpp" line="637"/>
         <source>Bandwidth</source>
         <translation>Banda</translation>
-    </message>
-    <message>
-        <source>Mod Sys</source>
-        <translation type="vanished">Mod Sys</translation>
-    </message>
-    <message>
-        <source>Modulation system (Default: DVB-S)</source>
-        <translation type="vanished">Sistema modulazione (predefintio: DVB-S)</translation>
-    </message>
-    <message>
-        <source>Modulation system (Default: DVB-T)</source>
-        <translation type="vanished">Sistema di modulazione (predefinito: DVB-T)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="518"/>
@@ -17379,10 +15509,6 @@ La maggior parte delle schede ora può rilevarla automaticamente, per cui lascia
         <translation>Questo canale è visualizzato quando è selezionata la Diretta TV dal menu principale e viene aggiornato ad ogni cambio canale. Se il valore non è valido ne verrà assegnato uno adeguato.</translation>
     </message>
     <message>
-        <source>Starting Live TV channel.</source>
-        <translation type="vanished">Canale di avvio Live TV.</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="858"/>
         <source>Video device</source>
         <translation>Dispositivo video</translation>
@@ -17509,7 +15635,7 @@ La maggior parte delle schede ora può rilevarla automaticamente, per cui lascia
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="2984"/>
         <source>This name is displayed on screen when Live TV begins and in various other places.  Make sure the last two characters are unique for each input or use a slash (&apos;/&apos;) to designate the unique portion.</source>
-        <translation>Questo nome è visualizzato in DirettaTV e in altri posti. Assicurati che gli ultimi due caratteri di ogni ingresso siano univoci o usa una barra (/) per stabilire la parte univoca</translation>
+        <translation>Questo nome è visualizzato in DirettaTV e in altri posti. Assicurati che gli ultimi due caratteri di ogni ingresso siano univoci o usa una barra (/) per stabilire la parte univoca.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="3024"/>
@@ -17539,7 +15665,7 @@ La maggior parte delle schede ora può rilevarla automaticamente, per cui lascia
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="4240"/>
         <source>Position of the LNB on the DiSEqC switch. Leave at 1 if there is no DiSEqC switch and the LNB is directly connected to the SatIP server. This value is used as signal source (attribute src) in the SatIP tune command.</source>
-        <translation>Posizione del LNB sullo switch DiSEqC. Lascia a 1 se non c&apos;è nessuno switch DiSEqC e il LNB è direttamente connesso al server SatIP. Questo valore è usato come sorgente del segnale (attributo SRC) nel comando sintonia del SatIP</translation>
+        <translation>Posizione del LNB sullo switch DiSEqC. Lascia a 1 se non c&apos;è nessuno switch DiSEqC e il LNB è direttamente connesso al server SatIP. Questo valore è usato come sorgente del segnale (attributo SRC) nel comando sintonia del SatIP.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.h" line="909"/>
@@ -18071,10 +16197,6 @@ La maggior parte delle schede ora può rilevarla automaticamente, per cui lascia
         <translation>Coda processi (comandi lavoro)</translation>
     </message>
     <message>
-        <source>Standard</source>
-        <translation type="vanished">Standard</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="98"/>
         <source>Sorry, the Transport Editor can only edit transports of a video source that is connected to a capture card.</source>
         <translation>Spiacente, L&apos;Editor del Transport può solo modificare i transport della sorgente video connessa alla scheda di acquisizione.</translation>
@@ -18344,10 +16466,6 @@ La frequenza di questo transport (multiplex) in</translation>
         <translation>FireWire via cavo</translation>
     </message>
     <message>
-        <source>This is updated on every successful channel change.</source>
-        <translation type="vanished">Questo viene aggiornato ad ogni cambio canale eseguito con successo.</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/recordingprofile.cpp" line="756"/>
         <source>Number of threads</source>
         <translation>Numero di thread</translation>
@@ -18420,10 +16538,6 @@ La frequenza di questo transport (multiplex) in</translation>
         <translation>PIP</translation>
     </message>
     <message>
-        <source>The following programs will be recorded instead:</source>
-        <translation type="vanished">I seguenti programmi saranno registrati al posto di:</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/viewschedulediff.cpp" line="129"/>
         <source>Program Status</source>
         <translation>Stato programma</translation>
@@ -18467,14 +16581,6 @@ La frequenza di questo transport (multiplex) in</translation>
         <location filename="../libs/libmythtv/programtypes.cpp" line="115"/>
         <source>Blank Frame Detection</source>
         <translation>Rileva frame vuoto</translation>
-    </message>
-    <message>
-        <source>VAAPI acceleration</source>
-        <translation type="vanished">Accelerazione VAAPI</translation>
-    </message>
-    <message>
-        <source>Windows hardware acceleration</source>
-        <translation type="vanished">Accelerazione hardware Windows</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="776"/>
@@ -18582,10 +16688,6 @@ La frequenza di questo transport (multiplex) in</translation>
         <translation>(Elimina tutte le schede acquisizione su %1)</translation>
     </message>
     <message>
-        <source>OpenGL</source>
-        <translation type="vanished">OpenGL</translation>
-    </message>
-    <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="398"/>
         <source>The minimum number of seconds after a recorder becomes idle to wait before MythTV begins collecting EIT listings data.</source>
         <translation>Il numero minimo di secondi attesi da quando un registratore diventa inattivo prima che MythTV inizi la raccolta gli elenchi EIT.</translation>
@@ -18594,11 +16696,6 @@ La frequenza di questo transport (multiplex) in</translation>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="996"/>
         <source>EIT Scanner Options</source>
         <translation>Opzioni scanner EIT</translation>
-    </message>
-    <message>
-        <source>Page Not Available</source>
-        <comment>Requested Teletext page not available</comment>
-        <translation type="vanished">Pagina non disponibile</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/frequencytablesetting.cpp" line="52"/>
@@ -18963,10 +17060,6 @@ La maggior parte dei transponder DVB-S trasmette a 27,5 milioni di simboli al se
         <translation>Usa scheda DVB per scansione attiva EIT</translation>
     </message>
     <message>
-        <source>If enabled, activate active scanning for program data (EIT). When this option is enabled the DVB card is constantly in-use.</source>
-        <translation type="vanished">Se abilitato, attiva la scansione dei dati dei programmi (EIT), Quando questa opzione è abilitata la scheda DVB è sempre in uso.</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1344"/>
         <source>DVB tuning delay (ms)</source>
         <translation>Ritardo sintonizzazione DVB (ms)</translation>
@@ -18990,14 +17083,6 @@ La maggior parte dei transponder DVB-S trasmette a 27,5 milioni di simboli al se
         <location filename="../libs/libmythtv/videosource.cpp" line="1386"/>
         <source>SA/Cisco Generic</source>
         <translation>SA/Cisco Generico</translation>
-    </message>
-    <message>
-        <source>Use HD HomeRun for active EIT scan</source>
-        <translation type="vanished">Usa HD HomeRun per l&apos;EIT scan attivo</translation>
-    </message>
-    <message>
-        <source>If enabled, activate active scanning for program data (EIT). When this option is enabled the HD HomeRun is constantly in-use.</source>
-        <translation type="vanished">Se attivato, abilita la scansione dei dati del programma (EIT). Quando l&apos;opzione è abilitata HD HomeRun is constantemente in-uso.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1559"/>
@@ -19028,10 +17113,6 @@ La maggior parte dei transponder DVB-S trasmette a 27,5 milioni di simboli al se
         <location filename="../libs/libmythtv/videosource.cpp" line="1797"/>
         <source>Device IP or ID, tuner number and tuner type of available VBox devices.</source>
         <translation>IP o ID dispositivo, numero di sintonizzatore e tipo di sintonizzatore dei dispositivi VBox disponibili.</translation>
-    </message>
-    <message>
-        <source>URL of M3U containing RTSP/RTP/UDP channel URLs.</source>
-        <translation type="vanished">URL di M3U contenente URl dei canali RTSP/RTP/UDP.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1920"/>
@@ -19140,10 +17221,6 @@ Il Grabber non fornisce i numeri dei canali, quindi devi impostarlo manualmente.
         <translation>Sottotitolo</translation>
     </message>
     <message>
-        <source>Could not query inputs.</source>
-        <translation type="vanished">Impossibile rilevare ingressi.</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/cardutil.cpp" line="2418"/>
         <source>ERROR, Compile with V4L support to query inputs</source>
         <translation>ERRORE, compila con supporto V4L per rilevare gli ingressi</translation>
@@ -19179,200 +17256,6 @@ Il Grabber non fornisce i numeri dei canali, quindi devi impostarlo manualmente.
         <location filename="../libs/libmythtv/tv_rec.cpp" line="3764"/>
         <source>On known multiplex...</source>
         <translation>Su multiplex noto...</translation>
-    </message>
-    <message>
-        <source>OpenGL High Quality</source>
-        <comment>Sample: OpenGL high quality</comment>
-        <translation type="vanished">OpenGL Alta Qualità</translation>
-    </message>
-    <message>
-        <source>NVIDIA VDPAU acceleration</source>
-        <translation type="vanished">Accelerazione NVIDIA VDPAU</translation>
-    </message>
-    <message>
-        <source>NVIDIA VDPAU acceleration (decode only)</source>
-        <translation type="vanished">Accelerazione NVIDIA VDPAU (solo decodifica)</translation>
-    </message>
-    <message>
-        <source>VAAPI acceleration (decode only)</source>
-        <translation type="vanished">Accelerazione VAAPI (solo decodifica)</translation>
-    </message>
-    <message>
-        <source>Android MediaCodec acceleration</source>
-        <translation type="vanished">Accelerazione Android MediaCodec</translation>
-    </message>
-    <message>
-        <source>Android MediaCodec acceleration (decode only)</source>
-        <translation type="vanished">Accelerazione Android MediaCodec (solo decodifica)</translation>
-    </message>
-    <message>
-        <source>NVIDIA NVDEC acceleration</source>
-        <translation type="vanished">Accelerazione NVIDIA NVDEC</translation>
-    </message>
-    <message>
-        <source>NVIDIA NVDEC acceleration (decode only)</source>
-        <translation type="vanished">Accelerazione NVIDIA NVDEC (solo decodifica)</translation>
-    </message>
-    <message>
-        <source>VideoToolbox acceleration</source>
-        <translation type="vanished">Accelerazione VideoToolbox</translation>
-    </message>
-    <message>
-        <source>VideoToolbox acceleration (decode only)</source>
-        <translation type="vanished">Accelerazione VideoToolbox (solo decodifica)</translation>
-    </message>
-    <message>
-        <source>V4L2 acceleration</source>
-        <translation type="vanished">Accelerazione V4L2</translation>
-    </message>
-    <message>
-        <source>V4L2 acceleration (decode only)</source>
-        <translation type="vanished">Accelerazione V4L2 (solo decodifica)</translation>
-    </message>
-    <message>
-        <source>MMAL acceleration</source>
-        <translation type="vanished">Accelerazione MMAL</translation>
-    </message>
-    <message>
-        <source>MMAL acceleration (decode only)</source>
-        <translation type="vanished">Accelerazione MMAL (solo decodifica)</translation>
-    </message>
-    <message>
-        <source>DRM PRIME acceleration</source>
-        <translation type="vanished">Accelerazione DRM PRIME</translation>
-    </message>
-    <message>
-        <source>Standard will use the FFmpeg library for software decoding.</source>
-        <translation type="vanished">Standard, utilizzerà FFmpeg per la decodifica software.</translation>
-    </message>
-    <message>
-        <source>VDPAU will attempt to use the graphics hardware to accelerate video decoding.</source>
-        <translation type="vanished">VDPAU cercherà di utilizzare il processore grafico per accelerare la decodifica video.</translation>
-    </message>
-    <message>
-        <source>VAAPI will attempt to use the graphics hardware to accelerate video decoding and playback.</source>
-        <translation type="vanished">VAAPI cercherà di utilizzare il processore grafico per accelerare la decodifica video e la riproduzione.</translation>
-    </message>
-    <message>
-        <source>DXVA2 will use the graphics hardware to accelerate video decoding and playback. </source>
-        <translation type="vanished">DXVA2 cercherà di utilizzare il processore grafico per accelerare la decodifica video e la riproduzione. </translation>
-    </message>
-    <message>
-        <source>Mediacodec will use Android graphics hardware to accelerate video decoding and playback. </source>
-        <translation type="vanished">Mediacodec cercherà di utilizzare l&apos;hardware grafico Android per accelerare la decodifica video e la riproduzione. </translation>
-    </message>
-    <message>
-        <source>Nvdec uses the NVDEC API to accelerate video decoding and playback with NVIDIA Graphics Adapters. </source>
-        <translation type="vanished">Nvdec utilizza le API NVDECper accelerare la decodifica video e la riproduzione con le schede grafiche NVIDIA. </translation>
-    </message>
-    <message>
-        <source>The VideoToolbox library is used to accelerate video decoding. </source>
-        <translation type="vanished">La libreria VideoToolbox è utilizzata per accelerare la decodifica video. </translation>
-    </message>
-    <message>
-        <source>MMAL is used to accelerated video decoding (Raspberry Pi only). </source>
-        <translation type="vanished">MMAL è utilizzata per accelerare la decodifica video (solo Raspberry Pi). </translation>
-    </message>
-    <message>
-        <source>Video4Linux codecs are used to accelerate video decoding on supported platforms. </source>
-        <translation type="vanished">I codecVideo4Linux sono utilizzati per accelerare la decodifica video sulle piattaforme compatibili. </translation>
-    </message>
-    <message>
-        <source>DRM-PRIME decoders are used to accelerate video decoding on supported platforms. </source>
-        <translation type="vanished">I decoder DRM-PRIME sono utilizzati per accelerare la decodifica video sulle piattaforme compatibili. </translation>
-    </message>
-    <message>
-        <source>The decoder will transfer frames back to system memory which will significantly reduce performance but may allow other functionality to be used (such as automatic letterbox detection). </source>
-        <translation type="vanished">Il decoder ritrasferirà i frame alla memoria del sistema, ciò ridurrà molto le prestazioni ma consentirà l&apos;uso di altre funzionalità(tipo: rilevamento automatico letterbox). </translation>
-    </message>
-    <message>
-        <source>OpenGL YV12</source>
-        <translation type="vanished">OpenGL YV12</translation>
-    </message>
-    <message>
-        <source>OpenGL Hardware</source>
-        <translation type="vanished">OpenGL Hardware</translation>
-    </message>
-    <message>
-        <source>OpenGL Normal</source>
-        <comment>Sample: OpenGL medium quality</comment>
-        <translation type="vanished">OpenGL Normale</translation>
-    </message>
-    <message>
-        <source>OpenGL Slim</source>
-        <comment>Sample: OpenGL low power GPU</comment>
-        <translation type="vanished">OpenGL scarsa qualità</translation>
-    </message>
-    <message>
-        <source>VDPAU Normal</source>
-        <comment>Sample: VDPAU medium quality</comment>
-        <translation type="vanished">VDPAU Normale</translation>
-    </message>
-    <message>
-        <source>MediaCodec Normal</source>
-        <comment>Sample: MediaCodec Normal</comment>
-        <translation type="vanished">MediaCodec Normale</translation>
-    </message>
-    <message>
-        <source>NVDEC Normal</source>
-        <comment>Sample: NVDEC Normal</comment>
-        <translation type="vanished">NVDEC Normale</translation>
-    </message>
-    <message>
-        <source>VideoToolBox Normal</source>
-        <comment>Sample: VideoToolBox Normal</comment>
-        <translation type="vanished">VideoToolBox Normale</translation>
-    </message>
-    <message>
-        <source>MMAL</source>
-        <comment>Sample: MMAL</comment>
-        <translation type="vanished">MMAL</translation>
-    </message>
-    <message>
-        <source>V4L2 Codecs</source>
-        <comment>Sample: V4L2</comment>
-        <translation type="vanished">Codec V4L2</translation>
-    </message>
-    <message>
-        <source>Video rendering method</source>
-        <translation type="vanished">Metodo video rendering</translation>
-    </message>
-    <message>
-        <source>Render video offscreen. Used internally.</source>
-        <translation type="vanished">Render video extra schermo. Usato internamente.</translation>
-    </message>
-    <message>
-        <source>Video is converted to an intermediate format by the CPU (YUV2) before OpenGL is used for color conversion, scaling, picture controls and optionally deinterlacing. Processing is balanced between the CPU and GPU.</source>
-        <translation type="vanished">Il video è convertito prima in un formato intermedio dalla CPU  (YUV2), OpenGL è poi usato per conversione colore, scalatura, controllo immagine e opzionalmente per deinteralaciare.</translation>
-    </message>
-    <message>
-        <source>OpenGL is used for all color conversion, scaling, picture controls and optionally deinterlacing. CPU load is low but a slightly more powerful GPU is needed for deinterlacing.</source>
-        <translation type="vanished">OpenGL è poi usato per conversione colore, scalatura, controllo immagine e opzionalmente per deinteralaciare. Basso carico CPU, ma per deinterallciare necessita di una GPU più potente.</translation>
-    </message>
-    <message>
-        <source>This video renderer is used by hardware decoders to display frames using OpenGL.</source>
-        <translation type="vanished">Questo video render è usato dai decoder hardware per visualizzare frames con OpenGL.</translation>
-    </message>
-    <message>
-        <source>Low quality</source>
-        <translation type="vanished">Bassa qualità</translation>
-    </message>
-    <message>
-        <source>Medium quality</source>
-        <translation type="vanished">Qualità media</translation>
-    </message>
-    <message>
-        <source>High quality</source>
-        <translation type="vanished">Alta qualità</translation>
-    </message>
-    <message>
-        <source>VAAPI Normal</source>
-        <comment>Sample: VAAPI average quality</comment>
-        <translation type="vanished">VAAPI: Normale</translation>
-    </message>
-    <message>
-        <source>Windows video renderer based on Direct3D. Requires video card compatible with Direct3D 9. This is the preferred renderer for current Windows systems.</source>
-        <translation type="vanished">Renderer Windows basato su Direct3D. Richiede una scheda video compatibile con Direct3D 9. É il renderer preferito per i sistemi windows.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="183"/>
@@ -19412,10 +17295,6 @@ Il Grabber non fornisce i numeri dei canali, quindi devi impostarlo manualmente.
         <translation>Nome display</translation>
     </message>
     <message>
-        <source>This name is displayed on screen when Live TV begins and in various other places.  Make sure the last two characters are unique for each input.</source>
-        <translation type="vanished">Nominativo visualizzato all&apos;avvio della Diretta TV e in altri momenti.  Assicurati che gli ultimi due caratteri del nome siano univoci.</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="3050"/>
         <source>Leave as &apos;Generic&apos; unless this input is shared with another device. Only one of the inputs in an input group will be allowed to record at any given time.</source>
         <translation>Lascia come &apos;Generico&apos; a meno che questo ingresso non sia condiviso con un altro dispositivo. Solo ad uno degli ingressi di un gruppo di ingressi sarà permesso di registrare in ogni momento.</translation>
@@ -19446,21 +17325,9 @@ Il Grabber non fornisce i numeri dei canali, quindi devi impostarlo manualmente.
         <translation>Crea un nuovo gruppo di ingressi</translation>
     </message>
     <message>
-        <source>No 3D</source>
-        <translation type="vanished">No 3D</translation>
-    </message>
-    <message>
-        <source>3D Side by Side</source>
-        <translation type="vanished">3D Fianco a Fianco</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="176"/>
         <source>Discard 3D Side by Side</source>
         <translation>Scarta 3D Fianco a Fianco</translation>
-    </message>
-    <message>
-        <source>3D Top and Bottom</source>
-        <translation type="vanished">3D alto e basso</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="177"/>
@@ -20220,10 +18087,6 @@ Il Grabber non fornisce i numeri dei canali, quindi devi impostarlo manualmente.
         <translation>Aggiunta canale %1 fallita</translation>
     </message>
     <message>
-        <source>%1 -- Testing decryption of program %2</source>
-        <translation type="vanished">%1 -  test decriptazione del programma %2</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/channelscan/channelscan_sm.cpp" line="687"/>
         <source>Program %1 Testing Decryption</source>
         <translation>Test decriptazione programma %1</translation>
@@ -20650,10 +18513,6 @@ Il Grabber non fornisce i numeri dei canali, quindi devi impostarlo manualmente.
         <translation>Notifica salto automatico</translation>
     </message>
     <message>
-        <source>Processing method used to decode video.</source>
-        <translation type="vanished">Metodo di elaborazione usato per la decodifica video.</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="752"/>
         <source>Do not configure a grabber</source>
         <translation>Non configurare un grabber</translation>
@@ -20775,14 +18634,6 @@ Il Grabber non fornisce i numeri dei canali, quindi devi impostarlo manualmente.
         <location filename="../programs/mythtv-setup/checksetup.cpp" line="238"/>
         <source>Card %1 (%2) No visible channels found</source>
         <translation>Scheda %1 (%2) Nessun canale visibile rilevato</translation>
-    </message>
-    <message>
-        <source>Card %1 (type %2) is not connected to a video source.</source>
-        <translation type="vanished">La scheda %1 (tipo %2) non è connessa a una sorgente video.</translation>
-    </message>
-    <message>
-        <source>Card %1 (type %2) is set to start on channel %3, which does not exist.</source>
-        <translation type="vanished">Scheda %1 (tipo %2) è impostato per partire sul canale %3, che non esiste.</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/checksetup.cpp" line="272"/>
@@ -21151,34 +19002,6 @@ http://localhost:6544/setupwizard(Modificato)</translation>
         <location filename="../libs/libmythtv/channelscan/scanwizardconfig.h" line="113"/>
         <source>Scan Type</source>
         <translation>Tipo scansione</translation>
-    </message>
-    <message>
-        <source>&gt;1Gbps</source>
-        <translation type="vanished">&gt;1Gbps</translation>
-    </message>
-    <message>
-        <source>%1Mbps</source>
-        <translation type="vanished">%1Mbps</translation>
-    </message>
-    <message>
-        <source>%1MHz</source>
-        <translation type="vanished">%1MHz</translation>
-    </message>
-    <message>
-        <source>%1kHz</source>
-        <translation type="vanished">%1kHz</translation>
-    </message>
-    <message>
-        <source>%1kbps</source>
-        <translation type="vanished">%1kbps</translation>
-    </message>
-    <message>
-        <source>%1bps</source>
-        <translation type="vanished">%1bps</translation>
-    </message>
-    <message>
-        <source>%1Hz</source>
-        <translation type="vanished">%1Hz</translation>
     </message>
     <message>
         <location filename="../libs/libmythbase/stringutil.cpp" line="362"/>
@@ -21686,54 +19509,6 @@ http://localhost:6544/setupwizard(Modificato)</translation>
 			deve essere aaaa-MM-ggThh:mm:ss</translation>
     </message>
     <message>
-        <source> (guessing: </source>
-        <translation type="vanished"> (suppongo: </translation>
-    </message>
-    <message>
-        <source>Unknown sample format: %1</source>
-        <translation type="vanished">Formato campionamento sconosciuto : %1</translation>
-    </message>
-    <message>
-        <source>SetParameters() called with handle == nullptr!</source>
-        <translation type="vanished">Imposta Parameters() richiamati con handle == nullptr!</translation>
-    </message>
-    <message>
-        <source>Aborting Audio Reconfigure. Can&apos;t handle audio with more than 8 channels.</source>
-        <translation type="vanished">Interrompo riconfigurazione audio. Non posso gestire audio con più di 8 canali.</translation>
-    </message>
-    <message>
-        <source>Error creating resampler: %1</source>
-        <translation type="vanished">Errore nella creazione ricampionatore :%1</translation>
-    </message>
-    <message>
-        <source>AC-3 encoder initialization failed</source>
-        <translation type="vanished">Inizializzazione del encoder AC-3 fallita</translation>
-    </message>
-    <message>
-        <source>Aborting reconfigure</source>
-        <translation type="vanished">Interrompo riconfigurazione</translation>
-    </message>
-    <message>
-        <source>DirectSound initialization failed</source>
-        <translation type="vanished">Inizializzazione DirectSound fallita</translation>
-    </message>
-    <message>
-        <source>Unsupported format for device %1:%2</source>
-        <translation type="vanished">Formato non supportato per il dispositivo %1:%2</translation>
-    </message>
-    <message>
-        <source>Failed to create DS buffer 0x%1</source>
-        <translation type="vanished">Creazione DS buffer 0x%1 fallita</translation>
-    </message>
-    <message>
-        <source>Error opening audio device (%1)</source>
-        <translation type="vanished">Errore apertura dispositivo audio (%1)</translation>
-    </message>
-    <message>
-        <source>Failed to open stream (%1)</source>
-        <translation type="vanished">Apertura flusso fallita (%1)</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfilldatabase/xmltvparser.cpp" line="430"/>
         <source>movie</source>
         <translation>film</translation>
@@ -21799,10 +19574,6 @@ http://localhost:6544/setupwizard(Modificato)</translation>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="480"/>
         <source>Frequency of the transport of this channel in Hz for DVB-T/T2/C or in kHz plus polarization H or V for DVB-S/S2.</source>
         <translation>Frequenza del transport di questo canale in Hz per DVB-T/T2/C o in kHz più polarizzazione H o V per DVB-S/S2.</translation>
-    </message>
-    <message>
-        <source>Frequency of the transport of this channel in Hz (for DVB-T/T2 and DVB-C) or in kHz (for DVB-S/S2).</source>
-        <translation type="vanished">La frequenza del transport di questo canale in Hz (per DVB-T/T2 e DVB-C) o in kHz (per DVB-S/S2).</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/channeleditor.cpp" line="624"/>
@@ -22788,10 +20559,6 @@ Nome Database: %2</translation>
         <translation>Programmaz</translation>
     </message>
     <message>
-        <source>Log Entries</source>
-        <translation type="vanished">Voci di Log</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/statusbox.cpp" line="128"/>
         <location filename="../programs/mythfrontend/statusbox.cpp" line="269"/>
         <source>Job Queue</source>
@@ -22822,18 +20589,6 @@ Nome Database: %2</translation>
         <location filename="../programs/mythfrontend/statusbox.cpp" line="324"/>
         <source>AutoExpire List</source>
         <translation>ListaAutoElim</translation>
-    </message>
-    <message>
-        <source>Acknowledge all log entries at this priority level or lower?</source>
-        <translation type="vanished">Confermi tutte le voci di registro con questai priorità o inferiore?</translation>
-    </message>
-    <message>
-        <source>Setting priority level to %1</source>
-        <translation type="vanished">Imposto livello di priorità a %1</translation>
-    </message>
-    <message>
-        <source>Acknowledge this log entry?</source>
-        <translation type="vanished">Confermi questa voce di registro?</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/statusbox.cpp" line="275"/>
@@ -23082,10 +20837,6 @@ Nome Database: %2</translation>
         <translation>fps attuali	: %1</translation>
     </message>
     <message>
-        <source>Current fps: %1</source>
-        <translation type="vanished">Fps correnti: %1</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/statusbox.cpp" line="1532"/>
         <source>GPU memory used     : %1MB</source>
         <translation>Memoria GPU usata     : %1MB</translation>
@@ -23182,10 +20933,6 @@ Nome Database: %2</translation>
         <location filename="../programs/mythfrontend/statusbox.cpp" line="870"/>
         <source>%1 available</source>
         <translation>%1 disponibile</translation>
-    </message>
-    <message>
-        <source>Input %1 %2: %3</source>
-        <translation type="vanished">Ingresso %1 %2: %3</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/statusbox.cpp" line="879"/>
@@ -23295,10 +21042,6 @@ Nome Database: %2</translation>
         <translation>Ethernet</translation>
     </message>
     <message>
-        <source>Network</source>
-        <translation type="vanished">Rete</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/statusbox.cpp" line="1220"/>
         <source>MAC Address</source>
         <translation>Indirizzo MAC</translation>
@@ -23322,14 +21065,6 @@ Nome Database: %2</translation>
         <location filename="../programs/mythfrontend/statusbox.cpp" line="1455"/>
         <source>None</source>
         <translation>Nessuno</translation>
-    </message>
-    <message>
-        <source>Display and rendering information.</source>
-        <translation type="vanished">Informazioni display e rendering.</translation>
-    </message>
-    <message>
-        <source>GPU Memory: %1 MB total, %2 MB used, %3 MB (or %4%) free</source>
-        <translation type="vanished">Memoria GPU: %1 MB totali, %2 MB usati, %3 MB (o %4%) libera</translation>
     </message>
     <message numerus="yes">
         <location filename="../programs/mythfrontend/statusbox.cpp" line="1625"/>
@@ -23523,14 +21258,6 @@ dal gruppo di archiviazione?</translation>
         <translation>Salta avanti</translation>
     </message>
     <message>
-        <source>Save this position and go to the menu</source>
-        <translation type="vanished">Salva la posizione e vai al menù</translation>
-    </message>
-    <message>
-        <source>Do not save, just exit to the menu</source>
-        <translation type="vanished">Non salvare, vai semplicemente al menù</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="10235"/>
         <source>Keep watching</source>
         <translation>Continua visione</translation>
@@ -23574,26 +21301,6 @@ dal gruppo di archiviazione?</translation>
         <translation>Salta a</translation>
     </message>
     <message>
-        <source>Speed 3X</source>
-        <translation type="vanished">Velocità 3X</translation>
-    </message>
-    <message>
-        <source>Speed 2X</source>
-        <translation type="vanished">Velocità 2X</translation>
-    </message>
-    <message>
-        <source>Speed 1/3X</source>
-        <translation type="vanished">Velocità 1/3X</translation>
-    </message>
-    <message>
-        <source>Speed 1/8X</source>
-        <translation type="vanished">Velocità 1/8X</translation>
-    </message>
-    <message>
-        <source>Speed 1/16X</source>
-        <translation type="vanished">Velocità 1/16X</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="5359"/>
         <source>Stopping Transcode</source>
         <translation>Sto fermando la conversione</translation>
@@ -23619,14 +21326,6 @@ dal gruppo di archiviazione?</translation>
         <translation>Regola volume</translation>
     </message>
     <message>
-        <source>Mute On</source>
-        <translation type="vanished">Muto On</translation>
-    </message>
-    <message>
-        <source>Mute Off</source>
-        <translation type="vanished">Muto Off</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="7698"/>
         <location filename="../libs/libmythtv/tv_play.cpp" line="7719"/>
         <source>Record</source>
@@ -23648,14 +21347,6 @@ dal gruppo di archiviazione?</translation>
         <translation>Modalità Zoom ON</translation>
     </message>
     <message>
-        <source>Left Channel Muted</source>
-        <translation type="vanished">Canale sinistro muto</translation>
-    </message>
-    <message>
-        <source>Right Channel Muted</source>
-        <translation type="vanished">Canale destro muto</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="7138"/>
         <source>Sleep </source>
         <translation>Sleep </translation>
@@ -23669,10 +21360,6 @@ dal gruppo di archiviazione?</translation>
         <location filename="../libs/libmythtv/tv_play.cpp" line="9422"/>
         <source>Picture-in-Picture</source>
         <translation>Picture-in-Picture</translation>
-    </message>
-    <message>
-        <source>Change Active Window</source>
-        <translation type="vanished">Cambia finestra attiva</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="9140"/>
@@ -23764,10 +21451,6 @@ dal gruppo di archiviazione?</translation>
         <translation>Riavvolgi %1X</translation>
     </message>
     <message>
-        <source>Audio Sync</source>
-        <translation type="vanished">Sinc. audio</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="8984"/>
         <source>Adjust Audio Sync</source>
         <translation>Imposta sinc. audio</translation>
@@ -23853,14 +21536,6 @@ dal gruppo di archiviazione?</translation>
         <translation>BE %1</translation>
     </message>
     <message>
-        <source>Speed 16X</source>
-        <translation type="vanished">Velocità 16X</translation>
-    </message>
-    <message>
-        <source>Speed 8X</source>
-        <translation type="vanished">Velocità 8X</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="10136"/>
         <source>Skip Still Frame</source>
         <translation>Salta fermo immagine</translation>
@@ -23931,20 +21606,6 @@ dal gruppo di archiviazione?</translation>
         <source>Low Quality</source>
         <translation>Bassa Qualità</translation>
     </message>
-    <message numerus="yes">
-        <source>Sorry, PBP only supports %n video stream(s)</source>
-        <translation type="vanished">
-            <numerusform>PBP supporta solo %n flusso video</numerusform>
-            <numerusform>PBP supporta solo %n flussi video</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>Sorry, PIP only supports %n video stream(s)</source>
-        <translation type="vanished">
-            <numerusform>PIP supporta solo %n flusso video</numerusform>
-            <numerusform>PIP supporta solo %n flussi video</numerusform>
-        </translation>
-    </message>
     <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="9065"/>
         <source>Toggle Teletext Menu</source>
@@ -23979,10 +21640,6 @@ dal gruppo di archiviazione?</translation>
         <location filename="../libs/libmythtv/tv_play.cpp" line="2878"/>
         <source>End Of Recording</source>
         <translation>Fine della registrazione</translation>
-    </message>
-    <message>
-        <source>Last Program: %1 Doesn&apos;t Exist</source>
-        <translation type="vanished">L&apos;ultimo programma: %1 non esiste</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="6731"/>
@@ -24188,46 +21845,6 @@ dal gruppo di archiviazione?</translation>
         <translation>Sicuro di voler eliminare:</translation>
     </message>
     <message>
-        <source>Creating PBP</source>
-        <translation type="vanished">Creazione PBP</translation>
-    </message>
-    <message>
-        <source>Creating PIP</source>
-        <translation type="vanished">Creazione PIP</translation>
-    </message>
-    <message>
-        <source>Cannot create PBP</source>
-        <translation type="vanished">Impossibile creare PBP</translation>
-    </message>
-    <message>
-        <source>Cannot create PIP</source>
-        <translation type="vanished">Impossibile creare PIP</translation>
-    </message>
-    <message>
-        <source>Stopping PIP</source>
-        <translation type="vanished">Arresto PIP</translation>
-    </message>
-    <message>
-        <source>Stopping PBP</source>
-        <translation type="vanished">Arresto PBP</translation>
-    </message>
-    <message>
-        <source>Stopping all PIPs</source>
-        <translation type="vanished">Arresto di tutti PIP</translation>
-    </message>
-    <message>
-        <source>Stopping all PBPs</source>
-        <translation type="vanished">Arresto di tutti PBP</translation>
-    </message>
-    <message>
-        <source>Too many views to switch</source>
-        <translation type="vanished">Troppe viste da scambiare</translation>
-    </message>
-    <message>
-        <source>Aux Paused</source>
-        <translation type="vanished">Aux in pausa</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="5420"/>
         <source>Jump Chapter</source>
         <translation>Salta capitolo</translation>
@@ -24241,14 +21858,6 @@ dal gruppo di archiviazione?</translation>
         <location filename="../libs/libmythtv/tv_play.cpp" line="6651"/>
         <source>You should have received a channel lock by now. You can continue to wait for a signal, or you can change the channel with %1 or %2, change video source (%3), inputs (%4), etc.</source>
         <translation>A questo punto il canale avrebbe dovuto essere sintonizzato. E&apos; possibile: attendere il segnale o cambiare canale con %1 o %2; cambiare sorgente video (%3); cambiare ingresso (%4); ecc.</translation>
-    </message>
-    <message>
-        <source>Upmixer On</source>
-        <translation type="vanished">Upmixer On</translation>
-    </message>
-    <message>
-        <source>Upmixer Off</source>
-        <translation type="vanished">Upmixer off</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="7147"/>
@@ -24266,24 +21875,6 @@ Do you wish to continue watching?</source>
         <location filename="../libs/libmythtv/tv_play.cpp" line="7202"/>
         <source>MythTV has been idle for %1 minutes and will exit in %d seconds. Are you still watching?</source>
         <translation>MythTv è rimasto inattivo per %1 minuti e uscirà fra %d secondi. Stai ancora guardando?</translation>
-    </message>
-    <message>
-        <source>PiP</source>
-        <comment>Picture-in-Picture</comment>
-        <translation type="vanished">PiP</translation>
-    </message>
-    <message>
-        <source>PbP</source>
-        <comment>Picture-by-Picture</comment>
-        <translation type="vanished">PbP</translation>
-    </message>
-    <message>
-        <source>Disabling %1 for recording</source>
-        <translation type="vanished">Disabilita registrazione di %1</translation>
-    </message>
-    <message>
-        <source>Active Changed</source>
-        <translation type="vanished">Attiva modifiche</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="7839"/>
@@ -24451,14 +22042,6 @@ Do you wish to continue watching?</source>
         <translation>1.5x</translation>
     </message>
     <message>
-        <source>Disable Night Mode</source>
-        <translation type="vanished">Disabilita modalità notte</translation>
-    </message>
-    <message>
-        <source>Enable Night Mode</source>
-        <translation type="vanished">Abilita modalità notte</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="9024"/>
         <source>Disable Subtitles</source>
         <translation>Disabilita sottotitoli</translation>
@@ -24478,20 +22061,6 @@ Do you wish to continue watching?</source>
         <source>Enable Forced Subtitles</source>
         <translation>Abilita sottotitoli forzati</translation>
     </message>
-    <message numerus="yes">
-        <source>Close PIP(s)</source>
-        <translation type="vanished">
-            <numerusform>Chiudi %n PIP</numerusform>
-            <numerusform>Chiudi %n PIP</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>Close PBP(s)</source>
-        <translation type="vanished">
-            <numerusform>Chiudi %n PBP</numerusform>
-            <numerusform>Chiudi %n PBP</numerusform>
-        </translation>
-    </message>
     <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="9102"/>
         <source>Playback Data</source>
@@ -24501,18 +22070,6 @@ Do you wish to continue watching?</source>
         <location filename="../libs/libmythtv/tv_play.cpp" line="9187"/>
         <source>Edit Channel</source>
         <translation>Modifica canale</translation>
-    </message>
-    <message>
-        <source>Visualisation Off</source>
-        <translation type="vanished">Visualizzazione OFF</translation>
-    </message>
-    <message>
-        <source>Volume</source>
-        <translation type="vanished">Volume</translation>
-    </message>
-    <message>
-        <source>Sorry, cannot mix PBP and PIP views</source>
-        <translation type="vanished">Impossibili mix viste PBP and PIP</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="5544"/>
@@ -24556,17 +22113,9 @@ Do you wish to continue watching?</source>
         <translation>Regola zoom sottotitolo</translation>
     </message>
     <message>
-        <source>Subtitle Zoom</source>
-        <translation type="vanished">Zoom sottotitolo</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="9078"/>
         <source>Adjust Subtitle Delay</source>
         <translation>Regola ritardo sottotitolo</translation>
-    </message>
-    <message>
-        <source>Subtitle Delay</source>
-        <translation type="vanished">Ritardo sottotitolo</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="7870"/>
@@ -24611,17 +22160,9 @@ Do you wish to continue watching?</source>
         <translation>Avanzato</translation>
     </message>
     <message>
-        <source>Side by Side</source>
-        <translation type="vanished">Affiancati</translation>
-    </message>
-    <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="8773"/>
         <source>Discard Side by Side</source>
         <translation>Annulla affiancati</translation>
-    </message>
-    <message>
-        <source>Top and Bottom</source>
-        <translation type="vanished">Inizio e Fine</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="8775"/>
@@ -24712,34 +22253,6 @@ Do you wish to continue watching?</source>
         <location filename="../libs/libmythtv/tv_play.cpp" line="9098"/>
         <source>Cancel Playlist</source>
         <translation>Annulla playlist</translation>
-    </message>
-    <message>
-        <source>Open Live TV PIP</source>
-        <translation type="vanished">Apri DirettaTV in PIP</translation>
-    </message>
-    <message>
-        <source>Open Live TV PBP</source>
-        <translation type="vanished">Apri DirettaTV in PBP</translation>
-    </message>
-    <message>
-        <source>Open Recording PIP</source>
-        <translation type="vanished">Apri registrazione in PIP</translation>
-    </message>
-    <message>
-        <source>Open Recording PBP</source>
-        <translation type="vanished">Apri registrazione in PBP</translation>
-    </message>
-    <message>
-        <source>Swap Windows</source>
-        <translation type="vanished">Scambia finestre</translation>
-    </message>
-    <message>
-        <source>Switch to PIP</source>
-        <translation type="vanished">Passa a PIP</translation>
-    </message>
-    <message>
-        <source>Switch to PBP</source>
-        <translation type="vanished">Passa a PBP</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/tv_play.cpp" line="9402"/>
@@ -25025,10 +22538,6 @@ Do you wish to continue watching?</source>
         <translation>ERRORE durante il download del pacchetto di temi dal frontend.</translation>
     </message>
     <message>
-        <source>ERROR downloading theme package from master backend.</source>
-        <translation type="vanished">ERRORE nello scaricameto del pacchetto tema dal backend principale.</translation>
-    </message>
-    <message>
         <location filename="../programs/mythfrontend/themechooser.cpp" line="916"/>
         <source>Error, no theme selected.</source>
         <translation>Errore, nessun tema selezionato.</translation>
@@ -25090,10 +22599,6 @@ Do you wish to continue watching?</source>
         <location filename="../themes/themestrings.h" line="1790"/>
         <source>Source:</source>
         <translation>Sorgente:</translation>
-    </message>
-    <message>
-        <source>Airdate:</source>
-        <translation type="vanished">Andato in onda:</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="756"/>
@@ -25410,10 +22915,6 @@ Do you wish to continue watching?</source>
         <translation>%LONGREPEAT%     Dimensione: %FILESIZE_STR%</translation>
     </message>
     <message>
-        <source>%LONGREPEAT%%STARS%%DESCRIPTION%</source>
-        <translation type="vanished">%LONGREPEAT%%STARS%%DESCRIPTION%</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="72"/>
         <source>%LONGREPEAT%%STARS| %%DESCRIPTION%</source>
         <translation>%LONGREPEAT%%STARS| %%DESCRIPTION%</translation>
@@ -25529,10 +23030,6 @@ Do you wish to continue watching?</source>
         <translation>%SUBTITLE%%[font]myverysmallsub[/font]  [Part |PARTNUMBER|]%</translation>
     </message>
     <message>
-        <source>%SUBTITLE| %%STARS| %%DESCRIPTION%</source>
-        <translation type="vanished">%SUBTITLE| %%STARS| %%DESCRIPTION%</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="113"/>
         <source>%SUBTITLE|&quot;|&quot; %%DESCRIPTION%</source>
         <translation>%SUBTITLE|&quot;|&quot; %%DESCRIPTION%</translation>
@@ -25541,14 +23038,6 @@ Do you wish to continue watching?</source>
         <location filename="../themes/themestrings.h" line="114"/>
         <source>%SUBTITLE|&quot;|&quot; %%STARS%%DESCRIPTION%</source>
         <translation>%SUBTITLE|&quot;|&quot; %%STARS%%DESCRIPTION%</translation>
-    </message>
-    <message>
-        <source>%SUBTITLE|&quot;|&quot;%</source>
-        <translation type="vanished">%SUBTITLE|&quot;|&quot;%</translation>
-    </message>
-    <message>
-        <source>%SUBTITLE|&quot;|&quot;%%REPEAT%%STARS%%DESCRIPTION%</source>
-        <translation type="vanished">%SUBTITLE|&quot;|&quot;%%REPEAT%%STARS%%DESCRIPTION%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="115"/>
@@ -26073,18 +23562,6 @@ Do you wish to continue watching?</source>
         <translation>(%statusbefore%) -&gt; (%statusafter%):  %shorttimedate% su %channel%</translation>
     </message>
     <message>
-        <source>(1) Channel    (2) Priority</source>
-        <translation type="vanished">(1) Canale    (2) Priorità</translation>
-    </message>
-    <message>
-        <source>(1) Title    (2) Priority    (4) Type</source>
-        <translation type="vanished">(1) Titolo    (2) Priorità    (4) Tipo</translation>
-    </message>
-    <message>
-        <source>(4) Program Guide   **(6) Program Finder **</source>
-        <translation type="vanished">(4) Guida TV   **(6) Ricerca Programma **</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="281"/>
         <source>0</source>
         <translation>0</translation>
@@ -26250,10 +23727,6 @@ Do you wish to continue watching?</source>
         <translation>???</translation>
     </message>
     <message>
-        <source>A bookmark is set</source>
-        <translation type="vanished">Segnalibro impostato</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="340"/>
         <source>A simple theme of black, white and shades of gray.</source>
         <translation>Un tema semplice bianco, nero e sfumature di grigio.</translation>
@@ -26347,10 +23820,6 @@ Do you wish to continue watching?</source>
         <location filename="../themes/themestrings.h" line="382"/>
         <source>Alternative player:</source>
         <translation>Riproduttore alternativo:</translation>
-    </message>
-    <message>
-        <source>An editing cutlist is present</source>
-        <translation type="vanished">Presente lista tagli</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="387"/>
@@ -26908,14 +24377,6 @@ Do you wish to continue watching?</source>
         <translation>Ricerca pubblicità nelle registrazioni:</translation>
     </message>
     <message>
-        <source>Commercials are being flagged</source>
-        <translation type="vanished">Sto rilevando le pubblicità</translation>
-    </message>
-    <message>
-        <source>Commercials are flagged</source>
-        <translation type="vanished">Le pubblicità sono marcate</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="629"/>
         <source>Conduct Power</source>
         <translation>Esecuzione avanzata</translation>
@@ -27124,10 +24585,6 @@ Do you wish to continue watching?</source>
         <location filename="../themes/themestrings.h" line="700"/>
         <source>Create advanced recording rules</source>
         <translation>Crea regole registrazione avanzate</translation>
-    </message>
-    <message>
-        <source>Creating thumbnail %1</source>
-        <translation type="obsolete">Creazione miniatura: %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="706"/>
@@ -28257,10 +25714,6 @@ Do you wish to continue watching?</source>
         <translation>Brano successivo:</translation>
     </message>
     <message>
-        <source>No Programs</source>
-        <translation type="vanished">Nessun programma</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="1249"/>
         <source>No additional info available</source>
         <translation>Nessuna informazione aggiuntiva</translation>
@@ -28439,10 +25892,6 @@ Do you wish to continue watching?</source>
         <location filename="../themes/themestrings.h" line="1353"/>
         <source>Pick programs to be recorded</source>
         <translation>Scegli i programmi da registrare</translation>
-    </message>
-    <message>
-        <source>Pick the letter in which the show starts with, then press SELECT or the right arrow</source>
-        <translation type="vanished">Scegli la lettera con cui inizia lo spettacolo, quindi premi SELEZIONA o la freccia destra</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1359"/>
@@ -28640,10 +26089,6 @@ Do you wish to continue watching?</source>
         <translation>Guida programmi Video</translation>
     </message>
     <message>
-        <source>Program Recording Priorities</source>
-        <translation type="vanished">Priorità registrazione del programma</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="1460"/>
         <source>Program Searches</source>
         <translation>Ricerche programmi</translation>
@@ -28747,10 +26192,6 @@ Do you wish to continue watching?</source>
         <translation>Profilo registrazione:</translation>
     </message>
     <message>
-        <source>Record Type:</source>
-        <translation type="vanished">Tipo registrazione:</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="1498"/>
         <source>Recording Group</source>
         <translation>Gruppo registrazione</translation>
@@ -28804,58 +26245,6 @@ Do you wish to continue watching?</source>
         <location filename="../themes/themestrings.h" line="1514"/>
         <source>Recording groups</source>
         <translation>Gruppi registrazione</translation>
-    </message>
-    <message>
-        <source>Recording has Subtitles Available</source>
-        <translation type="vanished">Con sottotitoli</translation>
-    </message>
-    <message>
-        <source>Recording has been transcoded</source>
-        <translation type="vanished">La registrazione è stata convertita</translation>
-    </message>
-    <message>
-        <source>Recording has been watched</source>
-        <translation type="vanished">La registrazione è stata vista</translation>
-    </message>
-    <message>
-        <source>Recording is Closed Captioned</source>
-        <translation type="vanished">La registrazione ha sottotitoli per non-udenti</translation>
-    </message>
-    <message>
-        <source>Recording is Subtitled</source>
-        <translation type="vanished">La registrazione è sottotitolata</translation>
-    </message>
-    <message>
-        <source>Recording is in Dolby Surround Sound</source>
-        <translation type="vanished">La registrazione è in Dolby Surround</translation>
-    </message>
-    <message>
-        <source>Recording is in High Definition</source>
-        <translation type="vanished">La registrazione è in alta definizione</translation>
-    </message>
-    <message>
-        <source>Recording is in Mono</source>
-        <translation type="vanished">La registrazione è in Mono</translation>
-    </message>
-    <message>
-        <source>Recording is in Stereo</source>
-        <translation type="vanished">La registrazione è in Stereo</translation>
-    </message>
-    <message>
-        <source>Recording is in Surround Sound</source>
-        <translation type="vanished">La registrazione è in Surround</translation>
-    </message>
-    <message>
-        <source>Recording is in WideScreen</source>
-        <translation type="vanished">La registrazione è WideScreen</translation>
-    </message>
-    <message>
-        <source>Recording is in use</source>
-        <translation type="vanished">Registrazione in uso</translation>
-    </message>
-    <message>
-        <source>Recording is preserved</source>
-        <translation type="vanished">Registrazione mantenuta</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1515"/>
@@ -29283,14 +26672,6 @@ Do you wish to continue watching?</source>
         <translation>Cerca Avanti</translation>
     </message>
     <message>
-        <source>Select &apos;Program Guide&apos; or &apos;Program Finder&apos;</source>
-        <translation type="vanished">Seleziona &apos;Guida programmi&apos; o &apos;Trova programmi&apos;</translation>
-    </message>
-    <message>
-        <source>Select &apos;Schedule a Recording&apos; from the Main Menu</source>
-        <translation type="vanished">Seleziona &apos;Registra&apos; dal menu principale</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="1673"/>
         <source>Select Date:</source>
         <translation>Seleziona data:</translation>
@@ -29309,22 +26690,6 @@ Do you wish to continue watching?</source>
         <location filename="../themes/themestrings.h" line="1683"/>
         <source>Select Time:</source>
         <translation>Seleziona ora:</translation>
-    </message>
-    <message>
-        <source>Select a letter...</source>
-        <translation type="vanished">Seleziona una lettera...</translation>
-    </message>
-    <message>
-        <source>Select a program...</source>
-        <translation type="vanished">Seleziona un programma...</translation>
-    </message>
-    <message>
-        <source>Select a recording to permanently erase.</source>
-        <translation type="vanished">Seleziona registrazione da cancellare definitivamente.</translation>
-    </message>
-    <message>
-        <source>Select a recording to watch.</source>
-        <translation type="vanished">Seleziona registrazione da vedere.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1686"/>
@@ -29360,10 +26725,6 @@ Do you wish to continue watching?</source>
         <location filename="../themes/themestrings.h" line="1701"/>
         <source>Select the recording rule:</source>
         <translation>Seleziona regola di registrazione:</translation>
-    </message>
-    <message>
-        <source>Select the title of the program you wish to find. When finished return with the left arrow key. Press SELECT to schedule a recording.</source>
-        <translation type="vanished">Seleziona il titolo del programma che deideri cercare. Al termine ritorna con il tasto freccia sinistra. Premi &quot;INVIO&quot; per pianificare una registrazione.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1703"/>
@@ -29576,10 +26937,6 @@ Do you wish to continue watching?</source>
         <translation>Skin</translation>
     </message>
     <message>
-        <source>Sorry, No Recordings Available</source>
-        <translation type="vanished">Nessuna registrazione disponibile</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="1787"/>
         <source>Sort: (1) by Title, (2) by Priority, (4) by Type.</source>
         <translation>Ordina: (1) per titolo, (2) per priorità, (4) per tipo.</translation>
@@ -29760,10 +27117,6 @@ Do you wish to continue watching?</source>
         <translation>Sottotitoli:</translation>
     </message>
     <message>
-        <source>Syncing image %1</source>
-        <translation type="obsolete">Sincronizzazione immagine %1</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="1862"/>
         <source>System</source>
         <translation>Sistema</translation>
@@ -29829,10 +27182,6 @@ Do you wish to continue watching?</source>
         <translation>Verifica altoparlanti</translation>
     </message>
     <message>
-        <source>The program is able to auto-expire</source>
-        <translation type="vanished">Il programma può essere eliminato automaticamente</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="1905"/>
         <source>The recording schedule would not be affected.</source>
         <translation>La registrazione programmi non verrà interessata.</translation>
@@ -29841,10 +27190,6 @@ Do you wish to continue watching?</source>
         <location filename="../themes/themestrings.h" line="1908"/>
         <source>There are no Recordings Scheduled...</source>
         <translation>Non ci sono registrazioni programmate...</translation>
-    </message>
-    <message>
-        <source>There are no available programs under this search. Please select another search.</source>
-        <translation type="vanished">Non ci sono programmi disponibili in questa ricerca. Seleziona un&apos;altra ricerca.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1916"/>
@@ -29870,10 +27215,6 @@ Do you wish to continue watching?</source>
         <location filename="../themes/themestrings.h" line="1931"/>
         <source>To be determined</source>
         <translation>Da definire</translation>
-    </message>
-    <message>
-        <source>To schedule a recording, exit this screen and</source>
-        <translation type="vanished">Per programmare una registrazione, esci da questa videata e</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1939"/>
@@ -30342,32 +27683,6 @@ Una volta completate le modifiche, premi il pulsante &quot;OK&quot;.</translatio
         <translation>Nome file</translation>
     </message>
     <message>
-        <source>Select an Icon</source>
-        <translation type="vanished">Seleziona un&apos;icona</translation>
-    </message>
-    <message>
-        <source>Icon Download Status...</source>
-        <translation type="vanished">Stato scaricamento icone...</translation>
-    </message>
-    <message>
-        <source>%|&quot;SUBTITLE|&quot;%</source>
-        <translation type="vanished">%|&quot;SUBTITLE|&quot;%</translation>
-    </message>
-    <message>
-        <source>No Recordings Present...</source>
-        <translation type="vanished">Non ci sono registrazioni...</translation>
-    </message>
-    <message>
-        <source>(%STARTTIME% - %ENDTIME%) %LONGREPEAT%%YEARSTARS%%DESCRIPTION%</source>
-        <translation type="vanished">(%STARTTIME% - %ENDTIME%) %LONGREPEAT%%YEARSTARS%%DESCRIPTION%</translation>
-    </message>
-    <message>
-        <source>You Haven&apos;t Scheduled Any Programs To Be Recorded
- To schedule a recording, exit this screen and Select &apos;Program Guide&apos; or &apos;Program Finder&apos; </source>
-        <translation type="vanished">Non c&apos;è nessuna registrazione programmata
- Per programmare una registrazione, esci da questa schermata e seleziona &apos;Guida TV&apos; o &apos;Cerca programmi&apos; </translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="1626"/>
         <source>Search Term</source>
         <translation>Cerca parola</translation>
@@ -30376,42 +27691,6 @@ Una volta completate le modifiche, premi il pulsante &quot;OK&quot;.</translatio
         <location filename="../themes/themestrings.h" line="797"/>
         <source>Edit</source>
         <translation>Modifica</translation>
-    </message>
-    <message>
-        <source>Show Name:</source>
-        <translation type="vanished">Mostra nome:</translation>
-    </message>
-    <message>
-        <source>Air Date:</source>
-        <translation type="vanished">Messo in onda:</translation>
-    </message>
-    <message>
-        <source>Dupe Method:</source>
-        <translation type="vanished">Metodo Dupe:</translation>
-    </message>
-    <message>
-        <source>Dupe Scope:</source>
-        <translation type="vanished">Dupe Scope:</translation>
-    </message>
-    <message>
-        <source>Rec Profile:</source>
-        <translation type="vanished">Profilo reg.:</translation>
-    </message>
-    <message>
-        <source>Rec Group:</source>
-        <translation type="vanished">Gruppo reg.:</translation>
-    </message>
-    <message>
-        <source># to Keep:</source>
-        <translation type="vanished"># da mantenere:</translation>
-    </message>
-    <message>
-        <source>Limit Handling:</source>
-        <translation type="vanished">Limite gestione:</translation>
-    </message>
-    <message>
-        <source>Graphite is a theme emphasizing MythUI interface improvements such as alpha, animation, unique layouts, and user-supplied backdrop content.  It is extremely memory-hungry.</source>
-        <translation type="vanished">Graphite è un tema che sottolinea i progressi dell&apos;interfaccia MythUI come alpha, animazioni, layout unici e contenuti utente forniti sullo sfondo. È estremamente vorace di memoria.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="63"/>
@@ -30484,10 +27763,6 @@ Una volta completate le modifiche, premi il pulsante &quot;OK&quot;.</translatio
         <translation>Controllo parentale Lvl:</translation>
     </message>
     <message>
-        <source>Browseable</source>
-        <translation type="vanished">Visibile</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="1399"/>
         <source>Player Command:</source>
         <translation>Comando riproduttore:</translation>
@@ -30496,10 +27771,6 @@ Una volta completate le modifiche, premi il pulsante &quot;OK&quot;.</translatio
         <location filename="../themes/themestrings.h" line="1901"/>
         <source>Text Filter :</source>
         <translation>Filtro testo:</translation>
-    </message>
-    <message>
-        <source>Seas/Ep:</source>
-        <translation type="vanished">Stag/Ep:</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="461"/>
@@ -30549,7 +27820,7 @@ Una volta completate le modifiche, premi il pulsante &quot;OK&quot;.</translatio
     <message>
         <location filename="../themes/themestrings.h" line="1607"/>
         <source>Screen Setup Wizards</source>
-        <translation>Imp. schermo assist.</translation>
+        <translation>Imp. schermo assist</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="628"/>
@@ -31244,10 +28515,6 @@ seleziona &apos;Guida programmi&apos; o &apos;Cerca programmi&apos;</translation
         <translation>Zone Minder</translation>
     </message>
     <message>
-        <source>[</source>
-        <translation type="vanished">[</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="2174"/>
         <source>[%statusbefore% &gt;&gt; %statusafter%]</source>
         <translation>[%statusbefore% &gt;&gt; %statusafter%]</translation>
@@ -31263,10 +28530,6 @@ seleziona &apos;Guida programmi&apos; o &apos;Cerca programmi&apos;</translation
         <translation>[P]robe</translation>
     </message>
     <message>
-        <source>[font]myverysmalllabel[/font]%(|s00e00|) %%|RATING| %%|(STARS|) %[font]mydesc[/font]%DESCRIPTION%</source>
-        <translation type="vanished">[font]myverysmalllabel[/font]%(|s00e00|) %%|RATING| %%|(STARS|) %[font]mydesc[/font]%DESCRIPTION%</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="2179"/>
         <source>[font]myverysmalllabel[/font]%(|s00e00|) %%|RATING| %%|(STARS|) %[font]mydesc[/font]%DESCRIPTION%%
 [font]myverysmallsub[/font]|CAST| %</source>
@@ -31274,31 +28537,11 @@ seleziona &apos;Guida programmi&apos; o &apos;Cerca programmi&apos;</translation
 [font]myverysmallsub[/font]|CAST| %</translation>
     </message>
     <message>
-        <source>[font]myverysmalllabel[/font]%(|s00e00|) %%|RATING| %%|(STARS|) %[font]myverysmall[/font]%DESCRIPTION%%
-
-[font]myverysmallsub[/font]Part |PARTNUMBER| of %%PARTTOTAL%%
-[font]myverysmallsub[/font]|CAST| %%[font]myverysmallsub[/font]  
-[font]myverysmalllabel[/font]Director: |DIRECTOR| %</source>
-        <translation type="vanished">[font]myverysmalllabel[/font]%(|s00e00|) %%|RATING| %%|(STARS|) %[font]myverysmall[/font]%DESCRIPTION%%
-
-[font]myverysmallsub[/font]Part |PARTNUMBER| of %%PARTTOTAL%%
-[font]myverysmallsub[/font]|CAST| %%[font]myverysmallsub[/font]  
-[font]myverysmalllabel[/font]Director: |DIRECTOR| %</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="2180"/>
         <source>[font]myverysmalllabel[/font]%|RATING| %%|(STARS|) %[font]mydesc[/font]%DESCRIPTION%%
 [font]myverysmallsub[/font]|CAST| %</source>
         <translation>[font]myverysmalllabel[/font]%|RATING| %%|(STARS|) %[font]mydesc[/font]%DESCRIPTION%%
 [font]myverysmallsub[/font]|CAST| %</translation>
-    </message>
-    <message>
-        <source>]</source>
-        <translation type="vanished">]</translation>
-    </message>
-    <message>
-        <source>] =</source>
-        <translation type="vanished">] =</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2182"/>
@@ -31774,10 +29017,6 @@ Una volta completate le modifiche, fai clic sull pulsante &quot;Salva&quot;.</tr
         <location filename="../themes/themestrings.h" line="895"/>
         <source>Filter Options</source>
         <translation>Opzioni filtro</translation>
-    </message>
-    <message>
-        <source>%s00e00%   %STARTDATE%   %STARTTIME%% - |ENDTIME%</source>
-        <translation type="vanished">%s00e00%   %STARTDATE%   %STARTTIME%% - |ENDTIME%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="709"/>
@@ -32517,10 +29756,6 @@ Se hai configurato una directory video, premi &quot;M&quot; (o il tasto MENÙ) e
         <location filename="../themes/themestrings.h" line="399"/>
         <source>Artwork and Metadata Sources</source>
         <translation>Sorgenti locandine e metadati</translation>
-    </message>
-    <message>
-        <source>%startdate%%| startyear%, %starttime%</source>
-        <translation type="vanished">%startdate%%| startyear%, %starttime%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2162"/>
@@ -34478,10 +31713,6 @@ Se si seleziona &quot;Usa riproduttore predefinito&quot; il riproduttore del let
         <source>a nice transparent theme to use your own background if you want. just copy your favorite picture (be sure that its resolution is 1920x1200) to /usr/share/mythtv/themes/TransBlue/background.jpg</source>
         <translation>un tema carino trasparente da usare come sfondo, basta copiare la foto favorita in /usr/share/mythtv/themes/TransBlue/background.jpg (assicurarsi che la risoluzione sia in 1920x1200)</translation>
     </message>
-    <message>
-        <source>blootube-ng is a theme based on the original blootube-wide by Justin Hornsby (justin.hornsby@gmail.com) which uses very large graphics associated with every menu entry. All changes where made to bring this theme forward to MythTV 0.24.</source>
-        <translation type="vanished">blootube-ng è un tema basato sull&apos;originale blootube-wide di Justin Hornsby (justin.hornsby@gmail.com) il quale fa ampio uso di grafica associata ad ogni menù. Tutti i cambiamenti sono stati fatti per aggiornare questo tema a MythTV 0.24.</translation>
-    </message>
     <message numerus="yes">
         <location filename="../themes/themestrings.h" line="1913"/>
         <source>There is/are %n recording(s) in this display group</source>
@@ -36179,11 +33410,6 @@ Per programmare una registrazione, esci da questa schermata e seleziona &apos;Gu
         <translation>TV grabber:</translation>
     </message>
     <message>
-        <source>%PLAYEDTIME% of %TOTALTIME% %(|REMAININGTIME| remaining)%%(|BEHINDTIME| behind)%</source>
-        <translatorcomment>From the possible translations for &quot;behind&quot; to let the user better understand the referred time &quot;differita&quot; (deferred as of timeshift) is the better choice rather than &quot;ritardo&quot; which is a possible alternative.</translatorcomment>
-        <translation type="vanished">%PLAYEDTIME% di %TOTALTIME% %(|REMAININGTIME| restanti)%%(differita |BEHINDTIME|)%</translation>
-    </message>
-    <message>
         <location filename="../themes/themestrings.h" line="253"/>
         <source>%|&quot;SUBTITLE|&quot;%
 %LONGREPEAT%%STARS| %%DESCRIPTION%</source>
@@ -36672,77 +33898,6 @@ Per programmare una registrazione, esci da questa schermata e seleziona &apos;Gu
         <location filename="../programs/mythfrontend/upnpscanner.cpp" line="264"/>
         <source>Media Servers</source>
         <translation>Server multimediali</translation>
-    </message>
-</context>
-<context>
-    <name>UnZip</name>
-    <message>
-        <source>ZIP operation completed successfully.</source>
-        <translation type="vanished">Operazione di ZIP completata con successo.</translation>
-    </message>
-    <message>
-        <source>Failed to initialize or load zlib library.</source>
-        <translation type="vanished">L&apos;inizializzazione o l&apos;apertura della libreria zlib è fallita.</translation>
-    </message>
-    <message>
-        <source>zlib library error.</source>
-        <translation type="vanished">Errore libreria zlib.</translation>
-    </message>
-    <message>
-        <source>Unable to create or open file.</source>
-        <translation type="vanished">Impossibile creare o aprire file.</translation>
-    </message>
-    <message>
-        <source>Partially corrupted archive. Some files might be extracted.</source>
-        <translation type="vanished">Archivio parzialmente corrotto. Alcuni file potrebbero essere estratti.</translation>
-    </message>
-    <message>
-        <source>Corrupted archive.</source>
-        <translation type="vanished">Archivio danneggiato.</translation>
-    </message>
-    <message>
-        <source>Wrong password.</source>
-        <translation type="vanished">Password errata.</translation>
-    </message>
-    <message>
-        <source>No archive has been created yet.</source>
-        <translation type="vanished">Non è stato ancora creato nessun arichivio.</translation>
-    </message>
-    <message>
-        <source>File or directory does not exist.</source>
-        <translation type="vanished">File o directory inesistenti.</translation>
-    </message>
-    <message>
-        <source>File read error.</source>
-        <translation type="vanished">Erorre lettura file.</translation>
-    </message>
-    <message>
-        <source>File write error.</source>
-        <translation type="vanished">Errore scrittura file.</translation>
-    </message>
-    <message>
-        <source>File seek error.</source>
-        <translation type="vanished">Errore ricerca file.</translation>
-    </message>
-    <message>
-        <source>Unable to create a directory.</source>
-        <translation type="vanished">Impossibile creare una directory.</translation>
-    </message>
-    <message>
-        <source>Invalid device.</source>
-        <translation type="vanished">Dispositivo non valido.</translation>
-    </message>
-    <message>
-        <source>Invalid or incompatible zip archive.</source>
-        <translation type="vanished">Archivio zip incompatibile o non valido.</translation>
-    </message>
-    <message>
-        <source>Inconsistent headers. Archive might be corrupted.</source>
-        <translation type="vanished">Intestazioni incosistenti. L&apos;archivio potrebbe essere corrotto.</translation>
-    </message>
-    <message>
-        <source>Unknown error.</source>
-        <translation type="vanished">Errore sconosciuto.</translation>
     </message>
 </context>
 <context>
@@ -37673,13 +34828,6 @@ Per programmare una registrazione, esci da questa schermata e seleziona &apos;Gu
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="2628"/>
         <source>Overrides for specific video sizes</source>
         <translation>Esclusione formati video specifici</translation>
-    </message>
-</context>
-<context>
-    <name>VideoOutWindow</name>
-    <message>
-        <source>Zoom %1x%2 @ (%3,%4)</source>
-        <translation type="vanished">Zoom %1x%2 @ (%3,%4)</translation>
     </message>
 </context>
 <context>
