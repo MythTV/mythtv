@@ -194,22 +194,15 @@ endif()
 message(STATUS "Setting up Python environment and variables")
 find_package(Python3 COMPONENTS Interpreter Development)
 
-# Find the actual python framework not the symlink or the location of any
-# python virtual environments
-if(DEFINED ENV{VIRTUAL_ENV} AND NOT $ENV{VIRTUAL_ENV} STREQUAL "")
-  # If using a Virtual Environment, Python3_ROOT_DIR points to the virtual
-  # environment so use _Python3_PATH2 instead
-  execute_process(
-    COMMAND zsh -c "greadlink -f ${_Python3_PATH2}"
-      OUTPUT_VARIABLE PYTHON_ROOT_DIR
-      OUTPUT_STRIP_TRAILING_WHITESPACE)
-else()
-  # This uses Python3_ROOT_DIR as it points to the real python framework whereas
-  execute_process(
-    COMMAND zsh -c "greadlink -f ${Python3_ROOT_DIR}"
-      OUTPUT_VARIABLE PYTHON_ROOT_DIR
-      OUTPUT_STRIP_TRAILING_WHITESPACE)
-endif()
+# Find the actual python framework root directory from Python3_LIBRARIES
+foreach(_lib IN LISTS Python3_LIBRARIES)
+  if(EXISTS "${_lib}")
+    get_filename_component(_PYTHON_FMWK_VERSION_DIR "${_lib}" DIRECTORY)
+    file(REAL_PATH "${_PYTHON_FMWK_VERSION_DIR}" PYTHON_ROOT_DIR)
+    string(REGEX REPLACE "/lib$" "" PYTHON_ROOT_DIR "${PYTHON_ROOT_DIR}")
+    break()
+  endif()
+endforeach()
 
 set(PYTHON_DOT_VERSION ${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR})
 set(PYTHON_BASENAME python${PYTHON_DOT_VERSION})
