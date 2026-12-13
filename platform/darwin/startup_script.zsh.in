@@ -1,22 +1,26 @@
 #!/bin/zsh
 
-# This script sets the Python, Mythtv, MySQL, and Qt paths
+# This script sets the Python, MythTV, MySQL/MariaDB, and Qt paths
 
-# First set the default language so the python
-# metadata grabbes work correctly
+### Locale
+# Set the default language so the python metadata grabbers work correctly
 export LANG=$(defaults read -g AppleLanguages | sed '/"/!d;s/["[:space:]]//g;s/-/_/').UTF-8
 
-# get the directory of the calling funcitons
+### App Bundle, MythTV & Search Paths
+# Get the directory of the calling functions
 BASE_DIR=$(dirname $0)
 BASE_DIR=$(realpath $BASE_DIR)
 if [ ${BASE_DIR:0:1} = "." ] ;then
   BASE_DIR=$(pwd)/${BASE_DIR:2}
 fi
 
-# get the location of the APP_BUNDLE
+# Get the location of the APP_BUNDLE
 APP_DIR=$(realpath "$BASE_DIR/../..")
 RSRC_DIR=$APP_DIR/Contents/Resources
 PLUGIN_DIR=$APP_DIR/Contents/PlugIns
+
+# Set the MythTV share dir
+export MYTHTVDIR="$RSRC_DIR"
 
 # Add the App Bundle's executables to the search path
 export PATH=$BASE_DIR:$RSRC_DIR/bin:$PATH
@@ -26,12 +30,19 @@ export PATH=$BASE_DIR:$RSRC_DIR/bin:$PATH
 # we made may not be respected
 hash -r 2>/dev/null || true
 
+### Python
 # Set the python3 path
 PYTHON_BASE_PATH=$RSRC_DIR/lib/@PYTHON_BASENAME@
 export PYTHONPATH=$PYTHON_BASE_PATH:$PYTHON_BASE_PATH/site-packages:$PYTHON_BASE_PATH/lib-dynload
 
-# set the mythtv share dir
-export MYTHTVDIR="$RSRC_DIR"
+# Prevent Python from writing __pycache__/.pyc files into the signed bundle,
+# which invalidates macOS Gatekeeper's sealed resource check after launch
+export PYTHONDONTWRITEBYTECODE=1
+
+### MySQL / MariaDB
+# Define the runtime path to the bundled database plugins
+export MARIADB_PLUGIN_DIR="$PLUGIN_DIR/@QT_MYSQL_PROVIDER@/plugin"
+export MYSQL_PLUGIN_DIR="$PLUGIN_DIR/@QT_MYSQL_PROVIDER@/plugin"
 
 # Configure trusted root CAs for TLS database connections, defaulting to macOS's system bundle
 CONF_DIR="${MYTHTVCONFDIR:-$HOME/.mythtv}"
@@ -69,14 +80,12 @@ if [ -z "$MARIADB_TLS_DISABLE_PEER_VERIFICATION" ] && [ "$CUSTOM_CA_FOUND" -eq 0
   fi
 fi
 
-# Define the runtime path to the bundled database plugins
-export MARIADB_PLUGIN_DIR="$PLUGIN_DIR/@QT_MYSQL_PROVIDER@/plugin"
-export MYSQL_PLUGIN_DIR="$PLUGIN_DIR/@QT_MYSQL_PROVIDER@/plugin"
-
+### Qt
 # Define the Qt Plugin Paths
 unset QT_PLUGIN_PATH
 export QT_PLUGIN_PATH="$PLUGIN_DIR"
 export QT_AUTOLOAD_PLUGINS=0
 
+### Launch Application
 cd $BASE_DIR
 ./@APP_EXE_NAME@ $@
