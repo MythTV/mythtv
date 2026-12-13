@@ -35,6 +35,10 @@ hash -r 2>/dev/null || true
 PYTHON_BASE_PATH=$RSRC_DIR/lib/@PYTHON_BASENAME@
 export PYTHONPATH=$PYTHON_BASE_PATH:$PYTHON_BASE_PATH/site-packages:$PYTHON_BASE_PATH/lib-dynload
 
+# Prevent Python from writing __pycache__/.pyc files into the signed bundle,
+# which invalidates macOS Gatekeeper's sealed resource check after launch
+export PYTHONDONTWRITEBYTECODE=1
+
 ### MySQL / MariaDB
 # Define the runtime path to the bundled database plugins
 export MARIADB_PLUGIN_DIR="$PLUGIN_DIR/@QT_MYSQL_PROVIDER@/plugin"
