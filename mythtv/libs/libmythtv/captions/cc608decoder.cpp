@@ -100,12 +100,6 @@ CC608Decoder::~CC608Decoder(void)
     delete [] m_rbuf;
 }
 
-void CC608Decoder::FormatCC(std::chrono::milliseconds tc, int code1, int code2)
-{
-    FormatCCField(tc, 0, code1);
-    FormatCCField(tc, 1, code2);
-}
-
 void CC608Decoder::GetServices(std::chrono::seconds seconds, CC608Seen& seen) const
 {
     auto then = SystemClock::now() - seconds;

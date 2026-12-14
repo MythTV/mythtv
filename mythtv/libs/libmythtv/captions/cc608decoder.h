@@ -93,7 +93,6 @@ class CC608Decoder
     CC608Decoder(const CC608Decoder& rhs);
     ~CC608Decoder();
 
-    void FormatCC(std::chrono::milliseconds tc, int code1, int code2);
     void FormatCCField(std::chrono::milliseconds tc, size_t field, int data);
     bool FalseDup(size_t field, int data);
 
