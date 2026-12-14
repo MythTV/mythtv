@@ -151,12 +151,11 @@ static const std::array<const QChar,32> extendedchar3 =
     QChar(0x250C), QChar(0x2510), QChar(0x2514), QChar(0x2518),  // ┌┐└┘
 };
 
-void CC608Decoder::FormatTextCode(std::chrono::milliseconds tc, size_t field, size_t mode, size_t len, int b1, int b2)
+void CC608Decoder::FormatTextCode(std::chrono::milliseconds tc, size_t mode, size_t len, int b1, int b2)
 {
     if (mode == std::numeric_limits<std::size_t>::max())
         return;
 
-    m_lastCodeTc[field] += 33ms;
     m_timeCode[mode] = tc;
 
     // commit row number only when first text code
@@ -175,8 +174,6 @@ void CC608Decoder::FormatTextCode(std::chrono::milliseconds tc, size_t field, si
 
 void CC608Decoder::FormatControlCode(std::chrono::milliseconds tc, size_t field, int b1, int b2)
 {
-    m_lastCodeTc[field] += 67ms;
-
     int newccmode = (b1 >> 3) & 1;
     int newtxtmode = m_txtMode[(field*2) + newccmode];
     if ((b1 & 0x06) == 0x04)
@@ -559,7 +556,7 @@ void CC608Decoder::FormatCCField(std::chrono::milliseconds tc, size_t field, int
     {
         // 0x20 <= b1 <= 0x7F
         // text codes
-        FormatTextCode(tc, field, mode, len, b1, b2);
+        FormatTextCode(tc, mode, len, b1, b2);
     }
     else if ((b1 & 0x10) && (b2 > 0x1F))
     {
@@ -586,9 +583,7 @@ void CC608Decoder::FormatCCField(std::chrono::milliseconds tc, size_t field, int
     if (data != m_lastCode[field])
     {
         m_lastCode[field] = data;
-        m_lastCodeTc[field] = tc;
     }
-    m_lastTc[field] = tc;
 }
 
 bool CC608Decoder::FalseDup(size_t field, int data)
@@ -619,7 +614,6 @@ void CC608Decoder::ResetCC(size_t mode)
 //    m_style[mode] = CC_STYLE_POPUP;
     m_lineCont[mode] = 0;
     m_resumeText[mode] = 0;
-    m_lastClr[mode] = 0ms;
     m_ccBuf[mode] = "";
 }
 
@@ -728,10 +722,6 @@ void CC608Decoder::BufferCC(size_t mode, size_t len, int clr)
         m_lastSeen[stream] = std::chrono::system_clock::now();
 
     m_resumeText[mode] = 0;
-    if (clr && !len)
-        m_lastClr[mode] = m_timeCode[mode];
-    else if (len)
-        m_lastClr[mode] = 0ms;
 }
 
 size_t CC608Decoder::NewRowCC(size_t mode, size_t len)
