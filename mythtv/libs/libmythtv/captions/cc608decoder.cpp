@@ -100,12 +100,6 @@ CC608Decoder::~CC608Decoder(void)
     delete [] m_rbuf;
 }
 
-void CC608Decoder::FormatCC(std::chrono::milliseconds tc, int code1, int code2)
-{
-    FormatCCField(tc, 0, code1);
-    FormatCCField(tc, 1, code2);
-}
-
 void CC608Decoder::GetServices(std::chrono::seconds seconds, CC608Seen& seen) const
 {
     auto then = SystemClock::now() - seconds;
@@ -151,12 +145,11 @@ static const std::array<const QChar,32> extendedchar3 =
     QChar(0x250C), QChar(0x2510), QChar(0x2514), QChar(0x2518),  // ┌┐└┘
 };
 
-void CC608Decoder::FormatTextCode(std::chrono::milliseconds tc, size_t field, size_t mode, size_t len, int b1, int b2)
+void CC608Decoder::FormatTextCode(std::chrono::milliseconds tc, size_t mode, size_t len, int b1, int b2)
 {
     if (mode == std::numeric_limits<std::size_t>::max())
         return;
 
-    m_lastCodeTc[field] += 33ms;
     m_timeCode[mode] = tc;
 
     // commit row number only when first text code
@@ -175,8 +168,6 @@ void CC608Decoder::FormatTextCode(std::chrono::milliseconds tc, size_t field, si
 
 void CC608Decoder::FormatControlCode(std::chrono::milliseconds tc, size_t field, int b1, int b2)
 {
-    m_lastCodeTc[field] += 67ms;
-
     int newccmode = (b1 >> 3) & 1;
     int newtxtmode = m_txtMode[(field*2) + newccmode];
     if ((b1 & 0x06) == 0x04)
@@ -405,9 +396,6 @@ void CC608Decoder::FormatControlCode(std::chrono::milliseconds tc, size_t field,
             m_style[mode] = CC_STYLE_ROLLUP;
             break;
         case 0x2C:      //erase displayed memory
-            if (m_ignoreTimeCode ||
-                (tc - m_lastClr[mode]) > 5s ||
-                m_lastClr[mode] == 0ms)
             {
                 // don't overflow the frontend with
                 // too many redundant erase codes
@@ -442,17 +430,10 @@ void CC608Decoder::FormatControlCode(std::chrono::milliseconds tc, size_t field,
                     // flush
                     BufferCC(mode, len, 0);
             }
-            else if (m_ignoreTimeCode ||
-                     (tc - m_lastClr[mode]) > 5s ||
-                     m_lastClr[mode] == 0ms)
+            else
             {
                 // clear and flush
                 BufferCC(mode, len, 1);
-            }
-            else if (len)
-            {
-                // flush
-                BufferCC(mode, len, 0);
             }
             m_ccBuf[mode] = "";
             m_row[mode] = 0;
@@ -557,10 +538,9 @@ void CC608Decoder::FormatCCField(std::chrono::milliseconds tc, size_t field, int
         len = 0;
     }
 
-    if (FalseDup(tc, field, data))
+    if (FalseDup(field, data))
     {
-        if (m_ignoreTimeCode)
-            return;
+        return;
     }
     else if (XDSDecode(field, b1, b2))
     {
@@ -570,7 +550,7 @@ void CC608Decoder::FormatCCField(std::chrono::milliseconds tc, size_t field, int
     {
         // 0x20 <= b1 <= 0x7F
         // text codes
-        FormatTextCode(tc, field, mode, len, b1, b2);
+        FormatTextCode(tc, mode, len, b1, b2);
     }
     else if ((b1 & 0x10) && (b2 > 0x1F))
     {
@@ -582,8 +562,7 @@ void CC608Decoder::FormatCCField(std::chrono::milliseconds tc, size_t field, int
     for (size_t mode2 = field*4; mode2 < ((field*4) + 4); mode2++)
     {
         size_t len2 = m_ccBuf[mode2].length();
-        if ((m_ignoreTimeCode || ((tc - m_timeCode[mode2]) > 100ms)) &&
-             (m_style[mode2] != CC_STYLE_POPUP) && len2)
+        if ((m_style[mode2] != CC_STYLE_POPUP) && len2)
         {
             // flush unfinished line if waiting too long
             // in paint-on or scroll-up mode
@@ -598,72 +577,22 @@ void CC608Decoder::FormatCCField(std::chrono::milliseconds tc, size_t field, int
     if (data != m_lastCode[field])
     {
         m_lastCode[field] = data;
-        m_lastCodeTc[field] = tc;
     }
-    m_lastTc[field] = tc;
 }
 
-bool CC608Decoder::FalseDup(std::chrono::milliseconds tc, size_t field, int data)
+bool CC608Decoder::FalseDup(size_t field, int data)
 {
     int b1 = data & 0x7f;
-    int b2 = (data >> 8) & 0x7f;
 
-    if (m_ignoreTimeCode)
+    // most digital streams with encoded VBI
+    // have duplicate control codes;
+    // suppress every other repeated control code
+    if ((data == m_lastCode[field]) &&
+        ((b1 & 0x70) == 0x10))
     {
-        // most digital streams with encoded VBI
-        // have duplicate control codes;
-        // suppress every other repeated control code
-        if ((data == m_lastCode[field]) &&
-            ((b1 & 0x70) == 0x10))
-        {
-            m_lastCode[field] = -1;
-            return true;
-        }
-        return false;
-    }
-
-    // bttv-0.9 VBI reads are pretty reliable (1 read/33367us).
-    // bttv-0.7 reads don't seem to work as well so if read intervals
-    // vary from this, be more conservative in detecting duplicate
-    // CC codes.
-    std::chrono::milliseconds dup_text_fudge = 0ms;
-    std::chrono::milliseconds dup_ctrl_fudge = 0ms;
-    if (m_badVbi[field] < 100 && b1 != 0 && b2 != 0)
-    {
-        std::chrono::milliseconds d = tc - m_lastTc[field];
-        if (d < 25ms || d > 42ms)
-            m_badVbi[field]++;
-        else if (m_badVbi[field] > 0)
-            m_badVbi[field]--;
-    }
-    if (m_badVbi[field] < 4)
-    {
-        // this should pick up all codes
-        dup_text_fudge = -2ms;
-        // this should pick up 1st, 4th, 6th, 8th, ... codes
-        dup_ctrl_fudge = 33ms - 4ms;
-    }
-    else
-    {
-        dup_text_fudge = 4ms;
-        dup_ctrl_fudge = 33ms - 4ms;
-    }
-
-    if (data == m_lastCode[field])
-    {
-        if ((b1 & 0x70) == 0x10)
-        {
-            if (tc > (m_lastCodeTc[field] + 67ms + dup_ctrl_fudge))
-                return false;
-        }
-        else if (b1 && (tc > (m_lastCodeTc[field] + 33ms + dup_text_fudge)))
-        {
-            return false; // text, XDS
-        }
-
+        m_lastCode[field] = -1;
         return true;
     }
-
     return false;
 }
 
@@ -679,7 +608,6 @@ void CC608Decoder::ResetCC(size_t mode)
 //    m_style[mode] = CC_STYLE_POPUP;
     m_lineCont[mode] = 0;
     m_resumeText[mode] = 0;
-    m_lastClr[mode] = 0ms;
     m_ccBuf[mode] = "";
 }
 
@@ -788,10 +716,6 @@ void CC608Decoder::BufferCC(size_t mode, size_t len, int clr)
         m_lastSeen[stream] = std::chrono::system_clock::now();
 
     m_resumeText[mode] = 0;
-    if (clr && !len)
-        m_lastClr[mode] = m_timeCode[mode];
-    else if (len)
-        m_lastClr[mode] = 0ms;
 }
 
 size_t CC608Decoder::NewRowCC(size_t mode, size_t len)

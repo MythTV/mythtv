@@ -398,8 +398,6 @@ AvFormatDecoder::AvFormatDecoder(MythPlayer *parent,
     // this will be deleted and recreated once decoder is set up
     m_mythCodecCtx = new MythCodecContext(this, kCodec_NONE);
 
-    m_ccd608->SetIgnoreTimecode(true);
-
     av_log_set_callback(myth_av_log);
 
     m_audioIn.m_sampleSize = -32;// force SetupAudioStream to run once
