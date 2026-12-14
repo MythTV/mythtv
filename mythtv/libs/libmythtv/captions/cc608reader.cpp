@@ -326,28 +326,6 @@ int CC608Reader::Update(unsigned char *inpos)
     return streamIdx;
 }
 
-void CC608Reader::TranscodeWriteText(CC608WriteFn func, void * ptr)
-{
-    QMutexLocker locker(&m_inputBufLock);
-    while (NumInputBuffers(false))
-    {
-        locker.unlock();
-        int pagenr = 0;
-        unsigned char *inpos = m_inputBuffers[m_readPosition].buffer;
-        if (m_inputBuffers[m_readPosition].type == 'T')
-        {
-            memcpy(&pagenr, inpos, sizeof(int));
-            inpos += sizeof(int);
-            m_inputBuffers[m_readPosition].len -= sizeof(int);
-        }
-        func(ptr, inpos, m_inputBuffers[m_readPosition].len,
-             m_inputBuffers[m_readPosition].timecode, pagenr);
-
-        locker.relock();
-        m_readPosition = (m_readPosition + 1) % MAXTBUFFER;
-    }
-}
-
 void CC608Reader::Update608Text(
     std::vector<CC608Text*> *ccbuf, int replace, int scroll, bool scroll_prsv,
     int scroll_yoff, int scroll_ymax, int streamIdx)

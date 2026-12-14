@@ -74,8 +74,6 @@ class CC608StateTracker
 
 class MythPlayer;
 
-using CC608WriteFn = void (*) (void *, unsigned char *, size_t, std::chrono::milliseconds, int);
-
 class MTV_PUBLIC CC608Reader : public CC608Input
 {
   public:
@@ -91,7 +89,6 @@ class MTV_PUBLIC CC608Reader : public CC608Input
     void ClearBuffers(bool input, bool output, int outputStreamIdx = -1);
     void AddTextData(unsigned char *buf, size_t len,
                      std::chrono::milliseconds timecode, char type) override; // CC608Input
-    void TranscodeWriteText(CC608WriteFn func, void * ptr);
 
   private:
     int Update(unsigned char *inpos);
