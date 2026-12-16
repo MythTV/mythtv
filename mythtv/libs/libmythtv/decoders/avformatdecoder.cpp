@@ -3114,17 +3114,17 @@ void AvFormatDecoder::MpegPreProcessPkt(AVCodecContext* context, AVStream *strea
         }
         else if (k_extension_start_code == m_startCodeState)
         {
-            if ((bufptr[0] & 0xF0) == k_Picture_Coding_Extension_ID)
+            if ((bufptr[0] >> 4) == k_Picture_Coding_Extension_ID)
             {
                 // FFmpeg's mpeg12dec.c also verifies that the previous start code
                 // was the picture_start_code.
-                m_top_field_first = (bufptr[3] & 0x80) != 0;
+                m_topFieldFirst = (bufptr[3] & 0x80) != 0;
             }
         }
         else if (k_user_data_start_code == m_startCodeState)
         {
             // Extract A/53 part 4 closed captions and convert others to CTA-708 format.
-            m_captionsExtractor.append(bufptr, bufend - bufptr, m_top_field_first);
+            m_captionsExtractor.append(bufptr, bufend - bufptr, m_topFieldFirst);
         }
     }
     // Attach captions to the AVPacket to have FFmpeg reorder the frames as needed.
@@ -3149,7 +3149,7 @@ void AvFormatDecoder::MpegPreProcessPkt(AVCodecContext* context, AVStream *strea
             }
         }
 
-        uint8_t* buf = static_cast<uint8_t*>(av_memdup(captions.data(), captions.size()));
+        auto* buf = static_cast<uint8_t*>(av_memdup(captions.data(), captions.size()));
         // ignore AVERROR(ENOMEM)
         if (buf != nullptr)
         {

@@ -283,7 +283,7 @@ class AvFormatDecoder : public DecoderBase
     bool               m_allowedQuit                  {false};
 
     uint32_t           m_startCodeState               {0xffffffff};
-    bool               m_top_field_first              {false};
+    bool               m_topFieldFirst                {false};
     Mpeg2ClosedCaptionsExtractor m_captionsExtractor;
     std::map<int64_t, std::vector<uint8_t>> m_pendingCaptions;
 

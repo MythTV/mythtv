@@ -90,10 +90,10 @@ bool Mpeg2ClosedCaptionsExtractor::append(const uint8_t* buf, int buf_size, bool
     {
         /* extract SCTE-20 CC data */
         BitReader scte20 {buf + 2, static_cast<uint64_t>(buf_size - 2)};
-        int cc_count = scte20.get_bits(5);
+        ssize_t cc_count = scte20.get_bits(5);
         if (cc_count > 0)
         {
-            m_captions.reserve(m_captions.size() + cc_count * 3);
+            m_captions.reserve(m_captions.size() + (cc_count * 3));
             while (cc_count > 0 && scte20.get_bits_left() >= 26)
             {
                 cc_count--;
@@ -165,7 +165,7 @@ bool Mpeg2ClosedCaptionsExtractor::append(const uint8_t* buf, int buf_size, bool
          * Don't assume that the first caption word is the odd field. There do exist MPEG files in the wild that start
          * on the even field. There also exist DVDs in the wild that encode an odd field count and the
          * caption_extra_field_added/caption_odd_field_first bits change per packet to allow that. */
-        int cc_count = 0;
+        ssize_t cc_count = 0;
         // There is a caption count field in the data, but it is often
         // incorrect.  So count the number of captions present.
         for (int i = 5; i + 6 <= buf_size && ((buf[i] & 0xFE) == 0xFE); i += 6)
@@ -173,7 +173,7 @@ bool Mpeg2ClosedCaptionsExtractor::append(const uint8_t* buf, int buf_size, bool
         // Transform the DVD format into A/53 Part 4 format
         if (cc_count > 0)
         {
-            m_captions.reserve(m_captions.size() + cc_count * 6);
+            m_captions.reserve(m_captions.size() + (cc_count * 6));
             bool field1 = (buf[4] & 0x80) != 0;
             buf += 5;
             while (cc_count > 0)
@@ -199,8 +199,8 @@ bool Mpeg2ClosedCaptionsExtractor::append(const uint8_t* buf, int buf_size, bool
     {
         /* extract Dish Network CC data */
         const uint8_t cc_header = 0xf8 | 0x04 /* valid */ | 0x00 /* line 21 field 1 */;
-        uint8_t cc_data[4] = {0};
-        uint8_t cc_count = 0;
+        std::array<uint8_t, 4> cc_data = {0};
+        size_t cc_count = 0;
         uint8_t cc_type = buf[7];
         buf_size -= 8;
         buf += 8;
@@ -242,7 +242,7 @@ bool Mpeg2ClosedCaptionsExtractor::append(const uint8_t* buf, int buf_size, bool
 
         if (cc_count > 0)
         {
-            m_captions.reserve(m_captions.size() + cc_count * 3);
+            m_captions.reserve(m_captions.size() + (cc_count * 3));
             m_captions.emplace_back(cc_header);
             m_captions.emplace_back(cc_data[0]);
             m_captions.emplace_back(cc_data[1]);
