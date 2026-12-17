@@ -79,7 +79,7 @@ jobs:
             image: 'ubuntu:rolling'
             update_cmd: 'apt update -y && apt upgrade -y'
             install_ansible_cmd: 'apt install ansible apt-utils -y'
-            ansible_cmd: 'ansible-playbook --limit localhost mythtv.yml'
+            ansible_cmd: 'ansible-playbook --limit localhost -e "qt6=true" mythtv.yml'
             install_extra_pkgs_cmd: 'apt install ant default-jdk-headless -y'
             core_working_subdirectory: 'mythtv'
             core_configure_cmd: './configure --compile-type=release --enable-debug=0 --disable-debug --enable-libmp3lame --enable-libvpx --enable-libx264 --enable-libx265 --enable-bdjava --enable-vulkan --prefix=$GITHUB_WORKSPACE/build/install'
@@ -94,7 +94,7 @@ jobs:
             image: 'ubuntu:latest'
             update_cmd: 'apt update -y && apt upgrade -y'
             install_ansible_cmd: 'apt install ansible apt-utils -y'
-            ansible_cmd: 'ansible-playbook --limit localhost mythtv.yml'
+            ansible_cmd: 'ansible-playbook --limit localhost -e "qt6=true" mythtv.yml'
             install_extra_pkgs_cmd: 'apt install ant default-jdk-headless -y'
             core_working_subdirectory: 'mythtv'
             core_configure_cmd: './configure --compile-type=release --enable-debug=0 --disable-debug --enable-libmp3lame --enable-libvpx --enable-libx264 --enable-libx265 --enable-bdjava --enable-vulkan --prefix=$GITHUB_WORKSPACE/build/install'
@@ -109,7 +109,7 @@ jobs:
             image: 'ubuntu:devel'
             update_cmd: 'apt update -y && apt upgrade -y'
             install_ansible_cmd: 'apt install ansible apt-utils -y'
-            ansible_cmd: 'ansible-playbook --limit localhost mythtv.yml'
+            ansible_cmd: 'ansible-playbook --limit localhost -e "qt6=true" mythtv.yml'
             install_extra_pkgs_cmd: 'apt install ant default-jdk-headless -y'
             core_working_subdirectory: 'mythtv'
             core_configure_cmd: './configure --compile-type=release --enable-debug=0 --disable-debug --enable-libmp3lame --enable-libvpx --enable-libx264 --enable-libx265 --enable-bdjava --enable-vulkan --prefix=$GITHUB_WORKSPACE/build/install'
@@ -126,7 +126,7 @@ jobs:
             image: 'debian:stable'
             update_cmd: 'apt update -y && apt upgrade -y'
             install_ansible_cmd: 'apt install ansible apt-utils -y'
-            ansible_cmd: 'ansible-playbook --limit localhost mythtv.yml'
+            ansible_cmd: 'ansible-playbook --limit localhost -e "qt6=true" mythtv.yml'
             install_extra_pkgs_cmd: 'apt install ant default-jdk-headless -y'
             core_working_subdirectory: 'mythtv'
             core_configure_cmd: './configure --compile-type=release --enable-debug=0 --disable-debug --enable-libmp3lame --enable-libvpx --enable-libx264 --enable-libx265 --enable-bdjava --enable-vulkan --prefix=$GITHUB_WORKSPACE/build/install'
@@ -143,7 +143,7 @@ jobs:
             image: 'quay.io/fedora/fedora:latest'
             update_cmd: 'dnf upgrade -y'
             install_ansible_cmd: 'dnf install ansible dnf-plugins-core -y'
-            ansible_cmd: 'ansible-playbook --limit localhost mythtv.yml'
+            ansible_cmd: 'ansible-playbook --limit localhost -e "qt6=true" mythtv.yml'
             install_extra_pkgs_cmd: 'dnf install ant -y'
             core_working_subdirectory: 'mythtv'
             core_configure_cmd: './configure --compile-type=release --enable-debug=0 --disable-debug --enable-libmp3lame --enable-libvpx --enable-libx264 --enable-libx265 --enable-bdjava --enable-vulkan --prefix=$GITHUB_WORKSPACE/build/install'
@@ -175,7 +175,7 @@ jobs:
             image: 'quay.io/fedora/fedora:latest'
             update_cmd: 'dnf upgrade -y'
             install_ansible_cmd: 'dnf install ansible dnf-plugins-core -y'
-            ansible_cmd: 'ansible-playbook --limit localhost mythtv.yml'
+            ansible_cmd: 'ansible-playbook --limit localhost -e "qt6=true" mythtv.yml'
             install_extra_pkgs_cmd: 'dnf install ant clang -y'
             core_working_subdirectory: 'mythtv'
             core_configure_cmd: './configure --cc=clang --cxx=clang++ --compile-type=release --enable-debug=0 --disable-debug --enable-libmp3lame --enable-libvpx --enable-libx264 --enable-libx265 --enable-bdjava --enable-vulkan --prefix=$GITHUB_WORKSPACE/build/install'
@@ -190,13 +190,13 @@ jobs:
             image: 'quay.io/fedora/fedora:latest'
             update_cmd: 'dnf upgrade -y'
             install_ansible_cmd: 'dnf install ansible dnf-plugins-core -y'
-            ansible_cmd: 'ansible-playbook --limit localhost mythtv.yml'
+            ansible_cmd: 'ansible-playbook --limit localhost -e "qt6=true" mythtv.yml'
             install_extra_pkgs_cmd: 'dnf install ant -y'
             core_working_subdirectory: ''
-            core_configure_cmd: 'cmake --preset qt5 -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$GITHUB_WORKSPACE/build/install'
-            core_build_cmd: 'cmake --build build-qt5'
+            core_configure_cmd: 'cmake --preset qt6 -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$GITHUB_WORKSPACE/build/install'
+            core_build_cmd: 'cmake --build build-qt6'
             core_install_cmd: ''
-            core_test_cmd: 'cmake --build build-qt5 -t MythTV-tests'
+            core_test_cmd: 'cmake --build build-qt6 -t MythTV-tests'
             plugins_working_subdirectory: ''
             plugins_configure_cmd: ''
             plugins_build_cmd: ''
@@ -377,7 +377,7 @@ jobs:
 
       - name: Run ansible to install build requirements
         working-directory: ansible
-        run: ANSIBLE_BECOME=false ANSIBLE_BECOME_ASK_PASS=False ansible-playbook mythtv.yml --extra-vars="$ANSIBLE_EXTRA" --limit localhost
+        run: ANSIBLE_BECOME=false ANSIBLE_BECOME_ASK_PASS=False ansible-playbook mythtv.yml --extra-vars="$ANSIBLE_EXTRA" --limit localhost -e "qt6=true"
 
       - name: Update MYSQL environmental variables
         run: |
