@@ -1,6 +1,7 @@
 include ( ../../settings.pro )
 
 QT += network xml sql widgets
+using_opengl: QT += opengl
 
 TEMPLATE = lib
 TARGET = mythtv-$$LIBVERSION
@@ -61,10 +62,6 @@ macx {
     }
 
     LIBS += -liconv
-
-    # Qt6 moved QtGui to use metal, link in QtOpenGL until migrated fully to
-    # Metal per https://doc.qt.io/qt-6/opengl-changes-qt6.html
-    QT += opengl
 }
 
 cygwin:QMAKE_LFLAGS_SHLIB += -Wl,--noinhibit-exec
