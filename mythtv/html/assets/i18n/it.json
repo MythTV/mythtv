@@ -1347,7 +1347,7 @@
                 "DBTIMEZONE": "Il backend non può essere avviato normalmente perché i fusi orari del database non sono stati impostati.",
                 "IPADDRESS": "Il backend non è riuscito ad avviarsi normalmente perché, in <Generale>, <Indirizzo Host>, l'<Indirizzo IP primario> non è stato impostato.",
                 "SCHEMAUPDATE": "Impossibile avviare normalmente il backend perché l'Aggiornamento Schema Database non è riuscito.",
-                "WEBONLYPARM": "Il backend è in modalità limitata a causa della richiesta dell'utente o del parametro \”solo web\”."
+                "WEBONLYPARM": "Il backend è in modalità limitata a causa della richiesta dell'utente o del parametro \"solo web\"."
             }
         },
         "misc": {
@@ -1395,7 +1395,7 @@
             "hardwaremjpeghdecimation_label": "Decimazione orizzontale",
             "hardwaremjpegquality_label": "Qualità",
             "hardwaremjpegvdecimation_label": "Decimazione verticale",
-            "height_desc": "Altezza da utilizzare per la codifica. Nota: le schede PVR-x50 potrebbero generare effetti di \”ghosting\” (immagini fantasma) se questo parametro è impostato su 480 o 576 rispettivamente per gli standard NTSC e PAL.",
+            "height_desc": "Altezza da utilizzare per la codifica. Nota: le schede PVR-x50 potrebbero generare effetti di \"ghosting\" (immagini fantasma) se questo parametro è impostato su 480 o 576 rispettivamente per gli standard NTSC e PAL.",
             "height_label": "Altezza immagine",
             "highres_label": "Alta risoluzione",
             "lang_dual": "Doppia lingua",
