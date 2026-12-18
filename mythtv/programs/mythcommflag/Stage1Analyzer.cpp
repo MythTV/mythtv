@@ -40,6 +40,7 @@ constexpr size_t kFrameBytes =
     static_cast<size_t>(HwScaledFrameReader::kModelW) *
     HwScaledFrameReader::kModelH * 3; // 3888 bytes
 
+#if defined(USING_OPENVINO) || defined(USING_ONNXRUNTIME)
 inline float sigmoid(float x)
 {
     if (x >= 0.0F)
@@ -50,6 +51,7 @@ inline float sigmoid(float x)
     const float z = std::exp(x);
     return z / (1.0F + z);
 }
+#endif
 } // namespace
 
 struct Stage1Analyzer::InferenceImpl
