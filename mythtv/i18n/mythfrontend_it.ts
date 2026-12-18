@@ -1285,42 +1285,42 @@
     <message>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="520"/>
         <source>Stage 2 Vision-LLM verification (Ollama)</source>
-        <translation type="unfinished"></translation>
+        <translation>Verifica Vision-LLM di fase 2 (Ollama)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="522"/>
         <source>Override the global Stage 2 Ollama verification setting for recordings on this channel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sostituisce l&apos;impostazione globale della verifica Ollama di fase 2 per le registrazioni su questo canale.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="547"/>
         <source>Stage 2 Ollama server URL</source>
-        <translation type="unfinished"></translation>
+        <translation>URL del server Ollama di fase 2</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="549"/>
         <source>Optional per-channel Ollama server URL override. Leave blank to use the global setting.</source>
-        <translation type="unfinished"></translation>
+        <translation>URL del server Ollama specifico per questo canale (opzionale). Lasciare vuoto per usare l&apos;impostazione globale.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="566"/>
         <source>Stage 2 Vision-LLM model</source>
-        <translation type="unfinished"></translation>
+        <translation>Modello Vision-LLM di fase 2</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="568"/>
         <source>Optional per-channel Ollama vision model override. Leave blank to use the global setting.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modello di visione Ollama specifico per questo canale (opzionale). Lasciare vuoto per usare l&apos;impostazione globale.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="586"/>
         <source>Stage 2 Ollama prompt INI file</source>
-        <translation type="unfinished"></translation>
+        <translation>File INI dei prompt Ollama di fase 2</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="588"/>
         <source>Optional path to an INI file with custom Stage 2 prompts for this channel. Leave blank to use the global setting.</source>
-        <translation type="unfinished"></translation>
+        <translation>Percorso opzionale di un file INI con prompt di fase 2 personalizzati per questo canale. Lasciare vuoto per usare l&apos;impostazione globale.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="607"/>
@@ -2060,27 +2060,27 @@ Controlla se il video esiste</translation>
     <message>
         <location filename="../programs/mythcommflag/AICommDetector.cpp" line="485"/>
         <source>AI Commercial Detection unavailable (no AI runtime)</source>
-        <translation type="unfinished"></translation>
+        <translation>Rilevamento pubblicità con IA non disponibile (nessun runtime IA)</translation>
     </message>
     <message>
         <location filename="../programs/mythcommflag/AICommDetector.cpp" line="496"/>
         <source>AI Commercial Detection</source>
-        <translation type="unfinished"></translation>
+        <translation>Rilevamento pubblicità con IA</translation>
     </message>
     <message>
         <location filename="../programs/mythcommflag/AICommDetector.cpp" line="516"/>
         <source>AI Commercial Detection failed (missing transnetv2.onnx; run export_transnetv2.py)</source>
-        <translation type="unfinished"></translation>
+        <translation>Rilevamento pubblicità con IA non riuscito (manca transnetv2.onnx; eseguire export_transnetv2.py)</translation>
     </message>
     <message>
         <location filename="../programs/mythcommflag/AICommDetector.cpp" line="573"/>
         <source>%1% Completed @ %2x (%3s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1% completato @ %2x (%3s)</translation>
     </message>
     <message>
         <location filename="../programs/mythcommflag/AICommDetector.cpp" line="580"/>
         <source>Scanning video: %1s (%2x)</source>
-        <translation type="unfinished"></translation>
+        <translation>Scansione video: %1s (%2x)</translation>
     </message>
 </context>
 <context>
@@ -6244,62 +6244,62 @@ Attendere...</translation>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="277"/>
         <source>AI commercial detection hardware</source>
-        <translation type="unfinished"></translation>
+        <translation>Hardware per il rilevamento pubblicità con IA</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="278"/>
         <source>Auto (Prefer Discrete GPU)</source>
-        <translation type="unfinished"></translation>
+        <translation>Automatico (preferisci GPU dedicata)</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="279"/>
         <source>Integrated GPU (iGPU)</source>
-        <translation type="unfinished"></translation>
+        <translation>GPU integrata (iGPU)</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="280"/>
         <source>Discrete GPU (dGPU)</source>
-        <translation type="unfinished"></translation>
+        <translation>GPU dedicata (dGPU)</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="281"/>
         <source>CPU Only</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo CPU</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="283"/>
         <source>Hardware device used for AI video decoding and Stage 1 neural network inference on this host. Select Integrated GPU (iGPU) to keep a discrete GPU free for live capture or transcoding.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dispositivo hardware usato su questo host per la decodifica video IA e l&apos;inferenza della rete neurale di fase 1. Selezionare GPU integrata (iGPU) per lasciare libera una GPU dedicata per l&apos;acquisizione in diretta o la transcodifica.</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="293"/>
         <source>Stage 2 Ollama server URL</source>
-        <translation type="unfinished"></translation>
+        <translation>URL del server Ollama di fase 2</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="295"/>
         <source>Base URL of the local or LAN Ollama server used for Stage 2 contact-sheet verification (e.g. http://localhost:11434).</source>
-        <translation type="unfinished"></translation>
+        <translation>URL di base del server Ollama locale o in LAN usato per la verifica dei provini di fase 2 (ad es. http://localhost:11434).</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="304"/>
         <source>Stage 2 Vision-LLM model</source>
-        <translation type="unfinished"></translation>
+        <translation>Modello Vision-LLM di fase 2</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="306"/>
         <source>Vision-capable Ollama model name used to inspect ambiguous commercial boundaries (e.g. qwen2.5vl:7b, llama3.2-vision).</source>
-        <translation type="unfinished"></translation>
+        <translation>Nome del modello Ollama con capacità di visione usato per esaminare i confini ambigui della pubblicità (ad es. qwen2.5vl:7b, llama3.2-vision).</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="315"/>
         <source>Stage 2 Ollama prompt INI file</source>
-        <translation type="unfinished"></translation>
+        <translation>File INI dei prompt Ollama di fase 2</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="317"/>
         <source>Optional path to an INI file containing custom Vision-LLM prompts for Stage 2 verification (useful for regional/international broadcasts). Leave blank to use the built-in prompts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Percorso opzionale di un file INI contenente prompt Vision-LLM personalizzati per la verifica di fase 2 (utile per trasmissioni regionali/internazionali). Lasciare vuoto per usare i prompt integrati.</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="328"/>
@@ -6605,12 +6605,12 @@ Attendere...</translation>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="4669"/>
         <source>Enable Stage 2 Vision-LLM verification (Ollama)</source>
-        <translation type="unfinished"></translation>
+        <translation>Abilita la verifica Vision-LLM di fase 2 (Ollama)</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="4672"/>
         <source>Refine low-confidence or ambiguous commercial break boundaries using a Vision-Language Model via Ollama.</source>
-        <translation type="unfinished"></translation>
+        <translation>Perfeziona i confini delle interruzioni pubblicitarie ambigui o poco affidabili usando un modello visione-linguaggio tramite Ollama.</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="4732"/>
@@ -7108,7 +7108,7 @@ Attendere...</translation>
     <message>
         <location filename="../programs/mythfrontend/playbackbox.cpp" line="5627"/>
         <source>Recording is in Standard Dynamic Range</source>
-        <translation type="unfinished"></translation>
+        <translation>La registrazione è in Standard Dynamic Range</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/playbackbox.cpp" line="5628"/>
@@ -11636,27 +11636,27 @@ Attendere...</translation>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1712"/>
         <source>Default to display closed captioning or subtitles</source>
-        <translation type="unfinished"></translation>
+        <translation>Visualizzazione predefinita dei sottotitoli</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1715"/>
         <source>Captions off</source>
-        <translation type="unfinished"></translation>
+        <translation>Sottotitoli disattivati</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1716"/>
         <source>Captions on</source>
-        <translation type="unfinished"></translation>
+        <translation>Sottotitoli attivati</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1717"/>
         <source>Last captions state</source>
-        <translation type="unfinished"></translation>
+        <translation>Ultimo stato dei sottotitoli</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1719"/>
         <source>Start with Captions off, Captions on, or use the Last Captions state when playing back recordings or watching Live TV. Closed Captioning can be turned on or off by pressing &quot;T&quot; during playback.</source>
-        <translation type="unfinished"></translation>
+        <translation>Avvia con i sottotitoli disattivati, attivati o nell&apos;ultimo stato usato quando si riproducono registrazioni o si guarda la Diretta TV. I sottotitoli possono essere attivati o disattivati premendo &quot;T&quot; durante la riproduzione.</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1732"/>
@@ -15217,7 +15217,7 @@ non può essere vuoto.</translation>
     <message>
         <location filename="../libs/libmythtv/programtypes.cpp" line="99"/>
         <source>AI Commercial Detection</source>
-        <translation type="unfinished"></translation>
+        <translation>Rilevamento pubblicità con IA</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/programtypes.cpp" line="111"/>
@@ -17785,12 +17785,12 @@ Il Grabber non fornisce i numeri dei canali, quindi devi impostarlo manualmente.
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="60"/>
         <source>Allow Connections from specific Subnets</source>
-        <translation type="unfinished"></translation>
+        <translation>Consenti connessioni da sottoreti specifiche</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="62"/>
         <source>Allow this backend to receive connections from subnets other than the ones available directly on the host&apos;s interfaces. Each subnet is in `network/prefix-length` form separated by semi-colons.</source>
-        <translation type="unfinished"></translation>
+        <translation>Consente a questo backend di ricevere connessioni da sottoreti diverse da quelle direttamente disponibili sulle interfacce dell&apos;host. Ogni sottorete è nel formato `rete/lunghezza-prefisso`, separata da punto e virgola.</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="73"/>
