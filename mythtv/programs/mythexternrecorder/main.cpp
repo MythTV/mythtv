@@ -162,7 +162,7 @@ int main(int argc, char *argv[])
     QObject::connect(&stdinNotifier,
                      &StdinNotifier::commandReceived,
                      &recorder,
-                     [&recorder, &app](const QJsonObject &json)
+                     [&recorder](const QJsonObject &json)
                      {
                          try
                          {
