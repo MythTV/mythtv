@@ -153,6 +153,7 @@ void MythUIScreenBounds::UpdateScreenSettings(MythDisplay *mDisplay)
     {
         gCoreContext->OverrideSettingForSession("GuiWidth", QString::number(s_WOverride));
         gCoreContext->OverrideSettingForSession("GuiHeight", QString::number(s_HOverride));
+        gCoreContext->OverrideSettingForSession("GuiSizeForTV", "1");
     }
 
     int x = gCoreContext->GetNumSetting("GuiOffsetX");
