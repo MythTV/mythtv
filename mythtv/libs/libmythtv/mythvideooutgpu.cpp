@@ -486,6 +486,12 @@ void MythVideoOutputGPU::SetReferenceFrames(int ReferenceFrames)
     m_maxReferenceFrames = ReferenceFrames;
 }
 
+void MythVideoOutputGPU::GetOSDDebugInfo(InfoMap& Map) const
+{
+    if (m_video)
+        m_video->GetOSDDebugInfo(Map);
+}
+
 bool MythVideoOutputGPU::InputChanged(QSize VideoDim, QSize VideoDispDim,
                                       float VideoAspect, MythCodecID CodecId,
                                       bool& AspectOnly, int ReferenceFrames,

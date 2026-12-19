@@ -30,6 +30,7 @@ class AudioPlayer;
 class MythRender;
 class MythPainter;
 
+using InfoMap = QHash<QString,QString>;
 using MythVideoProfilePtr = std::shared_ptr<MythVideoProfile>;
 
 class MythVideoOutput : public MythVideoBounds
@@ -90,6 +91,7 @@ class MythVideoOutput : public MythVideoBounds
     virtual void InitPictureAttributes () { }
     bool         HasSoftwareFrames     () const { return codec_sw_copy(m_videoCodecID); }
     virtual void UpdatePauseFrame      (FrameScanType /*Scan*/ = kScan_Progressive) {}
+    virtual void GetOSDDebugInfo       (InfoMap& /*Map*/) const {}
 
   protected:
     MythVideoOutput();

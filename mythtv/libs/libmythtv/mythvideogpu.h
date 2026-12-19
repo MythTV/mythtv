@@ -53,6 +53,8 @@ class MythVideoGPU : public QObject
     void         SetMasterViewport (QSize Size);
     QSize        GetVideoDim       () const;
 
+    virtual void GetOSDDebugInfo(QHash<QString,QString>& /*Map*/) const {}
+
   signals:
     void         OutputChanged     (QSize VideoDim, QSize VideoDispDim, float);
 

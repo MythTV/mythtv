@@ -529,7 +529,7 @@ bool MythPlayerUI::VideoLoop()
             m_framesPlayed = static_cast<uint64_t>(
                 m_videoOutput->GetFramesPlayed());
     }
-    
+
     return !IsErrored();
 }
 
@@ -872,10 +872,16 @@ void MythPlayerUI::GetPlaybackData(InfoMap& Map)
         .arg(m_display->GetResolution().height())
         .arg(m_display->GetRefreshRate(), 0, 'f', 2);
     Map["displayfps"] = std::move(displayfps);
+
+    if (m_videoOutput)
+        m_videoOutput->GetOSDDebugInfo(Map);
 }
 
 void MythPlayerUI::GetCodecDescription(InfoMap& Map)
 {
+    if (m_videoOutput)
+        m_videoOutput->GetOSDDebugInfo(Map);
+
     Map["audiocodec"]    = avcodec_get_name(m_audio.GetCodec());
     Map["audiochannels"] = QString::number(m_audio.GetOrigChannels());
 
@@ -893,10 +899,24 @@ void MythPlayerUI::GetCodecDescription(InfoMap& Map)
         return;
 
     bool interlaced = is_interlaced(GetScanType());
+    bool is_hdr = Map.contains("colortransfer") &&
+                  (Map["colortransfer"].contains("PQ", Qt::CaseInsensitive) ||
+                   Map["colortransfer"].contains("HLG", Qt::CaseInsensitive));
+
     if (height > 2100)
-        Map["videodescrip"] = interlaced ? "UHD_4K_I" : "UHD_4K_P";
+    {
+        if (is_hdr)
+            Map["videodescrip"] = interlaced ? "UHD_4K_I_HDR" : "UHD_4K_P_HDR";
+        else
+            Map["videodescrip"] = interlaced ? "UHD_4K_I" : "UHD_4K_P";
+    }
     else if (width == 1920 || height == 1080 || height == 1088)
-        Map["videodescrip"] = interlaced ? "HD_1080_I" : "HD_1080_P";
+    {
+        if (is_hdr)
+            Map["videodescrip"] = interlaced ? "HD_1080_I_HDR" : "HD_1080_P_HDR";
+        else
+            Map["videodescrip"] = interlaced ? "HD_1080_I" : "HD_1080_P";
+    }
     else if ((width == 1280 || height == 720) && !interlaced)
         Map["videodescrip"] = "HD_720_P";
     else if (height >= 720)
