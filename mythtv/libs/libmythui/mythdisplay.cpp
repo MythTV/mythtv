@@ -1344,7 +1344,10 @@ void MythDisplay::ConfigureQtGUI(int SwapInterval, const MythCommandLineParser& 
         bool use10Bit = false;
 #if defined(Q_OS_LINUX) && CONFIG_EGL
         const QString qpa = qgetenv("QT_QPA_PLATFORM");
-        const bool forcingXcb = qpa.contains("xcb", Qt::CaseInsensitive);
+        const QString cmdPlatform = CmdLine.toString("platform");
+        const bool forcingXcb =
+            qpa.contains("xcb", Qt::CaseInsensitive) ||
+            cmdPlatform.contains("xcb", Qt::CaseInsensitive);
         if (!forcingXcb && MythEGL::SupportsWayland10Bit())
             use10Bit = true;
 #endif
