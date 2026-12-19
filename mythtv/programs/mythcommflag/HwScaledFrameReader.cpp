@@ -7,6 +7,7 @@
 #include <cstring>
 #include <thread>
 #include <deque>
+#include <sys/stat.h>
 
 // MythTV headers
 #include "libmythbase/mythlogging.h"
@@ -567,7 +568,7 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
     AVStream *vs        = m_fmtCtx->streams[m_videoStream];
 
     std::deque<PendingSampleMeta> pendingMeta;
-    constexpr size_t kAsyncDepth = 8;
+    constexpr size_t kAsyncDepth = 2;
 
     auto calcRelPts = [&](const AVFrame *frm, uint64_t idx) -> double
     {
@@ -581,6 +582,9 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
         return static_cast<double>(idx) / m_fps;
     };
 
+    bool hadError = false;
+    int consecutiveSinkErrs = 0;
+    int totalSinkErrs = 0;
     auto drainSink = [&](bool drainAll) -> bool
     {
         while (pendingMeta.size() > (drainAll ? 0 : kAsyncDepth))
@@ -589,8 +593,38 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
             if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
                 break;
             if (ret < 0)
-                return false;
+            {
+                char errBuf[AV_ERROR_MAX_STRING_SIZE] {};
+                av_strerror(ret, errBuf, sizeof(errBuf));
+                LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                    QString("buffersink error: %1 (%2); resetting filter graph")
+                    .arg(errBuf).arg(ret));
 
+                if (m_usingHw && ++totalSinkErrs == 3)
+                {
+                    LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                        "Repeated hardware filter errors detected. The GPU "
+                        "may be overloaded; consider scheduling fewer "
+                        "concurrent jobs or using a more powerful/dedicated "
+                        "GPU (AICommDetectDevice | AICommDetectHwDevice).");
+                }
+
+                pendingMeta.clear();
+                if (m_filterGraph)
+                    avfilter_graph_free(&m_filterGraph);
+                m_bufferSrcCtx  = nullptr;
+                m_bufferSinkCtx = nullptr;
+                m_filterInFmt   = AV_PIX_FMT_NONE;
+                if (m_vDecCtx)
+                    avcodec_flush_buffers(m_vDecCtx);
+
+                if (++consecutiveSinkErrs >= 5)
+                    return false;
+
+                return true;
+            }
+
+            consecutiveSinkErrs = 0;
             const PendingSampleMeta meta = pendingMeta.front();
             pendingMeta.pop_front();
             const bool cont = emitFilteredFrame(filtFrame, meta, cb);
@@ -601,12 +635,38 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
         return true;
     };
 
+    constexpr int64_t kLiveReadMargin = 2 * 1024 * 1024;
+    int64_t cachedFileSize = 0;
+
     bool keepGoing = true;
-    bool hadError  = false;
     while (keepGoing)
     {
+        if (m_fmtCtx->pb && isLiveCallback)
+        {
+            const int64_t pos = avio_tell(m_fmtCtx->pb);
+            if (pos >= 0 && (cachedFileSize - pos) < kLiveReadMargin)
+            {
+                if (m_mediaBuf)
+                {
+                    cachedFileSize = m_mediaBuf->GetRealFileSize();
+                }
+                else if (m_fmtCtx->url)
+                {
+                    struct stat st {};
+                    if (::stat(m_fmtCtx->url, &st) == 0)
+                        cachedFileSize = st.st_size;
+                }
+
+                if ((cachedFileSize - pos) < kLiveReadMargin && isLiveCallback())
+                {
+                    std::this_thread::sleep_for(std::chrono::seconds(1));
+                    continue;
+                }
+            }
+        }
+
         int ret = av_read_frame(m_fmtCtx, pkt);
-        if (ret == AVERROR_EOF)
+        if (ret == AVERROR_EOF || ret == AVERROR(EAGAIN))
         {
             if (isLiveCallback && isLiveCallback())
             {
@@ -621,13 +681,20 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
             break;
         }
         if (ret < 0)
+        {
+            char errBuf[AV_ERROR_MAX_STRING_SIZE] {};
+            av_strerror(ret, errBuf, sizeof(errBuf));
+            LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                QString("av_read_frame stopped early: %1 (%2)").arg(errBuf).arg(ret));
             break;
+        }
 
         if (pkt->stream_index == m_videoStream)
         {
             if (avcodec_send_packet(m_vDecCtx, pkt) >= 0)
             {
-                while (keepGoing && avcodec_receive_frame(m_vDecCtx, decFrame) >= 0)
+                while (keepGoing &&
+                       avcodec_receive_frame(m_vDecCtx, decFrame) >= 0)
                 {
                     const uint64_t curIdx = m_decodedFrames++;
                     const double relSec   = calcRelPts(decFrame, curIdx);
@@ -645,10 +712,12 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
                         }
 
                         if (av_buffersrc_add_frame_flags(
-                                m_bufferSrcCtx, decFrame, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0)
+                                m_bufferSrcCtx, decFrame,
+                                AV_BUFFERSRC_FLAG_KEEP_REF) >= 0)
                         {
                             pendingMeta.push_back({curIdx, relSec,
-                                                   m_lastAudioDb, m_lastAudioCh,});
+                                                   m_lastAudioDb,
+                                                   m_lastAudioCh,});
                             if (!drainSink(false))
                                 keepGoing = false;
                         }
@@ -661,7 +730,8 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
                 }
             }
         }
-        else if ((pkt->stream_index == m_audioStream && m_aDecCtx) && (avcodec_send_packet(m_aDecCtx, pkt) >= 0))
+        else if ((pkt->stream_index == m_audioStream && m_aDecCtx) &&
+                 (avcodec_send_packet(m_aDecCtx, pkt) >= 0))
         {
             while (avcodec_receive_frame(m_aDecCtx, decFrame) >= 0)
             {
@@ -680,8 +750,10 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
             const uint64_t curIdx = m_decodedFrames++;
             const double relSec   = calcRelPts(decFrame, curIdx);
 
-            if ((m_filterGraph && (curIdx % static_cast<uint64_t>(m_frameStride)) == 0) && (av_buffersrc_add_frame_flags(
-                        m_bufferSrcCtx, decFrame, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0))
+            if ((m_filterGraph &&
+                 (curIdx % static_cast<uint64_t>(m_frameStride)) == 0) &&
+                (av_buffersrc_add_frame_flags(m_bufferSrcCtx, decFrame,
+                                              AV_BUFFERSRC_FLAG_KEEP_REF) >= 0))
 
                 {
                     pendingMeta.push_back({curIdx, relSec,
@@ -694,7 +766,8 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
         if (m_bufferSrcCtx)
         {
             if (av_buffersrc_add_frame_flags(m_bufferSrcCtx, nullptr, 0) < 0)
-                LOG(VB_COMMFLAG, LOG_DEBUG, LOC + "Filter EOF flush returned error.");
+                LOG(VB_COMMFLAG, LOG_DEBUG, LOC +
+                    "Filter EOF flush returned error.");
             drainSink(true);
         }
     }

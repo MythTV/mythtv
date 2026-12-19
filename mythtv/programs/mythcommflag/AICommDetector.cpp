@@ -488,11 +488,25 @@ bool AICommDetector::go()
         return false;
     }
 
+    if (!m_recordingStopsAt.isValid() && m_useDB && m_chanid > 0 &&
+        m_recordingStartedAt.isValid())
+    {
+        ProgramInfo pginfo(m_chanid, m_recordingStartedAt);
+        if (pginfo.GetChanID() != 0)
+        {
+            m_recordingStopsAt = pginfo.GetRecordingEndTime();
+            m_isRecording = MythDate::current() < m_recordingStopsAt;
+        }
+    }
+
     LOG(VB_COMMFLAG, LOG_INFO, LOC +
-        QString("Starting (input='%1', hw='%2', ov='%3', ollama=%4)")
+        QString("Starting (input='%1', hw='%2', ov='%3', ollama=%4, "
+                "live=%5, stopsAt='%6')")
             .arg(inputUrl, hwDevice,
                  activeOvDev.isEmpty() ? "ORT-Fallback" : activeOvDev,
-                 useOllama ? "on" : "off"));
+                 useOllama ? "on" : "off",
+                 m_isRecording ? "yes" : "no",
+                 m_recordingStopsAt.toString(Qt::ISODate)));
 
     emit statusUpdate(tr("AI Commercial Detection"));
 
@@ -717,6 +731,9 @@ void AICommDetector::GetCommercialBreakList(frm_dir_map_t &marks)
 
 void AICommDetector::recordingFinished(long long totalFileSize)
 {
+    LOG(VB_COMMFLAG, LOG_INFO, LOC +
+        QString("recordingFinished(totalFileSize=%1) called")
+        .arg(totalFileSize));
     m_totalFileSize = totalFileSize;
     m_isRecording   = false;
 }

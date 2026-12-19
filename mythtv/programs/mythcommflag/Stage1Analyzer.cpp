@@ -1582,6 +1582,17 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
               });
     if (isFinal)
     {
+            int totalCuts = 0;
+            for (int c : secCuts)
+                totalCuts += c;
+            LOG(VB_COMMFLAG, LOG_INFO, LOC +
+                QString("Stage 1 diagnostic: totalSecs=%1, totalCuts=%2, "
+                        "spans=%3, merged=%4")
+                .arg(totalSecs, 0, 'f', 1)
+                .arg(totalCuts)
+                .arg(spans.size())
+                .arg(merged.size()));
+
         LOG(VB_COMMFLAG, LOG_INFO, LOC +
             QString("Stage 1 complete (fps=%1, bugLearned=%2): %3 "
                     "candidate break(s)")
