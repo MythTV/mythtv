@@ -137,7 +137,7 @@ MythVideoOutputGPU *MythVideoOutputGPU::Create(MythMainWindow* MainWindow,
         if (Render->Type() == kRenderOpenGL)
             fallback = "opengl";
 #endif
-#if CONFIG_VULKAN
+#if CONFIG_VULKAN && CONFIG_LIBPLACEBO
         if (Render->Type() == kRenderVulkan)
             fallback = "vulkan-pl";
 #endif

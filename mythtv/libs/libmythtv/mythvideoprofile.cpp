@@ -486,10 +486,13 @@ void MythVideoProfile::LoadBestPreferences(const QSize Size, float Framerate,
     else
     {
         int threads = std::clamp(QThread::idealThreadCount(), 1, 4);
+        QString renderer = GetPreferredVideoRenderer("ffmpeg");
+        if (renderer.isEmpty())
+            renderer = "opengl-yv12";
         LOG(VB_PLAYBACK, LOG_INFO, LOC + "No useable profile. Using defaults.");
         SetPreference(PREF_DEC,    "ffmpeg");
         SetPreference(PREF_CPUS,   QString::number(threads));
-        SetPreference(PREF_RENDER, "opengl-yv12");
+        SetPreference(PREF_RENDER, renderer);
         SetPreference(PREF_DEINT1X, DEINT_QUALITY_LOW);
         SetPreference(PREF_DEINT2X, DEINT_QUALITY_LOW);
         SetPreference(PREF_UPSCALE, UPSCALE_DEFAULT);

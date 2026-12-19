@@ -16,6 +16,7 @@
 
 void MythVideoOutputVulkan::GetRenderOptions(RenderOptions& Options)
 {
+#if CONFIG_LIBPLACEBO
     QStringList safe;
     safe.append(VULKAN_PL_RENDERER);
 
@@ -45,12 +46,15 @@ void MythVideoOutputVulkan::GetRenderOptions(RenderOptions& Options)
             (*Options.safe_renderers)[hwdec].append(VULKAN_PL_HW_RENDERER);
         }
     }
+#else
+    (void)Options;
+#endif
 }
 
 QStringList MythVideoOutputVulkan::GetAllowedRenderers(MythCodecID CodecId)
 {
     QStringList allowed;
-
+#if CONFIG_LIBPLACEBO
     if (MythRenderVulkan::GetVulkanRender() == nullptr)
         return allowed;
 
@@ -90,14 +94,21 @@ QStringList MythVideoOutputVulkan::GetAllowedRenderers(MythCodecID CodecId)
     }
 #endif
 
+#else
+    (void)CodecId;
+#endif
     return allowed;
 }
 
-MythVideoOutputVulkan::MythVideoOutputVulkan(MythMainWindow* MainWindow, MythRenderVulkan* Render,
-                                             MythPainterVulkan* Painter, MythDisplay* MDisplay,
-                                             const MythVideoProfilePtr& VideoProfile, QString& Profile)
-  : MythVideoOutputGPU(MainWindow, Render, Painter, MDisplay, VideoProfile, Profile),
-    MythVulkanObject(Render)
+MythVideoOutputVulkan::MythVideoOutputVulkan(MythMainWindow* MainWindow,
+                                             MythRenderVulkan* Render,
+                                             MythPainterVulkan* Painter,
+                                             MythDisplay* MDisplay,
+                                             const MythVideoProfilePtr& VideoProfile,
+                                             QString& Profile)
+  : MythVideoOutputGPU(MainWindow, Render, Painter, MDisplay,
+                       VideoProfile, Profile)
+  , MythVulkanObject(Render)
 {
     static VideoFrameTypes s_vulkanRenderFormats =
     {
