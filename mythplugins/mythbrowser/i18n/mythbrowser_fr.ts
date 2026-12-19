@@ -221,17 +221,17 @@ Utiliser l&apos;option « Ajouter un signet » du menu pour ajouter de nouveaux 
     <message>
         <location filename="themestrings.h" line="60"/>
         <source>Website Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom du site web</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="61"/>
         <source>Website URL</source>
-        <translation type="unfinished"></translation>
+        <translation>URL du site web</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="63"/>
         <source>Zoom:</source>
-        <translation type="unfinished"></translation>
+        <translation>Zoom :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="64"/>
@@ -266,32 +266,32 @@ Utiliser l&apos;option « Ajouter un signet » du menu pour ajouter de nouveaux 
     <message>
         <location filename="themestrings.h" line="46"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="47"/>
         <source>Select bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner un marque-page</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="48"/>
         <source>Select bookmark or add a new one</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner un marque-page ou en ajouter un nouveau</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="49"/>
         <source>Select bookmark:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner un marque-page :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="51"/>
         <source>Text size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille du texte :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="53"/>
         <source>URL Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom de l&apos;URL :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="54"/>
@@ -316,7 +316,7 @@ Utiliser l&apos;option « Ajouter un signet » du menu pour ajouter de nouveaux 
     <message>
         <location filename="themestrings.h" line="56"/>
         <source>WEB BROWSER</source>
-        <translation type="unfinished"></translation>
+        <translation>NAVIGATEUR WEB</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="57"/>
@@ -341,35 +341,35 @@ Utiliser l&apos;option « Ajouter un signet » du menu pour ajouter de nouveaux 
     <message numerus="yes">
         <location filename="themestrings.h" line="6"/>
         <source>%name% (%url%)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%name% (%url%)</numerusform>
+            <numerusform>%name% (%url%)</numerusform>
         </translation>
     </message>
     <message>
         <location filename="themestrings.h" line="8"/>
         <source>Bookmark Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom du marque-page :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="9"/>
         <source>Bookmark URL:</source>
-        <translation type="unfinished"></translation>
+        <translation>URL du marque-page :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="11"/>
         <source>Browse the web</source>
-        <translation type="unfinished"></translation>
+        <translation>Parcourir le web</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="13"/>
         <source>Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigateur</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="16"/>
         <source>Browser command:</source>
-        <translation type="unfinished"></translation>
+        <translation>Commande du navigateur :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="17"/>
@@ -379,27 +379,27 @@ Utiliser l&apos;option « Ajouter un signet » du menu pour ajouter de nouveaux 
     <message>
         <location filename="themestrings.h" line="21"/>
         <source>Choose a bookmark to open in the webbrowser</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir un marque-page à ouvrir dans le navigateur web</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="23"/>
         <source>Command:</source>
-        <translation type="unfinished"></translation>
+        <translation>Commande :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="25"/>
         <source>Configure web browser settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les réglages du navigateur web</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="27"/>
         <source>Edit your bookmarks</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer vos marque-pages</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="28"/>
         <source>Enable Plugins:</source>
-        <translation type="unfinished"></translation>
+        <translation>Activer les extensions :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="30"/>
@@ -409,17 +409,17 @@ Utiliser l&apos;option « Ajouter un signet » du menu pour ajouter de nouveaux 
     <message>
         <location filename="themestrings.h" line="31"/>
         <source>Enable browser plugins:</source>
-        <translation type="unfinished"></translation>
+        <translation>Activer les extensions du navigateur :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="35"/>
         <source>Find category</source>
-        <translation type="unfinished"></translation>
+        <translation>Chercher une catégorie</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="39"/>
         <source>Myth Web Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigateur web Myth</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="42"/>
@@ -429,7 +429,7 @@ Utiliser l&apos;option « Ajouter un signet » du menu pour ajouter de nouveaux 
     <message>
         <location filename="themestrings.h" line="43"/>
         <source>Ok</source>
-        <translation type="unfinished"></translation>
+        <translation>Valider</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="44"/>
