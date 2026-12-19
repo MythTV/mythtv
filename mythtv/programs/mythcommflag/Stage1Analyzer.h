@@ -59,7 +59,8 @@ class Stage1Analyzer
     std::vector<CandidateBreak> finalize(double fps,
                                          uint64_t totalDecodedFrames,
                                          frm_dir_map_t &breakMap,
-                                         bool isFinal = true);
+                                         bool isFinal = true,
+                                         bool hasStage2 = false);
 
     double   inferredFps()     const;
     bool     hasLearnedBug()   const { return m_hasLearnedBug; }
