@@ -50,6 +50,7 @@ class MUI_PUBLIC MythPainter : public QObject
     virtual void FreeResources(void) { }
     virtual void Begin(QPaintDevice* /*Parent*/) { }
     virtual void End() { }
+    virtual bool Ready() { return true; }
 
     virtual void SetClipRect(QRect clipRect);
     virtual void SetClipRegion(const QRegion &clipRegion);

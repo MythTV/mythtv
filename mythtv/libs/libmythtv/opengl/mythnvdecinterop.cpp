@@ -478,11 +478,6 @@ bool MythNVDECInterop::CreateCUDAPriv(MythRenderOpenGL* GLContext,
                                       CUcontext& CudaContext, bool& Retry)
 {
     Retry = false;
-    if (!GLContext)
-        return false;
-
-    // Make OpenGL context current
-    OpenGLLocker locker(GLContext);
 
     // retrieve CUDA entry points
     if (cuda_load_functions(&CudaFuncs, nullptr) != 0)
@@ -501,19 +496,42 @@ bool MythNVDECInterop::CreateCUDAPriv(MythRenderOpenGL* GLContext,
         return false;
     }
 
-    unsigned int devicecount = 0;
-    res = CudaFuncs->cuGLGetDevices(&devicecount, &cudevice, 1,
-                                    CU_GL_DEVICE_LIST_ALL);
-    if (res != CUDA_SUCCESS)
+    // When probing NVDEC under the Vulkan renderer, GLContext is
+    // nullptr (no OpenGL context exists), so fall back to enumerating
+    // CUDA devices directly rather than querying GL-associated
+    // devices via cuGLGetDevices.
+    if (GLContext)
     {
-        LOG(VB_GENERAL, LOG_ERR, LOC + "Failed to get CUDA device");
-        return false;
+        OpenGLLocker locker(GLContext);
+        unsigned int devicecount = 0;
+        res = CudaFuncs->cuGLGetDevices(&devicecount, &cudevice, 1,
+                                        CU_GL_DEVICE_LIST_ALL);
+        if (res != CUDA_SUCCESS)
+        {
+            LOG(VB_GENERAL, LOG_ERR, LOC + "Failed to get CUDA device");
+            return false;
+        }
+        if (devicecount < 1)
+        {
+            LOG(VB_GENERAL, LOG_ERR, LOC + "No CUDA devices");
+            return false;
+        }
     }
-
-    if (devicecount < 1)
+    else
     {
-        LOG(VB_GENERAL, LOG_ERR, LOC + "No CUDA devices");
-        return false;
+        int devicecount = 0;
+        res = CudaFuncs->cuDeviceGetCount(&devicecount);
+        if (res != CUDA_SUCCESS || devicecount < 1)
+        {
+            LOG(VB_GENERAL, LOG_ERR, LOC + "No CUDA devices");
+            return false;
+        }
+        res = CudaFuncs->cuDeviceGet(&cudevice, 0);
+        if (res != CUDA_SUCCESS)
+        {
+            LOG(VB_GENERAL, LOG_ERR, LOC + "Failed to get CUDA device 0");
+            return false;
+        }
     }
 
     res = CudaFuncs->cuCtxCreate(&CudaContext, CU_CTX_SCHED_BLOCKING_SYNC,
@@ -562,16 +580,18 @@ void MythNVDECInterop::CleanupContext(MythRenderOpenGL* GLContext,
                                       CudaFunctions*& CudaFuncs,
                                       CUcontext& CudaContext)
 {
-    if (!GLContext)
-        return;
+    if (GLContext)
+        GLContext->makeCurrent();
 
-    OpenGLLocker locker(GLContext);
     if (CudaFuncs)
     {
         if (CudaContext)
             CUDA_CHECK(CudaFuncs, cuCtxDestroy(CudaContext))
         cuda_free_functions(&CudaFuncs);
     }
+
+    if (GLContext)
+        GLContext->doneCurrent();
 }
 
 void MythNVDECInterop::RotateReferenceFrames(CUdeviceptr Buffer)

@@ -7,8 +7,15 @@
 #if CONFIG_OPENGL
 #include "opengl/mythopenglinterop.h"
 #endif
+#if CONFIG_VAAPI
+#include "decoders/mythvaapicontext.h"
+#endif
+#if CONFIG_NVDEC
+#include "decoders/mythnvdeccontext.h"
+#endif
 
-MythInteropGPU::InteropMap MythInteropGPU::GetTypes([[ maybe_unused ]] MythRender* Render)
+MythInteropGPU::InteropMap
+MythInteropGPU::GetTypes([[maybe_unused]] MythRender* Render)
 {
     InteropMap result;
     if (!gCoreContext->IsUIThread())
@@ -17,6 +24,24 @@ MythInteropGPU::InteropMap MythInteropGPU::GetTypes([[ maybe_unused ]] MythRende
 #if CONFIG_OPENGL
     MythOpenGLInterop::GetTypes(Render, result);
 #endif
+
+#if CONFIG_VULKAN
+    if (Render && Render->Type() == kRenderVulkan)
+    {
+#if CONFIG_VAAPI
+        if (!MythVAAPIContext::HaveVAAPI().isEmpty())
+            result[FMT_VAAPI] = {DRM_DRMPRIME};
+#endif
+#if CONFIG_DRM
+        result[FMT_DRMPRIME] = {DRM_DRMPRIME};
+#endif
+#if CONFIG_NVDEC
+        if (MythNVDECContext::HaveNVDEC())
+            result[FMT_NVDEC] = {GL_NVDEC};
+#endif
+    }
+#endif
+
     return result;
 }
 

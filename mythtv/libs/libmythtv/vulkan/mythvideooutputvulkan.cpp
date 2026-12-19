@@ -5,26 +5,46 @@
 #include "libmythui/vulkan/mythdebugvulkan.h"
 #include "libmythui/vulkan/mythpaintervulkan.h"
 #include "libmythui/vulkan/mythwindowvulkan.h"
+#include "mythvideogpu.h"
 
 #include "osd.h"
 #include "vulkan/mythvideooutputvulkan.h"
-#include "vulkan/mythvideovulkan.h"
-
+#if CONFIG_LIBPLACEBO
+#include "vulkan/mythvulkanplacebovideo.h"
+#endif
 #define LOC QString("VidOutVulkan: ")
 
-void MythVideoOutputVulkan::GetRenderOptions(RenderOptions &Options)
+void MythVideoOutputVulkan::GetRenderOptions(RenderOptions& Options)
 {
-    QStringList safe(VULKAN_RENDERER);
+    QStringList safe;
+    safe.append(VULKAN_PL_RENDERER);
 
     (*Options.safe_renderers)["dummy"].append(safe);
-    (*Options.safe_renderers)["ffmpeg"].append(safe);
+    if (Options.decoders->contains("ffmpeg"))
+        (*Options.safe_renderers)["ffmpeg"].append(safe);
 
-    for (auto & decoder : *Options.decoders)
+    for (auto& decoder : *Options.decoders)
+    {
         if (decoder.endsWith("-dec"))
             (*Options.safe_renderers)[decoder].append(safe);
+    }
 
-    Options.renderers->append(VULKAN_RENDERER);
-    Options.priorities->insert(VULKAN_RENDERER, 75);
+    Options.renderers->append(VULKAN_PL_RENDERER);
+    Options.priorities->insert(VULKAN_PL_RENDERER, 80);
+
+    for (const auto& hwdec : {"vaapi", "drmprime", "nvdec", "v4l2"})
+    {
+        if (Options.decoders->contains(hwdec))
+        {
+            if (!Options.renderers->contains(VULKAN_PL_HW_RENDERER))
+            {
+                Options.renderers->append(VULKAN_PL_HW_RENDERER);
+                (*Options.safe_renderers)["dummy"].append(VULKAN_PL_HW_RENDERER);
+                Options.priorities->insert(VULKAN_PL_HW_RENDERER, 120);
+            }
+            (*Options.safe_renderers)[hwdec].append(VULKAN_PL_HW_RENDERER);
+        }
+    }
 }
 
 QStringList MythVideoOutputVulkan::GetAllowedRenderers(MythCodecID CodecId)
@@ -36,9 +56,39 @@ QStringList MythVideoOutputVulkan::GetAllowedRenderers(MythCodecID CodecId)
 
     if (codec_sw_copy(CodecId))
     {
-        allowed << VULKAN_RENDERER;
+        allowed << VULKAN_PL_RENDERER;
         return allowed;
     }
+
+    if (codec_is_v4l2(CodecId))
+    {
+        allowed << VULKAN_PL_HW_RENDERER;
+        return allowed;
+    }
+
+#if CONFIG_VAAPI
+    if (codec_is_vaapi(CodecId))
+    {
+        allowed << VULKAN_PL_HW_RENDERER;
+        return allowed;
+    }
+#endif
+
+#if CONFIG_DRM
+    if (codec_is_drmprime(CodecId))
+    {
+        allowed << VULKAN_PL_HW_RENDERER;
+        return allowed;
+    }
+#endif
+
+#if CONFIG_NVDEC
+    if (codec_is_nvdec(CodecId))
+    {
+        allowed << VULKAN_PL_HW_RENDERER;
+        return allowed;
+    }
+#endif
 
     return allowed;
 }
@@ -55,13 +105,19 @@ MythVideoOutputVulkan::MythVideoOutputVulkan(MythMainWindow* MainWindow, MythRen
         FMT_YUV420P9, FMT_YUV420P10, FMT_YUV420P12, FMT_YUV420P14, FMT_YUV420P16,
         FMT_YUV422P9, FMT_YUV422P10, FMT_YUV422P12, FMT_YUV422P14, FMT_YUV422P16,
         FMT_YUV444P9, FMT_YUV444P10, FMT_YUV444P12, FMT_YUV444P14, FMT_YUV444P16,
-        FMT_P010,     FMT_P016,
+        FMT_P010,     FMT_P016,      FMT_VAAPI,     FMT_DRMPRIME,  FMT_NVDEC
     };
 
     m_renderFormats = &s_vulkanRenderFormats;
     if (IsValidVulkan())
     {
-        m_video = new MythVideoVulkan(this, &m_videoColourSpace, this, m_videoProfile, QString {});
+#if CONFIG_LIBPLACEBO
+        m_video = new MythVulkanPlaceboVideo(this, &m_videoColourSpace, this, m_videoProfile, QString {});
+#else
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            "libplacebo is required for vulkan video rendering.");
+        m_video = nullptr;
+#endif
         if (m_video && !m_video->IsValid())
         {
             LOG(VB_GENERAL, LOG_ERR, LOC + "Failed to create valid Vulkan video");
@@ -95,6 +151,15 @@ bool MythVideoOutputVulkan::Init(const QSize VideoDim, const QSize VideoDispDim,
 void MythVideoOutputVulkan::PrepareFrame(MythVideoFrame* Frame, FrameScanType Scan)
 {
     MythVideoOutputGPU::PrepareFrame(Frame, Scan);
+
+    // MythVideoOutputGPU::PrepareFrame skips m_video->PrepareFrame for
+    // hardware formats (FMT_VAAPI, etc.), so invoke it here before
+    // StartFrame() opens QVulkanWindow's render pass.
+    if (Frame && MythVideoFrame::HardwareFormat(Frame->m_type) &&
+        !Frame->m_dummy && m_video)
+    {
+        m_video->PrepareFrame(Frame, Scan);
+    }
 }
 
 void MythVideoOutputVulkan::RenderFrame(MythVideoFrame* Frame, FrameScanType Scan)

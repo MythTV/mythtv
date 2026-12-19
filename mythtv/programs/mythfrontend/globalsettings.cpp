@@ -830,16 +830,20 @@ PlaybackProfileItemConfig::PlaybackProfileItemConfig(
     for (const auto & scaler : scalers)
         m_upscaler->addSelection(scaler.first, scaler.second);
 
-    QString shaderdesc = "\t" + tr("Prefer OpenGL deinterlacers");
+    QString shaderdesc = "\t" + tr("Prefer GPU deinterlacers");
     QString driverdesc = "\t" + tr("Prefer driver deinterlacers");
-    QString shaderhelp = tr("If possible, use GLSL shaders for deinterlacing in "
-                            "preference to software deinterlacers. Note: Even if "
-                            "disabled, shaders may be used if deinterlacing is "
-                            "enabled but software deinterlacers are unavailable.");
-    QString driverhelp = tr("If possible, use hardware drivers (e.g. VDPAU, VAAPI) "
-                            "for deinterlacing in preference to software and OpenGL "
-                            "deinterlacers. Note: Even if disabled, driver deinterlacers "
-                            "may be used if deinterlacing is enabled but other "
+    QString shaderhelp = tr("If possible, use hardware shader programs "
+                            "for deinterlacing in preference to software "
+                            "deinterlacers. Note: Even if disabled, shaders "
+                            "may be used if deinterlacing is enabled but "
+                            "software deinterlacers are unavailable.");
+
+    QString driverhelp = tr("If possible, use hardware drivers "
+                            "(e.g. VDPAU, VAAPI) for deinterlacing in "
+                            "preference to software and shader "
+                            "deinterlacers. Note: Even if disabled, "
+                            "driver deinterlacers may be used if "
+                            "deinterlacing is enabled but other "
                             "deinterlacers are unavailable.");
 
     m_singleDeint->setLabel(tr("Deinterlacer quality (single rate)"));

@@ -132,6 +132,21 @@ MythWindowVulkan* MythRenderVulkan::GetVulkanWindow(void)
 void MythRenderVulkan::preInitResources(void)
 {
     LOG(VB_GENERAL, LOG_INFO, LOC + __FUNCTION__);
+
+    // Enable the device extensions required by libplacebo v7 and VAAPI/DRM
+    // zero-copy interop before QVulkanWindow creates the logical VkDevice.
+    QByteArrayList exts = {
+        "VK_EXT_host_query_reset",
+        "VK_KHR_timeline_semaphore",
+        "VK_KHR_push_descriptor",
+        "VK_KHR_sampler_ycbcr_conversion",
+        "VK_EXT_external_memory_dma_buf",
+        "VK_EXT_image_drm_format_modifier",
+        "VK_KHR_external_memory_fd",
+        "VK_KHR_external_semaphore_fd",
+        "VK_KHR_image_format_list",
+    };
+    m_window->setDeviceExtensions(exts);
 }
 
 void MythRenderVulkan::initResources(void)
@@ -266,7 +281,6 @@ void MythRenderVulkan::DebugVulkan(void)
 void MythRenderVulkan::initSwapChainResources(void)
 {
     LOG(VB_GENERAL, LOG_INFO, LOC + __FUNCTION__);
-    SetViewPort(QRect(QPoint(), m_window->size()));
 }
 
 void MythRenderVulkan::releaseSwapChainResources(void)

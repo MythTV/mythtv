@@ -18,7 +18,7 @@ MythPainterWindowVulkan::MythPainterWindowVulkan(MythMainWindow* MainWindow)
 {
     // Configure the Vulkan instance API version and required extensions. The
     // instance must outlive the QVulkanWindow.
-    m_vulkan->setApiVersion(QVersionNumber(1, 1));
+    m_vulkan->setApiVersion(QVersionNumber(1, 3));
     m_vulkan->setExtensions(
         QByteArrayList() << VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME
                          << VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
