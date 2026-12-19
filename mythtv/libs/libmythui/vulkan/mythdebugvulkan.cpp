@@ -1,3 +1,6 @@
+// Qt
+#include <QVulkanFunctions>
+
 // MythTV
 #include "libmythbase/mythlogging.h"
 #include "vulkan/mythwindowvulkan.h"
@@ -29,18 +32,23 @@ MythDebugVulkan::MythDebugVulkan(MythVulkanObject* Vulkan)
         return;
 
     m_vulkanValid = false;
-    if (m_vulkanWindow->supportedDeviceExtensions().contains(VK_EXT_DEBUG_MARKER_EXTENSION_NAME))
+    QVulkanFunctions* funcs = m_vulkanWindow && m_vulkanWindow->vulkanInstance()
+                                  ? m_vulkanWindow->vulkanInstance()->functions()
+                                  : nullptr;
+
+    if (funcs && m_vulkanDevice &&
+        m_vulkanWindow->supportedDeviceExtensions().contains(VK_EXT_DEBUG_MARKER_EXTENSION_NAME))
     {
         m_beginRegion = reinterpret_cast<PFN_vkCmdDebugMarkerBeginEXT>(
-                    m_vulkanWindow->vulkanInstance()->getInstanceProcAddr("vkCmdDebugMarkerBeginEXT"));
+            funcs->vkGetDeviceProcAddr(m_vulkanDevice, "vkCmdDebugMarkerBeginEXT"));
         m_endRegion = reinterpret_cast<PFN_vkCmdDebugMarkerEndEXT>(
-                    m_vulkanWindow->vulkanInstance()->getInstanceProcAddr("vkCmdDebugMarkerEndEXT"));
+            funcs->vkGetDeviceProcAddr(m_vulkanDevice, "vkCmdDebugMarkerEndEXT"));
         m_nameObject = reinterpret_cast<PFN_vkDebugMarkerSetObjectNameEXT>(
-                    m_vulkanWindow->vulkanInstance()->getInstanceProcAddr("vkDebugMarkerSetObjectNameEXT"));
+            funcs->vkGetDeviceProcAddr(m_vulkanDevice, "vkDebugMarkerSetObjectNameEXT"));
         if (m_beginRegion && m_endRegion && m_nameObject)
             m_vulkanValid = true;
         else
-            LOG(VB_GENERAL, LOG_INFO, LOC + "Failed to load procs");
+            LOG(VB_GENERAL, LOG_INFO, LOC + "Failed to load device procs");
     }
     else
     {
@@ -50,6 +58,9 @@ MythDebugVulkan::MythDebugVulkan(MythVulkanObject* Vulkan)
 
 void MythDebugVulkan::BeginRegion(VkCommandBuffer CmdBuffer, const char *Name, const MythVulkan4F Color)
 {
+    if (!CmdBuffer || !m_beginRegion)
+        return;
+
     VkDebugMarkerMarkerInfoEXT begin =
         { VK_STRUCTURE_TYPE_DEBUG_MARKER_MARKER_INFO_EXT, nullptr, Name,
           { Color[0], Color[1], Color[2], Color[3] }, };
@@ -58,11 +69,17 @@ void MythDebugVulkan::BeginRegion(VkCommandBuffer CmdBuffer, const char *Name, c
 
 void MythDebugVulkan::EndRegion(VkCommandBuffer CmdBuffer)
 {
+    if (!CmdBuffer || !m_endRegion)
+        return;
+
     m_endRegion(CmdBuffer);
 }
 
 void MythDebugVulkan::NameObject(uint64_t Object, VkDebugReportObjectTypeEXT Type, const char *Name)
 {
+    if (!Object || !m_nameObject)
+        return;
+
     VkDebugMarkerObjectNameInfoEXT info { };
     info.sType       = VK_STRUCTURE_TYPE_DEBUG_MARKER_OBJECT_NAME_INFO_EXT;
     info.objectType  = Type;

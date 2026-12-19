@@ -146,6 +146,9 @@ void MythRenderVulkan::preInitResources(void)
         "VK_KHR_external_semaphore_fd",
         "VK_KHR_image_format_list",
     };
+    if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO))
+        exts.append(VK_EXT_DEBUG_MARKER_EXTENSION_NAME);
+
     m_window->setDeviceExtensions(exts);
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
