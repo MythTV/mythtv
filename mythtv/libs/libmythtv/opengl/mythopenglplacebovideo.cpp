@@ -170,6 +170,7 @@ bool MythOpenGLPlaceboVideo::InitPlacebo()
     struct pl_opengl_params glParams = {};
     glParams.get_proc_addr_ex = get_proc_address;
     glParams.priv             = m_openglRender;
+#if PL_API_VER >= 350
 #ifndef USE_COMPUTE
     // We can turn off compute, which is slow with OpenGL, because
     // PopulatePlSourceColor populates Image.color.hdr from the
@@ -184,6 +185,7 @@ bool MythOpenGLPlaceboVideo::InitPlacebo()
     glParams.no_compute = true;
 #else
     glParams.no_compute = false;
+#endif
 #endif
 
     // Drain errors.
