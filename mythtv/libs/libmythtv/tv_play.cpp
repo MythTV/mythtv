@@ -2305,12 +2305,17 @@ void TV::HandleStateChange()
         m_endOfPlaybackTimerId = StartTimer(kEndOfPlaybackFirstCheckTimer, __LINE__);
     }
 
-    if (TRANSITION(kState_None, kState_WatchingPreRecorded) ||
-             TRANSITION(kState_None, kState_WatchingVideo) ||
-             TRANSITION(kState_None, kState_WatchingDVD)   ||
-             TRANSITION(kState_None, kState_WatchingBD)    ||
-             TRANSITION(kState_None, kState_WatchingRecording) ||
-             TRANSITION(kState_None, kState_WatchingLiveTV))
+    // TRANSITION() checks the requested transition, not whether it succeeded.
+    // Only inhibit the screensaver and disable the Main UI when StartPlayer()
+    // succeeded; otherwise a failed startup (e.g. no usable video output)
+    // leaves the UI hidden and tears down the Wayland/Vulkan subsurface
+    // before PlaybackLoop() exits to display the error popup.
+    if (ok && (TRANSITION(kState_None, kState_WatchingPreRecorded) ||
+               TRANSITION(kState_None, kState_WatchingVideo) ||
+               TRANSITION(kState_None, kState_WatchingDVD)   ||
+               TRANSITION(kState_None, kState_WatchingBD)    ||
+               TRANSITION(kState_None, kState_WatchingRecording) ||
+               TRANSITION(kState_None, kState_WatchingLiveTV)))
     {
         MythMainWindow::DisableScreensaver();
         // m_playerBounds is not applicable when switching modes so

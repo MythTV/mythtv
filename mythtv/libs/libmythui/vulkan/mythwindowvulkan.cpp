@@ -1,3 +1,8 @@
+// Qt
+#include <QGuiApplication>
+#include <QPlatformSurfaceEvent>
+#include <qpa/qplatformnativeinterface.h>
+
 // MythTV
 #include "libmythbase/mythlogging.h"
 #include "mythmainwindow.h"
@@ -35,8 +40,47 @@ QVulkanWindowRenderer* MythWindowVulkan::createRenderer(void)
 */
 bool MythWindowVulkan::event(QEvent* Event)
 {
-    if (Event->type() == QEvent::UpdateRequest)
+    if (Event->type() == QEvent::PlatformSurface)
     {
+        // Track native surface teardown so queued UpdateRequest events
+        // cannot call into QVulkanWindow::beginFrame() after destruction.
+        auto* surfEvent = static_cast<QPlatformSurfaceEvent*>(Event);
+        if (surfEvent->surfaceEventType() ==
+            QPlatformSurfaceEvent::SurfaceAboutToBeDestroyed)
+        {
+            m_surfaceDestroyed = true;
+        }
+        else if (surfEvent->surfaceEventType() ==
+                 QPlatformSurfaceEvent::SurfaceCreated)
+        {
+            m_surfaceDestroyed = false;
+        }
+    }
+    else if (Event->type() == QEvent::UpdateRequest)
+    {
+        if (m_surfaceDestroyed || !isVisible() || !isExposed() ||
+            !vulkanInstance() || !vulkanInstance()->isValid() ||
+            QVulkanInstance::surfaceForWindow(this) == VK_NULL_HANDLE)
+        {
+            return QWindow::event(Event); // NOLINT(bugprone-parent-virtual-call)
+        }
+
+        // On Wayland, hiding a window destroys its wl_surface synchronously
+        // without necessarily firing SurfaceAboutToBeDestroyed; verify the
+        // native wl_surface is still alive before QVulkanWindow queries it.
+        static const bool kIsWayland =
+            QGuiApplication::platformName().contains("wayland",
+                                                     Qt::CaseInsensitive);
+        if (kIsWayland)
+        {
+            auto* native = QGuiApplication::platformNativeInterface();
+            if (!native ||
+                native->nativeResourceForWindow("surface", this) == nullptr)
+            {
+                return QWindow::event(Event); // NOLINT(bugprone-parent-virtual-call)
+            }
+        }
+
         if (m_render && !m_render->GetFrameExpected())
         {
             if (swapChainImageSize().isEmpty())
@@ -49,7 +93,8 @@ bool MythWindowVulkan::event(QEvent* Event)
             if (HasMythMainWindow())
             {
                 auto* mainWin = MythMainWindow::getMainWindow();
-                auto* painter = dynamic_cast<MythPainterGPU*>(mainWin->GetPainter());
+                auto* painter =
+                    dynamic_cast<MythPainterGPU*>(mainWin->GetPainter());
                 if (painter &&
                     painter->GetViewControl().testFlag(MythPainterGPU::Framebuffer))
                 {
@@ -57,8 +102,8 @@ bool MythWindowVulkan::event(QEvent* Event)
                 }
             }
 
-            LOG(VB_GENERAL, LOG_INFO,
-                LOC + "Ignoring spontaneous update request during video playback");
+            LOG(VB_GENERAL, LOG_INFO, LOC +
+                "Ignoring spontaneous update request during video playback");
             return QWindow::event(Event); // NOLINT(bugprone-parent-virtual-call)
         }
     }

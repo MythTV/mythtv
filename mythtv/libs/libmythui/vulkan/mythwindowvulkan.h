@@ -21,6 +21,7 @@ class MythWindowVulkan : public QVulkanWindow
   private:
     Q_DISABLE_COPY(MythWindowVulkan)
     MythRenderVulkan* m_render { nullptr };
+    bool m_surfaceDestroyed { false };
 };
 
 #endif
