@@ -109,6 +109,8 @@ class MUI_PUBLIC MythRenderVulkan : public QObject, public QVulkanWindowRenderer
     VkSampler       CreateSampler(VkFilter Min, VkFilter Mag);
     VkPhysicalDeviceFeatures GetPhysicalDeviceFeatures() const;
     VkPhysicalDeviceLimits   GetPhysicalDeviceLimits  () const;
+    uint64_t                 GetSwapCount(void);
+    std::tuple<int,int,int>  GetGPUMemory(void);
 
   signals:
     void DoFreeResources    (void);
@@ -133,6 +135,8 @@ class MUI_PUBLIC MythRenderVulkan : public QObject, public QVulkanWindowRenderer
     bool               m_frameStarted  { false   };
     QMap<QString,QString> m_debugInfo;
     MythDebugVulkan*   m_debugMarker   { nullptr };
+    uint64_t           m_swapCount     { 0       };
+    bool               m_hasMemBudget  { false   };
 };
 
 #endif

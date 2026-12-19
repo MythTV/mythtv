@@ -12,6 +12,7 @@ MythWindowVulkan::MythWindowVulkan(MythRenderVulkan *Render)
 {
     QVector<VkFormat> formats = {
         VK_FORMAT_A2B10G10R10_UNORM_PACK32,
+        VK_FORMAT_A2R10G10B10_UNORM_PACK32,
         VK_FORMAT_B8G8R8A8_UNORM,
         VK_FORMAT_B8G8R8A8_SRGB
     };

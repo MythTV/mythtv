@@ -141,8 +141,9 @@ void MythRenderVulkan::preInitResources(void)
 {
     LOG(VB_GENERAL, LOG_INFO, LOC + __FUNCTION__);
 
-    // Enable the device extensions required by libplacebo v7 and VAAPI/DRM
-    // zero-copy interop before QVulkanWindow creates the logical VkDevice.
+    // Enable the device extensions required by libplacebo v7 and
+    // VAAPI/DRM zero-copy interop before QVulkanWindow creates the
+    // logical VkDevice.
     QByteArrayList exts = {
         "VK_EXT_host_query_reset",
         "VK_KHR_timeline_semaphore",
@@ -178,6 +179,9 @@ void MythRenderVulkan::preInitResources(void)
             features2.pNext                = &s_features12;
         });
 #endif
+
+    m_hasMemBudget = m_window->supportedDeviceExtensions()
+                     .contains(VK_EXT_MEMORY_BUDGET_EXTENSION_NAME);
 }
 
 void MythRenderVulkan::initResources(void)
@@ -208,16 +212,108 @@ void MythRenderVulkan::initResources(void)
     }
 }
 
+uint64_t MythRenderVulkan::GetSwapCount(void)
+{
+    uint64_t res = m_swapCount;
+    m_swapCount = 0;
+    return res;
+}
+
+std::tuple<int,int,int> MythRenderVulkan::GetGPUMemory(void)
+{
+    if (!m_window || !m_window->vulkanInstance())
+        return { 0, 0, 0 };
+
+    VkPhysicalDevice phyDev = m_window->physicalDevice();
+    if (!phyDev)
+        return { 0, 0, 0 };
+
+    if (m_hasMemBudget)
+    {
+        auto memProc = reinterpret_cast<PFN_vkGetPhysicalDeviceMemoryProperties2>(m_window->vulkanInstance()->getInstanceProcAddr("vkGetPhysicalDeviceMemoryProperties2"));
+        if (memProc)
+        {
+            VkPhysicalDeviceMemoryBudgetPropertiesEXT budget{};
+            budget.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_BUDGET_PROPERTIES_EXT;
+
+            VkPhysicalDeviceMemoryProperties2 props2{};
+            props2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2;
+            props2.pNext = &budget;
+            memProc(phyDev, &props2);
+
+            uint64_t totalBytes = 0;
+            uint64_t budgetBytes = 0;
+            uint64_t usedBytes = 0;
+            for (uint32_t i = 0; i < props2.memoryProperties.memoryHeapCount; ++i)
+            {
+                if (props2.memoryProperties.memoryHeaps[i].flags &
+                    VK_MEMORY_HEAP_DEVICE_LOCAL_BIT)
+                {
+                    totalBytes  += props2.memoryProperties.memoryHeaps[i].size;
+                    budgetBytes += budget.heapBudget[i];
+                    usedBytes   += budget.heapUsage[i];
+                }
+            }
+            int totalMB  = static_cast<int>(totalBytes / (1024ULL * 1024ULL));
+            int budgetMB = static_cast<int>(budgetBytes / (1024ULL * 1024ULL));
+            int usedMB   = static_cast<int>(usedBytes / (1024ULL * 1024ULL));
+            int availMB  = std::max(0, totalMB - usedMB);
+            return { totalMB, budgetMB, availMB };
+        }
+    }
+    return { 0, 0, 0 };
+}
+
 QStringList MythRenderVulkan::GetDescription(void)
 {
+    auto formatToString = [](VkFormat Format) -> QString
+    {
+        switch (Format)
+        {
+            case VK_FORMAT_B8G8R8A8_UNORM:
+              return "BGRA8 UNORM (8-bit)";
+            case VK_FORMAT_B8G8R8A8_SRGB:
+              return "BGRA8 sRGB (8-bit)";
+            case VK_FORMAT_R8G8B8A8_UNORM:
+              return "RGBA8 UNORM (8-bit)";
+            case VK_FORMAT_R8G8B8A8_SRGB:
+              return "RGBA8 sRGB (8-bit)";
+            case VK_FORMAT_A2B10G10R10_UNORM_PACK32:
+              return "A2BGR10 UNORM (10-bit)";
+            case VK_FORMAT_A2R10G10B10_UNORM_PACK32:
+              return "A2RGB10 UNORM (10-bit)";
+            case VK_FORMAT_R16G16B16A16_SFLOAT:
+              return "RGBA16 SFLOAT (16-bit)";
+            case VK_FORMAT_UNDEFINED:
+              return "Undefined";
+            default:
+                return QString("VkFormat(%1)").arg(static_cast<int>(Format));
+        }
+    };
+
     QStringList result;
-    result.append(tr("QPA platform") + "\t: " + QGuiApplication::platformName());
+    result.append(tr("QPA platform") + " : " +
+                  QGuiApplication::platformName());
     result.append(tr("Vulkan details:"));
-    result.append(tr("Driver name")  + "\t: " + m_debugInfo["drivername"]);
-    result.append(tr("Driver info")  + "\t: " + m_debugInfo["driverinfo"]);
-    result.append(tr("Device name")  + "\t: " + m_debugInfo["devicename"]);
-    result.append(tr("Device type")  + "\t: " + m_debugInfo["devicetype"]);
-    result.append(tr("API version")  + "\t: " + m_debugInfo["apiversion"]);
+    result.append(tr("Driver name")  + " : " + m_debugInfo["drivername"]);
+    result.append(tr("Driver info")  + " : " + m_debugInfo["driverinfo"]);
+    result.append(tr("Device name")  + " : " + m_debugInfo["devicename"]);
+    result.append(tr("Device type")  + " : " + m_debugInfo["devicetype"]);
+    result.append(tr("API version")  + " : " + m_debugInfo["apiversion"]);
+    if (m_window)
+    {
+        result.append(tr("Surface format") + " : " +
+                      formatToString(m_window->colorFormat()));
+        const QSize scSize = m_window->swapChainImageSize();
+        if (!scSize.isEmpty())
+        {
+            result.append(tr("Swapchain size") +
+                          QString(" : %1x%2 (%3 images)")
+                              .arg(scSize.width())
+                              .arg(scSize.height())
+                              .arg(m_window->swapChainImageCount()));
+        }
+    }
     return result;
 }
 
@@ -313,7 +409,13 @@ void MythRenderVulkan::DebugVulkan(void)
 
 void MythRenderVulkan::initSwapChainResources(void)
 {
-    LOG(VB_GENERAL, LOG_INFO, LOC + __FUNCTION__);
+    LOG(VB_GENERAL, LOG_INFO, LOC +
+        QString("%1 (VkFormat=%2, size=%3x%4, images=%5)")
+            .arg(__FUNCTION__)
+            .arg(m_window ? static_cast<int>(m_window->colorFormat()) : -1)
+            .arg(m_window ? m_window->swapChainImageSize().width() : 0)
+            .arg(m_window ? m_window->swapChainImageSize().height() : 0)
+            .arg(m_window ? m_window->swapChainImageCount() : 0));
 }
 
 void MythRenderVulkan::releaseSwapChainResources(void)
@@ -329,6 +431,7 @@ void MythRenderVulkan::releaseResources(void)
 
     LOG(VB_GENERAL, LOG_INFO, LOC + __FUNCTION__);
     emit DoFreeResources();
+    m_hasMemBudget  = false;
     m_devFuncs      = nullptr;
     m_funcs         = nullptr;
     m_device        = nullptr;
@@ -471,6 +574,7 @@ void MythRenderVulkan::EndFrame(void)
     {
         m_devFuncs->vkCmdEndRenderPass(m_window->currentCommandBuffer());
         m_window->frameReady();
+        ++m_swapCount;
     }
     m_frameStarted = false;
 }
