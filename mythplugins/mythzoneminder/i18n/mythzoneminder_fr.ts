@@ -71,47 +71,47 @@
     <message>
         <location filename="themestrings.h" line="66"/>
         <source>Monitor Function</source>
-        <translation type="unfinished"></translation>
+        <translation>Fonction du moniteur</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="67"/>
         <source>Monitors</source>
-        <translation type="unfinished"></translation>
+        <translation>Moniteurs</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="71"/>
         <source>Play</source>
-        <translation type="unfinished">Lecture</translation>
+        <translation>Lecture</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="74"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarder</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="75"/>
         <source>See what your system is doing</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir ce que votre système est en train de faire</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="84"/>
         <source>Show zoneminder</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher zoneminder</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="85"/>
         <source>Show zoneminder console</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher la console de zoneminder</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="86"/>
         <source>Show zoneminder events</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher les événements de zoneminder</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="87"/>
         <source>Show zoneminder live cctv views</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher les vues en direct des caméras de zoneminder</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="88"/>
@@ -173,17 +173,17 @@
     <message>
         <location filename="themestrings.h" line="89"/>
         <source>Source:</source>
-        <translation type="unfinished"></translation>
+        <translation>Source :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="92"/>
         <source>Stopped</source>
-        <translation type="unfinished">Arrêté</translation>
+        <translation>Arrêté</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="93"/>
         <source>Storage:</source>
-        <translation type="unfinished"></translation>
+        <translation>Stockage :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="94"/>
@@ -193,32 +193,32 @@
     <message>
         <location filename="themestrings.h" line="95"/>
         <source>System Load:</source>
-        <translation type="unfinished"></translation>
+        <translation>Charge du système :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="96"/>
         <source>System:</source>
-        <translation type="unfinished"></translation>
+        <translation>Système :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="99"/>
         <source>Time:</source>
-        <translation type="unfinished"></translation>
+        <translation>Heure :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="101"/>
         <source>Zone Minder Console</source>
-        <translation type="unfinished"></translation>
+        <translation>Console de Zone Minder</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="108"/>
         <source>Zoneminder console</source>
-        <translation type="unfinished"></translation>
+        <translation>Console de Zoneminder</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="110"/>
         <source>[R] = Running, [S] = Stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>[R] = En cours, [S] = Arrêté</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="112"/>
@@ -339,117 +339,118 @@
         <location filename="themestrings.h" line="6"/>
         <source>%buttontext%
 %time%</source>
-        <translation type="unfinished"></translation>
+        <translation>%buttontext%
+%time%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="7"/>
         <source>%camera%:  %time% (%length%)</source>
-        <translation type="unfinished"></translation>
+        <translation>%camera%:  %time% (%length%)</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="8"/>
         <source>%length%</source>
-        <translation type="unfinished"></translation>
+        <translation>%length%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="9"/>
         <source>0.12</source>
-        <translation type="unfinished">0.12</translation>
+        <translation>0.12</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="12"/>
         <source>100%</source>
-        <translation type="unfinished">100%</translation>
+        <translation>100%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="13"/>
         <source>CCTV Console</source>
-        <translation type="unfinished"></translation>
+        <translation>Console de vidéosurveillance</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="14"/>
         <source>CCTV Date:</source>
-        <translation type="unfinished"></translation>
+        <translation>Date de vidéosurveillance :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="15"/>
         <source>CCTV Event Player</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecteur d&apos;événements de vidéosurveillance</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="16"/>
         <source>CCTV Live Player</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecteur en direct de vidéosurveillance</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="17"/>
         <source>CCTV Status:</source>
-        <translation type="unfinished"></translation>
+        <translation>État de la vidéosurveillance :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="18"/>
         <source>CCTV Time:</source>
-        <translation type="unfinished"></translation>
+        <translation>Heure de vidéosurveillance :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="26"/>
         <source>Configure Zoneminder console</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer la console de Zoneminder</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="27"/>
         <source>Console</source>
-        <translation type="unfinished"></translation>
+        <translation>Console</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="31"/>
         <source>Delete</source>
-        <translation type="unfinished">Supprimer</translation>
+        <translation>Supprimer</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="32"/>
         <source>Disk Usage:</source>
-        <translation type="unfinished"></translation>
+        <translation>Utilisation du disque :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="36"/>
         <source>Edit CCTV Monitor Function</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer la fonction du moniteur de vidéosurveillance</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="41"/>
         <source>Event No:</source>
-        <translation type="unfinished"></translation>
+        <translation>N° d&apos;événement :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="43"/>
         <source>Event number:</source>
-        <translation type="unfinished"></translation>
+        <translation>Numéro d&apos;événement :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="46"/>
         <source>Events:</source>
-        <translation type="unfinished"></translation>
+        <translation>Événements :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="49"/>
         <source>Function:</source>
-        <translation type="unfinished"></translation>
+        <translation>Fonction :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="52"/>
         <source>Length:</source>
-        <translation type="unfinished"></translation>
+        <translation>Durée :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="54"/>
         <source>Live View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vue en direct</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="56"/>
         <source>Look at the Zoneminder events list</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir la liste des événements de Zoneminder</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="59"/>
@@ -681,47 +682,47 @@
     <message>
         <location filename="../mythzoneminder/zmliveplayer.cpp" line="253"/>
         <source>Change View</source>
-        <translation type="unfinished">Modifier la vue</translation>
+        <translation>Modifier la vue</translation>
     </message>
     <message>
         <location filename="../mythzoneminder/zmliveplayer.cpp" line="254"/>
         <source>Change Camera 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer la caméra 1</translation>
     </message>
     <message>
         <location filename="../mythzoneminder/zmliveplayer.cpp" line="257"/>
         <source>Change Camera 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer la caméra 2</translation>
     </message>
     <message>
         <location filename="../mythzoneminder/zmliveplayer.cpp" line="261"/>
         <source>Change Camera 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer la caméra 3</translation>
     </message>
     <message>
         <location filename="../mythzoneminder/zmliveplayer.cpp" line="262"/>
         <source>Change Camera 4</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer la caméra 4</translation>
     </message>
     <message>
         <location filename="../mythzoneminder/zmliveplayer.cpp" line="267"/>
         <source>Change Camera 5</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer la caméra 5</translation>
     </message>
     <message>
         <location filename="../mythzoneminder/zmliveplayer.cpp" line="268"/>
         <source>Change Camera 6</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer la caméra 6</translation>
     </message>
     <message>
         <location filename="../mythzoneminder/zmliveplayer.cpp" line="273"/>
         <source>Change Camera 7</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer la caméra 7</translation>
     </message>
     <message>
         <location filename="../mythzoneminder/zmliveplayer.cpp" line="274"/>
         <source>Change Camera 8</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer la caméra 8</translation>
     </message>
 </context>
 <context>
