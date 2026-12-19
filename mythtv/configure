@@ -5101,8 +5101,8 @@ if enabled backend && enabled ai_commflag; then
             ov_dep="tbb-devel, pugixml-devel"
             ort_pkg="onnxruntime-devel"
             ;;
-        *debian*|*ubuntu*)
-            ov_pkg="libopenvino-dev"
+	*debian*|*ubuntu*)
+            ov_pkg="openvino-libraries-dev (optional, Intel APT repo)"
             ov_dep="libtbb-dev, libpugixml-dev"
             ort_pkg="libonnxruntime-dev"
             ;;
@@ -6132,10 +6132,7 @@ fi
 echo "systemd_notify            ${systemd_notify-no}"
 echo "systemd_journal           ${systemd_journal-no}"
 if enabled_any openvino libonnxruntime; then
-    ai_rt_list=""
-    enabled openvino && ai_rt_list="OpenVINO"
-    enabled libonnxruntime && ai_rt_list="${ai_rt_list:+$ai_rt_list, }ONNX Runtime"
-    echo "AI commflag               yes ($ai_rt_list)"
+    echo "AI commflag               yes (ONNX Runtime: ${libonnxruntime-no}, OpenVINO [optional Intel GPU]: ${openvino-no})"
 else
     echo "AI commflag               no (${ai_commflag_missing:-backend disabled})"
 fi

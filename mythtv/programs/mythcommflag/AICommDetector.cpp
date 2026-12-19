@@ -144,7 +144,8 @@ QString distroOpenVinoGpuHint()
         if (text.contains("debian") || text.contains("ubuntu"))
         {
             return QStringLiteral(
-                "sudo apt install libopenvino-dev openvino-libraries-dev "
+                "add Intel's OpenVINO APT repo (apt.repos.intel.com/openvino), "
+                "then run: sudo apt install openvino-libraries-dev "
                 "intel-opencl-icd libtbb-dev libpugixml-dev");
         }
     }
@@ -367,14 +368,16 @@ bool AICommDetector::probeInferenceBackends(const QString &requestedOvDevice,
     {
 #ifndef USING_OPENVINO
         LOG(VB_COMMFLAG, LOG_NOTICE, LOC +
-            QString("Intel GPU detected, but AI inference is running on CPU "
-                    "(MythTV was built without OpenVINO). For faster GPU inference, "
-                    "run: %1  -- then reconfigure and rebuild MythTV.")
+            QString("Intel GPU detected; AI inference is running on CPU via "
+                    "ONNX Runtime (VA-API decode still uses GPU). For optional "
+                    "Intel GPU inference acceleration, %1 -- then reconfigure "
+                    "and rebuild MythTV.")
                 .arg(distroOpenVinoGpuHint()));
 #else
         LOG(VB_COMMFLAG, LOG_NOTICE, LOC +
             QString("Intel GPU detected, but OpenVINO fell back to CPU "
-                    "(missing GPU plugin or compute runtime). Check: %1")
+                    "(missing GPU plugin or compute runtime). For optional "
+                    "Intel GPU inference acceleration, check: %1")
                 .arg(distroOpenVinoGpuHint()));
 #endif
     }
