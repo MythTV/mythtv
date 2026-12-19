@@ -8,10 +8,14 @@
 #include <QWaitCondition>
 
 // Mythtv
+#include "libmythbase/mythconfig.h"
 #include "libmythbase/mythcorecontext.h"
 #include "libmythbase/mythlogging.h"
 #include "libmythui/mythmainwindow.h"
 #include "libmythui/opengl/mythrenderopengl.h"
+#if CONFIG_VULKAN
+#include "libmythui/vulkan/mythrendervulkan.h"
+#endif
 
 #include "decoders/avformatdecoder.h"
 #include "mythplayerui.h"
@@ -379,6 +383,22 @@ int MythVAAPIContext::InitialiseContext(AVCodecContext* Context)
     return 0;
 }
 
+QString MythVAAPIContext::GetVAAPIDevice()
+{
+    QString device = gCoreContext->GetSetting("VAAPIDevice");
+    if (!device.isEmpty())
+        return device;
+
+#if CONFIG_VULKAN
+    if (auto* vkRender = MythRenderVulkan::GetVulkanRender();
+        vkRender != nullptr)
+    {
+        device = vkRender->GetDRMRenderNode();
+    }
+#endif
+    return device;
+}
+
 /*! \brief Create a VAAPI hardware context without OpenGL interop.
  *
  * \note Testing with Debian Buster, 10bit copyback requires the i965-va-driver-shaders package
@@ -391,8 +411,10 @@ int MythVAAPIContext::InitialiseContext2(AVCodecContext* Context)
     if (!Context)
         return -1;
 
-    auto * device = MythCodecContext::CreateDevice(AV_HWDEVICE_TYPE_VAAPI, nullptr,
-                                                   gCoreContext->GetSetting("VAAPIDevice"));
+    auto * device =
+        MythCodecContext::CreateDevice(AV_HWDEVICE_TYPE_VAAPI,
+                                       nullptr,
+                                       GetVAAPIDevice());
     Context->hw_frames_ctx = av_hwframe_ctx_alloc(device);
     if (!Context->hw_frames_ctx)
     {
@@ -476,8 +498,10 @@ QString MythVAAPIContext::HaveVAAPI(bool ReCheck /*= false*/)
         }
     }
 
-    auto * context = MythCodecContext::CreateDevice(AV_HWDEVICE_TYPE_VAAPI, nullptr,
-                                                    gCoreContext->GetSetting("VAAPIDevice"));
+    auto * context =
+        MythCodecContext::CreateDevice(AV_HWDEVICE_TYPE_VAAPI,
+                                       nullptr,
+                                       GetVAAPIDevice());
     if (context)
     {
         auto * hwdevice = reinterpret_cast<AVHWDeviceContext*>(context->data);
@@ -556,8 +580,11 @@ const VAAPIProfiles& MythVAAPIContext::GetProfiles()
         return MythCodecContext::NoProfile;
     };
 
-    auto * hwdevicectx = MythCodecContext::CreateDevice(AV_HWDEVICE_TYPE_VAAPI, nullptr,
-                                                        gCoreContext->GetSetting("VAAPIDevice"));
+    auto * hwdevicectx =
+        MythCodecContext::CreateDevice(AV_HWDEVICE_TYPE_VAAPI,
+                                       nullptr,
+                                       GetVAAPIDevice());
+
     if(!hwdevicectx)
         return s_profiles;
 
