@@ -1,3 +1,5 @@
+#include <memory>
+
 // MythTV
 #include "libmythbase/mythlogging.h"
 #include "libmythui/mythdisplay.h"
@@ -13,7 +15,7 @@
  *
  * An instance is only created if the display supports at least one HDR format *and*
  * the instance is capable of signalling the HDR metadata to the display (which
- * is currently limited to DRM on linux - with no X11 or Wayland).
+ * is currently limited to DRM and Wayland on linux - with no X11).
 */
 HDRTracker MythHDRTracker::Create(MythDisplay* MDisplay)
 {
@@ -88,13 +90,45 @@ void MythHDRTracker::Update(MythVideoFrame* Frame)
         }
         else
         {
-            // TODO Better change tracking when there is no metadata (i.e. Frame->m_hdrMetadata is null)
-            if (m_hdr->m_currentType != MythHDR::HDR10 || !m_metadata ||
-                (Frame->m_hdrMetadata.get() && !m_metadata->Equals(Frame->m_hdrMetadata.get())))
+            // Merge incoming SEI metadata into the latched state
+            // rather than replacing it: Mastering Display and
+            // MaxCLL/FALL SEI packets often arrive on different
+            // frames (or only on keyframes), so transient frames may
+            // have partial or null metadata.
+            auto merged = m_metadata
+                ? std::make_shared<MythHDRVideoMetadata>(*m_metadata)
+                : std::make_shared<MythHDRVideoMetadata>();
+
+            if (const auto* in = Frame->m_hdrMetadata.get())
             {
-                m_metadata = Frame->m_hdrMetadata ?
-                    std::make_shared<MythHDRVideoMetadata>(*Frame->m_hdrMetadata.get()) :
-                    std::make_shared<MythHDRVideoMetadata>();
+                if (in->m_maxMasteringLuminance >= 100 &&
+                    in->m_maxMasteringLuminance <= 10000)
+                {
+                    merged->m_minMasteringLuminance =
+                        in->m_minMasteringLuminance;
+                    merged->m_maxMasteringLuminance =
+                        in->m_maxMasteringLuminance;
+                    merged->m_displayPrimaries = in->m_displayPrimaries;
+                    merged->m_whitePoint       = in->m_whitePoint;
+                }
+                if (in->m_maxContentLightLevel > 0 &&
+                    in->m_maxContentLightLevel <= 10000)
+                {
+                    merged->m_maxContentLightLevel =
+                        in->m_maxContentLightLevel;
+                }
+                if (in->m_maxFrameAverageLightLevel > 0 &&
+                    in->m_maxFrameAverageLightLevel <= 10000)
+                {
+                    merged->m_maxFrameAverageLightLevel =
+                        in->m_maxFrameAverageLightLevel;
+                }
+            }
+
+            if (m_hdr->m_currentType != MythHDR::HDR10 || !m_metadata ||
+                !m_metadata->Equals(merged.get()))
+            {
+                m_metadata = merged;
                 m_hdr->SetHDRMetadata(MythHDR::HDR10, m_metadata);
             }
         }
@@ -104,4 +138,3 @@ void MythHDRTracker::Update(MythVideoFrame* Frame)
         Reset();
     }
 }
-

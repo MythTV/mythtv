@@ -90,12 +90,19 @@ class MythVulkanPlaceboVideo : public MythVideoGPU, public MythVulkanObject
     VkDescriptorSet m_textureDesc{MYTH_NULL_DISPATCH};
     QSize m_lastSwapSize{0, 0};
 
-    int m_lastPrimaries{AVCOL_PRI_BT709};
-    int m_lastTransfer{AVCOL_TRC_BT709};
-    int m_lastChromaLoc{AVCHROMA_LOC_LEFT};
-    bool m_lastColorShifted   { false };
-    bool m_lastHdrPassthrough { false };
-    MythHDRVideoPtr m_lastHdrMetadata { nullptr };
+    int             m_lastPrimaries{AVCOL_PRI_BT709};
+    int             m_lastTransfer{AVCOL_TRC_BT709};
+    int             m_lastChromaLoc{AVCHROMA_LOC_LEFT};
+    bool            m_lastColorShifted   { false };
+    MythHDRVideoPtr m_lastHdrMetadata    { nullptr };
+    bool            m_lastHdrPassthrough { false };
+    float           m_loggedMaxLuma      { -1.0F };
+    float           m_loggedMaxCll       { -1.0F };
+    float           m_loggedMaxFall      { -1.0F };
+    mutable float   m_savedMaxLuma       { 0.0F };
+    mutable float   m_savedMinLuma       { 0.0F };
+    mutable float   m_savedMaxCll        { 0.0F };
+    mutable float   m_savedMaxFall       { 0.0F };
 
     void*    m_cudaFuncs { nullptr };
     void*    m_cudaExtMem { nullptr }; // CUexternalMemory
