@@ -78,6 +78,7 @@ class MythOpenGLPlaceboVideo : public MythVideoGPU
     int              m_lastTransfer       { AVCOL_TRC_BT709 };
     int              m_lastChromaLoc      { AVCHROMA_LOC_LEFT };
     bool             m_lastColorShifted   { false };
+    bool             m_lastHdrPassthrough { false };
     MythHDRVideoPtr  m_lastHdrMetadata    { nullptr };
 
     bool             m_loggedColorInfo    { false };

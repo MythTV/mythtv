@@ -13,6 +13,8 @@
 #include <QApplication>
 #include <QElapsedTimer>
 #include <QWindow>
+#include <QDir>
+#include <QFile>
 
 #include "libmythbase/mythconfig.h"
 
@@ -169,7 +171,7 @@ QStringList MythDisplay::GetDescription()
         if (types && !m_hdrState->IsControllable())
             result.append(tr("HDR mode switching is not available"));
         if (auto brightness = m_hdrState->GetMaxLuminance(); brightness > 1.0)
-            result.append(tr("Max display brightness\t: %1 nits").arg(static_cast<int>(brightness)));
+            result.append(tr("Max display brightness\t: %1 nits").arg(qRound(brightness)));
     }
 
     if (m_vrrState)
@@ -493,9 +495,6 @@ void MythDisplay::GeometryChanged(const QRect Geo)
 */
 void MythDisplay::UpdateCurrentMode()
 {
-    // Certain platform implementations do not have a window to access at startup
-    // and hence use this implementation. Flag the status as incomplete to ensure
-    // we try to retrieve the full details at the first opportunity.
     m_modeComplete = false;
     m_edid = MythEDID();
     QScreen *screen = GetCurrentScreen();
@@ -510,6 +509,38 @@ void MythDisplay::UpdateCurrentMode()
     m_resolution    = screen->size();
     m_physicalSize  = QSize(static_cast<int>(screen->physicalSize().width()),
                             static_cast<int>(screen->physicalSize().height()));
+
+#ifdef Q_OS_LINUX
+    if (!screen->name().isEmpty())
+    {
+        QDir drmDir("/sys/class/drm");
+        const QStringList matches = drmDir.entryList(
+            {QString("card*-%1").arg(screen->name())},
+            QDir::Dirs | QDir::NoDotAndDotDot);
+
+        for (const QString& entry : matches)
+        {
+            QFile statusFile(drmDir.filePath(entry + "/status"));
+            if (statusFile.open(QIODevice::ReadOnly) &&
+                !statusFile.readAll().trimmed().startsWith("connected"))
+            {
+                continue;
+            }
+
+            QFile edidFile(drmDir.filePath(entry + "/edid"));
+            if (edidFile.open(QIODevice::ReadOnly))
+            {
+                const QByteArray raw = edidFile.readAll();
+                if (raw.size() >= 128)
+                {
+                    m_edid = MythEDID(raw);
+                    if (m_edid.Valid())
+                        break;
+                }
+            }
+        }
+    }
+#endif
 }
 
 /// \brief Return true if the MythTV windows should span all screens.
@@ -567,18 +598,23 @@ void MythDisplay::Initialise()
     {
         // Only ever set this once or after a screen change
         m_initialised = true;
-        m_desktopMode = MythDisplayMode(m_resolution, m_physicalSize, -1.0, m_refreshRate);
-        LOG(VB_GENERAL, LOG_NOTICE, LOC + QString("Desktop video mode: %1x%2 %3Hz")
-            .arg(m_resolution.width()).arg(m_resolution.height()).arg(m_refreshRate, 0, 'f', 3));
+        m_desktopMode = MythDisplayMode(m_resolution
+                                        , m_physicalSize, -1.0, m_refreshRate);
+        LOG(VB_GENERAL, LOG_NOTICE, LOC +
+            QString("Desktop video mode: %1x%2 %3Hz")
+            .arg(m_resolution.width())
+            .arg(m_resolution.height())
+            .arg(m_refreshRate, 0, 'f', 3));
         if (m_edid.Valid())
         {
             if (m_edid.IsSRGB())
-                LOG(VB_GENERAL, LOG_NOTICE, LOC + "Display is using sRGB colourspace");
+                LOG(VB_GENERAL, LOG_NOTICE, LOC +
+                    "Display is using sRGB colourspace");
             else
-                LOG(VB_GENERAL, LOG_NOTICE, LOC + "Display has custom colourspace");
-
-            InitHDR();
+                LOG(VB_GENERAL, LOG_NOTICE, LOC +
+                    "Display has custom colourspace");
         }
+        InitHDR();
     }
 
     // Set the gui mode from database settings
@@ -797,19 +833,32 @@ bool MythDisplay::SwitchToGUI(bool Wait)
     if (!m_modeComplete)
         UpdateCurrentMode();
 
-    // If the current resolution is the same as the GUI resolution then do nothing
-    // as refresh rate should not be critical for the GUI.
-    if (m_resolution == m_guiMode.Resolution())
+    double targetRate = m_guiMode.RefreshRate();
+    if (targetRate <= 0.0)
+        targetRate = m_desktopMode.RefreshRate();
+
+    // Keep the current mode only if resolution matches AND the
+    // refresh rate is already reasonable (within 1Hz of the target
+    // GUI rate, e.g. 59.94 vs 60Hz, so broadcast TV exits without an
+    // extra HDMI resync, whereas 24Hz/25Hz/30Hz restores the smooth
+    // 60Hz GUI).
+    const bool rateReasonable = (targetRate <= 0.0) ||
+                                (std::abs(m_refreshRate - targetRate) < 1.0);
+    if (m_resolution == m_guiMode.Resolution() && rateReasonable)
     {
         LOG(VB_GENERAL, LOG_INFO, LOC + QString("Using %1x%2@%3Hz for GUI")
-            .arg(m_resolution.width()).arg(m_resolution.height()).arg(m_refreshRate));
+            .arg(m_resolution.width())
+            .arg(m_resolution.height())
+            .arg(m_refreshRate));
         return true;
     }
 
-    if (!SwitchToVideoMode(m_guiMode.Resolution(), m_guiMode.RefreshRate()))
+    if (!SwitchToVideoMode(m_guiMode.Resolution(), targetRate))
     {
-        LOG(VB_GENERAL, LOG_ERR, LOC + QString("Failed to change mode to %1x%2@%3Hz")
-            .arg(m_guiMode.Width()).arg(m_guiMode.Height()).arg(m_guiMode.RefreshRate(), 0, 'f', 3));
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            QString("Failed to change mode to %1x%2@%3Hz")
+            .arg(m_guiMode.Width()).arg(m_guiMode.Height())
+            .arg(targetRate, 0, 'f', 3));
         return false;
     }
 
@@ -819,7 +868,9 @@ bool MythDisplay::SwitchToGUI(bool Wait)
     UpdateCurrentMode();
     m_aspectRatioOverride = 0.0;
     LOG(VB_GENERAL, LOG_INFO, LOC + QString("Switched to %1x%2@%3Hz")
-        .arg(m_resolution.width()).arg(m_resolution.height()).arg(m_refreshRate, 0, 'f', 3));
+        .arg(m_resolution.width())
+        .arg(m_resolution.height())
+        .arg(m_refreshRate, 0, 'f', 3));
     return true;
 }
 
@@ -961,16 +1012,25 @@ MythHDRPtr MythDisplay::GetHDRState()
 
 void MythDisplay::InitHDR()
 {
+    MythHDR::MythHDRDesc hdrdesc { MythHDR::SDR, 0.0, 0.0, 0.0 };
     if (m_edid.Valid())
+        hdrdesc = m_edid.GetHDRSupport();
+
+    m_hdrState = MythHDR::Create(this, hdrdesc);
+    LOG(VB_PLAYBACK, LOG_DEBUG, LOC +
+        QString("MythHDR::Create returned controllable=%1 types=%2")
+        .arg(m_hdrState ? m_hdrState->IsControllable() : false)
+        .arg(m_hdrState ? static_cast<int>(m_hdrState->m_supportedTypes) : -1));
+
+    if (m_hdrState && m_hdrState->m_supportedTypes != MythHDR::SDR)
     {
-        auto hdrdesc = m_edid.GetHDRSupport();
-        m_hdrState = MythHDR::Create(this, hdrdesc);
         LOG(VB_GENERAL, LOG_NOTICE, LOC + QString("Supported HDR formats: %1")
             .arg(m_hdrState->TypesToString().join(",")));
         if (auto brightness = m_hdrState->GetMaxLuminance(); brightness > 1.0)
         {
-            LOG(VB_GENERAL, LOG_NOTICE, LOC + QString("Display reports max brightness of %1 nits")
-                .arg(static_cast<int>(brightness)));
+            LOG(VB_GENERAL, LOG_NOTICE, LOC +
+                QString("Display reports max brightness of %1 nits")
+                .arg(qRound(brightness)));
         }
     }
 }
@@ -1208,15 +1268,48 @@ void MythDisplay::ConfigureQtGUI(int SwapInterval, const MythCommandLineParser& 
     // crash if it cannot find a matching visual.
     if (qEnvironmentVariableIsSet("MYTHTV_DEPTH"))
     {
-        // Note: Don't set depth and stencil to give Qt as much flexibility as possible
+        // Note: Don't set depth and stencil to give Qt as much
+        // flexibility as possible
         int depth = std::clamp(qEnvironmentVariableIntValue("MYTHTV_DEPTH"), 6, 16);
         LOG(VB_GENERAL, LOG_INFO, LOC + QString("Trying to force depth to '%1'").arg(depth));
         format.setRedBufferSize(depth);
+        format.setGreenBufferSize(depth);
+        format.setBlueBufferSize(depth);
+        if (depth == 10)
+            format.setAlphaBufferSize(2);
+        else if (depth == 16)
+            format.setAlphaBufferSize(16);
+        else
+            format.setAlphaBufferSize(8);
     }
     else
     {
         format.setDepthBufferSize(0);
         format.setStencilBufferSize(0);
+
+        bool use10Bit = false;
+#if defined(Q_OS_LINUX) && CONFIG_EGL
+        const QString qpa = qgetenv("QT_QPA_PLATFORM");
+        const bool forcingXcb = qpa.contains("xcb", Qt::CaseInsensitive);
+        if (!forcingXcb && MythEGL::SupportsWayland10Bit())
+            use10Bit = true;
+#endif
+        if (use10Bit)
+        {
+            LOG(VB_GENERAL, LOG_INFO, LOC +
+                "Enabling 10-bit Wayland OpenGL surface (10:10:10:2)");
+            format.setRedBufferSize(10);
+            format.setGreenBufferSize(10);
+            format.setBlueBufferSize(10);
+            format.setAlphaBufferSize(2);
+        }
+        else
+        {
+            format.setRedBufferSize(8);
+            format.setGreenBufferSize(8);
+            format.setBlueBufferSize(8);
+            format.setAlphaBufferSize(8);
+        }
     }
     format.setSwapBehavior(QSurfaceFormat::DoubleBuffer);
     format.setProfile(QSurfaceFormat::CompatibilityProfile);

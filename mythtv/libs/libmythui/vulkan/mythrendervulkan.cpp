@@ -147,6 +147,26 @@ void MythRenderVulkan::preInitResources(void)
         "VK_KHR_image_format_list",
     };
     m_window->setDeviceExtensions(exts);
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+    static VkPhysicalDeviceVulkan12Features s_features12{};
+    m_window->setEnabledFeaturesModifier(
+        [this](VkPhysicalDeviceFeatures2& features2)
+        {
+            m_window->vulkanInstance()->functions()
+                ->vkGetPhysicalDeviceFeatures(m_window->physicalDevice(),
+                                              &features2.features);
+            features2.features.robustBufferAccess = VK_FALSE;
+
+            s_features12 = {};
+            s_features12.sType =
+                VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+            s_features12.hostQueryReset    = VK_TRUE;
+            s_features12.timelineSemaphore = VK_TRUE;
+            s_features12.pNext             = features2.pNext;
+            features2.pNext                = &s_features12;
+        });
+#endif
 }
 
 void MythRenderVulkan::initResources(void)

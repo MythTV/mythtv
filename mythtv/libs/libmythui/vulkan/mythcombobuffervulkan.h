@@ -8,7 +8,8 @@
 // MythTV
 #include "libmythui/mythuiexp.h"
 
-// Total Buffer size of 112bytes.
+
+// Total Buffer size of 128 bytes.
 // Vulkan spec guarantees 128 bytes for push constants
 // Prevent clang-tidy modernize-avoid-c-arrays warnings.
 extern "C" {
@@ -18,6 +19,7 @@ struct alignas(16) VulkanComboBuffer
     float position  [4];
     float texcoords [4];
     float color     [4];
+    float hdr       [4];
 };
 }
 

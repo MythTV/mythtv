@@ -494,9 +494,23 @@ bool MythVideoColourSpace::UpdateColourSpace(const MythVideoFrame *Frame)
     if (chroma == AVCHROMA_LOC_UNSPECIFIED)
         chroma = AVCHROMA_LOC_LEFT;
 
+    int dispPrimaries = AVCOL_PRI_BT709;
+    if (HasMythMainWindow())
+    {
+        if (MythDisplay* disp = GetMythMainWindow()->GetDisplay())
+        {
+            if (auto hdr = disp->GetHDRState();
+                hdr && hdr->m_currentType != MythHDR::SDR)
+            {
+                dispPrimaries = AVCOL_PRI_BT2020;
+            }
+        }
+    }
+
     if ((csp == m_colourSpace) && (m_colourSpaceDepth == depth) &&
         (m_range == range) && (m_colourShifted == Frame->m_colorshifted) &&
         (primary == m_colourPrimaries) && (transfer == m_colourTransfer) &&
+        (dispPrimaries == m_displayPrimaries) &&
         (chroma == m_chromaLocation))
     {
         return false;
@@ -508,6 +522,7 @@ bool MythVideoColourSpace::UpdateColourSpace(const MythVideoFrame *Frame)
     m_colourShifted    = Frame->m_colorshifted;
     m_colourPrimaries  = primary;
     m_colourTransfer   = transfer;
+    m_displayPrimaries = dispPrimaries;
     m_chromaLocation   = chroma;
 
     if (forced)

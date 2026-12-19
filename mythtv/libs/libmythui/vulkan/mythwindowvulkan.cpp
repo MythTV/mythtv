@@ -8,8 +8,11 @@
 MythWindowVulkan::MythWindowVulkan(MythRenderVulkan *Render)
   : m_render(Render)
 {
-    // Most drivers/devices only seem to support these formats. Prefer UNORM.
-    QVector<VkFormat> formats = { VK_FORMAT_B8G8R8A8_UNORM, VK_FORMAT_B8G8R8A8_SRGB };
+    QVector<VkFormat> formats = {
+        VK_FORMAT_A2B10G10R10_UNORM_PACK32,
+        VK_FORMAT_B8G8R8A8_UNORM,
+        VK_FORMAT_B8G8R8A8_SRGB
+    };
     setPreferredColorFormats(formats);
 
     // Enable dubug markers as appropriate

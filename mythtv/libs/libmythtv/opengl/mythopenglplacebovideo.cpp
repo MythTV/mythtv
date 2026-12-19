@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <utility>
+#include <cstring>
 
 // Qt
 #include <QPen>
@@ -10,6 +11,8 @@
 #include "libmythbase/mythconfig.h"
 #include "libmythbase/mythcorecontext.h"
 #include "libmythbase/mythlogging.h"
+#include "libmythui/mythdisplay.h"
+#include "libmythui/mythmainwindow.h"
 #include "libmythui/opengl/mythrenderopengl.h"
 #include "libmythui/mythhdr.h"
 #include "mythhdrtracker.h"
@@ -182,6 +185,10 @@ bool MythOpenGLPlaceboVideo::InitPlacebo()
 #else
     glParams.no_compute = false;
 #endif
+
+    // Drain errors.
+    while (m_openglRender->glGetError() != GL_NO_ERROR)
+    {}
 
     m_plOpenGL = pl_opengl_create(m_plLog, &glParams);
     if (!m_plOpenGL || !m_plOpenGL->gpu)
@@ -481,6 +488,11 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
     GLint unpackAlignment = 4;
 
     m_openglRender->glGetIntegerv(GL_FRAMEBUFFER_BINDING, &currentFbo);
+    GLint currentVao = 0;
+    GLint currentArrayBuf = 0;
+    if (!m_openglRender->isOpenGLES())
+        m_openglRender->glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &currentVao);
+    m_openglRender->glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &currentArrayBuf);
     m_openglRender->glGetIntegerv(GL_CURRENT_PROGRAM, &currentProgram);
     m_openglRender->glGetIntegerv(GL_ACTIVE_TEXTURE, &activeTexture);
     m_openglRender->glGetIntegerv(GL_VIEWPORT, oldViewport.data());
@@ -511,6 +523,10 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
         m_openglRender->glActiveTexture(static_cast<GLenum>(activeTexture));
         m_openglRender->glBindFramebuffer(GL_FRAMEBUFFER,
                                           static_cast<GLuint>(currentFbo));
+        if (!m_openglRender->isOpenGLES() && currentVao != 0)
+            m_openglRender->extraFunctions()->glBindVertexArray(static_cast<GLuint>(currentVao));
+        m_openglRender->glBindBuffer(GL_ARRAY_BUFFER,
+                                     static_cast<GLuint>(currentArrayBuf));
         m_openglRender->glUseProgram(static_cast<GLuint>(currentProgram));
         m_openglRender->glViewport(oldViewport.at(0), oldViewport.at(1),
                                    oldViewport.at(2), oldViewport.at(3));
@@ -543,6 +559,10 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
     s_current_thread_renderer = m_openglRender;
     std::array<pl_tex, 4> plPlanes { nullptr, nullptr, nullptr, nullptr };
 
+    // Drain any errors
+    while (m_openglRender->glGetError() != GL_NO_ERROR)
+    {}
+
     for (uint i = 0; i < planeCount; ++i)
     {
         MythVideoTextureOpenGL* inTex = Inputs.at(i);
@@ -567,9 +587,20 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
 
         GLenum iformat = GL_R8;
         if (is16BitContainer)
-            iformat = isTwoChannelPlane ? GL_RG16 : GL_R16;
+        {
+            const bool glesNoNorm16 =
+                m_openglRender->isOpenGLES() &&
+                (m_openglRender->format().majorVersion() >= 3) &&
+                !m_openglRender->hasExtension(QByteArrayLiteral("GL_EXT_texture_norm16"));
+            if (glesNoNorm16 && MythVideoFrame::HardwareFormat(m_inputType))
+                iformat = isTwoChannelPlane ? GL_RG16UI : GL_R16UI;
+            else
+                iformat = isTwoChannelPlane ? GL_RG16   : GL_R16;
+        }
         else
-            iformat = isTwoChannelPlane ? GL_RG8  : GL_R8;
+        {
+            iformat = isTwoChannelPlane ? GL_RG8 : GL_R8;
+        }
 
         struct pl_opengl_wrap_params wrapParams = {};
         wrapParams.texture = texId;
@@ -607,9 +638,19 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
     targetParams.framebuffer = static_cast<GLuint>(currentFbo);
     targetParams.width       = vpWidth;
     targetParams.height      = vpHeight;
-    targetParams.iformat     = (m_extraFeatures & kGL16BitFBO)
-                               ? GL_RGBA16F
-                               : GL_RGBA8;
+    if (currentFbo == 0)
+    {
+        const int rBits = m_openglRender->format().redBufferSize();
+        targetParams.iformat = (rBits >= 16) ? GL_RGBA16F
+                             : (rBits == 10) ? GL_RGB10_A2
+                                             : GL_RGBA8;
+    }
+    else
+    {
+        targetParams.iformat = (m_extraFeatures & kGL16BitFBO)
+                                   ? GL_RGBA16F
+                                   : GL_RGBA8;
+    }
 
     pl_tex dstTex = pl_opengl_wrap(m_plOpenGL->gpu, &targetParams);
     if (!dstTex)
@@ -682,10 +723,27 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
     target.repr.levels = PL_COLOR_LEVELS_FULL;
     target.repr.alpha  = PL_ALPHA_INDEPENDENT;
 
-    target.color.primaries = PL_COLOR_PRIM_BT_709;
-    target.color.transfer  = PL_COLOR_TRC_GAMMA22;
-    target.color.hdr.max_luma = 130.0F;                 // Sweet spot between 100 (mpv.conf) and 203 (ITU default)
-    target.color.hdr.min_luma = 130.0F / 2500.0F;       // 2500:1 contrast ratio from your mpv.conf
+    MythDisplay* display = HasMythMainWindow() ? GetMythMainWindow()->GetDisplay() : nullptr;
+    MythHDRPtr hdrState  = display ? display->GetHDRState() : nullptr;
+    const bool hdrPassthrough = hdrState && (hdrState->m_currentType != MythHDR::SDR) &&
+                                (image.color.transfer == PL_COLOR_TRC_PQ ||
+                                 image.color.transfer == PL_COLOR_TRC_HLG);
+
+    if (hdrPassthrough)
+    {
+        target.color.primaries = PL_COLOR_PRIM_BT_2020;
+        target.color.transfer  = image.color.transfer;
+        target.color.hdr       = image.color.hdr;
+    }
+    else
+    {
+        target.color.primaries    = PL_COLOR_PRIM_BT_709;
+        target.color.transfer     = (display && display->GetEDID().Valid() && display->GetEDID().IsSRGB())
+                                    ? PL_COLOR_TRC_SRGB
+                                    : PL_COLOR_TRC_BT_1886;
+        target.color.hdr.max_luma = PL_COLOR_SDR_WHITE; // 203.0f ITU-R BT.2408 reference
+        target.color.hdr.min_luma = 0.0F;               // Let BT.1886 / spline handle black point cleanly
+    }
 
     // Flip target.crop vertically for OpenGL bottom-left origin
     target.crop.x0 = static_cast<float>(m_displayVideoRect.left());
@@ -695,51 +753,58 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
     target.crop.y1 = static_cast<float>(vpHeight - (m_displayVideoRect.top() +
                                                     m_displayVideoRect.height()));
 
-    // 6. Configure render & tone-mapping parameters
+    // 6. Configure render, chroma upscaling, dithering & tone-mapping parameters
+    const bool isActualUpscale =
+        (m_displayVideoRect.width() > m_videoDim.width()) ||
+        (m_displayVideoRect.height() > m_videoDim.height());
+
 #ifdef USE_COMPUTE
     struct pl_render_params renderParams    = pl_render_high_quality_params;
-    struct pl_color_map_params colorParams  = pl_color_map_high_quality_params;
     struct pl_peak_detect_params peakParams = pl_peak_detect_high_quality_params;
-    struct pl_color_adjustment colorAdjust  = pl_color_adjustment_neutral;
-
-    colorParams.tone_mapping_function = &pl_tone_map_spline;
-    colorParams.gamut_mapping         = &pl_gamut_map_perceptual;
-    colorParams.metadata              = PL_HDR_METADATA_ANY;
-    colorParams.contrast_recovery     = 0.30F;
-
-    peakParams.allow_delayed          = true;
-    peakParams.percentile             = 99.8F;
-    peakParams.smoothing_period       = 20.0F;
-    peakParams.scene_threshold_low    = 1.0F;
-    peakParams.scene_threshold_high   = 3.0F;
-
-    const int bright = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Brightness);
-    const int contr  = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Contrast);
-    const int sat    = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Colour);
-    const int hue    = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Hue);
-
-    if (bright >= 0) colorAdjust.brightness = (static_cast<float>(bright) - 50.0F) / 50.0F;
-    if (contr  >= 0) colorAdjust.contrast   = static_cast<float>(contr) / 50.0F;
-    if (sat    >= 0) colorAdjust.saturation = static_cast<float>(sat)   / 50.0F;
-    if (hue    >= 0) colorAdjust.hue        = static_cast<float>(hue)   * (-3.6F * 3.14159265F / 180.0F);
-
-    renderParams.color_adjustment   = &colorAdjust;
-    renderParams.color_map_params   = &colorParams;
-    renderParams.peak_detect_params = &peakParams;
+    peakParams.allow_delayed        = true;
+    peakParams.percentile           = 99.8F;
+    peakParams.smoothing_period     = 20.0F;
+    peakParams.scene_threshold_low  = 1.0F;
+    peakParams.scene_threshold_high = 3.0F;
+    renderParams.peak_detect_params = hdrPassthrough ? nullptr : &peakParams;
 #else
-    // Use fast/default params for standard bilinear playback (crucial
-    // for HBR 4Kp60) and only enable EWA Lanczos when High Quality
-    // (Bicubic) upscaling is selected.
-    struct pl_render_params renderParams = m_bicubicUpsize
+    // Use fast/default luma params for standard playback (crucial for
+    // 4Kp60) and enable EWA Lanczos when High Quality (Bicubic)
+    // upscaling is selected.
+    struct pl_render_params renderParams = (m_bicubicUpsize && isActualUpscale)
                                            ? pl_render_high_quality_params
                                            : pl_render_default_params;
+    renderParams.peak_detect_params = nullptr;
+#endif
+
+    // Always use Catmull-Rom (bicubic) for 4:2:0 -> 4:4:4 chroma
+    // upscaling & phase shift
+    if (!(m_bicubicUpsize && isActualUpscale) && !renderParams.plane_upscaler)
+        renderParams.plane_upscaler = &pl_filter_catmull_rom;
+    if (m_bicubicUpsize && isActualUpscale)
+        renderParams.antiringing_strength = 0.8F;
+
+    // Enable temporal blue-noise dithering on 8-bit and 10-bit
+    // integer surfaces; skip dithering completely on 16-bit float
+    // surfaces.
+    struct pl_dither_params ditherParams = pl_dither_default_params;
+    ditherParams.method   = PL_DITHER_BLUE_NOISE;
+    ditherParams.temporal = true;
+    renderParams.dither_params = (targetParams.iformat == GL_RGBA16F)
+                                     ? nullptr
+                                     : &ditherParams;
+
     struct pl_color_map_params colorParams = pl_color_map_high_quality_params;
     struct pl_color_adjustment colorAdjust = pl_color_adjustment_neutral;
 
     colorParams.tone_mapping_function = &pl_tone_map_spline;
     colorParams.gamut_mapping         = &pl_gamut_map_perceptual;
     colorParams.metadata              = PL_HDR_METADATA_ANY;
+#ifdef USE_COMPUTE
+    colorParams.contrast_recovery     = hdrPassthrough ? 0.0F : 0.30F;
+#else
     colorParams.contrast_recovery     = 0.0F;
+#endif
 
     const int bright = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Brightness);
     const int contr  = m_videoColourSpace->GetPictureAttribute(kPictureAttribute_Contrast);
@@ -751,18 +816,34 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
     if (sat    >= 0) colorAdjust.saturation = static_cast<float>(sat)   / 50.0F;
     if (hue    >= 0) colorAdjust.hue        = static_cast<float>(hue)   * (-3.6F * 3.14159265F / 180.0F);
 
-    renderParams.color_adjustment   = &colorAdjust;
-    renderParams.color_map_params   = &colorParams;
-    renderParams.peak_detect_params = nullptr;
-#endif
+    renderParams.color_adjustment = &colorAdjust;
+    renderParams.color_map_params = &colorParams;
+
+    if (hdrPassthrough != m_lastHdrPassthrough)
+    {
+        m_lastHdrPassthrough = hdrPassthrough;
+        m_loggedColorInfo    = false;
+    }
 
     if (!m_loggedColorInfo)
     {
         m_loggedColorInfo = true;
 
-        const char* outFmtName = (dstTex && dstTex->params.format)
-                                     ? dstTex->params.format->name
-                                     : "unknown";
+        const char* fmtFromTex = (dstTex && dstTex->params.format)
+                                 ? dstTex->params.format->name
+                                 : nullptr;
+        const char* outFmtName = (fmtFromTex && strcmp(fmtFromTex, "fbo") != 0)
+                                 ? fmtFromTex
+                                 : ((targetParams.iformat == GL_RGB10_A2)
+                                    ? "rgb10a2"
+                                    : ((targetParams.iformat == GL_RGBA16F)
+                                       ? "rgba16f"
+                                       : "rgba8"));
+
+        const double dispMaxLuma =
+            (hdrPassthrough && hdrState && hdrState->GetMaxLuminance() > 0.0)
+                ? hdrState->GetMaxLuminance()
+                : static_cast<double>(target.color.hdr.max_luma);
 
         m_osdColorDepth  = QString("%1-bit").arg(image.repr.bits.color_depth);
         m_osdColorMatrix = QString("%1 (%2)").arg(PlSysName(image.repr.sys),
@@ -772,7 +853,7 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
         m_osdDisplayFmt  = QString("%1 (%2)").arg(outFmtName,
                                                   PlPrimariesName(target.color.primaries));
         m_osdDisplayLuma = QString("%1 nits (%2)")
-                               .arg(static_cast<double>(target.color.hdr.max_luma), 0, 'f', 0)
+                               .arg(dispMaxLuma, 0, 'f', 0)
                                .arg(PlTransferName(target.color.transfer));
 
         LOG(VB_PLAYBACK, LOG_INFO, LOC +
@@ -798,13 +879,30 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
                                      ? colorParams.gamut_mapping->name
                                      : "none";
 
-            m_osdHdrLuma = QString("%1 - %2 nits")
-                               .arg(static_cast<double>(image.color.hdr.min_luma), 0, 'f', 3)
-                               .arg(static_cast<double>(image.color.hdr.max_luma), 0, 'f', 0);
-            m_osdHdrCll  = QString("%1 / %2 nits")
-                               .arg(static_cast<double>(image.color.hdr.max_cll), 0, 'f', 0)
-                               .arg(static_cast<double>(image.color.hdr.max_fall), 0, 'f', 0);
-            m_osdToneMap = QString("%1 / %2").arg(tmName, gmName);
+            const int minLumaDecimals =
+                (image.color.hdr.min_luma > 0.0F &&
+                 image.color.hdr.min_luma < 0.001F) ? 4 : 3;
+            const float dispHdrMax = (image.color.hdr.max_luma > 0.0F)
+                                     ? image.color.hdr.max_luma
+                                     : 1000.0F;
+            m_osdHdrLuma = (image.color.hdr.min_luma > 0.0F)
+                           ? QString("%1 - %2 nits")
+                           .arg(static_cast<double>(image.color.hdr.min_luma),
+                                0, 'f', minLumaDecimals)
+                           .arg(static_cast<double>(dispHdrMax), 0, 'f', 0)
+                           : QString("%1 nits")
+                           .arg(static_cast<double>(dispHdrMax), 0, 'f', 0);
+
+            m_osdHdrCll  = (image.color.hdr.max_cll > 0.0F ||
+                            image.color.hdr.max_fall > 0.0F)
+                           ? QString("%1 / %2 nits")
+                           .arg(static_cast<double>(image.color.hdr.max_cll), 0, 'f', 0)
+                           .arg(static_cast<double>(image.color.hdr.max_fall), 0, 'f', 0)
+                           : tr("N/A");
+
+            m_osdToneMap = hdrPassthrough
+                               ? tr("Passthrough")
+                               : QString("%1 / %2").arg(tmName, gmName);
 
             LOG(VB_PLAYBACK, LOG_INFO, LOC +
                 QString("Video HDR    : Mastering Luma: %1, "
@@ -830,7 +928,7 @@ bool MythOpenGLPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame,
                      PlPrimariesName(target.color.primaries),
                      PlTransferName(target.color.transfer))
                 .arg(static_cast<double>(target.color.hdr.min_luma), 0, 'f', 4)
-                .arg(static_cast<double>(target.color.hdr.max_luma), 0, 'f', 1));
+                .arg(dispMaxLuma, 0, 'f', 1));
     }
 
     // 7. Execute single-pass libplacebo render

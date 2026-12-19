@@ -252,8 +252,12 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
                                                      ? QOpenGLTexture::R16_UNorm
                                                      : QOpenGLTexture::R8_UNorm;
 
-            if (m_openglContext->isOpenGLES() &&
-                m_openglContext->format().majorVersion() >= 3 && p010)
+            const bool glesNoNorm16 =
+                m_openglContext->isOpenGLES() &&
+                m_openglContext->format().majorVersion() >= 3 &&
+                !m_openglContext->hasExtension(QByteArrayLiteral("GL_EXT_texture_norm16"));
+
+            if (glesNoNorm16 && p010)
             {
                 internal = QOpenGLTexture::R16U;
                 format   = QOpenGLTexture::Red_Integer;
@@ -262,12 +266,9 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
             int width = tex->m_size.width();
 
             // Chroma Plane Dimension Scaling
-            // Scale plane format configurations for the interleaved
-            // chroma (UV) plane.
             if (plane)
             {
-                if (m_openglContext->isOpenGLES() &&
-                    m_openglContext->format().majorVersion() >= 3 && p010)
+                if (glesNoNorm16 && p010)
                 {
                     internal = QOpenGLTexture::RG16U;
                     format   = QOpenGLTexture::RG_Integer;
@@ -280,6 +281,8 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
                     format   = QOpenGLTexture::RG;
                 }
                 width /= 2;
+                tex->m_size.setWidth(width);
+                tex->m_totalSize.setWidth(width);
             }
 
             // Hardware Texture Allocation Allocation
@@ -389,20 +392,13 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
         // bytes matches the luma plane width.  Using
         // `result[i]->m_size.width()` ensures correct allocations for
         // both planes.
-        size_t bpp = p010 ? 2 : 1;
-        if (i == 0)
-        {
-            cpy.WidthInBytes = static_cast<size_t>(result[i]->m_size.width()) * bpp;
-        }
-        else
-        {
-            // For Plane 1 (UV), size.width() is already
-            // halved. Interleaved layout means Width = (w/2) * 2
-            // components * 2 bytes = width() * 2.
-            cpy.WidthInBytes = static_cast<size_t>(result[i]->m_size.width()) * bpp * 2;
-        }
-
-        cpy.Height        = static_cast<size_t>(result[i]->m_size.height());
+        const size_t bpp = p010 ? 2 : 1;
+        // Plane 0 (Y): width * bpp. Plane 1 (interleaved UV):
+        // (width/2) * 2 * bpp == width * bpp!
+        cpy.WidthInBytes = static_cast<size_t>(Frame->m_width) * bpp;
+        cpy.Height       = static_cast<size_t>((i == 0)
+                                               ? Frame->m_height
+                                               : (Frame->m_height >> 1));
         CUDA_CHECK(m_cudaFuncs, cuMemcpy2DAsync(&cpy, nullptr))
     }
 

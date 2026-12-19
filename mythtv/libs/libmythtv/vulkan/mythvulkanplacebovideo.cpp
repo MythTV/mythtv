@@ -9,6 +9,8 @@
 
 // MythTV
 #include "libmythbase/mythlogging.h"
+#include "libmythui/mythdisplay.h"
+#include "libmythui/mythmainwindow.h"
 #include "libmythui/vulkan/mythcombobuffervulkan.h"
 #include "libmythui/vulkan/mythdebugvulkan.h"
 #include "libmythui/vulkan/mythpaintervulkan.h"
@@ -985,6 +987,7 @@ void MythVulkanPlaceboVideo::PrepareFrame(MythVideoFrame* Frame,
                                           FrameScanType /*Scan*/)
 {
     if (!m_valid || !IsValidVulkan() || !m_plVulkan || !m_plRenderer ||
+        m_vulkanWindow->device() != m_vulkanDevice ||
         !Frame || Frame->m_type == FMT_NONE || Frame->m_width < 1 ||
         Frame->m_height < 1)
     {
@@ -1281,10 +1284,25 @@ bool MythVulkanPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame)
     target.repr.levels = PL_COLOR_LEVELS_FULL;
     target.repr.alpha = PL_ALPHA_INDEPENDENT;
 
-    target.color.primaries = PL_COLOR_PRIM_BT_709;
-    target.color.transfer = PL_COLOR_TRC_GAMMA22;
-    target.color.hdr.max_luma = 130.0F;
-    target.color.hdr.min_luma = 130.0F / 2500.0F;
+    MythDisplay* display = HasMythMainWindow() ? GetMythMainWindow()->GetDisplay() : nullptr;
+    MythHDRPtr hdrState  = display ? display->GetHDRState() : nullptr;
+    const bool hdrPassthrough = hdrState && (hdrState->m_currentType != MythHDR::SDR) &&
+                                (image.color.transfer == PL_COLOR_TRC_PQ ||
+                                 image.color.transfer == PL_COLOR_TRC_HLG);
+
+    if (hdrPassthrough)
+    {
+        target.color.primaries = PL_COLOR_PRIM_BT_2020;
+        target.color.transfer  = image.color.transfer;
+        target.color.hdr       = image.color.hdr;
+    }
+    else
+    {
+        target.color.primaries = PL_COLOR_PRIM_BT_709;
+        target.color.transfer  = PL_COLOR_TRC_GAMMA22;
+        target.color.hdr.max_luma = 130.0F;
+        target.color.hdr.min_luma = 130.0F / 2500.0F;
+    }
 
     target.crop.x0 = 0.0F;
     target.crop.y0 = 0.0F;
@@ -1330,6 +1348,12 @@ bool MythVulkanPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame)
     renderParams.color_map_params = &colorParams;
     renderParams.peak_detect_params = nullptr;
 
+    if (hdrPassthrough != m_lastHdrPassthrough)
+    {
+        m_lastHdrPassthrough = hdrPassthrough;
+        m_loggedColorInfo    = false;
+    }
+
     if (!m_loggedColorInfo)
     {
         m_loggedColorInfo = true;
@@ -1337,6 +1361,11 @@ bool MythVulkanPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame)
         const char* outFmtName = (m_plOutputTex && m_plOutputTex->params.format)
                                      ? m_plOutputTex->params.format->name
                                      : "unknown";
+
+        const double dispMaxLuma =
+            (hdrPassthrough && hdrState && hdrState->GetMaxLuminance() > 0.0)
+                ? hdrState->GetMaxLuminance()
+                : static_cast<double>(target.color.hdr.max_luma);
 
         m_osdColorDepth  = QString("%1-bit").arg(image.repr.bits.color_depth);
         m_osdColorMatrix = QString("%1 (%2)").arg(PlSysName(image.repr.sys),
@@ -1346,7 +1375,7 @@ bool MythVulkanPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame)
         m_osdDisplayFmt  = QString("%1 (%2)").arg(outFmtName,
                                                   PlPrimariesName(target.color.primaries));
         m_osdDisplayLuma = QString("%1 nits (%2)")
-                               .arg(static_cast<double>(target.color.hdr.max_luma), 0, 'f', 0)
+                               .arg(dispMaxLuma, 0, 'f', 0)
                                .arg(PlTransferName(target.color.transfer));
 
         LOG(VB_PLAYBACK, LOG_INFO, LOC +
@@ -1378,7 +1407,9 @@ bool MythVulkanPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame)
             m_osdHdrCll  = QString("%1 / %2 nits")
                                .arg(static_cast<double>(image.color.hdr.max_cll), 0, 'f', 0)
                                .arg(static_cast<double>(image.color.hdr.max_fall), 0, 'f', 0);
-            m_osdToneMap = QString("%1 / %2").arg(tmName, gmName);
+            m_osdToneMap = hdrPassthrough
+                               ? tr("Passthrough")
+                               : QString("%1 / %2").arg(tmName, gmName);
 
             LOG(VB_PLAYBACK, LOG_INFO, LOC +
                 QString("Video HDR    : Mastering Luma: %1, "
@@ -1396,22 +1427,25 @@ bool MythVulkanPlaceboVideo::RenderWithPlacebo(MythVideoFrame* Frame)
             QString("Display Out  : %1x%2 (tex fmt: %3), "
                     "Matrix: %4 (%5), Primaries: %6, Transfer: %7, "
                     "Display Brightness: %8 - %9 cd/m2")
-                .arg(targetSize.width())
-                .arg(targetSize.height())
-                .arg(outFmtName,
-                     PlSysName(target.repr.sys),
-                     PlLevelsName(target.repr.levels),
-                     PlPrimariesName(target.color.primaries),
-                     PlTransferName(target.color.transfer))
-                .arg(static_cast<double>(target.color.hdr.min_luma), 0, 'f', 4)
-                .arg(static_cast<double>(target.color.hdr.max_luma), 0, 'f', 1));
+            .arg(targetSize.width())
+            .arg(targetSize.height())
+            .arg(outFmtName,
+                 PlSysName(target.repr.sys),
+                 PlLevelsName(target.repr.levels),
+                 PlPrimariesName(target.color.primaries),
+                 PlTransferName(target.color.transfer))
+            .arg(static_cast<double>(target.color.hdr.min_luma), 0, 'f', 4)
+            .arg(dispMaxLuma, 0, 'f', 1));
     }
 
-    // Submit the libplacebo command buffer asynchronously to the shared
-    // graphics queue without stalling the CPU thread.
+    // Submit the libplacebo command buffer asynchronously
     const bool ok =
         pl_render_image(m_plRenderer, &image, &target, &renderParams);
-    pl_gpu_flush(m_plVulkan->gpu);
+
+    // Force the CPU thread to sync with the graphics queue so
+    // offscreen computations complete before the window painter
+    // touches the texture
+    pl_gpu_finish(m_plVulkan->gpu);
 
     return ok;
 }
@@ -1470,11 +1504,11 @@ void MythVulkanPlaceboVideo::RenderFrame(MythVideoFrame* /*Frame*/,
         cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, layout, 1, 1, &m_textureDesc, 0,
         nullptr);
 
-    // Populate the 112-byte ComboBuffer push constant with an identity
-    // transform, m_displayVideoRect destination coordinates, unit UV coords,
-    // and full opacity.
+    // Populate the 128-byte ComboBuffer push constant with an
+    // identity transform, m_displayVideoRect destination coordinates,
+    // unit UV coords, and full opacity.
     QMatrix4x4 identity;
-    std::array<float, 28> pushData{};
+    std::array<float, 32> pushData{};
     std::copy(identity.constData(), identity.constData() + 16,
               pushData.begin());
     pushData.at(16) = static_cast<float>(m_displayVideoRect.left());

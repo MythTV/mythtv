@@ -1171,7 +1171,17 @@ void MythVideoProfile::CreateProfiles(const QString &HostName)
         (void)tr("OpenGL (libplacebo)",
                  "Sample: OpenGL (libplacebo)");
         uint groupid = CreateProfileGroup("OpenGL (libplacebo)", HostName);
+#if CONFIG_VAAPI
         CreateProfile(groupid, 1, "", "", "",
+                      "vaapi", 2, true, "opengl-pl-hw",
+                      "shader:driver:high", "shader:driver:high");
+#endif
+#if CONFIG_NVDEC
+        CreateProfile(groupid, 2, "", "", "",
+                      "nvdec", 2, true, "opengl-pl-hw",
+                      "shader:driver:high", "shader:driver:high");
+#endif
+        CreateProfile(groupid, 3, "", "", "",
                       "ffmpeg", 2, true, "opengl-pl",
                       "shader:high", "shader:high");
     }

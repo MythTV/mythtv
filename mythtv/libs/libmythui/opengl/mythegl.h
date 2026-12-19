@@ -34,6 +34,7 @@ class MUI_PUBLIC MythEGL
                                       void* Buffer, const int32_t *Attributes);
     void  eglDestroyImageKHR         (void* Disp, void* Image);
     static QString GetEGLVendor(void);
+    static bool SupportsWayland10Bit(void);
 
   private:
     Q_DISABLE_COPY(MythEGL)

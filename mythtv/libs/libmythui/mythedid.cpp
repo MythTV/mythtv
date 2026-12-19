@@ -143,7 +143,8 @@ static QString ParseEdidString(const quint8* data, bool Replace)
 
 void MythEDID::Parse()
 {
-    // This is adapted from various sources including QEdidParser, edid-decode and xrandr
+    // This is adapted from various sources including QEdidParser,
+    // edid-decode and xrandr
     if (!m_data.constData() || m_data.isEmpty())
     {
         LOG(VB_GENERAL, LOG_DEBUG, LOC + "Invalid EDID");
@@ -160,12 +161,20 @@ void MythEDID::Parse()
         return;
     }
 
-    // checksum
-    // NOLINTNEXTLINE(modernize-use-transparent-functors)
-    if (auto sum = std::accumulate(m_data.cbegin(), m_data.cend(), 0, std::plus<char>()); (sum % 0xff) != 0)
+    // Verify checksum per 128-byte block (sum modulo 256 == 0)
+    const size_t numBlocks = m_size / 128;
+    for (size_t b = 0; b < numBlocks; ++b)
     {
-        LOG(VB_GENERAL, LOG_INFO, LOC + "Checksum error");
-        return;
+        uint32_t sum = 0;
+        for (size_t j = 0; j < 128; ++j)
+            sum += data[(b * 128) + j];
+        if ((sum & 0xFFU) != 0U)
+        {
+            LOG(VB_GENERAL, LOG_INFO,
+                LOC + QString("Checksum error in block %1").arg(b));
+            if (b == 0)
+                return;
+        }
     }
 
     if (!ParseBaseBlock(data))
@@ -173,18 +182,20 @@ void MythEDID::Parse()
 
     // Look at extension blocks
     uint extensions = data[EXTENSIONS_OFFSET];
-    uint available  = (m_size / 128) - 1;
+    uint available  = static_cast<uint>(numBlocks) - 1;
     if (extensions != available)
     {
-        LOG(VB_GENERAL, LOG_WARNING, LOC + "Extension count error");
-        return;
+        LOG(VB_GENERAL, LOG_WARNING,
+            LOC + QString("Extension count mismatch (header=%1, available=%2)")
+                      .arg(extensions).arg(available));
     }
 
-    if (extensions < 1)
+    const uint toParse = std::min(extensions, available);
+    if (toParse < 1)
         return;
 
-    LOG(VB_GENERAL, LOG_DEBUG, LOC + QString("EDID has %1 extension blocks").arg(extensions));
-    for (uint i = 1; i <= available; ++i)
+    LOG(VB_GENERAL, LOG_DEBUG, LOC + QString("EDID has %1 extension blocks").arg(toParse));
+    for (uint i = 1; i <= toParse; ++i)
     {
         uint offset = i * 128;
         if (data[offset] == 0x02)
@@ -452,27 +463,33 @@ bool MythEDID::ParseExtended(const quint8* Data, size_t Offset, size_t Length)
     if (Offset + 1 >= m_size)
         return false;
 
-    // HDR Static Metadata Data Block
-    if (Data[Offset] == 0x06 && Length)
+    // HDR Static Metadata Data Block (Extended Tag 0x06)
+    if (Data[Offset] == 0x06 && Length >= 2)
     {
-        if (Length >= 3 && (Offset + 3 < m_size))
+        if (Offset + 1 < m_size)
         {
             int hdrsupport = Data[Offset + 1] & 0x3f;
             if (hdrsupport & HDR10)
                 m_hdrSupport |= MythHDR::HDR10;
             if (hdrsupport & HLG)
                 m_hdrSupport |= MythHDR::HLG;
-            m_hdrMetaTypes = Data[Offset + 2] & 0xff;
         }
+        if (Length >= 3 && (Offset + 2 < m_size))
+            m_hdrMetaTypes = Data[Offset + 2] & 0xff;
 
-        if (Length >= 4)
-            m_maxLuminance = 50.0 * pow(2, Data[Offset + 3] / 32.0);
+        // Per CTA-861-G: 0 indicates "unspecified", NOT CV=0 (50 nits)
+        if (Length >= 4 && (Offset + 3 < m_size) && Data[Offset + 3] > 0)
+            m_maxLuminance = 50.0 * std::pow(2.0, Data[Offset + 3] / 32.0);
 
-        if (Length >= 5)
-            m_maxAvgLuminance = 50.0 * pow(2, Data[Offset + 4] / 32.0);
+        if (Length >= 5 && (Offset + 4 < m_size) && Data[Offset + 4] > 0)
+            m_maxAvgLuminance = 50.0 * std::pow(2.0, Data[Offset + 4] / 32.0);
 
-        if (Length >= 6)
-            m_minLuminance = (50.0 * pow(2, Data[Offset + 3] / 32.0)) * pow(Data[Offset + 5] / 255.0, 2) / 100.0;
+        if (Length >= 6 && (Offset + 5 < m_size) &&
+            Data[Offset + 5] > 0 && m_maxLuminance > 0.0)
+        {
+            m_minLuminance = m_maxLuminance *
+                             std::pow(Data[Offset + 5] / 255.0, 2.0) / 100.0;
+        }
     }
     return true;
 }

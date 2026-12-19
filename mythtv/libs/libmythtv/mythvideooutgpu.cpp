@@ -1,3 +1,5 @@
+// Qt
+#include <QGuiApplication>
 #include <QtGlobal>
 #if QT_VERSION >= QT_VERSION_CHECK(6,5,0)
 #include <QtSystemDetection>
@@ -796,7 +798,13 @@ void MythVideoOutputGPU::ResizeForVideo(QSize Size)
 
     float rate = m_videoProfile ? m_videoProfile->GetOutput() : 0.0F;
 
-    bool hide = m_display->NextModeIsLarger(Size);
+    // Never hide the main window on Vulkan or Wayland during a mode
+    // switch, as unmapping the window tears down the active
+    // swapchain/wl_surface.
+    bool hide = m_display->NextModeIsLarger(Size) &&
+                (m_render->Type() != kRenderVulkan) &&
+                !QGuiApplication::platformName().contains("wayland",
+                                                          Qt::CaseInsensitive);
     if (hide)
         m_mainWindow->hide();
 
