@@ -84,6 +84,7 @@ class MythVulkanPlaceboVideo : public MythVideoGPU, public MythVulkanObject
     pl_renderer           m_plRenderer { nullptr };
     std::array<pl_tex, 4> m_plPlanes { nullptr, nullptr, nullptr, nullptr };
     QHash<uintptr_t, VaapiTexEntry> m_vaapiCache;
+    const void*           m_vaapiFramesCtx { nullptr };
     std::array<pl_tex, 4> m_activePlanes { nullptr, nullptr, nullptr, nullptr };
     pl_vulkan_sem         m_holdSem { VK_NULL_HANDLE, 0 };
     bool                  m_texHeld { false };
