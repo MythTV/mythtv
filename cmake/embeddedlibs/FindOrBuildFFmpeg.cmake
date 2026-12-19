@@ -104,6 +104,11 @@ function(find_or_build_ffmpeg)
     list(APPEND FF_ARGS --disable-vulkan)
   endif()
 
+  find_program(CLANG_EXECUTABLE clang)
+  if(CLANG_EXECUTABLE)
+    list(APPEND FF_ARGS --enable-cuda-llvm)
+  endif()
+
   #
   # Handle platform args for a native system.
   #

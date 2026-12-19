@@ -105,19 +105,43 @@ bool Stage1Analyzer::init(const QString &modelDir,
         try
         {
             const QByteArray pathUtf8 = modelPath.toUtf8();
+            const std::string devName = ovDevice.toStdString();
             auto model = m_impl->ovCore.read_model(pathUtf8.constData());
-            const auto priority = lowPriority ? ov::hint::Priority::LOW
-                                              : ov::hint::Priority::MEDIUM;
+
+            ov::AnyMap config;
+            config.emplace(ov::hint::performance_mode(
+                ov::hint::PerformanceMode::LATENCY));
+
+            bool hasPriority = false;
+            try
+            {
+                const auto props = m_impl->ovCore.get_property(
+                    devName, ov::supported_properties);
+                hasPriority = std::ranges::find(
+                    props, ov::hint::model_priority.name()) != props.end();
+            }
+            catch (const std::exception &)
+            {
+                hasPriority = false;
+            }
+
+            if (hasPriority)
+            {
+                const auto priority = lowPriority ? ov::hint::Priority::LOW
+                                                  : ov::hint::Priority::MEDIUM;
+                config.emplace(ov::hint::model_priority(priority));
+            }
+
             m_impl->ovCompiled = m_impl->ovCore.compile_model(
-                model, ovDevice.toStdString(),
-                ov::hint::performance_mode(ov::hint::PerformanceMode::LATENCY),
-                ov::hint::model_priority(priority));
+                model, devName, config);
             m_impl->ovRequest = m_impl->ovCompiled.create_infer_request();
             m_impl->useOpenVINO = true;
 
             LOG(VB_COMMFLAG, LOG_INFO, LOC +
                 QString("Loaded '%1' on OpenVINO '%2' (priority=%3)")
-                    .arg(modelPath, ovDevice, lowPriority ? "LOW" : "MEDIUM"));
+                    .arg(modelPath, ovDevice,
+                         hasPriority ? (lowPriority ? "LOW" : "MEDIUM")
+                                     : "default"));
             return true;
         }
         catch (const std::exception &e)
