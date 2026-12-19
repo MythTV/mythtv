@@ -49,6 +49,16 @@ static QByteArray StripAnsiCodes(const QByteArray& Input)
     return txt.toUtf8();
 }
 
+// Newer versions of GNOME's gdctl format properties with a Unicode arrow
+// ("color-mode ⇒ bt2100") instead of a colon ("color-mode: bt2100").
+static bool IsGnomeActiveBt2100(const QString& Line)
+{
+    static const QRegularExpression kActiveBtRe(
+        QStringLiteral("color-mode\\s*(?::|⇒)\\s*bt2100"),
+        QRegularExpression::CaseInsensitiveOption);
+    return kActiveBtRe.match(Line).hasMatch();
+}
+
 static QProcessEnvironment GetSwayProcessEnv()
 {
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
@@ -195,10 +205,17 @@ static const wp_color_management_output_v1_listener s_outputListener = {
 #if HAVE_WP_COLOR_MANAGEMENT
 static MythHDR::MythHDRDesc ReadDRMConnectorHDR(const QString& OutputName)
 {
-    QDir              drmDir("/sys/class/drm");
+    QDir        drmDir("/sys/class/drm");
+    QStringList filters = { QString("card*-%1").arg(OutputName) };
+    // Wayland compositors (e.g. Mutter) report HDMI outputs as "HDMI-1",
+    // whereas Linux DRM sysfs exposes them as "card*-HDMI-A-1".
+    if (OutputName.startsWith(QLatin1String("HDMI-")) &&
+        !OutputName.startsWith(QLatin1String("HDMI-A-")))
+    {
+        filters << QString("card*-HDMI-A-%1").arg(OutputName.mid(5));
+    }
     const QStringList entries =
-        drmDir.entryList({ QString("card*-%1").arg(OutputName) },
-                         QDir::Dirs | QDir::NoDotAndDotDot);
+        drmDir.entryList(filters, QDir::Dirs | QDir::NoDotAndDotDot);
 
     for (const QString& entry : entries)
     {
@@ -308,7 +325,11 @@ MythWaylandHDR::MythWaylandHDR(MythDisplay* MDisplay, const MythHDRDesc& Desc)
         }
     }
 
-    if (m_supportedTypes == SDR && m_backend == DisplayBackend::KScreen &&
+    // KScreen and GNOME (gdctl) explicitly advertise HDR/bt2100 capability
+    // from the compositor; trust that even if EDID parsing yielded SDR.
+    if (m_supportedTypes == SDR &&
+        (m_backend == DisplayBackend::KScreen ||
+         m_backend == DisplayBackend::Gdctl) &&
         m_hdrCapable)
     {
         m_supportedTypes = HDRTypes(HDR10) | HLG;
@@ -316,7 +337,9 @@ MythWaylandHDR::MythWaylandHDR(MythDisplay* MDisplay, const MythHDRDesc& Desc)
 
     // If neither MythDisplay's EDID nor DRM sysfs EDID reports HDR support
     // (e.g. TV has 'HDMI UHD Color' disabled), the display is SDR-only!
-    if (m_supportedTypes == SDR && m_backend != DisplayBackend::KScreen)
+    if (m_supportedTypes == SDR &&
+        m_backend != DisplayBackend::KScreen &&
+        m_backend != DisplayBackend::Gdctl)
     {
         LOG(VB_GENERAL, LOG_INFO, LOC +
             QString("EDID on '%1' reports no HDR support "
@@ -551,8 +574,7 @@ bool MythWaylandHDR::ProbeGnomeCapability()
         {
             if (line.contains(QLatin1String("bt2100"), Qt::CaseInsensitive))
                 supportsBt = true;
-            if (line.contains(QLatin1String("color-mode: bt2100"),
-                              Qt::CaseInsensitive))
+            if (IsGnomeActiveBt2100(line))
                 activeBt = true;
         }
     }
@@ -720,8 +742,11 @@ bool MythWaylandHDR::VerifyDisplayHDRActive()
 
     if (m_backend == DisplayBackend::Gdctl)
     {
+        // '-v' is required for gdctl to emit the Properties block
+        // containing color-mode.
         QProcess checkProc;
-        checkProc.start(QStringLiteral("gdctl"), { QStringLiteral("show") });
+        checkProc.start(QStringLiteral("gdctl"),
+                        { QStringLiteral("show"), QStringLiteral("-v") });
         if (!checkProc.waitForFinished(1500) || checkProc.exitCode() != 0)
             return false;
 
@@ -735,12 +760,8 @@ bool MythWaylandHDR::VerifyDisplayHDRActive()
             {
                 inMon = line.contains(m_outputName);
             }
-            if (inMon &&
-                line.contains(QLatin1String("color-mode: bt2100"),
-                              Qt::CaseInsensitive))
-            {
+            if (inMon && IsGnomeActiveBt2100(line))
                 return true;
-            }
         }
         LOG(VB_GENERAL, LOG_WARNING, LOC +
             QString("gdctl command ran, but '%1' is not in bt2100 HDR mode")
