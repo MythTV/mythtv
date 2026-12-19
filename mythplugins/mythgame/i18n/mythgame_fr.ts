@@ -69,7 +69,7 @@
     <message>
         <location filename="../mythgame/gamesettings.cpp" line="175"/>
         <source>MythGame Settings -- General</source>
-        <translation type="unfinished">MythGame -- Réglages généraux</translation>
+        <translation>MythGame -- Réglages généraux</translation>
     </message>
 </context>
 <context>
@@ -193,24 +193,24 @@ L&apos;enlever de la base de données ?</translation>
     <message>
         <location filename="../mythgame/gamesettings.cpp" line="353"/>
         <source>Game Players</source>
-        <translation type="unfinished">Émulateurs</translation>
+        <translation>Émulateurs</translation>
     </message>
     <message>
         <location filename="../mythgame/gamesettings.cpp" line="360"/>
         <source>(New Game Player)</source>
-        <translation type="unfinished">(Nouvel émulateur)</translation>
+        <translation>(Nouvel émulateur)</translation>
     </message>
     <message>
         <location filename="../mythgame/gamesettings.cpp" line="366"/>
         <source>%1 (%2)</source>
         <comment>Game player/emulator display</comment>
         <extracomment>%1 is the player/emulator name, %2 is the type of player/emulator</extracomment>
-        <translation type="unfinished">%1 (%2)</translation>
+        <translation>%1 (%2)</translation>
     </message>
     <message>
         <location filename="../mythgame/gamesettings.cpp" line="398"/>
         <source>Player Name</source>
-        <translation type="unfinished">Nom de l&apos;émulateur</translation>
+        <translation>Nom de l&apos;émulateur</translation>
     </message>
 </context>
 <context>
@@ -627,72 +627,72 @@ L&apos;enlever de la base de données ?</translation>
     <message>
         <location filename="themestrings.h" line="87"/>
         <source>ROM:</source>
-        <translation type="unfinished"></translation>
+        <translation>ROM :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="89"/>
         <source>Rompath:</source>
-        <translation type="unfinished"></translation>
+        <translation>Chemin de la ROM :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="90"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarder</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="92"/>
         <source>Screenshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Capture d&apos;écran</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="94"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="95"/>
         <source>Search Boxart</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher une pochette</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="96"/>
         <source>Search Fanart</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher une affiche personnalisée</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="97"/>
         <source>Search Screenshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher une capture d&apos;écran</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="98"/>
         <source>Select Game</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner un jeu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="99"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="100"/>
         <source>Starring:</source>
-        <translation type="unfinished"></translation>
+        <translation>Avec :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="101"/>
         <source>System</source>
-        <translation type="unfinished"></translation>
+        <translation>Système</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="105"/>
         <source>Systems:</source>
-        <translation type="unfinished"></translation>
+        <translation>Systèmes :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="107"/>
         <source>Type</source>
-        <translation type="unfinished">Type</translation>
+        <translation>Type</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="108"/>
@@ -737,7 +737,7 @@ L&apos;enlever de la base de données ?</translation>
     <message>
         <location filename="themestrings.h" line="110"/>
         <source>Year: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Année : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="111"/>
@@ -863,49 +863,52 @@ L&apos;enlever de la base de données ?</translation>
         <location filename="themestrings.h" line="5"/>
         <source>%00x00| - %%&quot;|SUBTITLE|&quot;
 %%|YEARSTARS| - %%DESCRIPTION%</source>
-        <translation type="unfinished"></translation>
+        <translation>%00x00| - %%&quot;|SUBTITLE|&quot;
+%%|YEARSTARS| - %%DESCRIPTION%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="7"/>
         <source>%Published by |publisher|%%, |YEAR%</source>
-        <translation type="unfinished"></translation>
+        <translation>%Publié par |publisher|%%, |YEAR%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="8"/>
         <source>%&quot;|SUBTITLE|&quot;
 
 %%DESCRIPTION%</source>
-        <translation type="unfinished"></translation>
+        <translation>%&quot;|SUBTITLE|&quot;
+
+%%DESCRIPTION%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="9"/>
         <source>%cast%</source>
-        <translation type="unfinished"></translation>
+        <translation>%cast%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="10"/>
         <source>%playcount% times</source>
-        <translation type="unfinished"></translation>
+        <translation>%playcount% fois</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="11"/>
         <source>%romname%%, |(rompath)%</source>
-        <translation type="unfinished"></translation>
+        <translation>%romname%%, |(rompath)%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="13"/>
         <source>Add game to Favorites:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter le jeu aux favoris :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="14"/>
         <source>Add games to your</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter des jeux à votre</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="16"/>
         <source>Add to favorites:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter aux favoris :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="17"/>
@@ -915,148 +918,148 @@ L&apos;enlever de la base de données ?</translation>
     <message>
         <location filename="themestrings.h" line="19"/>
         <source>CRC</source>
-        <translation type="unfinished"></translation>
+        <translation>CRC</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="23"/>
         <source>Clear data of all your games</source>
-        <translation type="unfinished"></translation>
+        <translation>Effacer les données de tous vos jeux</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="24"/>
         <source>Clear your game</source>
-        <translation type="unfinished"></translation>
+        <translation>Effacer votre jeu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="29"/>
         <source>Configure game emulators</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les émulateurs de jeu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="30"/>
         <source>Configure your game</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer votre jeu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="31"/>
         <source>Country</source>
-        <translation type="unfinished"></translation>
+        <translation>Pays</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="34"/>
         <source>Coverart</source>
-        <translation type="unfinished"></translation>
+        <translation>Pochette</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="35"/>
         <source>Coverart:</source>
-        <translation type="unfinished"></translation>
+        <translation>Pochette :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="36"/>
         <source>Customize meta data of your games</source>
-        <translation type="unfinished"></translation>
+        <translation>Personnaliser les métadonnées de vos jeux</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="37"/>
         <source>Data</source>
-        <translation type="unfinished"></translation>
+        <translation>Données</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="39"/>
         <source>Description: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Description : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="40"/>
         <source>Detailed information about your game</source>
-        <translation type="unfinished"></translation>
+        <translation>Informations détaillées sur votre jeu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="46"/>
         <source>Fanart</source>
-        <translation type="unfinished"></translation>
+        <translation>Affiche personnalisée</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="50"/>
         <source>File:</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier : </translation>
     </message>
     <message>
         <location filename="themestrings.h" line="51"/>
         <source>Filename</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom de fichier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="54"/>
         <source>GAMES</source>
-        <translation type="unfinished"></translation>
+        <translation>JEUX</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="58"/>
         <source>Game Type:</source>
-        <translation type="unfinished"></translation>
+        <translation>Type de jeu :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="59"/>
         <source>Game details</source>
-        <translation type="unfinished"></translation>
+        <translation>Détails du jeu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="60"/>
         <source>Game folders and general</source>
-        <translation type="unfinished"></translation>
+        <translation>Répertoires de jeux et général</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="62"/>
         <source>Game folders and general settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Répertoires de jeux et réglages généraux</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="64"/>
         <source>Game plot:</source>
-        <translation type="unfinished"></translation>
+        <translation>Intrigue du jeu :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="70"/>
         <source>Library</source>
-        <translation type="unfinished"></translation>
+        <translation>Bibliothèque</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="71"/>
         <source>Metadata</source>
-        <translation type="unfinished"></translation>
+        <translation>Métadonnées</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="73"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="74"/>
         <source>Navigation</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigation</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="77"/>
         <source>Path:</source>
-        <translation type="unfinished"></translation>
+        <translation>Chemin :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="80"/>
         <source>Players</source>
-        <translation type="unfinished"></translation>
+        <translation>Joueurs</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="82"/>
         <source>Publisher</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditeur</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="84"/>
         <source>ROM Path:</source>
         <oldsource>ROM Name:</oldsource>
-        <translation type="unfinished">Nom de la ROM :</translation>
+        <translation>Chemin de la ROM :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="84"/>
@@ -1066,7 +1069,7 @@ L&apos;enlever de la base de données ?</translation>
     <message>
         <location filename="themestrings.h" line="85"/>
         <source>ROM path</source>
-        <translation type="unfinished"></translation>
+        <translation>Chemin de la ROM</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="86"/>
@@ -1076,17 +1079,17 @@ L&apos;enlever de la base de données ?</translation>
     <message>
         <location filename="themestrings.h" line="112"/>
         <source>_</source>
-        <translation type="unfinished"></translation>
+        <translation>_</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="113"/>
         <source>genre:</source>
-        <translation type="unfinished"></translation>
+        <translation>genre :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="114"/>
         <source>system:</source>
-        <translation type="unfinished"></translation>
+        <translation>système :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="38"/>
