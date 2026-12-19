@@ -820,7 +820,7 @@ static void playDisc()
     // Check for DVD
     LOG(VB_MEDIA, LOG_DEBUG, "Checking for DVD medium");
     const bool isDVD = mediaMonitor->IsActive()
-                     ? !mediaMonitor->GetMedias(MEDIATYPE_DVD).isEmpty() 
+                     ? !mediaMonitor->GetMedias(MEDIATYPE_DVD).isEmpty()
                      : MythCDROM::inspectImage(MediaMonitor::defaultDVDdevice()) == MythCDROM::kDVD;
     if (isDVD)
     {
@@ -2365,6 +2365,11 @@ Q_DECL_EXPORT int main(int argc, char **argv)
     if (ret==0)
         context.saveSettingsCache();
 
+    // Tear down MythMainWindow (and any active Vulkan swapchain / Wayland
+    // surface) while the Qt application and MythUI state are still alive.
+    // Waiting until late teardown can deadlock in wl_display_flush() on
+    // Wayland or segfault in ~MythThemedMenu() after DestroyMythUI().
+    DestroyMythMainWindow();
     DestroyMythUI();
     PreviewGeneratorQueue::TeardownPreviewGeneratorQueue();
 
