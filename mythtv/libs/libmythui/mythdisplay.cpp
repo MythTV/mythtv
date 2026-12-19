@@ -36,6 +36,9 @@
 #endif
 #if CONFIG_WAYLANDEXTRAS
 #include "platforms/mythwaylandextras.h"
+#if CONFIG_WAYLANDEXTRAS && defined(USING_WAYLAND_HDR)
+#include "platforms/mythdisplaywayland.h"
+#endif
 #endif
 #ifdef Q_OS_ANDROID
 #include "platforms/mythdisplayandroid.h"
@@ -98,8 +101,12 @@
 MythDisplay* MythDisplay::Create([[maybe_unused]] MythMainWindow* MainWindow)
 {
     MythDisplay* result = nullptr;
+
+#if CONFIG_WAYLANDEXTRAS && defined(USING_WAYLAND_HDR)
+    result = MythDisplayWayland::Create();
+#endif
 #if CONFIG_X11
-    if (MythDisplayX11::IsAvailable())
+    if (!result && MythDisplayX11::IsAvailable())
         result = new MythDisplayX11();
 #endif
 #if CONFIG_QTDBUS
@@ -445,14 +452,27 @@ QScreen *MythDisplay::GetDesiredScreen()
 */
 void MythDisplay::ScreenChanged(QScreen *qScreen)
 {
-    if (qScreen == m_screen)
+    if (!qScreen || qScreen == m_screen)
         return;
+
+    // Ignore Qt's temporary dummy placeholder screen created when all
+    // Wayland outputs briefly disappear during an HDMI mode/HDR
+    // hotplug resync.
+    if (qScreen->name().isEmpty() && qScreen->size().isEmpty())
+    {
+        LOG(VB_GENERAL, LOG_INFO, LOC +
+            "Ignoring temporary placeholder screen");
+        return;
+    }
+
     if (m_screen)
         disconnect(m_screen, nullptr, this, nullptr);
     DebugScreen(qScreen, "Changed to");
     m_screen = qScreen;
-    connect(m_screen, &QScreen::geometryChanged, this, &MythDisplay::GeometryChanged);
-    connect(m_screen, &QScreen::physicalDotsPerInchChanged, this, &MythDisplay::PhysicalDPIChanged);
+    connect(m_screen, &QScreen::geometryChanged,
+            this, &MythDisplay::GeometryChanged);
+    connect(m_screen, &QScreen::physicalDotsPerInchChanged,
+            this, &MythDisplay::PhysicalDPIChanged);
     Initialise();
     emit DisplayChanged();
 }
@@ -472,12 +492,23 @@ void MythDisplay::PrimaryScreenChanged(QScreen* qScreen)
 void MythDisplay::ScreenAdded(QScreen* qScreen)
 {
     DebugScreen(qScreen, "New");
+    if (qScreen && !qScreen->name().isEmpty() &&
+        (!m_screen || m_screen->name().isEmpty()))
+    {
+        ScreenChanged(qScreen);
+    }
     emit ScreenCountChanged(QGuiApplication::screens().size());
 }
 
 void MythDisplay::ScreenRemoved(QScreen* qScreen)
 {
-    LOG(VB_GENERAL, LOG_INFO, LOC + QString("Screen '%1' removed").arg(qScreen->name()));
+    LOG(VB_GENERAL, LOG_INFO, LOC + QString("Screen '%1' removed")
+        .arg(qScreen ? qScreen->name() : QString()));
+    if (qScreen == m_screen)
+    {
+        disconnect(m_screen, nullptr, this, nullptr);
+        m_screen = nullptr;
+    }
     emit ScreenCountChanged(QGuiApplication::screens().size());
 }
 
@@ -594,9 +625,9 @@ void MythDisplay::Initialise()
 
     // Set the desktop mode - which is the mode at startup. We must always return
     // the screen to this mode.
-    if (!m_initialised)
+    if (!m_initialised && !m_resolution.isEmpty())
     {
-        // Only ever set this once or after a screen change
+        // Only ever set this once or after a valid screen change
         m_initialised = true;
         m_desktopMode = MythDisplayMode(m_resolution
                                         , m_physicalSize, -1.0, m_refreshRate);
@@ -710,9 +741,13 @@ void MythDisplay::InitScreenBounds()
         // Windows taskbar, or the Mac OS X menu bar and Dock
         m_screenBounds = m_screen->availableGeometry();
     }
-    else
+    else if (m_screen && !m_screen->geometry().isEmpty())
     {
         m_screenBounds = m_screen->geometry();
+    }
+    else
+    {
+        return;
     }
 
     LOG(VB_GUI, LOG_INFO, LOC + QString("Using screen %1: %2x%3 at %4+%5")
@@ -806,6 +841,7 @@ bool MythDisplay::SwitchToVideo(QSize Size, double Rate)
     LOG(VB_GENERAL, LOG_ERR, LOC + QString("Trying mode %1x%2@%3Hz")
         .arg(next.Width()).arg(next.Height()).arg(next.RefreshRate(), 0, 'f', 3));
 
+    const QSize prevRes = m_resolution;
     if (!SwitchToVideoMode(next.Resolution(), targetrate))
     {
         LOG(VB_GENERAL, LOG_ERR, LOC + QString("Failed to change mode to %1x%2@%3Hz")
@@ -813,8 +849,11 @@ bool MythDisplay::SwitchToVideo(QSize Size, double Rate)
         return false;
     }
 
-    if (next.Resolution() != m_resolution)
+    if (next.Resolution() != prevRes)
         WaitForScreenChange();
+
+    // Refresh m_screenBounds now that QScreen::geometry() has updated
+    InitScreenBounds();
 
     // N.B. We used a computed aspect ratio unless overridden
     m_aspectRatioOverride = aspectoverride > 0.0 ? aspectoverride : 0.0;
@@ -853,6 +892,7 @@ bool MythDisplay::SwitchToGUI(bool Wait)
         return true;
     }
 
+    const QSize prevRes = m_resolution;
     if (!SwitchToVideoMode(m_guiMode.Resolution(), targetRate))
     {
         LOG(VB_GENERAL, LOG_ERR, LOC +
@@ -862,10 +902,12 @@ bool MythDisplay::SwitchToGUI(bool Wait)
         return false;
     }
 
-    if (Wait && (m_resolution != m_guiMode.Resolution()))
+    if (Wait && (prevRes != m_guiMode.Resolution()))
         WaitForScreenChange();
 
     UpdateCurrentMode();
+    InitScreenBounds();
+
     m_aspectRatioOverride = 0.0;
     LOG(VB_GENERAL, LOG_INFO, LOC + QString("Switched to %1x%2@%3Hz")
         .arg(m_resolution.width())
@@ -1156,9 +1198,18 @@ QSize MythDisplay::GetPhysicalSize()
 
 void MythDisplay::WaitForScreenChange()
 {
-    // Some implementations may have their own mechanism for ensuring the mode
-    // is updated before continuing
-    if (!m_waitForModeChanges)
+    // Some implementations may have their own mechanism for ensuring
+    // the mode is updated before continuing
+    if (!m_waitForModeChanges || !m_screen)
+        return;
+
+    // If Qt already processed the new geometry (accounting for HiDPI
+    // scale), no need to wait
+    const QSize expectedLogical = (m_screen->devicePixelRatio() > 0.0)
+        ? QSize(qRound(m_resolution.width() / m_screen->devicePixelRatio()),
+                qRound(m_resolution.height() / m_screen->devicePixelRatio()))
+        : m_resolution;
+    if (m_screen->geometry().size() == expectedLogical)
         return;
 
     LOG(VB_GENERAL, LOG_INFO, LOC + "Waiting for resolution change");
@@ -1166,11 +1217,14 @@ void MythDisplay::WaitForScreenChange()
     QTimer timer;
     timer.setSingleShot(true);
     connect(&timer, &QTimer::timeout,
-            &timer, []{ LOG(VB_GENERAL, LOG_WARNING, LOC + "Timed out waiting for screen change"); });
+            &timer, [](){ LOG(VB_GENERAL, LOG_WARNING,
+                              LOC + "Timed out waiting for screen change"); });
     QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
-    QObject::connect(m_screen, &QScreen::geometryChanged, &loop, &QEventLoop::quit);
-    // 500ms maximum wait
-    timer.start(500ms);
+    QObject::connect(m_screen, &QScreen::geometryChanged, &loop,
+                     &QEventLoop::quit);
+    // 2000ms maximum wait for HDMI/Wayland KMS mode-set; exits
+    // immediately on geometryChanged
+    timer.start(2000ms);
     loop.exec();
 }
 
