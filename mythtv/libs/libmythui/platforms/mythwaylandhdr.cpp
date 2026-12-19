@@ -16,6 +16,7 @@
 #include <QJsonObject>
 #include <QProcess>
 #include <QScreen>
+#include <QHash>
 #include <QSet>
 #include <QWindow>
 #include <qpa/qplatformnativeinterface.h>
@@ -35,7 +36,8 @@
 #include "waylandprotocols/color-management-v1-client-protocol.h"
 #include <wayland-client.h>
 
-static QSet<QString> s_failedHDROutputs;
+static QSet<QString>        s_failedHDROutputs;
+static QHash<QString, bool> s_initialDisplayHDR;
 
 #define LOC QString("WaylandHDR: ")
 
@@ -382,6 +384,24 @@ void MythWaylandHDR::HandleFeature(uint32_t Feature)
 #endif
 }
 
+void MythWaylandHDR::LatchInitialHDR(bool CurrentHDR)
+{
+    auto it = s_initialDisplayHDR.constFind(m_outputName);
+    if (it == s_initialDisplayHDR.constEnd())
+    {
+        s_initialDisplayHDR.insert(m_outputName, CurrentHDR);
+        m_wasAlreadyHDR = CurrentHDR;
+        LOG(VB_GENERAL, LOG_INFO,
+            LOC + QString("Startup HDR state for '%1': %2")
+            .arg(m_outputName,
+                 CurrentHDR ? "ON (will preserve)" : "OFF (will restore SDR)"));
+    }
+    else
+    {
+        m_wasAlreadyHDR = it.value();
+    }
+}
+
 bool MythWaylandHDR::ProbeKScreenCapability(MythDisplay* MDisplay)
 {
     QScreen* screen = MDisplay ? MDisplay->GetCurrentScreen()
@@ -441,8 +461,7 @@ bool MythWaylandHDR::ProbeKScreenCapability(MythDisplay* MDisplay)
 
             m_backend    = DisplayBackend::KScreen;
             m_hdrCapable = true;
-            if (!m_weEnabledHDR)
-                m_wasAlreadyHDR = out.value("hdr").toBool();
+            LatchInitialHDR(out.value("hdr").toBool());
             if (!m_hasEdidLuminance &&
                 out.value("maxBrightness").toDouble() > 250.0)
                 m_maxLuminance = out.value("maxBrightness").toDouble();
@@ -493,8 +512,7 @@ bool MythWaylandHDR::ProbeSwayCapability()
                 }
                 m_backend    = DisplayBackend::Sway;
                 m_hdrCapable = true;
-                if (!m_weEnabledHDR)
-                    m_wasAlreadyHDR = out.value("hdr").toBool();
+                LatchInitialHDR(out.value("hdr").toBool());
 
                 LOG(VB_GENERAL, LOG_WARNING,
                     LOC + QString("Experimental Sway HDR mode switching "
@@ -543,8 +561,7 @@ bool MythWaylandHDR::ProbeGnomeCapability()
     {
         m_backend    = DisplayBackend::Gdctl;
         m_hdrCapable = true;
-        if (!m_weEnabledHDR)
-            m_wasAlreadyHDR = activeBt;
+        LatchInitialHDR(activeBt);
 
         LOG(VB_GENERAL, LOG_WARNING,
             LOC + QString("Experimental GNOME (gdctl) HDR mode switching "
@@ -734,17 +751,17 @@ bool MythWaylandHDR::VerifyDisplayHDRActive()
     return false;
 }
 
-bool MythWaylandHDR::ToggleDisplayHDR(bool Enable)
+MythWaylandHDR::ToggleResult MythWaylandHDR::ToggleDisplayHDR(bool Enable)
 {
     if (!m_hdrCapable || m_outputName.isEmpty() ||
         m_backend == DisplayBackend::None)
-        return false;
+        return ToggleResult::Failed;
 
     if (m_wasAlreadyHDR)
-        return true;
+        return ToggleResult::Success;
 
     if (Enable == m_weEnabledHDR)
-        return true;
+        return ToggleResult::Success;
 
     QProcess proc;
     if (m_backend == DisplayBackend::KScreen)
@@ -817,7 +834,7 @@ bool MythWaylandHDR::ToggleDisplayHDR(bool Enable)
         }
         else
         {
-            return false;
+            return ToggleResult::Failed;
         }
 
         const QString mode =
@@ -833,31 +850,67 @@ bool MythWaylandHDR::ToggleDisplayHDR(bool Enable)
         proc.start(QStringLiteral("gdctl"), args);
     }
 
-    if (!proc.waitForFinished(3000) || proc.exitCode() != 0)
+    if (!proc.waitForFinished(8000))
     {
-        LOG(VB_GENERAL, LOG_ERR, LOC + "Display switcher failed to toggle HDR");
-        return false;
+        LOG(VB_GENERAL, LOG_ERR,
+            LOC + QString("Display switcher timed out toggling HDR (%1)")
+            .arg(proc.errorString()));
+        proc.kill();
+        proc.waitForFinished(500);
+
+        if (Enable && VerifyDisplayHDRActive())
+        {
+            LOG(VB_GENERAL, LOG_WARNING, LOC +
+                QString("Display '%1' entered HDR despite switcher timeout")
+                .arg(m_outputName));
+            m_weEnabledHDR = true;
+            return ToggleResult::Success;
+        }
+        return ToggleResult::Timeout;
+    }
+    if (proc.exitCode() != 0)
+    {
+        LOG(VB_GENERAL, LOG_ERR,
+            LOC + QString("Display switcher failed to toggle HDR (exit %1)")
+            .arg(proc.exitCode()));
+        return ToggleResult::Failed;
     }
 
-    if (Enable && !VerifyDisplayHDRActive())
+    if (Enable)
     {
-        // Clean up any partial state (e.g., Sway render_bit_depth 10)
-        if (m_backend == DisplayBackend::Sway)
+        bool active = false;
+        for (int attempt = 0; attempt < 5; ++attempt)
         {
-            QProcess revertProc;
-            revertProc.setProcessEnvironment(GetSwayProcessEnv());
-            revertProc.start(QStringLiteral("swaymsg"),
-                             { QStringLiteral("output"), m_outputName,
-                               QStringLiteral("render_bit_depth"), QStringLiteral("8"),
-                               QStringLiteral("hdr"), QStringLiteral("off") });
-            revertProc.waitForFinished(1500);
+            if (VerifyDisplayHDRActive())
+            {
+                active = true;
+                break;
+            }
+            usleep(100000);
         }
-        m_weEnabledHDR = false;
-        return false;
+
+        if (!active)
+        {
+            // Clean up any partial state (e.g., Sway render_bit_depth 10)
+            if (m_backend == DisplayBackend::Sway)
+            {
+                QProcess revertProc;
+                revertProc.setProcessEnvironment(GetSwayProcessEnv());
+                revertProc.start(QStringLiteral("swaymsg"),
+                                 { QStringLiteral("output"), m_outputName,
+                                   QStringLiteral("render_bit_depth"),
+                                   QStringLiteral("8"),
+                                   QStringLiteral("hdr"),
+                                   QStringLiteral("off") });
+                revertProc.waitForFinished(1500);
+            }
+            m_weEnabledHDR = false;
+            return ToggleResult::Failed;
+        }
     }
 
     m_weEnabledHDR = Enable;
-    return true;
+    return ToggleResult::Success;
 }
 
 void MythWaylandHDR::SetHDRMetadata(HDRType Type,
@@ -894,17 +947,28 @@ void MythWaylandHDR::SetHDRMetadata(HDRType Type,
         }
     }
 
-    if (!ToggleDisplayHDR(true))
+    const ToggleResult res = ToggleDisplayHDR(true);
+    if (res != ToggleResult::Success)
     {
-        LOG(VB_GENERAL, LOG_INFO,
-            LOC + QString("Disabling HDR passthrough on '%1'; "
-                          "falling back to libplacebo tone-mapping")
-            .arg(m_outputName));
-        s_failedHDROutputs.insert(m_outputName);
-        m_hdrCapable     = false;
-        m_controllable   = false;
-        m_supportedTypes = SDR;
-        m_currentType    = SDR;
+        if (res == ToggleResult::Failed)
+        {
+            LOG(VB_GENERAL, LOG_INFO,
+                LOC + QString("Disabling HDR passthrough on '%1'; "
+                              "falling back to libplacebo tone-mapping")
+                .arg(m_outputName));
+            s_failedHDROutputs.insert(m_outputName);
+            m_hdrCapable     = false;
+            m_controllable   = false;
+            m_supportedTypes = SDR;
+        }
+        else
+        {
+            LOG(VB_GENERAL, LOG_WARNING,
+                LOC + QString("HDR toggle timed out on '%1'; "
+                              "using libplacebo tone-mapping for this playback")
+                .arg(m_outputName));
+        }
+        m_currentType = SDR;
         return;
     }
 
@@ -917,7 +981,8 @@ void MythWaylandHDR::SetHDRMetadata(HDRType Type,
         {
             LOG(VB_GENERAL, LOG_WARNING,
                 LOC + QString("Wayland output '%1' did not enter an HDR "
-                              "transfer state; falling back to SDR tone-mapping")
+                              "transfer state; falling back to SDR "
+                              "tone-mapping")
                 .arg(m_outputName));
             ToggleDisplayHDR(false);
             s_failedHDROutputs.insert(m_outputName);
@@ -957,6 +1022,9 @@ void MythWaylandHDR::SetHDRMetadata(HDRType Type,
 void MythWaylandHDR::HandleOutputTF(uint32_t TF)
 {
 #if HAVE_WP_COLOR_MANAGEMENT
+    LOG(VB_PLAYBACK, LOG_DEBUG,
+        LOC + QString("Wayland output '%1' reported transfer function: %2")
+        .arg(m_outputName).arg(TF));
     if (TF == WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_ST2084_PQ ||
         TF == WP_COLOR_MANAGER_V1_TRANSFER_FUNCTION_HLG)
     {
@@ -987,6 +1055,10 @@ void MythWaylandHDR::HandleOutputLuminances(uint32_t MinLum, uint32_t MaxLum,
 
 void MythWaylandHDR::HandleTargetLuminance(uint32_t MinLum, uint32_t MaxLum)
 {
+    LOG(VB_PLAYBACK, LOG_DEBUG, LOC +
+        QString("Wayland TargetLuminance: min:%1 max:%2")
+        .arg(MinLum).arg(MaxLum));
+
     if (MinLum > 0 && !m_hasEdidLuminance)
         m_minLuminance = static_cast<double>(MinLum) * 0.0001;
 
@@ -1077,22 +1149,19 @@ void MythWaylandHDR::QueryWaylandOutputLuminance(MythDisplay* MDisplay,
         wl_display_roundtrip_queue(m_wlDisplay, queue);
         queryOnce();
 
-        // Wait up to 300ms for the compositor's asynchronous KMS commit to
+        // Wait up to 1500ms for the compositor's asynchronous KMS commit to
         // switch the output into an HDR transfer function or target luminance.
         if (WaitForHDR && !m_outputIsHDR && !m_hasTargetLuminance)
         {
-            for (int i = 0; i < 10 && !m_outputIsHDR && !m_hasTargetLuminance; ++i)
+            for (int i = 0;
+                 i < 30 && !m_outputIsHDR && !m_hasTargetLuminance; ++i)
             {
-                usleep(30000);
+                usleep(50000);
                 wl_display_roundtrip_queue(m_wlDisplay, queue);
-                if (outState.changed)
-                {
-                    outState.changed = false;
-                    queryOnce();
-                }
+                outState.changed = false;
+                queryOnce();
             }
         }
-
         wp_color_management_output_v1_destroy(cmOut);
     }
 

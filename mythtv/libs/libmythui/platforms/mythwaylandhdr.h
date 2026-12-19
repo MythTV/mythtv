@@ -43,10 +43,18 @@ class MUI_PUBLIC MythWaylandHDR : public MythHDR
         Gdctl
     };
 
+    enum class ToggleResult : std::uint8_t
+        {
+            Failed,
+            Timeout,
+            Success,
+        };
+
+    void LatchInitialHDR(bool CurrentHDR);
     bool ProbeKScreenCapability(MythDisplay* MDisplay);
     bool ProbeSwayCapability();
     bool ProbeGnomeCapability();
-    bool ToggleDisplayHDR(bool Enable);
+    ToggleResult ToggleDisplayHDR(bool Enable);
     bool EnsureWaylandSurface();
     void QueryWaylandOutputLuminance(MythDisplay* MDisplay,
                                      bool         WaitForHDR = false);
