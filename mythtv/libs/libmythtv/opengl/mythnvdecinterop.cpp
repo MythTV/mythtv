@@ -24,11 +24,12 @@ extern "C" {
     if (res != CUDA_SUCCESS) { \
         const char * desc; \
         (CUDA_FUNCS)->cuGetErrorString(res, &desc);                      \
-        LOG(VB_GENERAL, LOG_ERR, LOC + QString("CUDA error %1 (%2)").arg(res).arg(desc)); \
+        LOG(VB_GENERAL, LOG_ERR, LOC + QString("CUDA error %1 (%2)").arg(res).arg(desc));       \
     } \
 }
 
-MythNVDECInterop::MythNVDECInterop(MythPlayerUI* Player, MythRenderOpenGL* Context)
+MythNVDECInterop::MythNVDECInterop(MythPlayerUI* Player,
+                                   MythRenderOpenGL* Context)
   : MythOpenGLInterop(Context, GL_NVDEC, Player)
 {
     InitialiseCuda();
@@ -52,14 +53,16 @@ void MythNVDECInterop::DeleteTextures()
     if (!m_openglTextures.isEmpty())
     {
         LOG(VB_PLAYBACK, LOG_INFO, LOC + "Deleting CUDA resources");
-        for (auto it = m_openglTextures.constBegin(); it != m_openglTextures.constEnd(); ++it)
+        for (auto it = m_openglTextures.constBegin();
+             it != m_openglTextures.constEnd(); ++it)
         {
             std::vector<MythVideoTextureOpenGL*> textures = it.value();
             for (auto & texture : textures)
             {
                 auto *data = reinterpret_cast<QPair<CUarray,CUgraphicsResource>*>(texture->m_data);
                 if (data && data->second)
-                    CUDA_CHECK(m_cudaFuncs, cuGraphicsUnregisterResource(data->second))
+                    CUDA_CHECK(m_cudaFuncs,
+                               cuGraphicsUnregisterResource(data->second))
                 delete data;
                 texture->m_data = nullptr;
             }
@@ -82,7 +85,8 @@ CUcontext MythNVDECInterop::GetCUDAContext()
     return m_cudaContext;
 }
 
-MythNVDECInterop* MythNVDECInterop::CreateNVDEC(MythPlayerUI* Player, MythRenderOpenGL* Context)
+MythNVDECInterop* MythNVDECInterop::CreateNVDEC(MythPlayerUI* Player,
+                                                MythRenderOpenGL* Context)
 {
     if (!(Context && Player))
         return nullptr;
@@ -92,8 +96,12 @@ MythNVDECInterop* MythNVDECInterop::CreateNVDEC(MythPlayerUI* Player, MythRender
     if (auto nvdec = types.find(FMT_NVDEC); nvdec != types.end())
     {
         auto matchType = [](auto type){ return (type == GL_NVDEC); };
-        if (std::any_of(nvdec->second.cbegin(), nvdec->second.cend(), matchType))
+        if (std::any_of(nvdec->second.cbegin(),
+                        nvdec->second.cend(),
+                        matchType))
+        {
             return new MythNVDECInterop(Player, Context);
+        }
     }
     return nullptr;
 }
@@ -106,10 +114,11 @@ void MythNVDECInterop::GetNVDECTypes(MythRenderOpenGL* Render, MythInteropGPU::I
 
 /*! \brief Map CUDA video memory to OpenGL textures.
  *
- * \note This is not zero copy - although the copy will be extremely fast.
- * It may be marginally quicker to implement a custom FFmpeg buffer pool that allocates
- * textures and maps the texture storage to a CUdeviceptr (if that is possible). Alternatively
- * EGL interopability may also be useful.
+ * \note This is not zero copy - although the copy will be extremely
+ * fast.  It may be marginally quicker to implement a custom FFmpeg
+ * buffer pool that allocates textures and maps the texture storage to
+ * a CUdeviceptr (if that is possible). Alternatively EGL
+ * interopability may also be useful.
 */
 std::vector<MythVideoTextureOpenGL*>
 MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
@@ -117,14 +126,25 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
                           MythVideoFrame* Frame,
                           FrameScanType Scan)
 {
+    // Initial Context and Framework Sanitization
+    // Ensure all target data elements, framework pointers, and CUDA
+    // entry points are active.  If any component is null, abort
+    // immediately to protect the execution queue.
     std::vector<MythVideoTextureOpenGL*> result;
     if (!Frame || !m_cudaContext || !m_cudaFuncs)
         return result;
 
+    // Active Graphic Pipeline Context Validation
+    // Verify that the active rendering context matches the stored
+    // context instance.  Mismatched contexts indicate thread boundary
+    // crossings that can cause resource leakage or pipeline stalls.
     if (Context && (Context != m_openglContext))
         LOG(VB_GENERAL, LOG_WARNING, LOC + "Mismatched OpenGL contexts");
 
-    // Check size
+    // Geometric Resizing Tracking
+    // Monitor incoming frame dimensions. If a change is detected
+    // (e.g., dynamic resolution switching), purge out-of-date texture
+    // groups immediately before updating size records.
     QSize surfacesize(Frame->m_width, Frame->m_height);
     if (m_textureSize != surfacesize)
     {
@@ -138,36 +158,62 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
         m_textureSize = surfacesize;
     }
 
-    // Lock
+    // Graphics API Thread Locking
+    // Attach an execution lock to the underlying graphics interface
+    // to block concurrent modifications to active texture banks from
+    // separate application threads.
     OpenGLLocker locker(m_openglContext);
 
-    // Update colourspace and initialise on first frame
+    // Color Space Metadata Extraction
+
+    // Initialize color space properties on the first valid playback
+    // pass. This ensures all broad-gamut rendering controls remain
+    // active for HDR / BT.2020 formats.
     if (ColourSpace)
     {
         if (m_openglTextures.isEmpty())
             ColourSpace->SetSupportedAttributes(ALL_PICTURE_ATTRIBUTES);
+
         ColourSpace->UpdateColourSpace(Frame);
     }
 
-    // Retrieve hardware frames context and AVCUDADeviceContext
+    // Hardware Pipeline Verification
+    // Verify that the underlying allocation buffers conform exactly
+    // to CUDA memory structures.  If a fallback or unexpected type
+    // mismatch is detected, exit immediately to prevent driver
+    // errors.
     if ((Frame->m_pixFmt != AV_PIX_FMT_CUDA) || (Frame->m_type != FMT_NVDEC) ||
         !Frame->m_buffer || !Frame->m_priv[0] || !Frame->m_priv[1])
     {
         return result;
     }
 
+    // Base Device Address Resolution
+    // Resolve the raw hardware memory address pointing to the base
+    // address of the NVIDIA video surface.
     auto cudabuffer = reinterpret_cast<CUdeviceptr>(Frame->m_buffer);
     if (!cudabuffer)
         return result;
 
-    // make the CUDA context current
+    // CUDA Driver Context Activation
+    // Push the internal CUDA driver context onto the current thread
+    // execution stack.  This allows the thread to safely execute
+    // asynchronous cross-API memory copies.
     CUcontext dummy = nullptr;
     CUDA_CHECK(m_cudaFuncs, cuCtxPushCurrent(m_cudaContext))
 
-    // create and map textures for a new buffer
+    // Pixel Layout Format Parsing
+    // Identify the specific software pixel format layout requested by
+    // the decoding pipeline.  This distinguishes standard 8-bit NV12
+    // planes from 10/16-bit P010 semi-planar arrangements.
     VideoFrameType type = (Frame->m_swPixFmt == AV_PIX_FMT_NONE) ? FMT_NV12 :
                 MythAVUtil::PixelFormatToFrameType(static_cast<AVPixelFormat>(Frame->m_swPixFmt));
     bool p010 = MythVideoFrame::ColorDepth(type) > 8;
+
+    // Structural Texture Buffer Group Generation
+    // If the active CUDA memory pointer is missing from the texture
+    // cache map, initialize a matching multi-planar texture
+    // allocation group.
     if (!m_openglTextures.contains(cudabuffer))
     {
         std::vector<QSize> sizes;
@@ -181,39 +227,95 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
             return result;
         }
 
+        // Texture Plane Mapping Loop
+        // Iterate through each plane, allocating backend data
+        // parameters and binding inter-API graphics resource
+        // references.
         bool success = true;
         for (uint plane = 0; plane < textures.size(); ++plane)
         {
-            // N.B. I think the texture formats for P010 are not strictly compliant
-            // with OpenGL ES 3.X but the Nvidia driver does not complain.
             MythVideoTextureOpenGL *tex = textures[plane];
             tex->m_allowGLSLDeint = true;
             m_openglContext->glBindTexture(tex->m_target, tex->m_textureId);
+
+            // Check the underlying context profile variables.  If
+            // running on a modern OpenGL ES 3.x engine, high
+            // bit-depth surfaces MUST map to explicit integer formats
+            // (`R16UI`/`RG16UI`) to match the integer samplers
+            // (`isampler2D`) in the shader and prevent context
+            // crashes.
             QOpenGLTexture::PixelFormat format     = QOpenGLTexture::Red;
-            QOpenGLTexture::PixelType   pixtype    = p010 ? QOpenGLTexture::UInt16 : QOpenGLTexture::UInt8;
-            QOpenGLTexture::TextureFormat internal = p010 ? QOpenGLTexture::R16_UNorm : QOpenGLTexture::R8_UNorm;
+            QOpenGLTexture::PixelType   pixtype    = p010
+                                                     ? QOpenGLTexture::UInt16
+                                                     : QOpenGLTexture::UInt8;
+            QOpenGLTexture::TextureFormat internal = p010
+                                                     ? QOpenGLTexture::R16_UNorm
+                                                     : QOpenGLTexture::R8_UNorm;
+
+            if (m_openglContext->isOpenGLES() &&
+                m_openglContext->format().majorVersion() >= 3 && p010)
+            {
+                internal = QOpenGLTexture::R16U;
+                format   = QOpenGLTexture::Red_Integer;
+            }
+
             int width = tex->m_size.width();
 
+            // Chroma Plane Dimension Scaling
+            // Scale plane format configurations for the interleaved
+            // chroma (UV) plane.
             if (plane)
             {
-                internal = p010 ? QOpenGLTexture::RG16_UNorm : QOpenGLTexture::RG8_UNorm;
-                format   = QOpenGLTexture::RG;
+                if (m_openglContext->isOpenGLES() &&
+                    m_openglContext->format().majorVersion() >= 3 && p010)
+                {
+                    internal = QOpenGLTexture::RG16U;
+                    format   = QOpenGLTexture::RG_Integer;
+                }
+                else
+                {
+                    internal = p010
+                               ? QOpenGLTexture::RG16_UNorm
+                               : QOpenGLTexture::RG8_UNorm;
+                    format   = QOpenGLTexture::RG;
+                }
                 width /= 2;
             }
 
-            m_openglContext->glTexImage2D(tex->m_target, 0, internal, width, tex->m_size.height(),
-                                    0, format, pixtype, nullptr);
+            // Hardware Texture Allocation Allocation
+            // Allocate the physical back-storage memory space layout
+            // on the active graphics hardware device.
+            m_openglContext->glTexImage2D(tex->m_target, 0, internal,
+                                          width, tex->m_size.height(),
+                                          0, format, pixtype, nullptr);
 
+            // Cross-API Resource Inter-Registration
+            // Register the allocated OpenGL texture reference handle
+            // into the active CUDA resource pool, enabling high-speed
+            // data transfers across graphics APIs.
             CUarray array = nullptr;
             CUgraphicsResource graphicsResource = nullptr;
-            CUDA_CHECK(m_cudaFuncs, cuGraphicsGLRegisterImage(&graphicsResource, tex->m_textureId,
-                                          QOpenGLTexture::Target2D, CU_GRAPHICS_REGISTER_FLAGS_WRITE_DISCARD))
+            CUDA_CHECK(m_cudaFuncs,
+                       cuGraphicsGLRegisterImage(&graphicsResource,
+                                                 tex->m_textureId,
+                                                 QOpenGLTexture::Target2D,
+                                                 CU_GRAPHICS_REGISTER_FLAGS_WRITE_DISCARD))
             if (graphicsResource)
             {
-                CUDA_CHECK(m_cudaFuncs, cuGraphicsMapResources(1, &graphicsResource, nullptr))
-                CUDA_CHECK(m_cudaFuncs, cuGraphicsSubResourceGetMappedArray(&array, graphicsResource, 0, 0))
-                CUDA_CHECK(m_cudaFuncs, cuGraphicsUnmapResources(1, &graphicsResource, nullptr))
-                tex->m_data = reinterpret_cast<unsigned char*>(new QPair<CUarray,CUgraphicsResource>(array, graphicsResource));
+                CUDA_CHECK(m_cudaFuncs,
+                           cuGraphicsMapResources(1, &graphicsResource,
+                                                  nullptr))
+                CUDA_CHECK(m_cudaFuncs,
+                           cuGraphicsSubResourceGetMappedArray(&array,
+                                                               graphicsResource,
+                                                               0, 0))
+                CUDA_CHECK(m_cudaFuncs, cuGraphicsUnmapResources(1,
+                                                                 &graphicsResource,
+                                                                 nullptr))
+                tex->m_data =
+                    reinterpret_cast<unsigned char*>
+                        (new QPair<CUarray,CUgraphicsResource>(array,
+                                                             graphicsResource));
             }
             else
             {
@@ -222,6 +324,10 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
             }
         }
 
+        // Texture Block Cache Insertion
+
+        // Store or clean up the newly created texture group based on
+        // allocation status.
         if (success)
         {
             m_openglTextures.insert(cudabuffer, textures);
@@ -230,9 +336,12 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
         {
             for (auto & texture : textures)
             {
-                auto *data = reinterpret_cast<QPair<CUarray,CUgraphicsResource>*>(texture->m_data);
+                auto *data =
+                    reinterpret_cast<QPair<CUarray,CUgraphicsResource>*>
+                        (texture->m_data);
                 if (data && data->second)
-                    CUDA_CHECK(m_cudaFuncs, cuGraphicsUnregisterResource(data->second))
+                    CUDA_CHECK(m_cudaFuncs,
+                               cuGraphicsUnregisterResource(data->second))
                 delete data;
                 texture->m_data = nullptr;
                 if (texture->m_textureId)
@@ -242,37 +351,73 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
         }
     }
 
+    // Safe Target Mapping Cache Check
+    // Verify that the required buffer key is present in the cache
+    // mapping table before continuing.
     if (!m_openglTextures.contains(cudabuffer))
     {
         CUDA_CHECK(m_cudaFuncs, cuCtxPopCurrent(&dummy))
         return result;
     }
 
-    // Copy device data to array data (i.e. texture) - surely this can be avoided?
-    // In theory, asynchronous copies should not be required but we use async
-    // followed by stream synchronisation to ensure CUDA and OpenGL are in sync
-    // which avoids presenting old/stale frames when the GPU is under load.
+    // In theory, asynchronous copies should not be required but we
+    // use async followed by stream synchronisation to ensure CUDA and
+    // OpenGL are in sync which avoids presenting old/stale frames
+    // when the GPU is under load.
+
+    // Cross-API Data Copy Ingestion Loop
+    // Iterate through the available video planes, calculating pitch
+    // boundaries and executing asynchronous 2D memory transactions to
+    // transfer decoded hardware surfaces to our texturing structures.
     result = m_openglTextures[cudabuffer];
     for (uint i = 0; i < result.size(); ++i)
     {
-        auto *data = reinterpret_cast<QPair<CUarray,CUgraphicsResource>*>(result[i]->m_data);
+        auto *data =
+            reinterpret_cast<QPair<CUarray,CUgraphicsResource>*>(result[i]->m_data);
         CUDA_MEMCPY2D cpy;
         memset(&cpy, 0, sizeof(cpy));
         cpy.srcMemoryType = CU_MEMORYTYPE_DEVICE;
-        cpy.srcDevice     = cudabuffer + static_cast<CUdeviceptr>(Frame->m_offsets[i]);
+        cpy.srcDevice     = cudabuffer +
+                            static_cast<CUdeviceptr>(Frame->m_offsets[i]);
         cpy.srcPitch      = static_cast<size_t>(Frame->m_pitches[i]);
         cpy.dstMemoryType = CU_MEMORYTYPE_ARRAY;
         cpy.dstArray      = data->first;
-        cpy.WidthInBytes  = static_cast<size_t>(result[i]->m_size.width()) * (p010 ? 2 : 1);
+
+        // For interleaved high-depth chroma layouts (Plane 1 in
+        // P010), each pixel consists of 2 components (U and V) at 2
+        // bytes per component. This means the chroma plane width in
+        // bytes matches the luma plane width.  Using
+        // `result[i]->m_size.width()` ensures correct allocations for
+        // both planes.
+        size_t bpp = p010 ? 2 : 1;
+        if (i == 0)
+        {
+            cpy.WidthInBytes = static_cast<size_t>(result[i]->m_size.width()) * bpp;
+        }
+        else
+        {
+            // For Plane 1 (UV), size.width() is already
+            // halved. Interleaved layout means Width = (w/2) * 2
+            // components * 2 bytes = width() * 2.
+            cpy.WidthInBytes = static_cast<size_t>(result[i]->m_size.width()) * bpp * 2;
+        }
+
         cpy.Height        = static_cast<size_t>(result[i]->m_size.height());
         CUDA_CHECK(m_cudaFuncs, cuMemcpy2DAsync(&cpy, nullptr))
     }
 
+    // Hardware Queue Synchronization
+    // Synchronize the execution streams to ensure all asynchronous
+    // copies complete before popping the context, preventing old or
+    // uninitialized frame fragments from being displayed under heavy
+    // load.
     CUDA_CHECK(m_cudaFuncs, cuStreamSynchronize(nullptr))
     CUDA_CHECK(m_cudaFuncs, cuCtxPopCurrent(&dummy))
 
-    // GLSL deinterlacing. The decoder will pick up any CPU or driver preference
-    // and return a stream of deinterlaced frames. Just check for GLSL here.
+    // Advanced Multi-Frame Deinterlacing Ingestion
+    // Evaluate active interlacing parameters. If high-quality
+    // shader-driven deinterlacing is active, the system requires past
+    // and future reference frames to calculate temporal movement.
     bool needreferences = false;
     if (is_interlaced(Scan) && !Frame->m_alreadyDeinterlaced)
     {
@@ -283,6 +428,10 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
             needreferences = Frame->GetSingleRateOption(DEINT_SHADER) == DEINT_HIGH;
     }
 
+    // Reference Track Multi-Buffer Group Alignment
+    // Rotate the internal frame arrays, tracking continuous index IDs
+    // to align historical reference planes and deliver the final
+    // combined texturing sequence to the renderer.
     if (needreferences)
     {
         if (qAbs(Frame->m_frameCounter - m_discontinuityCounter) > 1)
@@ -295,7 +444,8 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
         CUdeviceptr current = m_referenceFrames.at(size > 1 ? 1 : 0);
         CUdeviceptr last    = m_referenceFrames.at(size > 2 ? 2 : 0);
 
-        if (!m_openglTextures.contains(next) || !m_openglTextures.contains(current) ||
+        if (!m_openglTextures.contains(next) ||
+            !m_openglTextures.contains(current) ||
             !m_openglTextures.contains(last))
         {
             LOG(VB_GENERAL, LOG_ERR, LOC + "Reference frame error");
@@ -314,15 +464,17 @@ MythNVDECInterop::Acquire(MythRenderOpenGL* Context,
 }
 
 /*! \brief Initialise a CUDA context
- * \note We do not use the FFmpeg internal context creation as the created context
- * is deleted before we have a chance to cleanup our own CUDA resources.
+ * \note We do not use the FFmpeg internal context creation as the
+ * created context is deleted before we have a chance to cleanup our
+ * own CUDA resources.
 */
 bool MythNVDECInterop::InitialiseCuda()
 {
     return CreateCUDAContext(m_openglContext, m_cudaFuncs, m_cudaContext);
 }
 
-bool MythNVDECInterop::CreateCUDAPriv(MythRenderOpenGL* GLContext, CudaFunctions*& CudaFuncs,
+bool MythNVDECInterop::CreateCUDAPriv(MythRenderOpenGL* GLContext,
+                                      CudaFunctions*& CudaFuncs,
                                       CUcontext& CudaContext, bool& Retry)
 {
     Retry = false;
@@ -350,7 +502,8 @@ bool MythNVDECInterop::CreateCUDAPriv(MythRenderOpenGL* GLContext, CudaFunctions
     }
 
     unsigned int devicecount = 0;
-    res = CudaFuncs->cuGLGetDevices(&devicecount, &cudevice, 1, CU_GL_DEVICE_LIST_ALL);
+    res = CudaFuncs->cuGLGetDevices(&devicecount, &cudevice, 1,
+                                    CU_GL_DEVICE_LIST_ALL);
     if (res != CUDA_SUCCESS)
     {
         LOG(VB_GENERAL, LOG_ERR, LOC + "Failed to get CUDA device");
@@ -363,10 +516,12 @@ bool MythNVDECInterop::CreateCUDAPriv(MythRenderOpenGL* GLContext, CudaFunctions
         return false;
     }
 
-    res = CudaFuncs->cuCtxCreate(&CudaContext, CU_CTX_SCHED_BLOCKING_SYNC, cudevice);
+    res = CudaFuncs->cuCtxCreate(&CudaContext, CU_CTX_SCHED_BLOCKING_SYNC,
+                                 cudevice);
     if (res != CUDA_SUCCESS)
     {
-        LOG(VB_GENERAL, LOG_ERR, LOC + QString("Failed to create CUDA context (Err: %1)")
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            QString("Failed to create CUDA context (Err: %1)")
             .arg(res));
         Retry = true;
         return false;
@@ -377,12 +532,14 @@ bool MythNVDECInterop::CreateCUDAPriv(MythRenderOpenGL* GLContext, CudaFunctions
     return true;
 }
 
-bool MythNVDECInterop::CreateCUDAContext(MythRenderOpenGL* GLContext, CudaFunctions*& CudaFuncs,
+bool MythNVDECInterop::CreateCUDAContext(MythRenderOpenGL* GLContext,
+                                         CudaFunctions*& CudaFuncs,
                                          CUcontext& CudaContext)
 {
     if (!gCoreContext->IsUIThread())
     {
-        LOG(VB_GENERAL, LOG_ERR, LOC + "Must create CUDA context from main thread");
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            "Must create CUDA context from main thread");
         return false;
     }
 
@@ -401,7 +558,8 @@ bool MythNVDECInterop::CreateCUDAContext(MythRenderOpenGL* GLContext, CudaFuncti
     return false;
 }
 
-void MythNVDECInterop::CleanupContext(MythRenderOpenGL* GLContext, CudaFunctions*& CudaFuncs,
+void MythNVDECInterop::CleanupContext(MythRenderOpenGL* GLContext,
+                                      CudaFunctions*& CudaFuncs,
                                       CUcontext& CudaContext)
 {
     if (!GLContext)

@@ -19,9 +19,10 @@ extern "C" {
 
 #define LOC QString("DRMInterop: ")
 
-MythDRMPRIMEInterop::MythDRMPRIMEInterop(MythRenderOpenGL* Context, MythPlayerUI* Player, InteropType Type)
-  : MythOpenGLInterop(Context, Type, Player),
-    MythEGLDMABUF(Context)
+MythDRMPRIMEInterop::MythDRMPRIMEInterop(MythRenderOpenGL* Context,
+                                         MythPlayerUI* Player, InteropType Type)
+  : MythOpenGLInterop(Context, Type, Player)
+  , MythEGLDMABUF(Context)
 {
 }
 
@@ -53,7 +54,8 @@ void MythDRMPRIMEInterop::DeleteTextures(void)
                 }
             }
         }
-        LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Deleted %1 EGL images in %2 groups")
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("Deleted %1 EGL images in %2 groups")
             .arg(count).arg(m_openglTextures.size()));
     }
 
@@ -98,10 +100,12 @@ AVDRMFrameDescriptor* MythDRMPRIMEInterop::VerifyBuffer(MythRenderOpenGL *Contex
 {
     AVDRMFrameDescriptor* result = nullptr;
 
-    if ((Frame->m_pixFmt != AV_PIX_FMT_DRM_PRIME) || (Frame->m_type != FMT_DRMPRIME) ||
+    if ((Frame->m_pixFmt != AV_PIX_FMT_DRM_PRIME) ||
+        (Frame->m_type != FMT_DRMPRIME) ||
         !Frame->m_buffer || !Frame->m_priv[0])
     {
-        LOG(VB_GENERAL, LOG_ERR, LOC + QString("Invalid DRM PRIME buffer %1 %2 %3 %4")
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            QString("Invalid DRM PRIME buffer %1 %2 %3 %4")
             .arg(Frame->m_buffer != nullptr).arg(Frame->m_priv[0] != nullptr)
             .arg(MythVideoFrame::FormatDescription(Frame->m_type),
                  av_get_pix_fmt_name(static_cast<AVPixelFormat>(Frame->m_pixFmt))));
@@ -148,7 +152,18 @@ MythDRMPRIMEInterop::Acquire(MythRenderOpenGL *Context,
 
     bool firstpass  = m_openglTextures.isEmpty();
     bool interlaced = is_interlaced(Scan);
-    bool composed   = static_cast<uint>(drmdesc->nb_layers) == 1 && m_composable;
+
+    // High bit-depth protection: Even if the driver groups the frame
+    // components into a single layer (nb_layers == 1), high bit-depth
+    // YUV video layouts (like P010) must NEVER be handled by the
+    // simple RGB composition branch.  Force multi-plane processing if
+    // the format depth exceeds 8 bits.
+    VideoFrameType swType =
+        MythAVUtil::PixelFormatToFrameType(static_cast<AVPixelFormat>(Frame->m_swPixFmt));
+    bool high_depth = (MythVideoFrame::ColorDepth(swType) > 8) ||
+                      (ColourSpace->GetColourSpaceDepth() > 8);
+    bool composed   = static_cast<uint>(drmdesc->nb_layers) == 1 &&
+                      m_composable && !high_depth;
     auto id         = reinterpret_cast<unsigned long long>(drmdesc);
 
     auto Separate = [this, id, drmdesc, Frame, firstpass, ColourSpace]
@@ -164,40 +179,48 @@ MythDRMPRIMEInterop::Acquire(MythRenderOpenGL *Context,
             textures = m_openglTextures[id];
         }
 
-        if (textures.empty() ? false : MythVideoFrame::YUVFormat(textures[0]->m_frameFormat))
+        if (textures.empty() ? false :
+            MythVideoFrame::YUVFormat(textures[0]->m_frameFormat))
         {
             // Enable colour controls for YUV frame
             if (firstpass)
                 ColourSpace->SetSupportedAttributes(ALL_PICTURE_ATTRIBUTES);
+
             ColourSpace->UpdateColourSpace(Frame);
-            // and shader based deinterlacing
-            Frame->m_deinterlaceAllowed = Frame->m_deinterlaceAllowed | DEINT_SHADER;
+
+            // Allow shader-based deinterlacing hooks
+            Frame->m_deinterlaceAllowed = Frame->m_deinterlaceAllowed |
+                                          DEINT_SHADER;
         }
         return textures;
     };
 
-    // Separate texture for each plane
+    // Routing step: Process high bit-depth or native multi-plane
+    // layouts safely
     if (!composed)
         return Separate();
 
-    // Single RGB texture
-    // Disable picture attributes
+    // --- Standard 8-bit RGB Single-Layer Composition Path ---
     if (firstpass)
         ColourSpace->SetSupportedAttributes(kPictureAttributeSupported_None);
 
-    // Is deinterlacing selected? Accept any value as RGB frames can only be deinterlaced here
     bool doublerate = false;
-    MythDeintType option = Frame->GetDoubleRateOption(DEINT_CPU | DEINT_SHADER | DEINT_DRIVER, DEINT_ALL);
+    MythDeintType option = Frame->GetDoubleRateOption(DEINT_CPU |
+                                                      DEINT_SHADER |
+                                                      DEINT_DRIVER, DEINT_ALL);
     if (option != DEINT_NONE)
         doublerate = true;
     else
-        option = Frame->GetSingleRateOption(DEINT_CPU | DEINT_SHADER | DEINT_DRIVER, DEINT_ALL);
+        option = Frame->GetSingleRateOption(DEINT_CPU |
+                                            DEINT_SHADER |
+                                            DEINT_DRIVER, DEINT_ALL);
     interlaced &= option != DEINT_NONE;
 
-    // Clear redundant frame caches
+    // Cache evaluation step: Only clear cached texture groups if they
+    // aren't actively referenced
     if (interlaced && !m_deinterlacing)
     {
-        LOG(VB_PLAYBACK, LOG_INFO, LOC + "Clearing progessive frame cache");
+        LOG(VB_PLAYBACK, LOG_INFO, LOC + "Clearing progressive frame cache");
         DeleteTextures();
     }
     else if (m_deinterlacing && !interlaced)
@@ -209,17 +232,16 @@ MythDRMPRIMEInterop::Acquire(MythRenderOpenGL *Context,
 
     if (!m_openglTextures.contains(id))
     {
-        // This will create 2 half height textures representing the top and bottom fields
-        // if deinterlacing
         result = CreateTextures(drmdesc, m_openglContext, Frame, false,
-                                m_deinterlacing ? kScan_Interlaced : kScan_Progressive);
-        // Fallback to separate textures if the driver does not support composition
+                                m_deinterlacing
+                                ? kScan_Interlaced : kScan_Progressive);
         if (result.empty())
         {
             m_composable = false;
             m_deinterlacing = false;
             DeleteTextures();
-            LOG(VB_GENERAL, LOG_INFO, LOC + "YUV composition failed. Trying separate textures.");
+            LOG(VB_GENERAL, LOG_INFO, LOC +
+                "YUV composition failed. Trying separate textures.");
             return Separate();
         }
         m_openglTextures.insert(id, result);
@@ -234,7 +256,8 @@ MythDRMPRIMEInterop::Acquire(MythRenderOpenGL *Context,
         result.clear();
         Frame->m_deinterlaceInuse = DEINT_DRIVER | DEINT_BASIC;
         Frame->m_deinterlaceInuse2x = doublerate;
-        bool tff = Frame->m_interlacedReverse ? !Frame->m_topFieldFirst : Frame->m_topFieldFirst;
+        bool tff = Frame->m_interlacedReverse
+                   ? !Frame->m_topFieldFirst : Frame->m_topFieldFirst;
         int value {0};
         if (Scan == kScan_Interlaced)
             value = tff ? 1 : 0;
@@ -247,7 +270,8 @@ MythDRMPRIMEInterop::Acquire(MythRenderOpenGL *Context,
 }
 
 #if CONFIG_DRM_VIDEO
-bool MythDRMPRIMEInterop::HandleDRMVideo(MythVideoColourSpace* ColourSpace, MythVideoFrame* Frame,
+bool MythDRMPRIMEInterop::HandleDRMVideo(MythVideoColourSpace* ColourSpace,
+                                         MythVideoFrame* Frame,
                                          AVDRMFrameDescriptor* DRMDesc)
 {
     if (!((m_type == DRM_DRMPRIME) && !m_drmTriedAndFailed && Frame && DRMDesc && ColourSpace))

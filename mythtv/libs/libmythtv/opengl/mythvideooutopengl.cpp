@@ -14,23 +14,31 @@
 #include "decoders/mythcodeccontext.h"
 #include "mythplayer.h"
 #include "mythvideoprofile.h"
+
 #include "opengl/mythopenglinterop.h"
 #include "opengl/mythopenglvideo.h"
 #include "opengl/mythvideooutopengl.h"
+#if CONFIG_LIBPLACEBO
+#include "opengl/mythopenglplacebovideo.h"
+#endif
 #include "osd.h"
 
 #define LOC QString("VidOutGL: ")
 
 /*! \brief Generate the list of available OpenGL profiles
  *
- * \note This could be improved by eliminating unsupported profiles at run time -
- * but it is currently called statically and hence options would be fixed and unable
- * to reflect changes in UI render device.
+ * \note This could be improved by eliminating unsupported profiles at
+ * run time - but it is currently called statically and hence options
+ * would be fixed and unable to reflect changes in UI render device.
 */
 void MythVideoOutputOpenGL::GetRenderOptions(RenderOptions& Options)
 {
     QStringList safe;
-    safe << "opengl" << "opengl-yv12";
+    safe.append("opengl");
+    safe.append("opengl-yv12");
+#if CONFIG_LIBPLACEBO
+    safe.append("opengl-pl");
+#endif
 
     // all profiles can handle all software frames
     (*Options.safe_renderers)["dummy"].append(safe);
@@ -59,7 +67,31 @@ void MythVideoOutputOpenGL::GetRenderOptions(RenderOptions& Options)
     Options.renderers->append("opengl-yv12");
     Options.priorities->insert("opengl-yv12", 65);
 
+#if CONFIG_LIBPLACEBO
+    Options.renderers->append("opengl-pl");
+    Options.priorities->insert("opengl-pl", 75);
+#endif
+
 #if CONFIG_VAAPI || CONFIG_VIDEOTOOLBOX || CONFIG_MEDIACODEC || CONFIG_VDPAU || CONFIG_NVDEC || CONFIG_MMAL || CONFIG_V4L2PRIME || CONFIG_EGL
+
+#if CONFIG_LIBPLACEBO
+    Options.renderers->append("opengl-pl-hw");
+    (*Options.safe_renderers)["dummy"].append("opengl-pl-hw");
+    Options.priorities->insert("opengl-pl-hw", 115);
+#if CONFIG_VAAPI
+    if (Options.decoders->contains("vaapi"))
+        (*Options.safe_renderers)["vaapi"].append("opengl-pl-hw");
+#endif
+#if CONFIG_NVDEC
+    if (Options.decoders->contains("nvdec"))
+        (*Options.safe_renderers)["nvdec"].append("opengl-pl-hw");
+#endif
+#if CONFIG_EGL
+    if (Options.decoders->contains("drmprime"))
+        (*Options.safe_renderers)["drmprime"].append("opengl-pl-hw");
+#endif
+#endif
+
     Options.renderers->append("opengl-hw");
     (*Options.safe_renderers)["dummy"].append("opengl-hw");
     Options.priorities->insert("opengl-hw", 110);
@@ -104,17 +136,19 @@ MythVideoOutputOpenGL::MythVideoOutputOpenGL(MythMainWindow* MainWindow,
                                              MythDisplay *MDisplay,
                                              const MythVideoProfilePtr& VideoProfile,
                                              QString &Profile)
-  : MythVideoOutputGPU(MainWindow, Render, Painter, MDisplay, VideoProfile, Profile),
-    m_openglRender(Render)
+  : MythVideoOutputGPU(MainWindow, Render, Painter, MDisplay,
+                       VideoProfile, Profile)
+  , m_openglRender(Render)
 {
-    // Complete list of formats supported for OpenGL 2.0 and higher and OpenGL ES3.X
+    // Complete list of formats supported for OpenGL 2.0 and higher
+    // and OpenGL ES3.X
     static VideoFrameTypes s_openglRenderFormats =
     {
-        FMT_YV12,     FMT_NV12,      FMT_YUV422P,   FMT_YUV444P,
-        FMT_YUV420P9, FMT_YUV420P10, FMT_YUV420P12, FMT_YUV420P14, FMT_YUV420P16,
-        FMT_YUV422P9, FMT_YUV422P10, FMT_YUV422P12, FMT_YUV422P14, FMT_YUV422P16,
-        FMT_YUV444P9, FMT_YUV444P10, FMT_YUV444P12, FMT_YUV444P14, FMT_YUV444P16,
-        FMT_P010,     FMT_P016,
+        FMT_YV12,      FMT_NV12,      FMT_YUV422P,   FMT_YUV444P,
+        FMT_YUV420P9,  FMT_YUV420P10, FMT_YUV420P12, FMT_YUV420P14,
+        FMT_YUV420P16, FMT_YUV422P9,  FMT_YUV422P10, FMT_YUV422P12,
+        FMT_YUV422P14, FMT_YUV422P16, FMT_YUV444P9,  FMT_YUV444P10,
+        FMT_YUV444P12, FMT_YUV444P14, FMT_YUV444P16, FMT_P010, FMT_P016
     };
 
     // OpenGL ES 2.0 and OpenGL1.X only allow luminance textures
@@ -134,11 +168,14 @@ MythVideoOutputOpenGL::MythVideoOutputOpenGL(MythMainWindow* MainWindow,
 
     // Enable performance monitoring if requested
     // This will report the execution time for the key GL code blocks
-    // N.B. 'Upload' should always be zero when using hardware decoding and direct
-    // rendering. Any copy cost for direct rendering will be included within 'Render'
+    // N.B. 'Upload' should always be zero when using hardware
+    // decoding and direct rendering. Any copy cost for direct
+    // rendering will be included within 'Render'
     if (VERBOSE_LEVEL_CHECK(VB_GPUVIDEO, LOG_INFO))
     {
-        m_openGLPerf = new MythOpenGLPerf("GLVidPerf: ", { "Upload:", "Clear:", "Render:", "Flush:", "Swap:" });
+        m_openGLPerf = new MythOpenGLPerf("GLVidPerf: ",
+                                          { "Upload:", "Clear:", "Render:",
+                                            "Flush:", "Swap:" });
         if (!m_openGLPerf->isCreated())
         {
             delete m_openGLPerf;
@@ -155,14 +192,33 @@ MythVideoOutputOpenGL::MythVideoOutputOpenGL(MythMainWindow* MainWindow,
     if (!qobject_cast<MythOpenGLPainter*>(m_painter))
         LOG(VB_GENERAL, LOG_ERR, LOC + "No OpenGL painter");
 
-    // Create OpenGLVideo
-    m_video = new MythOpenGLVideo(m_openglRender, &m_videoColourSpace, this, m_videoProfile, m_profile);
+#if CONFIG_LIBPLACEBO
+    if (m_profile.startsWith("opengl-pl"))
+    {
+        m_video = new MythOpenGLPlaceboVideo(m_openglRender, &m_videoColourSpace,
+                                             this, m_videoProfile, m_profile);
+        if (m_video && !m_video->IsValid())
+        {
+            LOG(VB_GENERAL, LOG_WARNING, LOC +
+                "Placebo init failed - falling back to OpenGLVideo");
+            delete m_video;
+            m_video = nullptr;
+        }
+    }
+#endif
+    if (!m_video)
+    {
+        m_video = new MythOpenGLVideo(m_openglRender, &m_videoColourSpace,
+                                      this, m_videoProfile, m_profile);
+    }
+
     if (m_video)
     {
         m_video->SetViewportRect(MythVideoOutputOpenGL::GetDisplayVisibleRectAdj());
         if (!m_video->IsValid())
         {
-            LOG(VB_GENERAL, LOG_ERR, LOC + "Failed to create valid OpenGL video");
+            LOG(VB_GENERAL, LOG_ERR, LOC +
+                "Failed to create valid OpenGL video");
             delete m_video;
             m_video = nullptr;
         }
@@ -180,7 +236,8 @@ MythVideoOutputOpenGL::~MythVideoOutputOpenGL()
 }
 
 bool MythVideoOutputOpenGL::Init(const QSize VideoDim, const QSize VideoDispDim,
-                                 float Aspect, const QRect DisplayVisibleRect, MythCodecID CodecId)
+                                 float Aspect, const QRect DisplayVisibleRect,
+                                 MythCodecID CodecId)
 {
     if (!(m_openglRender && m_painter && m_video))
     {
@@ -190,16 +247,19 @@ bool MythVideoOutputOpenGL::Init(const QSize VideoDim, const QSize VideoDispDim,
 
     if (!gCoreContext->IsUIThread())
     {
-        LOG(VB_GENERAL, LOG_ERR, LOC + "Cannot initialise OpenGL video from this thread");
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            "Cannot initialise OpenGL video from this thread");
         return false;
     }
 
     OpenGLLocker ctx_lock(m_openglRender);
 
-    if (!MythVideoOutputGPU::Init(VideoDim, VideoDispDim, Aspect, DisplayVisibleRect, CodecId))
+    if (!MythVideoOutputGPU::Init(VideoDim, VideoDispDim, Aspect,
+                                  DisplayVisibleRect, CodecId))
         return false;
 
-    // This works around an issue with VDPAU direct rendering using legacy drivers
+    // This works around an issue with VDPAU direct rendering using
+    // legacy drivers
     m_openglRender->Flush();
 
     return true;
@@ -235,7 +295,8 @@ QRect MythVideoOutputOpenGL::GetDisplayVisibleRectAdj()
     return dvr;
 }
 
-void MythVideoOutputOpenGL::PrepareFrame(MythVideoFrame* Frame, FrameScanType Scan)
+void MythVideoOutputOpenGL::PrepareFrame(MythVideoFrame* Frame,
+                                         FrameScanType Scan)
 {
     if (!m_openglRender)
         return;
@@ -261,7 +322,8 @@ void MythVideoOutputOpenGL::PrepareFrame(MythVideoFrame* Frame, FrameScanType Sc
         m_openglRender->logDebugMarker(LOC + "PROCESS_FRAME_END");
 }
 
-void MythVideoOutputOpenGL::RenderFrame(MythVideoFrame* Frame, FrameScanType Scan)
+void MythVideoOutputOpenGL::RenderFrame(MythVideoFrame* Frame,
+                                        FrameScanType Scan)
 {
     if (!m_openglRender)
         return;
@@ -290,18 +352,23 @@ void MythVideoOutputOpenGL::RenderFrame(MythVideoFrame* Frame, FrameScanType Sca
     if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO))
         m_openglRender->logDebugMarker(LOC + "CLEAR_START");
 
-    if (!Frame || Frame->m_dummy || m_needFullClear || ((m_openglRender->GetExtraFeatures() & kGLTiled) != 0))
+    if (!Frame || Frame->m_dummy || m_needFullClear ||
+        ((m_openglRender->GetExtraFeatures() & kGLTiled) != 0))
     {
-        m_openglRender->SetBackground(m_clearColor, m_clearColor, m_clearColor, m_clearAlpha);
+        m_openglRender->SetBackground(m_clearColor, m_clearColor,
+                                      m_clearColor, m_clearAlpha);
         m_openglRender->ClearFramebuffer();
     }
-    // Avoid clearing the framebuffer if it will be entirely overwritten by video
+    // Avoid clearing the framebuffer if it will be entirely
+    // overwritten by video
     else if (!VideoIsFullScreen())
     {
         if (IsEmbedding())
         {
-            // use MythRenderOpenGL rendering as it will clear to the appropriate 'black level'
-            m_openglRender->ClearRect(nullptr, GetWindowRect(), m_clearColor, m_clearAlpha);
+            // use MythRenderOpenGL rendering as it will clear to the
+            // appropriate 'black level'
+            m_openglRender->ClearRect(nullptr, GetWindowRect(),
+                                      m_clearColor, m_clearAlpha);
         }
         else
         {
@@ -309,7 +376,8 @@ void MythVideoOutputOpenGL::RenderFrame(MythVideoFrame* Frame, FrameScanType Sca
             // clear the unused portions of the screen
             QRegion toclear = GetBoundingRegion();
             for (const auto& rect : std::as_const(toclear))
-                m_openglRender->ClearRect(nullptr, rect, m_clearColor, m_clearAlpha);
+                m_openglRender->ClearRect(nullptr, rect, m_clearColor,
+                                          m_clearAlpha);
         }
     }
 
@@ -375,15 +443,25 @@ QStringList MythVideoOutputOpenGL::GetAllowedRenderers(MythRenderOpenGL *Render,
 
     if (codec_sw_copy(CodecId))
     {
-        allowed << "opengl" << "opengl-yv12";
+#if CONFIG_LIBPLACEBO
+        allowed.append("opengl-pl");
+#endif
+        allowed.append("opengl");
+        allowed.append("opengl-yv12");
         return allowed;
     }
 
     if (auto format = FrameTypeForCodec(CodecId); FMT_NONE != format)
     {
         MythInteropGPU::InteropMap supported;
-        if (MythOpenGLInterop::GetTypes(Render, supported); supported.find(format) != supported.cend())
-            allowed << "opengl-hw";
+        if (MythOpenGLInterop::GetTypes(Render, supported);
+            supported.find(format) != supported.cend())
+        {
+#if CONFIG_LIBPLACEBO
+            allowed.append("opengl-pl-hw");
+#endif
+            allowed.append("opengl-hw");
+        }
     }
     return allowed;
 }

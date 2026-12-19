@@ -59,12 +59,14 @@ uint MythVideoProfileItem::GetPriority() const
 // If string is blank then assumes a match.
 // If value is 0 or negative assume a match (i.e. value unknown assumes a match)
 // float values must be no more than 3 decimals.
-bool MythVideoProfileItem::CheckRange(const QString &Key, float Value, bool *Ok) const
+bool MythVideoProfileItem::CheckRange(const QString &Key, float Value,
+                                      bool *Ok) const
 {
     return CheckRange(Key, Value, 0, true, Ok);
 }
 
-bool MythVideoProfileItem::CheckRange(const QString &Key, int Value, bool *Ok) const
+bool MythVideoProfileItem::CheckRange(const QString &Key, int Value,
+                                      bool *Ok) const
 {
     return CheckRange(Key, 0.0, Value, false, Ok);
 }
@@ -215,7 +217,8 @@ bool MythVideoProfileItem::CheckRange(const QString& Key,
     return match;
 }
 
-bool MythVideoProfileItem::IsMatch(QSize Size, float Framerate, const QString &CodecName,
+bool MythVideoProfileItem::IsMatch(QSize Size, float Framerate,
+                                   const QString &CodecName,
                                    const QStringList &DisallowedDecoders) const
 {
     bool match = true;
@@ -255,11 +258,19 @@ auto MythVideoProfileItem::IsValid() const
     QString renderer = Get(PREF_RENDER);
     if (decoder.isEmpty() || renderer.isEmpty())
         return result { false, "Need a decoder and renderer" };
-    if (auto decoders = MythVideoProfile::GetDecoders(); !decoders.contains(decoder))
-        return result { false, QString("decoder %1 is not available").arg(decoder) };
-    if (auto renderers = MythVideoProfile::GetVideoRenderers(decoder); !renderers.contains(renderer))
-        return result { false, QString("renderer %1 is not supported with decoder %2") .arg(renderer, decoder) };
-
+    if (auto decoders = MythVideoProfile::GetDecoders();
+        !decoders.contains(decoder))
+    {
+        return result { false,
+            QString("decoder %1 is not available").arg(decoder) };
+    }
+    if (auto renderers = MythVideoProfile::GetVideoRenderers(decoder);
+        !renderers.contains(renderer))
+    {
+        return result { false,
+            QString("renderer %1 is not supported with decoder %2")
+            .arg(renderer, decoder) };
+    }
     return result { true, {}};
 }
 
@@ -288,7 +299,8 @@ QString MythVideoProfileItem::toString() const
         .arg(width, height, framerate, codecs);
     QString str =  QString("cmp(%1%2) %7 dec(%3) cpus(%4) skiploop(%5) rend(%6) ")
         .arg(cmp0, QString(cmp1.isEmpty() ? "" : ",") + cmp1,
-             decoder, QString::number(max_cpus), skiploop ? "enabled" : "disabled",
+             decoder, QString::number(max_cpus), skiploop
+             ? "enabled" : "disabled",
              renderer, cond);
     str += QString("deint(%1,%2) upscale(%3)").arg(deint0, deint1, upscale);
     return str;
@@ -310,7 +322,8 @@ MythVideoProfile::MythVideoProfile()
     {
         if (auto [valid, error] = item.IsValid(); !valid)
         {
-            LOG(VB_GENERAL, LOG_ERR, LOC + "Rejecting: " + item.toString() + "\n\t\t\t" + error);
+            LOG(VB_GENERAL, LOG_ERR, LOC + "Rejecting: " +
+                item.toString() + "\n\t\t\t" + error);
             continue;
         }
 
@@ -319,7 +332,8 @@ MythVideoProfile::MythVideoProfile()
     }
 }
 
-void MythVideoProfile::SetInput(QSize Size, float Framerate, const QString &CodecName,
+void MythVideoProfile::SetInput(QSize Size, float Framerate,
+                                const QString &CodecName,
                                 const QStringList &DisallowedDecoders)
 {
     QMutexLocker locker(&m_lock);
@@ -341,7 +355,8 @@ void MythVideoProfile::SetInput(QSize Size, float Framerate, const QString &Code
         change = true;
     }
     if (change)
-        LoadBestPreferences(m_lastSize, m_lastRate, m_lastCodecName, DisallowedDecoders);
+        LoadBestPreferences(m_lastSize, m_lastRate, m_lastCodecName,
+                            DisallowedDecoders);
 }
 
 void MythVideoProfile::SetOutput(float Framerate)
@@ -397,7 +412,8 @@ QString MythVideoProfile::GetVideoRenderer() const
 void MythVideoProfile::SetVideoRenderer(const QString &VideoRenderer)
 {
     QMutexLocker locker(&m_lock);
-    LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("SetVideoRenderer: '%1'").arg(VideoRenderer));
+    LOG(VB_PLAYBACK, LOG_INFO, LOC +
+        QString("SetVideoRenderer: '%1'").arg(VideoRenderer));
     if (VideoRenderer == GetVideoRenderer())
         return;
 
@@ -439,7 +455,8 @@ void MythVideoProfile::SetPreference(const QString &Key, const QString &Value)
 }
 
 std::vector<MythVideoProfileItem>::const_iterator MythVideoProfile::FindMatch
-    (const QSize Size, float Framerate, const QString &CodecName, const QStringList& DisallowedDecoders)
+    (const QSize Size, float Framerate, const QString &CodecName,
+     const QStringList& DisallowedDecoders)
 {
     for (auto it = m_allowedPreferences.cbegin(); it != m_allowedPreferences.cend(); ++it)
         if ((*it).IsMatch(Size, Framerate, CodecName, DisallowedDecoders))
@@ -455,7 +472,8 @@ void MythVideoProfile::LoadBestPreferences(const QSize Size, float Framerate,
     auto olddeint2x = GetPreference(PREF_DEINT2X);
     auto oldupscale = GetPreference(PREF_UPSCALE);
 
-    LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("LoadBestPreferences(%1x%2, %3, %4)")
+    LOG(VB_PLAYBACK, LOG_INFO, LOC +
+        QString("LoadBestPreferences(%1x%2, %3, %4)")
         .arg(Size.width()).arg(Size.height())
         .arg(static_cast<double>(Framerate), 0, 'f', 3).arg(CodecName));
 
@@ -480,15 +498,17 @@ void MythVideoProfile::LoadBestPreferences(const QSize Size, float Framerate,
     if (auto upscale = GetPreference(PREF_UPSCALE); upscale.isEmpty())
         SetPreference(PREF_UPSCALE, UPSCALE_DEFAULT);
 
-    LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("LoadBestPreferences result: "
-            "priority:%1 width:%2 height:%3 fps:%4 codecs:%5")
-            .arg(GetPreference(PREF_PRIORITY), GetPreference(COND_WIDTH),
-                 GetPreference(COND_HEIGHT),   GetPreference(COND_RATE),
-                 GetPreference(COND_CODECS)));
-    LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("decoder:%1 renderer:%2 deint0:%3 deint1:%4 cpus:%5 upscale:%6")
-            .arg(GetPreference(PREF_DEC),     GetPreference(PREF_RENDER),
-                 GetPreference(PREF_DEINT1X), GetPreference(PREF_DEINT2X),
-                 GetPreference(PREF_CPUS),    GetPreference(PREF_UPSCALE)));
+    LOG(VB_PLAYBACK, LOG_INFO, LOC +
+        QString("LoadBestPreferences result: "
+                "priority:%1 width:%2 height:%3 fps:%4 codecs:%5")
+        .arg(GetPreference(PREF_PRIORITY), GetPreference(COND_WIDTH),
+             GetPreference(COND_HEIGHT),   GetPreference(COND_RATE),
+             GetPreference(COND_CODECS)));
+    LOG(VB_PLAYBACK, LOG_INFO, LOC +
+        QString("decoder:%1 renderer:%2 deint0:%3 deint1:%4 cpus:%5 upscale:%6")
+        .arg(GetPreference(PREF_DEC),     GetPreference(PREF_RENDER),
+             GetPreference(PREF_DEINT1X), GetPreference(PREF_DEINT2X),
+             GetPreference(PREF_CPUS),    GetPreference(PREF_UPSCALE)));
 
     // Signal any changes
     if (auto upscale = GetPreference(PREF_UPSCALE); oldupscale != upscale)
@@ -531,8 +551,9 @@ std::vector<MythVideoProfileItem> MythVideoProfile::LoadDB(uint GroupId)
                 if (valid)
                     list.push_back(tmp);
                 else
-                    LOG(VB_PLAYBACK, LOG_NOTICE, LOC + QString("Ignoring profile %1 (%2)")
-                            .arg(profileid).arg(error));
+                    LOG(VB_PLAYBACK, LOG_NOTICE, LOC +
+                        QString("Ignoring profile %1 (%2)")
+                        .arg(profileid).arg(error));
             }
             tmp.Clear();
             profileid = query.value(0).toUInt();
@@ -547,7 +568,8 @@ std::vector<MythVideoProfileItem> MythVideoProfile::LoadDB(uint GroupId)
         if (valid)
             list.push_back(tmp);
         else
-            LOG(VB_PLAYBACK, LOG_NOTICE, LOC + QString("Ignoring profile %1 (%2)")
+            LOG(VB_PLAYBACK, LOG_NOTICE, LOC +
+                QString("Ignoring profile %1 (%2)")
                 .arg(profileid).arg(error));
     }
 
@@ -555,7 +577,8 @@ std::vector<MythVideoProfileItem> MythVideoProfile::LoadDB(uint GroupId)
     return list;
 }
 
-bool MythVideoProfile::DeleteDB(uint GroupId, const std::vector<MythVideoProfileItem> &Items)
+bool MythVideoProfile::DeleteDB(uint GroupId,
+                                const std::vector<MythVideoProfileItem> &Items)
 {
     MSqlQuery query(MSqlQuery::InitCon());
     query.prepare(
@@ -581,7 +604,8 @@ bool MythVideoProfile::DeleteDB(uint GroupId, const std::vector<MythVideoProfile
     return ok;
 }
 
-bool MythVideoProfile::SaveDB(uint GroupId, std::vector<MythVideoProfileItem> &Items)
+bool MythVideoProfile::SaveDB(uint GroupId,
+                              std::vector<MythVideoProfileItem> &Items)
 {
     MSqlQuery query(MSqlQuery::InitCon());
 
@@ -849,9 +873,9 @@ QString MythVideoProfile::GetDecoderHelp(const QString& Decoder)
     if (Decoder.endsWith("-dec"))
     {
         msg += tr("The decoder will transfer frames back to system memory "
-                           "which will significantly reduce performance but may allow "
-                           "other functionality to be used (such as automatic "
-                           "letterbox detection). ");
+                  "which will significantly reduce performance but may allow "
+                  "other functionality to be used (such as automatic "
+                  "letterbox detection). ");
     }
     return msg;
 }
@@ -864,6 +888,10 @@ QString MythVideoProfile::GetVideoRendererName(const QString &Renderer)
         kRendName["opengl"]      = tr("OpenGL");
         kRendName["opengl-yv12"] = tr("OpenGL YV12");
         kRendName["opengl-hw"]   = tr("OpenGL Hardware");
+#if CONFIG_LIBPLACEBO
+        kRendName["opengl-pl"]   = tr("OpenGL (libplacebo)");
+        kRendName["opengl-pl-hw"] = tr("OpenGL Hardware (libplacebo)");
+#endif
         kRendName["vulkan"]      = tr("Vulkan");
     }
 
@@ -895,7 +923,8 @@ QStringList MythVideoProfile::GetProfiles(const QString &HostName)
 
 QString MythVideoProfile::GetDefaultProfileName(const QString &HostName)
 {
-    auto tmp = gCoreContext->GetSettingOnHost("DefaultVideoPlaybackProfile", HostName);
+    auto tmp = gCoreContext->GetSettingOnHost("DefaultVideoPlaybackProfile",
+                                              HostName);
     QStringList profiles = GetProfiles(HostName);
     tmp = profiles.contains(tmp) ? tmp : QString();
 
@@ -906,15 +935,18 @@ QString MythVideoProfile::GetDefaultProfileName(const QString &HostName)
 
         tmp = profiles.contains("Normal") ? "Normal" : tmp;
         if (!tmp.isEmpty())
-            gCoreContext->SaveSettingOnHost("DefaultVideoPlaybackProfile", tmp, HostName);
+            gCoreContext->SaveSettingOnHost("DefaultVideoPlaybackProfile",
+                                            tmp, HostName);
     }
 
     return tmp;
 }
 
-void MythVideoProfile::SetDefaultProfileName(const QString &ProfileName, const QString &HostName)
+void MythVideoProfile::SetDefaultProfileName(const QString &ProfileName,
+                                             const QString &HostName)
 {
-    gCoreContext->SaveSettingOnHost("DefaultVideoPlaybackProfile", ProfileName, HostName);
+    gCoreContext->SaveSettingOnHost("DefaultVideoPlaybackProfile",
+                                    ProfileName, HostName);
 }
 
 uint MythVideoProfile::GetProfileGroupID(const QString &ProfileName,
@@ -937,10 +969,18 @@ uint MythVideoProfile::GetProfileGroupID(const QString &ProfileName,
     return 0;
 }
 
-void MythVideoProfile::CreateProfile(uint GroupId, uint Priority,
-    const QString& Width, const QString& Height, const QString& Codecs,
-    const QString& Decoder, uint MaxCpus, bool SkipLoop, const QString& VideoRenderer,
-    const QString& Deint1, const QString& Deint2, const QString &Upscale)
+void MythVideoProfile::CreateProfile(uint GroupId,
+                                     uint Priority,
+                                     const QString& Width,
+                                     const QString& Height,
+                                     const QString& Codecs,
+                                     const QString& Decoder,
+                                     uint MaxCpus,
+                                     bool SkipLoop,
+                                     const QString& VideoRenderer,
+                                     const QString& Deint1,
+                                     const QString& Deint2,
+                                     const QString &Upscale)
 {
     MSqlQuery query(MSqlQuery::InitCon());
 
@@ -1011,7 +1051,8 @@ void MythVideoProfile::CreateProfile(uint GroupId, uint Priority,
     }
 }
 
-uint MythVideoProfile::CreateProfileGroup(const QString &ProfileName, const QString &HostName)
+uint MythVideoProfile::CreateProfileGroup(const QString &ProfileName,
+                                          const QString &HostName)
 {
     MSqlQuery query(MSqlQuery::InitCon());
     query.prepare(
@@ -1030,7 +1071,8 @@ uint MythVideoProfile::CreateProfileGroup(const QString &ProfileName, const QStr
     return GetProfileGroupID(ProfileName, HostName);
 }
 
-bool MythVideoProfile::DeleteProfileGroup(const QString &GroupName, const QString &HostName)
+bool MythVideoProfile::DeleteProfileGroup(const QString &GroupName,
+                                          const QString &HostName)
 {
     bool ok = true;
     MSqlQuery query(MSqlQuery::InitCon());
@@ -1114,17 +1156,35 @@ void MythVideoProfile::CreateProfiles(const QString &HostName)
                       "ffmpeg", 1, true, "opengl",
                       "medium", "medium");
     }
+
+#if CONFIG_LIBPLACEBO
+    if (!profiles.contains("OpenGL (libplacebo)"))
+    {
+        (void)tr("OpenGL (libplacebo)",
+                 "Sample: OpenGL (libplacebo)");
+        uint groupid = CreateProfileGroup("OpenGL (libplacebo)", HostName);
+        CreateProfile(groupid, 1, "", "", "",
+                      "ffmpeg", 2, true, "opengl-pl",
+                      "shader:high", "shader:high");
+    }
 #endif
+
+#endif // OpenGL
 
 #if CONFIG_VAAPI
     if (!profiles.contains("VAAPI Normal"))
     {
         (void)tr("VAAPI Normal", "Sample: VAAPI average quality");
         uint groupid = CreateProfileGroup("VAAPI Normal", HostName);
-        CreateProfile(groupid, 1, "", "", "",
+        CreateProfile(groupid, 2, "", "", "",
                       "vaapi", 2, true, "opengl-hw",
                       "shader:driver:high", "shader:driver:high");
+#if CONFIG_LIBPLACEBO
         CreateProfile(groupid, 1, "", "", "",
+                      "vaapi", 2, true, "opengl-pl-hw",
+                      "shader:driver:high", "shader:driver:high");
+#endif
+        CreateProfile(groupid, 3, "", "", "",
                       "ffmpeg", 2, true, "opengl-yv12",
                       "shader:medium", "shader:medium");
     }
@@ -1165,10 +1225,15 @@ void MythVideoProfile::CreateProfiles(const QString &HostName)
     {
         (void)tr("NVDEC Normal", "Sample: NVDEC Normal");
         uint groupid = CreateProfileGroup("NVDEC Normal", HostName);
-        CreateProfile(groupid, 1, "", "", "",
+        CreateProfile(groupid, 2, "", "", "",
                       "nvdec", 1, true, "opengl-hw",
                       "shader:driver:high", "shader:driver:high");
+#if CONFIG_LIBPLACEBO
         CreateProfile(groupid, 1, "", "", "",
+                      "nvdec", 1, true, "opengl-pl-hw",
+                      "shader:driver:high", "shader:driver:high");
+#endif
+        CreateProfile(groupid, 3, "", "", "",
                       "ffmpeg", 2, true, "opengl-yv12",
                       "shader:high", "shader:high");
     }
@@ -1235,27 +1300,38 @@ QString MythVideoProfile::GetVideoRendererHelp(const QString &Renderer)
     if (Renderer == "direct3d")
     {
         return tr("Windows video renderer based on Direct3D. Requires "
-                  "video card compatible with Direct3D 9. This is the preferred "
-                  "renderer for current Windows systems.");
+                  "video card compatible with Direct3D 9. This is the "
+                  "preferred renderer for current Windows systems.");
     }
 
     if (Renderer == "opengl")
     {
-        return tr("Video is converted to an intermediate format by the CPU (YUV2) "
-                  "before OpenGL is used for color conversion, scaling, picture controls"
-                  " and optionally deinterlacing. Processing is balanced between the CPU "
-                  "and GPU.");
+        return tr("Video is converted to an intermediate format by the CPU "
+                  "(YUV2) before OpenGL is used for color conversion, "
+                  "scaling, picture controls and optionally deinterlacing. "
+                  "Processing is balanced between the CPU and GPU.");
     }
 
     if (Renderer == "opengl-yv12")
     {
         return tr("OpenGL is used for all color conversion, scaling, picture "
-                  "controls and optionally deinterlacing. CPU load is low but a slightly more "
-                  "powerful GPU is needed for deinterlacing.");
+                  "controls and optionally deinterlacing. CPU load is low but "
+                  "a slightly more powerful GPU is needed for deinterlacing.");
     }
 
     if (Renderer == "opengl-hw")
-        return tr("This video renderer is used by hardware decoders to display frames using OpenGL.");
+        return tr("This video renderer is used by hardware decoders to "
+                  "display frames using OpenGL.");
+
+    if (Renderer == "opengl-pl")
+        return tr("This video renderer uses opengl+libplacebo for color "
+                  "management. It is slightly more resource intensive than "
+                  "opengl-yv12");
+
+    if (Renderer == "opengl-pl-hw")
+        return tr("This video renderer is used by hardware decoders to "
+                  "display frames using OpenGL + libplacebo. It is a bit "
+                  "more resource intensive than opengl-hw.");
 
     return tr("Video rendering method");
 }
@@ -1265,10 +1341,12 @@ QString MythVideoProfile::GetPreferredVideoRenderer(const QString &Decoder)
     return GetBestVideoRenderer(GetVideoRenderers(Decoder));
 }
 
-QStringList MythVideoProfile::GetFilteredRenderers(const QString &Decoder, const QStringList &Renderers)
+QStringList MythVideoProfile::GetFilteredRenderers(const QString &Decoder,
+                                                   const QStringList &Renderers)
 {
     const QStringList safe = GetVideoRenderers(Decoder);
-    LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Safe renderers for '%1': %2").arg(Decoder, safe.join(",")));
+    LOG(VB_PLAYBACK, LOG_INFO, LOC +
+        QString("Safe renderers for '%1': %2").arg(Decoder, safe.join(",")));
 
     QStringList filtered;
     for (const auto& dec : std::as_const(safe))
@@ -1328,7 +1406,8 @@ void MythVideoProfile::InitStatics(bool Reinit /*= false*/)
     if (!gCoreContext->IsUIThread())
     {
         if (!kSafeInitialized)
-            LOG(VB_GENERAL, LOG_ERR, LOC + "Cannot initialise video profiles from this thread");
+            LOG(VB_GENERAL, LOG_ERR, LOC +
+                "Cannot initialise video profiles from this thread");
         return;
     }
 

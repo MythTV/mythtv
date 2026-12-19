@@ -15,20 +15,28 @@ class MythVideoOutputGPU : public MythVideoOutput
 
   public:
     static void GetRenderOptions(RenderOptions& Options, MythRender* Render);
-    static MythVideoOutputGPU* Create(MythMainWindow* MainWindow, MythRender* Render,
-                                      MythPainter* Painter, MythDisplay* Display,
+    static MythVideoOutputGPU* Create(MythMainWindow* MainWindow,
+                                      MythRender* Render,
+                                      MythPainter* Painter,
+                                      MythDisplay* Display,
                                       const QString& Decoder,
-                                      MythCodecID CodecID,       QSize VideoDim,
-                                      QSize VideoDispDim,        float VideoAspect,
-                                      float FrameRate,           uint  PlayerFlags,
-                                      const QString& Codec,      int ReferenceFrames,
+                                      MythCodecID CodecID,
+                                      QSize VideoDim,
+                                      QSize VideoDispDim,
+                                      float VideoAspect,
+                                      float FrameRate,
+                                      uint  PlayerFlags,
+                                      const QString& Codec,
+                                      int ReferenceFrames,
                                       const VideoFrameTypes*& RenderFormats);
     static VideoFrameType FrameTypeForCodec(MythCodecID CodecId);
    ~MythVideoOutputGPU() override;
 
   signals:
-    void            ChangePictureAttribute(PictureAttribute Attribute, bool Direction, int Value);
-    void            PictureAttributeChanged(PictureAttribute Attribute, int Value);
+    void            ChangePictureAttribute(PictureAttribute Attribute,
+                                           bool Direction, int Value);
+    void            PictureAttributeChanged(PictureAttribute Attribute,
+                                            int Value);
     void            SupportedAttributesChanged(PictureAttributeSupported Supported);
     void            PictureAttributesUpdated(const std::map<PictureAttribute,int>& Values);
     void            RefreshState();
@@ -39,18 +47,25 @@ class MythVideoOutputGPU : public MythVideoOutput
     void            ResizeForVideo        (QSize Size = QSize());
 
   public:
-    bool            Init                  (QSize VideoDim, QSize VideoDispDim, float Aspect,
-                                           QRect DisplayVisibleRect, MythCodecID CodecId) override;
+    bool            Init                  (QSize VideoDim, QSize VideoDispDim,
+                                           float Aspect,
+                                           QRect DisplayVisibleRect,
+                                           MythCodecID CodecId) override;
     void            InitPictureAttributes () override;
     void            SetVideoFrameRate     (float NewRate) override;
-    void            PrepareFrame          (MythVideoFrame* Frame, FrameScanType Scan) override;
-    void            RenderFrame           (MythVideoFrame* Frame, FrameScanType Scan) override;
+    void            PrepareFrame          (MythVideoFrame* Frame,
+                                           FrameScanType Scan) override;
+    void            RenderFrame           (MythVideoFrame* Frame,
+                                           FrameScanType Scan) override;
     void            DiscardFrames         (bool KeyFrame, bool Flushed) override;
     void            DoneDisplayingFrame   (MythVideoFrame* Frame) override;
     void            UpdatePauseFrame      (FrameScanType Scan = kScan_Progressive) override;
     bool            InputChanged          (QSize VideoDim, QSize VideoDispDim,
-                                           float VideoAspect, MythCodecID CodecId, bool& AspectOnly,
-                                           int ReferenceFrames, bool ForceChange) override;
+                                           float VideoAspect,
+                                           MythCodecID CodecId,
+                                           bool& AspectOnly,
+                                           int ReferenceFrames,
+                                           bool ForceChange) override;
     void            EndFrame              () override;
     void            ClearAfterSeek        () override;
 

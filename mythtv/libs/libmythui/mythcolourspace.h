@@ -24,9 +24,16 @@ class MUI_PUBLIC MythColourSpace
     static MythColourSpace s_BT610_525;
     static MythColourSpace s_BT610_625;
     static MythColourSpace s_BT2020;
+    static MythColourSpace s_P3_DCI;       // Cinema Mastering Standard (D63/D65 variants)
+    static MythColourSpace s_DisplayP3;    // Modern Monitor Wide-Color (P3 Primaries with D65)
 
     static bool Alike(const MythColourSpace& First, const MythColourSpace& Second, float Fuzz);
     static QMatrix4x4 RGBtoXYZ(const MythColourSpace& Primaries);
+
+    // Generates a 3x3 chromatic adaptation matrix mapping source
+    // white point to destination white point
+    static QMatrix4x4 GetChromaticAdaptation(const MythPrimaryFloat& SrcWhite,
+                                             const MythPrimaryFloat& DstWhite);
 
     MythColourSpace() = default;
     MythColourSpace(const MythPrimariesFloat& Primaries, MythPrimaryFloat WhitePoint);

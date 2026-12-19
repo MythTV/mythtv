@@ -46,7 +46,7 @@ class MTV_PUBLIC MythAVCopy
     MythAVCopy() = default;
    ~MythAVCopy();
     int Copy(AVFrame* To, const MythVideoFrame* From, unsigned char* Buffer,
-             AVPixelFormat Fmt = AV_PIX_FMT_YUV420P);
+             AVPixelFormat Fmt = AV_PIX_FMT_NONE);
     int Copy(AVFrame* To, AVPixelFormat ToFmt, const AVFrame* From, AVPixelFormat FromFmt,
              int Width, int Height);
 
@@ -71,27 +71,27 @@ class MTV_PUBLIC MythAVUtil
     static MythHDR::HDRType FFmpegTransferToHDRType(int Transfer);
 };
 
-class MTV_PUBLIC MythStreamInfo {
-public:
-    // These are for All types
-    char                m_codecType {' '};   // V=video, A=audio, S=subtitle
-    QString             m_codecName;
-    int64_t             m_duration {0};
-    // These are for Video only
-    int                 m_width {0};
-    int                 m_height {0};
-    float               m_SampleAspectRatio {0.0};
-    // AV_FIELD_TT,          //< Top coded_first, top displayed first
-    // AV_FIELD_BB,          //< Bottom coded first, bottom displayed first
-    // AV_FIELD_TB,          //< Top coded first, bottom displayed first
-    // AV_FIELD_BT,          //< Bottom coded first, top displayed first
-    QString             m_fieldOrder {"UN"};   // UNknown, PRogressive, TT, BB, TB, BT
-    float               m_frameRate {0.0};
-    float               m_avgFrameRate {0.0};
-    // This is for audio only
-    int                 m_channels {0};
+class MTV_PUBLIC MythStreamInfo
+{
+  public:
+  // These are for All types
+  char                m_codecType {' '};   // V=video, A=audio, S=subtitle
+  QString             m_codecName;
+  int64_t             m_duration {0};
+  // These are for Video only
+  int                 m_width {0};
+  int                 m_height {0};
+  float               m_SampleAspectRatio {0.0};
+  QString             m_fieldOrder {"UN"};   // UNknown, PRogressive, TT, BB, TB, BT
+  float               m_frameRate {0.0};
+  float               m_avgFrameRate {0.0};
+  int                 m_bitDepth {8};
+  QString             m_pixelFormat;
+  MythHDR::HDRType    m_hdrType {MythHDR::SDR};
+  QString             m_colorSpace;
+  // This is for audio only
+  int                 m_channels {0};
 };
-
 
 /*
 *   Class to get stream info, used by service Video/GetStreamInfo

@@ -21,7 +21,8 @@
 
 #define LOC QString("VideoOutput: ")
 
-void MythVideoOutput::GetRenderOptions(RenderOptions& Options, MythRender* Render)
+void MythVideoOutput::GetRenderOptions(RenderOptions& Options,
+                                       MythRender* Render)
 {
     MythVideoOutputNull::GetRenderOptions(Options);
     MythVideoOutputGPU::GetRenderOptions(Options, Render);
@@ -96,9 +97,9 @@ void MythVideoOutput::GetRenderOptions(RenderOptions& Options, MythRender* Rende
  * \brief This constructor for VideoOutput must be followed by an
  *        Init(int,int,float,WId,int,int,int,int,WId) call.
  */
-MythVideoOutput::MythVideoOutput() :
-    m_dbLetterboxColour(static_cast<LetterBoxColour>(gCoreContext->GetNumSetting("LetterboxColour", 0))),
-    m_clearColor(m_dbLetterboxColour == kLetterBoxColour_Gray25 ? 64 : 0)
+MythVideoOutput::MythVideoOutput()
+    : m_dbLetterboxColour(static_cast<LetterBoxColour>(gCoreContext->GetNumSetting("LetterboxColour", 0)))
+    , m_clearColor(m_dbLetterboxColour == kLetterBoxColour_Gray25 ? 64 : 0)
 {
 }
 
@@ -108,7 +109,8 @@ MythVideoOutput::MythVideoOutput() :
  * \return true if successful, false otherwise.
  */
 bool MythVideoOutput::Init(const QSize VideoDim, const QSize VideoDispDim,
-                           float VideoAspect, const QRect WindowRect, MythCodecID CodecID)
+                           float VideoAspect, const QRect WindowRect,
+                           MythCodecID CodecID)
 {
     m_videoCodecID = CodecID;
     bool wasembedding = IsEmbedding();
@@ -119,7 +121,8 @@ bool MythVideoOutput::Init(const QSize VideoDim, const QSize VideoDispDim,
         EmbedPlayback(false, {});
     }
 
-    bool mainSuccess = InitBounds(VideoDim, VideoDispDim, VideoAspect, WindowRect);
+    bool mainSuccess = InitBounds(VideoDim, VideoDispDim, VideoAspect,
+                                  WindowRect);
 
     if (m_videoProfile)
         m_videoProfile->SetInput(GetVideoDispDim());
@@ -140,8 +143,6 @@ void MythVideoOutput::SetVideoFrameRate(float VideoFrameRate)
 
 void MythVideoOutput::SetDeinterlacing(bool Enable, bool DoubleRate, MythDeintType Force /*=DEINT_NONE*/)
 {
-
-
     if (!Enable)
     {
         m_deinterlacing = false;
@@ -172,7 +173,8 @@ void MythVideoOutput::SetDeinterlacing(bool Enable, bool DoubleRate, MythDeintTy
             doublerate = MythVideoFrame::ParseDeinterlacer(m_videoProfile->GetDoubleRatePreferences());
     }
 
-    LOG(VB_GENERAL, LOG_INFO, LOC + QString("SetDeinterlacing (Doublerate %1): Single %2 Double %3")
+    LOG(VB_GENERAL, LOG_INFO, LOC +
+        QString("SetDeinterlacing (Doublerate %1): Single %2 Double %3")
         .arg(QString::number(DoubleRate),
              MythVideoFrame::DeinterlacerPref(singlerate),
              MythVideoFrame::DeinterlacerPref(doublerate)));
@@ -184,9 +186,11 @@ void MythVideoOutput::SetDeinterlacing(bool Enable, bool DoubleRate, MythDeintTy
  * \bug We set the new width height and aspect ratio here, but we should
  *      do this based on the new video frames in Show().
  */
-bool MythVideoOutput::InputChanged(const QSize VideoDim, const QSize VideoDispDim,
+bool MythVideoOutput::InputChanged(const QSize VideoDim,
+                                   const QSize VideoDispDim,
                                    float VideoAspect, MythCodecID  CodecID,
-                                   bool& /*AspectOnly*/, int ReferenceFrames, bool /*ForceChange*/)
+                                   bool& /*AspectOnly*/, int ReferenceFrames,
+                                   bool /*ForceChange*/)
 {
     SourceChanged(VideoDim, VideoDispDim, VideoAspect);
     m_maxReferenceFrames = ReferenceFrames;
@@ -230,7 +234,8 @@ QRect MythVideoOutput::GetVisibleOSDBounds(float& VisibleAspect,
 
     float ova = GetOverridenVideoAspect();
     QRect vr = GetVideoRect();
-    float vs = vr.height() ? static_cast<float>(vr.width()) / vr.height() : 1.0F;
+    float vs = vr.height()
+               ? static_cast<float>(vr.width()) / vr.height() : 1.0F;
     VisibleAspect = ThemeAspect * (ova > 0.0F ? vs / ova : 1.F) * dispPixelAdj;
 
     FontScaling = 1.0F;
@@ -330,7 +335,8 @@ QRect MythVideoOutput::GetImageRect(const QRect Rect, QRect* DisplayRect)
     else if (image_height > 576)
         image_width = 1280;
     qreal image_aspect = static_cast<qreal>(image_width) / image_height;
-    qreal pixel_aspect = static_cast<qreal>(video_size.width()) / video_size.height();
+    qreal pixel_aspect = static_cast<qreal>(video_size.width()) /
+                         video_size.height();
 
     QRect rect1 = Rect;
     if (DisplayRect && DisplayRect->isValid())

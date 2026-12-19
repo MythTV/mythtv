@@ -26,6 +26,7 @@
 extern "C" {
 #include "libavcodec/avcodec.h"
 #include "libavutil/imgutils.h"
+#include "libavutil/pixdesc.h"
 #include "libavformat/avformat.h"
 }
 
@@ -125,6 +126,7 @@ MythHDR::HDRType MythAVUtil::FFmpegTransferToHDRType(int Transfer)
     {
         case AVCOL_TRC_SMPTE2084: return MythHDR::HDR10;
         case AVCOL_TRC_BT2020_10:
+        case AVCOL_TRC_BT2020_12:
         case AVCOL_TRC_ARIB_STD_B67: return MythHDR::HLG;
         default: break;
     }
@@ -133,54 +135,67 @@ MythHDR::HDRType MythAVUtil::FFmpegTransferToHDRType(int Transfer)
 
 /*! \brief Deinterlace an AVFrame
  *
- * This is only used by the mytharchive plugin and can be removed if MythArchive
- * becomes obsolete.
+ * This is only used by the mytharchive plugin and can be removed if
+ * MythArchive becomes obsolete.
 */
 void MythAVUtil::DeinterlaceAVFrame(AVFrame *Frame)
 {
-    if (!Frame)
+    if (!Frame || !Frame->buf[0U])
         return;
 
-    // Create a wrapper frame and set it up
-    // (yes - this will end up being a wrapper around a wrapper!)
     if (VideoFrameType type = PixelFormatToFrameType(static_cast<AVPixelFormat>(Frame->format));
         MythVideoFrame::YUVFormat(type))
     {
-        // AVFrame video data consists of 3 independent buffers.
-        // MythVideoFrame requires video data to be in one memory block.
-        // Create a copy of the frame with all video data in one memory block.
+        const uint planes = MythVideoFrame::GetNumPlanes(type);
+        if (planes < 2 || planes > 3)
+            return;
+
+        if (!Frame->buf[1U] || (planes == 3 && !Frame->buf[2U]))
+            return;
+
         AVFrame tempFrame = *Frame;
         AVFrame *tf = &tempFrame;
 
-        size_t b0 = tf->buf[0]->size;
-        size_t b1 = tf->buf[1]->size;
-        size_t b2 = tf->buf[2]->size;
+        size_t b0 = tf->buf[0U]->size;
+        size_t b1 = tf->buf[1U]->size;
+        size_t b2 = (planes == 3) ? tf->buf[2U]->size : 0;
 
-        // Extend size to a multiple of 16 bytes for MythVideoFrame alignment constraints
+        // Extend size to a multiple of 16 bytes for MythVideoFrame
+        // alignment constraints
         size_t b0a = ((b0 + 15) / 16) * 16;
         size_t b1a = ((b1 + 15) / 16) * 16;
         size_t b2a = ((b2 + 15) / 16) * 16;
 
-        // Allocate contiguous buffer with enough space for the three segments
+        // Allocate contiguous buffer with enough space for the active segments
         uint8_t *tbuf{ new uint8_t[b0a + b1a + b2a]{} };
 
-        tf->data[0] = tbuf;
-        tf->data[1] = tbuf + b0a;
-        tf->data[2] = tbuf + b0a + b1a;
-        memcpy(tf->data[0], tf->buf[0]->data, b0);
-        memcpy(tf->data[1], tf->buf[1]->data, b1);
-        memcpy(tf->data[2], tf->buf[2]->data, b2);
+        tf->data[0U] = tbuf;
+        tf->data[1U] = tbuf + b0a;
+        memcpy(tf->data[0U], tf->buf[0U]->data, b0);
+        memcpy(tf->data[1U], tf->buf[1U]->data, b1);
+
+        if (planes == 3)
+        {
+            tf->data[2U] = tbuf + b0a + b1a;
+            memcpy(tf->data[2U], tf->buf[2U]->data, b2);
+        }
+        else
+        {
+            tf->data[2U] = nullptr;
+        }
 
         // Create a MythVideoFrame from the temporary AVFrame
-        MythVideoFrame mythframe(type, tf->data[0],
-                                 MythVideoFrame::GetBufferSize(type, tf->width, tf->height),
+        MythVideoFrame mythframe(type, tf->data[0U],
+                                 MythVideoFrame::GetBufferSize(type, tf->width,
+                                                               tf->height),
                                  tf->width, tf->height);
-        mythframe.m_offsets[0] = 0;
-        mythframe.m_offsets[1] = tf->data[1] - tf->data[0];
-        mythframe.m_offsets[2] = tf->data[2] - tf->data[0];
-        mythframe.m_pitches[0] = tf->linesize[0];
-        mythframe.m_pitches[1] = tf->linesize[1];
-        mythframe.m_pitches[2] = tf->linesize[2];
+        mythframe.m_offsets[0U] = 0;
+        mythframe.m_offsets[1U] = tf->data[1U] - tf->data[0U];
+        mythframe.m_offsets[2U] = (planes == 3)
+                                  ? (tf->data[2U] - tf->data[0U]) : 0;
+        mythframe.m_pitches[0U] = tf->linesize[0U];
+        mythframe.m_pitches[1U] = tf->linesize[1U];
+        mythframe.m_pitches[2U] = (planes == 3) ? tf->linesize[2U] : 0;
 
         // Deinterlacing
         mythframe.m_deinterlaceSingle = DEINT_CPU | DEINT_MEDIUM;
@@ -188,10 +203,11 @@ void MythAVUtil::DeinterlaceAVFrame(AVFrame *Frame)
         MythDeinterlacer deinterlacer;
         deinterlacer.Filter(&mythframe, kScan_Interlaced, nullptr, true);
 
-        // Copy back our deinterlaced frame and free the video buffer of the temporary AVFrame
-        memcpy(Frame->data[0], tf->data[0], b0);
-        memcpy(Frame->data[1], tf->data[1], b1);
-        memcpy(Frame->data[2], tf->data[2], b2);
+        // Copy back our deinterlaced frame and free the temporary buffer
+        memcpy(Frame->data[0U], tf->data[0U], b0);
+        memcpy(Frame->data[1U], tf->data[1U], b1);
+        if (planes == 3)
+            memcpy(Frame->data[2U], tf->data[2U], b2);
         delete[] tbuf;
 
         // Must remove buffer before mythframe is deleted
@@ -200,19 +216,40 @@ void MythAVUtil::DeinterlaceAVFrame(AVFrame *Frame)
 }
 
 /// \brief Initialise AVFrame with content from MythVideoFrame
-int MythAVUtil::FillAVFrame(AVFrame *Frame, const MythVideoFrame *From, AVPixelFormat Fmt)
+int MythAVUtil::FillAVFrame(AVFrame *Frame, const MythVideoFrame *From,
+                            AVPixelFormat Fmt)
 {
     if (Fmt == AV_PIX_FMT_NONE)
         Fmt = FrameTypeToPixelFormat(From->m_type);
 
+    Frame->format            = Fmt;
+    Frame->width             = From->m_width;
+    Frame->height            = From->m_height;
+    Frame->colorspace        = static_cast<AVColorSpace>(From->m_colorspace);
+    Frame->color_primaries   = static_cast<AVColorPrimaries>(From->m_colorprimaries);
+    Frame->color_trc         = static_cast<AVColorTransferCharacteristic>(From->m_colortransfer);
+    Frame->color_range       = static_cast<AVColorRange>(From->m_colorrange);
+    Frame->chroma_location   = static_cast<AVChromaLocation>(From->m_chromalocation);
+
     av_image_fill_arrays(Frame->data, Frame->linesize, From->m_buffer,
         Fmt, From->m_width, From->m_height, IMAGE_ALIGN);
-    Frame->data[1] = From->m_buffer + From->m_offsets[1];
-    Frame->data[2] = From->m_buffer + From->m_offsets[2];
-    Frame->linesize[0] = From->m_pitches[0];
-    Frame->linesize[1] = From->m_pitches[1];
-    Frame->linesize[2] = From->m_pitches[2];
-    return static_cast<int>(MythVideoFrame::GetBufferSize(From->m_type, From->m_width, From->m_height));
+
+    const uint planes = MythVideoFrame::GetNumPlanes(From->m_type);
+    if (planes > 1)
+    {
+        Frame->data[1U]     = From->m_buffer + From->m_offsets[1U];
+        Frame->linesize[1U] = From->m_pitches[1U];
+    }
+    if (planes > 2)
+    {
+        Frame->data[2U]     = From->m_buffer + From->m_offsets[2U];
+        Frame->linesize[2U] = From->m_pitches[2U];
+    }
+    Frame->linesize[0U] = From->m_pitches[0U];
+
+    return static_cast<int>(MythVideoFrame::GetBufferSize(From->m_type,
+                                                          From->m_width,
+                                                          From->m_height));
 }
 
 /*! \class MythAVCopy
@@ -235,26 +272,26 @@ int MythAVCopy::SizeData(int Width, int Height, AVPixelFormat Fmt)
     return m_size;
 }
 
-int MythAVCopy::Copy(AVFrame* To, AVPixelFormat ToFmt, const AVFrame* From, AVPixelFormat FromFmt,
-                     int Width, int Height)
+int MythAVCopy::Copy(AVFrame* To, AVPixelFormat ToFmt, const AVFrame* From,
+                     AVPixelFormat FromFmt, int Width, int Height)
 {
     int newwidth = Width;
 #ifdef Q_PROCESSOR_ARM
-    // references https://code.mythtv.org/trac/ticket/12888 and
-    // https://trac.ffmpeg.org/ticket/6192
-    // TODO: This is from 2017-02-17 and probably needs to be tested again.
-
-    // The ARM build of FFMPEG has a bug that if sws_scale is
-    // called with source and dest sizes the same, and
-    // formats as shown below, it causes a bus error and the
-    // application core dumps. To avoid this I make a -1
-    // difference in the new width, causing it to bypass
-    // the code optimization which is failing.
     if (FromFmt == AV_PIX_FMT_YUV420P && ToFmt == AV_PIX_FMT_BGRA)
         newwidth = Width - 1;
 #endif
+    int flags = SWS_FAST_BILINEAR;
+    const AVPixFmtDescriptor *fromDesc = av_pix_fmt_desc_get(FromFmt);
+    const AVPixFmtDescriptor *toDesc   = av_pix_fmt_desc_get(ToFmt);
+    if ((fromDesc && fromDesc->nb_components > 0 &&
+         fromDesc->comp[0U].depth > 8) ||
+        (toDesc && toDesc->nb_components > 0 && toDesc->comp[0U].depth > 8))
+    {
+        flags = SWS_BILINEAR | SWS_ACCURATE_RND;
+    }
+
     m_swsctx = sws_getCachedContext(m_swsctx, Width, Height, FromFmt,
-                                    newwidth, Height, ToFmt, SWS_FAST_BILINEAR,
+                                    newwidth, Height, ToFmt, flags,
                                     nullptr, nullptr, nullptr);
     if (m_swsctx == nullptr)
         return -1;
@@ -262,27 +299,35 @@ int MythAVCopy::Copy(AVFrame* To, AVPixelFormat ToFmt, const AVFrame* From, AVPi
     return SizeData(Width, Height, ToFmt);
 }
 
-/*! \brief Initialise AVFrame and copy contents of VideoFrame frame into it, performing
- * any required conversion.
+/*! \brief Initialise AVFrame and copy contents of VideoFrame frame
+ * into it, performing any required conversion.
  *
  * \returns Size of buffer allocated
- * \note AVFrame buffers must be deleted manually by the caller (av_freep(pic->data[0]))
+ * \note AVFrame buffers must be deleted manually by the caller
+ * (av_freep(pic->data[0]))
  */
 int MythAVCopy::Copy(AVFrame* To, const MythVideoFrame* From,
                      unsigned char* Buffer, AVPixelFormat Fmt)
 {
     if (!Buffer)
         return 0;
-    AVFrame frame;
+    AVFrame frame {};
     AVPixelFormat fromfmt = MythAVUtil::FrameTypeToPixelFormat(From->m_type);
+    if (Fmt == AV_PIX_FMT_NONE)
+        Fmt = fromfmt;
+
     MythAVUtil::FillAVFrame(&frame, From, fromfmt);
-    av_image_fill_arrays(To->data, To->linesize, Buffer, Fmt, From->m_width, From->m_height, IMAGE_ALIGN);
+    av_image_fill_arrays(To->data, To->linesize, Buffer, Fmt,
+                         From->m_width, From->m_height, IMAGE_ALIGN);
     return Copy(To, Fmt, &frame, fromfmt, From->m_width, From->m_height);
 }
 
+
+
 /*! \class MythCodecMap
- * Utility class that keeps pointers to an AVStream and its AVCodecContext. The
- * codec member of AVStream was previously used for this but is now deprecated.
+ * Utility class that keeps pointers to an AVStream and its
+ * AVCodecContext. The codec member of AVStream was previously used
+ * for this but is now deprecated.
 */
 MythCodecMap::~MythCodecMap()
 {
@@ -308,13 +353,15 @@ AVCodecContext *MythCodecMap::GetCodecContext(const AVStream* Stream,
             Codec = avcodec_find_decoder(Stream->codecpar->codec_id);
             if (Codec == nullptr)
             {
-                LOG(VB_GENERAL, LOG_WARNING, QString("avcodec_find_decoder fail for %1")
+                LOG(VB_GENERAL, LOG_WARNING,
+                    QString("avcodec_find_decoder fail for %1")
                     .arg(Stream->codecpar->codec_id));
                 return nullptr;
             }
         }
         avctx = avcodec_alloc_context3(Codec);
-        if (avctx != nullptr && avcodec_parameters_to_context(avctx, Stream->codecpar) < 0)
+        if (avctx != nullptr &&
+            avcodec_parameters_to_context(avctx, Stream->codecpar) < 0)
             avcodec_free_context(&avctx);
 
         if (avctx != nullptr)
@@ -331,9 +378,10 @@ AVCodecContext *MythCodecMap::FindCodecContext(const AVStream* Stream)
     return m_streamMap.value(Stream, nullptr);
 }
 
-/// \note This will not free a hardware or frames context that is in anyway referenced outside
-/// of the decoder. Probably need to force the VideoOutput class to discard buffers
-/// as well. Leaking hardware contexts is a very bad idea.
+/// \note This will not free a hardware or frames context that is in
+/// anyway referenced outside of the decoder. Probably need to force
+/// the VideoOutput class to discard buffers as well. Leaking hardware
+/// contexts is a very bad idea.
 void MythCodecMap::FreeCodecContext(const AVStream* Stream)
 {
     QMutexLocker lock(&m_mapLock);
@@ -371,7 +419,8 @@ MythStreamInfoList::MythStreamInfoList(const QString& filename)
     if (m_errorCode == 0 && !infile.open(QIODevice::ReadOnly))
         m_errorCode = 99;
     if (m_errorCode==0) {
-        int64_t leng = infile.read(reinterpret_cast<char*>(probe.buf), probeBufferSize);
+        int64_t leng = infile.read(reinterpret_cast<char*>(probe.buf),
+                                   probeBufferSize);
         probe.buf_size = static_cast<int>(leng);
         infile.close();
         fmt = av_probe_input_format(&probe, static_cast<int>(true));
@@ -420,11 +469,13 @@ MythStreamInfoList::MythStreamInfoList(const QString& filename)
             if (desc != nullptr)
                 info.m_codecName = desc->name;
             if (stream->duration != AV_NOPTS_VALUE)
-                info.m_duration  = stream->duration * stream->time_base.num / stream->time_base.den;
+                info.m_duration  = stream->duration * stream->time_base.num /
+                                   stream->time_base.den;
             else if (ctx->duration != AV_NOPTS_VALUE)
                 info.m_duration  = ctx->duration / AV_TIME_BASE;
             else
                 info.m_duration  = 0;
+
             if (info.m_codecType == 'V')
             {
                 if (codecpar != nullptr)
@@ -433,6 +484,23 @@ MythStreamInfoList::MythStreamInfoList(const QString& filename)
                     info.m_height = codecpar->height;
                     info.m_SampleAspectRatio = static_cast<float>(codecpar->sample_aspect_ratio.num)
                         / static_cast<float>(codecpar->sample_aspect_ratio.den);
+
+                    auto pixfmt = static_cast<AVPixelFormat>(codecpar->format);
+                    if (const AVPixFmtDescriptor *pixdesc = av_pix_fmt_desc_get(pixfmt))
+                    {
+                        info.m_pixelFormat = QString::fromUtf8(pixdesc->name);
+                        if (pixdesc->nb_components > 0)
+                            info.m_bitDepth = pixdesc->comp[0U].depth;
+                    }
+                    else if (codecpar->bits_per_raw_sample > 0)
+                    {
+                        info.m_bitDepth = codecpar->bits_per_raw_sample;
+                    }
+
+                    info.m_hdrType = MythAVUtil::FFmpegTransferToHDRType(codecpar->color_trc);
+                    if (const char *csName = av_color_space_name(codecpar->color_space))
+                        info.m_colorSpace = QString::fromUtf8(csName);
+
                     switch (codecpar->field_order)
                     {
                         case AV_FIELD_PROGRESSIVE:

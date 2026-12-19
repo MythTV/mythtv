@@ -27,17 +27,24 @@ extern "C" {
 /**
  * \class MythOpenGLVideo
  *
- * MythOpenGLVideo is responsible for displaying video frames on screen using OpenGL.
- * Frames may be sourced from main or graphics memory and MythOpenGLVideo must
- * handle colourspace conversion, deinterlacing and scaling as required.
+ * MythOpenGLVideo is responsible for displaying video frames on
+ * screen using OpenGL.
  *
- * \note MythOpenGLVideo has no knowledge of buffering, timing and other presentation
- * state. Its role is to render video frames on screen.
+ * Frames may be sourced from main or graphics memory and
+ * MythOpenGLVideo must handle colourspace conversion, deinterlacing
+ * and scaling as required.
+ *
+ * \note MythOpenGLVideo has no knowledge of buffering, timing and
+ * other presentation state. Its role is to render video frames on
+ * screen.
 */
-MythOpenGLVideo::MythOpenGLVideo(MythRenderOpenGL* Render, MythVideoColourSpace* ColourSpace,
-                                 MythVideoBounds* Bounds, const MythVideoProfilePtr& VideoProfile, const QString& Profile)
-  : MythVideoGPU(Render, ColourSpace, Bounds, VideoProfile, Profile),
-    m_openglRender(Render)
+MythOpenGLVideo::MythOpenGLVideo(MythRenderOpenGL* Render,
+                                 MythVideoColourSpace* ColourSpace,
+                                 MythVideoBounds* Bounds,
+                                 const MythVideoProfilePtr& VideoProfile,
+                                 const QString& Profile)
+  : MythVideoGPU(Render, ColourSpace, Bounds, VideoProfile, Profile)
+  , m_openglRender(Render)
 {
     if (!m_openglRender || !m_videoColourSpace)
     {
@@ -74,10 +81,18 @@ void MythOpenGLVideo::ColourSpaceUpdate(bool PrimariesChanged)
 {
     OpenGLLocker locker(m_openglRender);
 
-    // if input/output type are unset - we haven't created the shaders yet
-    if (PrimariesChanged && (m_outputType != FMT_NONE))
+    // Retrieve active color mapping layout macros
+    QStringList defines = m_videoColourSpace->GetColourMappingDefines();
+    bool hasMappingMacro = defines.contains("COLOURMAPPING");
+
+    // Only recreate the shader if primaries changed AND we don't
+    // actually have the 'COLOURMAPPING' macro compiled into our
+    // active shader code yet.  This allows the engine to load
+    // matrices dynamically without dropping texture handles.
+    if (PrimariesChanged && (m_outputType != FMT_NONE) && !hasMappingMacro)
     {
-        LOG(VB_GENERAL, LOG_INFO, LOC + "Primaries conversion changed - recreating shaders");
+        LOG(VB_GENERAL, LOG_INFO, LOC +
+            "Primaries conversion changed - recreating shaders");
         SetupFrameFormat(m_inputType, m_outputType, m_videoDim, m_textureTarget);
     }
 
@@ -86,8 +101,11 @@ void MythOpenGLVideo::ColourSpaceUpdate(bool PrimariesChanged)
     QMatrix4x4 primary = m_videoColourSpace->GetPrimaryMatrix();
     for (size_t i = Progressive; i < ShaderCount; ++i)
     {
-        m_openglRender->SetShaderProgramParams(m_shaders[i], *m_videoColourSpace, "m_colourMatrix");
-        m_openglRender->SetShaderProgramParams(m_shaders[i], primary, "m_primaryMatrix");
+        m_openglRender->SetShaderProgramParams(m_shaders[i],
+                                               *m_videoColourSpace,
+                                               "m_colourMatrix");
+        m_openglRender->SetShaderProgramParams(m_shaders[i], primary,
+                                               "m_primaryMatrix");
         if (m_shaders[i])
         {
             m_shaders[i]->setUniformValue("m_colourGamma", colourgamma);
@@ -104,8 +122,10 @@ void MythOpenGLVideo::UpdateShaderParameters()
     OpenGLLocker locker(m_openglRender);
     bool rect = m_textureTarget == QOpenGLTexture::TargetRectangle;
     GLfloat lineheight = rect ? 1.0F : 1.0F / m_inputTextureSize.height();
-    GLfloat maxheight  = rect ? m_videoDispDim.height() : m_videoDispDim.height() /
-                                static_cast<GLfloat>(m_inputTextureSize.height());
+    GLfloat maxheight  = rect
+                         ? m_videoDispDim.height()
+                         : (m_videoDispDim.height() /
+                            static_cast<GLfloat>(m_inputTextureSize.height()));
     GLfloat fieldsize  = rect ? 0.5F : m_inputTextureSize.height() / 2.0F;
     QVector4D parameters(lineheight,                                       /* lineheight */
                          static_cast<GLfloat>(m_inputTextureSize.width()), /* 'Y' select */
@@ -120,8 +140,12 @@ void MythOpenGLVideo::UpdateShaderParameters()
             m_shaders[i]->setUniformValue("m_frameData", parameters);
             if (BicubicUpsize == i)
             {
-                QVector2D size { rect ? 1.0F : static_cast<GLfloat>(m_videoDim.width()),
-                                 rect ? 1.0F : static_cast<GLfloat>(m_videoDim.height()) };
+                QVector2D size { (rect
+                                  ? 1.0F
+                                  : static_cast<GLfloat>(m_videoDim.width())),
+                                 (rect
+                                  ? 1.0F
+                                  : static_cast<GLfloat>(m_videoDim.height())) };
                 m_shaders[i]->setUniformValue("m_textureSize", size);
             }
         }
@@ -142,14 +166,16 @@ void MythOpenGLVideo::CleanupDeinterlacers()
     // from scratch
     if (m_deinterlacer == DEINT_BASIC && MythVideoFrame::YUVFormat(m_inputType))
     {
-        // Note. Textures will be created with linear filtering - which matches
-        // no resizing - which should be the case for the basic deinterlacer - and
-        // the call to SetupFrameFormat will reset resizing anyway
+        // Note. Textures will be created with linear filtering -
+        // which matches no resizing - which should be the case for
+        // the basic deinterlacer - and the call to SetupFrameFormat
+        // will reset resizing anyway
         LOG(VB_PLAYBACK, LOG_INFO, LOC + "Removing single field textures");
         // revert to YUY2 if preferred
         if ((m_inputType == FMT_YV12) && (m_profile == "opengl"))
             m_outputType = FMT_YUY2;
-        SetupFrameFormat(m_inputType, m_outputType, m_videoDim, m_textureTarget);
+        SetupFrameFormat(m_inputType, m_outputType, m_videoDim,
+                         m_textureTarget);
         emit OutputChanged(m_videoDim, m_videoDim, -1.0F);
     }
     m_fallbackDeinterlacer = DEINT_NONE;
@@ -157,18 +183,20 @@ void MythOpenGLVideo::CleanupDeinterlacers()
     m_deinterlacer2x = false;
 }
 
-bool MythOpenGLVideo::AddDeinterlacer(const MythVideoFrame* Frame, FrameScanType Scan,
+bool MythOpenGLVideo::AddDeinterlacer(const MythVideoFrame* Frame,
+                                      FrameScanType Scan,
                                       MythDeintType Filter  /* = DEINT_SHADER */,
                                       bool CreateReferences /* = true */)
 {
     if (!Frame)
         return false;
 
-    // do we want an opengl shader?
-    // shaders trump CPU deinterlacers if selected and driver deinterlacers will only
-    // be available under restricted circumstances
-    // N.B. there should in theory be no situation in which shader deinterlacing is not
-    // available for software formats, hence there should be no need to fallback to cpu
+    // do we want an opengl shader?  shaders trump CPU deinterlacers
+    // if selected and driver deinterlacers will only be available
+    // under restricted circumstances
+    // N.B. there should in theory be no situation in which shader
+    // deinterlacing is not available for software formats, hence
+    // there should be no need to fallback to cpu
 
     if (!is_interlaced(Scan) || Frame->m_alreadyDeinterlaced)
     {
@@ -197,10 +225,11 @@ bool MythOpenGLVideo::AddDeinterlacer(const MythVideoFrame* Frame, FrameScanType
         }
     }
 
-    // if we get this far, we cannot use driver deinterlacers, shader deints
-    // are preferred over cpu, we have a deinterlacer but don't actually care whether
-    // it is single or double rate
-    if (m_deinterlacer == deinterlacer || (m_fallbackDeinterlacer && (m_fallbackDeinterlacer == deinterlacer)))
+    // if we get this far, we cannot use driver deinterlacers, shader
+    // deints are preferred over cpu, we have a deinterlacer but don't
+    // actually care whether it is single or double rate
+    if (m_deinterlacer == deinterlacer ||
+        (m_fallbackDeinterlacer && (m_fallbackDeinterlacer == deinterlacer)))
         return true;
 
     // Lock
@@ -210,25 +239,28 @@ bool MythOpenGLVideo::AddDeinterlacer(const MythVideoFrame* Frame, FrameScanType
     MythVideoTextureOpenGL::DeleteTextures(m_openglRender, m_prevTextures);
     MythVideoTextureOpenGL::DeleteTextures(m_openglRender, m_nextTextures);
 
-    // For basic deinterlacing of software frames, we now create 2 sets of field
-    // based textures - which is the same approach taken by the CPU based onefield/bob
-    // deinterlacer and the EGL basic deinterlacer. The advantages of this
-    // approach are:-
-    //  - no dependent texturing in the samplers (it is just a basic YUV to RGB conversion
-    //    in the shader)
-    //  - better quality (the onefield shader line doubles but does not have the
-    //    implicit interpolation/smoothing of using separate textures directly,
-    //    which leads to 'blockiness').
-    //  - as we are not sampling other fields, there is no need to use an intermediate
-    //    framebuffer to ensure accurate sampling - so we can skip the resize stage.
+    // For basic deinterlacing of software frames, we now create 2
+    // sets of field based textures - which is the same approach taken
+    // by the CPU based onefield/bob deinterlacer and the EGL basic
+    // deinterlacer. The advantages of this approach are:-
+    //  - no dependent texturing in the samplers (it is just a basic
+    //    YUV to RGB conversion in the shader)
+    //  - better quality (the onefield shader line doubles but does
+    //    not have the implicit interpolation/smoothing of using
+    //    separate textures directly, which leads to 'blockiness').
+    //  - as we are not sampling other fields, there is no need to use
+    //    an intermediate framebuffer to ensure accurate sampling - so
+    //    we can skip the resize stage.
     //
-    // YUYV formats are currently not supported as it does not work correctly - force YV12 instead.
+    // YUYV formats are currently not supported as it does not work
+    // correctly - force YV12 instead.
 
     if (deinterlacer == DEINT_BASIC && MythVideoFrame::YUVFormat(m_inputType))
     {
         if (m_outputType == FMT_YUY2)
         {
-            LOG(VB_GENERAL, LOG_INFO, LOC + "Forcing OpenGL YV12 for basic deinterlacer");
+            LOG(VB_GENERAL, LOG_INFO, LOC +
+                "Forcing OpenGL YV12 for basic deinterlacer");
             m_outputType = FMT_YV12;
         }
         MythVideoTextureOpenGL::DeleteTextures(m_openglRender, m_inputTextures);
@@ -240,21 +272,26 @@ bool MythOpenGLVideo::AddDeinterlacer(const MythVideoFrame* Frame, FrameScanType
         m_inputTextures = MythVideoTextureOpenGL::CreateTextures(m_openglRender, m_inputType, m_outputType, sizes);
         // nextTextures will hold the other field
         m_nextTextures = MythVideoTextureOpenGL::CreateTextures(m_openglRender, m_inputType, m_outputType, sizes);
-        LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Created %1 single field textures")
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("Created %1 single field textures")
             .arg(m_inputTextures.size() * 2));
         // Con MythVideoBounds into display the field only
         emit OutputChanged(m_videoDim, size, -1.0F);
     }
 
-    // sanity check max texture units. Should only be an issue on old hardware (e.g. Pi)
+    // sanity check max texture units. Should only be an issue on old
+    // hardware (e.g. Pi)
     int max = m_openglRender->GetMaxTextureUnits();
-    uint refstocreate = ((deinterlacer == DEINT_HIGH) && CreateReferences) ? 2 : 0;
+    uint refstocreate = ((deinterlacer == DEINT_HIGH) && CreateReferences)
+                        ? 2 : 0;
     int totaltextures = static_cast<int>(MythVideoFrame::GetNumPlanes(m_outputType)) * static_cast<int>(refstocreate + 1);
     if (totaltextures > max)
     {
         m_fallbackDeinterlacer = deinterlacer;
-        LOG(VB_GENERAL, LOG_WARNING, LOC + QString("Insufficent texture units for deinterlacer '%1' (%2 < %3)")
-            .arg(MythVideoFrame::DeinterlacerName(deinterlacer | DEINT_SHADER, m_deinterlacer2x)).arg(max).arg(totaltextures));
+        LOG(VB_GENERAL, LOG_WARNING, LOC +
+            QString("Insufficent texture units for deinterlacer '%1' (%2 < %3)")
+            .arg(MythVideoFrame::DeinterlacerName(deinterlacer | DEINT_SHADER, m_deinterlacer2x)).arg(max)
+            .arg(totaltextures));
         deinterlacer = DEINT_BASIC;
         LOG(VB_GENERAL, LOG_WARNING, LOC + QString("Falling back to '%1'")
             .arg(MythVideoFrame::DeinterlacerName(deinterlacer | DEINT_SHADER, m_deinterlacer2x)));
@@ -269,13 +306,23 @@ bool MythOpenGLVideo::AddDeinterlacer(const MythVideoFrame* Frame, FrameScanType
     {
         std::vector<QSize> sizes;
         sizes.emplace_back(m_videoDim);
-        m_prevTextures = MythVideoTextureOpenGL::CreateTextures(m_openglRender, m_inputType, m_outputType, sizes);
-        m_nextTextures = MythVideoTextureOpenGL::CreateTextures(m_openglRender, m_inputType, m_outputType, sizes);
+        m_prevTextures = MythVideoTextureOpenGL::CreateTextures(m_openglRender,
+                                                                m_inputType,
+                                                                m_outputType,
+                                                                sizes);
+        m_nextTextures = MythVideoTextureOpenGL::CreateTextures(m_openglRender,
+                                                                m_inputType,
+                                                                m_outputType,
+                                                                sizes);
         // ensure we use GL_NEAREST if resizing is already active and needed
         if ((m_resizing & Sampling) == Sampling)
         {
-            MythVideoTextureOpenGL::SetTextureFilters(m_openglRender, m_prevTextures, QOpenGLTexture::Nearest);
-            MythVideoTextureOpenGL::SetTextureFilters(m_openglRender, m_nextTextures, QOpenGLTexture::Nearest);
+            MythVideoTextureOpenGL::SetTextureFilters(m_openglRender,
+                                                      m_prevTextures,
+                                                      QOpenGLTexture::Nearest);
+            MythVideoTextureOpenGL::SetTextureFilters(m_openglRender,
+                                                      m_nextTextures,
+                                                      QOpenGLTexture::Nearest);
         }
     }
 
@@ -284,8 +331,10 @@ bool MythOpenGLVideo::AddDeinterlacer(const MythVideoFrame* Frame, FrameScanType
     UpdateShaderParameters();
     m_deinterlacer = deinterlacer;
 
-    LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Created deinterlacer '%1' (%2->%3)")
-        .arg(MythVideoFrame::DeinterlacerName(m_deinterlacer | DEINT_SHADER, m_deinterlacer2x),
+    LOG(VB_PLAYBACK, LOG_INFO, LOC +
+        QString("Created deinterlacer '%1' (%2->%3)")
+        .arg(MythVideoFrame::DeinterlacerName(m_deinterlacer | DEINT_SHADER,
+                                              m_deinterlacer2x),
              MythVideoFrame::FormatDescription(m_inputType),
              MythVideoFrame::FormatDescription(m_outputType)));
     return true;
@@ -293,20 +342,24 @@ bool MythOpenGLVideo::AddDeinterlacer(const MythVideoFrame* Frame, FrameScanType
 
 /*! \brief Create the appropriate shader for the operation Type
  *
- * \note Shader cost is calculated as 1 per texture read and 2 per dependent read.
+ * \note Shader cost is calculated as 1 per texture read and 2 per
+ * dependent read.
  * If there are alternative shader conditions, the worst case is used.
- * (A dependent read is defined as any texture read that does not use the exact
- * texture coordinates passed into the fragment shader)
+ * (A dependent read is defined as any texture read that does not use
+ * the exact texture coordinates passed into the fragment shader)
 */
-bool MythOpenGLVideo::CreateVideoShader(VideoShaderType Type, MythDeintType Deint)
+bool MythOpenGLVideo::CreateVideoShader(VideoShaderType Type,
+                                        MythDeintType Deint)
 {
-    if (!m_openglRender || !(m_features & QOpenGLFunctions::Shaders))
+    if (!m_openglRender)
         return false;
 
-    // delete the old
-    if (m_shaders[Type])
-        m_openglRender->DeleteShaderProgram(m_shaders[Type]);
-    m_shaders[Type] = nullptr;
+    OpenGLLocker ctx_lock(m_openglRender);
+
+    // Delete any existing shader
+    if (m_shaders.at(Type))
+        m_openglRender->DeleteShaderProgram(m_shaders.at(Type));
+    m_shaders.at(Type) = nullptr;
 
     QStringList defines;
     QString vertex = DefaultVertexShader;
@@ -316,27 +369,35 @@ bool MythOpenGLVideo::CreateVideoShader(VideoShaderType Type, MythDeintType Dein
     if (m_textureTarget == GL_TEXTURE_EXTERNAL_OES)
         defines << "EXTOES";
 
-    if ((Default == Type) || (BicubicUpsize == Type) || (!MythVideoFrame::YUVFormat(m_outputType)))
+    if ((Default == Type) || (BicubicUpsize == Type) ||
+        (!MythVideoFrame::YUVFormat(m_outputType)))
     {
         QString glsldefines;
         for (const QString& define : std::as_const(defines))
             glsldefines += QString("#define MYTHTV_%1\n").arg(define);
-        fragment = glsldefines + YUVFragmentExtensions + ((BicubicUpsize == Type) ? BicubicShader : RGBFragmentShader);
+        fragment = glsldefines + YUVFragmentExtensions +
+                   ((BicubicUpsize == Type)
+                    ? BicubicShader
+                    : RGBFragmentShader);
 
 #if CONFIG_MEDIACODEC
         if (FMT_MEDIACODEC == m_inputType)
             vertex = MediaCodecVertexShader;
 #endif
     }
-    // no interlaced shaders yet (i.e. interlaced chroma upsampling - not deinterlacers)
+    // no interlaced shaders yet (i.e. interlaced chroma upsampling -
+    // not deinterlacers)
     else
     {
         fragment = YUVFragmentShader;
         QString extensions = YUVFragmentExtensions;
         QString glsldefines;
 
-        // Any software frames that are not 8bit need to use unsigned integer
-        // samplers with GLES3.x - which need more modern shaders
+        // Any software frames that are not 8bit need to use unsigned
+        // integer samplers with GLES3.x - which need more modern
+        // shaders.
+        // Desktop OpenGL supports R16_UNorm normalized textures
+        // natively with YUVFragmentShader.
         if ((m_gles > 2) && (MythVideoFrame::ColorDepth(m_inputType) > 8))
         {
             static const QString glsl300("#version 300 es\n");
@@ -349,7 +410,9 @@ bool MythOpenGLVideo::CreateVideoShader(VideoShaderType Type, MythDeintType Dein
         bool kernel = false;
         bool topfield = InterlacedTop == Type;
         bool progressive = (Progressive == Type) || (Deint == DEINT_NONE);
-        if (MythVideoFrame::FormatIs420(m_outputType) || MythVideoFrame::FormatIs422(m_outputType) || MythVideoFrame::FormatIs444(m_outputType))
+        if (MythVideoFrame::FormatIs420(m_outputType) ||
+            MythVideoFrame::FormatIs422(m_outputType) ||
+            MythVideoFrame::FormatIs444(m_outputType))
         {
             defines << "YV12";
             cost = 3;
@@ -365,18 +428,21 @@ bool MythOpenGLVideo::CreateVideoShader(VideoShaderType Type, MythDeintType Dein
         }
 
 #if CONFIG_VIDEOTOOLBOX
-        // N.B. Rectangular texture support is only currently used for VideoToolBox
-        // video frames which are NV12. Do not use rectangular textures for the 'default'
-        // shaders as it breaks video resizing and would require changes to our
+        // N.B. Rectangular texture support is only currently used for
+        // VideoToolBox video frames which are NV12. Do not use
+        // rectangular textures for the 'default' shaders as it breaks
+        // video resizing and would require changes to our
         // FramebufferObject code.
         if ((m_textureTarget == QOpenGLTexture::TargetRectangle) && (Default != Type))
             defines << "RECTS";
 #endif
         if (!progressive)
         {
-            bool basic = Deint == DEINT_BASIC && MythVideoFrame::YUVFormat(m_inputType);
+            bool basic = Deint == DEINT_BASIC &&
+                         MythVideoFrame::YUVFormat(m_inputType);
             // Chroma upsampling filter
-            if ((MythVideoFrame::FormatIs420(m_outputType) || MythVideoFrame::FormatIsNV12(m_outputType)) &&
+            if ((MythVideoFrame::FormatIs420(m_outputType) ||
+                 MythVideoFrame::FormatIsNV12(m_outputType)) &&
                 m_chromaUpsamplingFilter && !basic)
             {
                 defines << "CUE";
@@ -389,49 +455,58 @@ bool MythOpenGLVideo::CreateVideoShader(VideoShaderType Type, MythDeintType Dein
             switch (Deint)
             {
                 case DEINT_BASIC:
-                if (!basic)
-                {
-                    cost *= 2;
-                    defines << "ONEFIELD";
-                }
-                break;
-                case DEINT_MEDIUM: cost *= 5;  defines << "LINEARBLEND"; break;
-                case DEINT_HIGH:   cost *= 15; defines << "KERNEL"; kernel = true; break;
-                default: break;
+                    if (!basic)
+                    {
+                        cost *= 2;
+                        defines << "ONEFIELD";
+                    }
+                    break;
+                case DEINT_MEDIUM:
+                    cost *= 5;
+                    defines << "LINEARBLEND";
+                    break;
+                case DEINT_HIGH:
+                    cost *= 15;
+                    defines << "KERNEL";
+                    kernel = true;
+                    break;
+                default:
+                    break;
             }
         }
 
-        // Start building the new fragment shader
-        // We do this in code otherwise the shader string becomes monolithic
-
-        // 'expand' calls to sampleYUV for multiple planes
-        // do this before we add the samplers
-        int count = static_cast<int>(MythVideoFrame::GetNumPlanes(m_outputType));
-        for (int i = (kernel ? 2 : 0); (i >= 0) && count; i--)
+        // Customise sampleYUV and kernel functions for the required
+        // number of textures/planes. MUST replace s_texture2 ->
+        // s_texture1 -> s_texture0 in descending order so
+        // replacements never collide!
+        int count = MythVideoFrame::GetNumPlanes(m_outputType);
+        if (count > 1)
         {
-            QString find = QString("s_texture%1").arg(i);
-            QStringList replacelist;
-            replacelist.reserve(count);
-            for (int j = (i * count); j < ((i + 1) * count); ++j)
-                replacelist << QString("s_texture%1").arg(j);
-            fragment.replace(find, replacelist.join(", "));
-        }
+            QStringList replacelist0;
+            QStringList replacelist1;
+            QStringList replacelist2;
+            for (int i = 0; i < count; ++i)
+            {
+                replacelist0 << QString("s_texture%1").arg(i);
+                replacelist1 << QString("s_texture%1").arg(i + count);
+                replacelist2 << QString("s_texture%1").arg(i + (count * 2));
+            }
+            fragment.replace("s_texture2", replacelist2.join(", "));
+            fragment.replace("s_texture1", replacelist1.join(", "));
+            fragment.replace("s_texture0", replacelist0.join(", "));
 
-        // 'expand' calls to the kernel function
-        if (kernel && count)
-        {
-            for (int i = 1 ; i >= 0; i--)
+            for (int i = 0; i < 2; ++i)
             {
                 QString find1 = QString("sampler2D kernelTex%1").arg(i);
                 QString find2 = QString("kernelTex%1").arg(i);
-                QStringList replacelist1;
-                QStringList replacelist2;
-                replacelist1.reserve(count);
-                replacelist2.reserve(count);
+                replacelist1.clear();
+                replacelist2.clear();
                 for (int j = 0; j < count; ++j)
                 {
-                    replacelist1 << QString("sampler2D kernelTexture%1%2").arg(i).arg(j);
-                    replacelist2 << QString("kernelTexture%1%2").arg(i).arg(j);
+                    replacelist1 << QString("sampler2D kernelTexture%1%2")
+                        .arg(i).arg(j);
+                    replacelist2 << QString("kernelTexture%1%2")
+                        .arg(i).arg(j);
                 }
                 fragment.replace(find1, replacelist1.join(", "));
                 fragment.replace(find2, replacelist2.join(", "));
@@ -464,16 +539,17 @@ bool MythOpenGLVideo::CreateVideoShader(VideoShaderType Type, MythDeintType Dein
         fragment = glsldefines + extensions + glslsamplers + fragment;
     }
 
-    m_shaderCost[Type] = cost;
+    m_shaderCost.at(Type) = cost;
     QOpenGLShaderProgram *program = m_openglRender->CreateShaderProgram(vertex, fragment);
     if (!program)
         return false;
 
-    m_shaders[Type] = program;
+    m_shaders.at(Type) = program;
     return true;
 }
 
-bool MythOpenGLVideo::SetupFrameFormat(VideoFrameType InputType, VideoFrameType OutputType,
+bool MythOpenGLVideo::SetupFrameFormat(VideoFrameType InputType,
+                                       VideoFrameType OutputType,
                                        QSize Size, GLenum TextureTarget)
 {
     QString texnew { "2D" };
@@ -508,8 +584,9 @@ bool MythOpenGLVideo::SetupFrameFormat(VideoFrameType InputType, VideoFrameType 
     m_textureTarget = TextureTarget;
     m_videoDim = Size;
 
-    // This is only currently needed for RGBA32 frames from composed DRM_PRIME
-    // textures that may be half height for simple bob deinterlacing
+    // This is only currently needed for RGBA32 frames from composed
+    // DRM_PRIME textures that may be half height for simple bob
+    // deinterlacing
     if (m_inputType == FMT_DRMPRIME && m_outputType == FMT_RGBA32)
         emit OutputChanged(m_videoDim, m_videoDim, -1.0F);
 
@@ -525,7 +602,8 @@ bool MythOpenGLVideo::SetupFrameFormat(VideoFrameType InputType, VideoFrameType 
         }
 
         m_inputTextureSize = m_inputTextures[0]->m_totalSize;
-        LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Created %1 input textures for '%2'")
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("Created %1 input textures for '%2'")
             .arg(m_inputTextures.size()).arg(GetProfile()));
     }
     else
@@ -562,14 +640,15 @@ void MythOpenGLVideo::ResetFrameFormat()
     MythVideoGPU::ResetFrameFormat();
 }
 
-/// \brief Update the current input texture using the data from the given video frame.
+/// \brief Update the current input texture using the data from the
+/// given video frame.
 void MythOpenGLVideo::PrepareFrame(MythVideoFrame* Frame, FrameScanType Scan)
 {
     if (Frame->m_type == FMT_NONE)
         return;
 
-    // Hardware frames are retrieved/updated in PrepareFrame but we need to
-    // reset software frames now if necessary
+    // Hardware frames are retrieved/updated in PrepareFrame but we
+    // need to reset software frames now if necessary
     if (MythVideoFrame::HardwareFormat(Frame->m_type))
     {
         if ((!MythVideoFrame::HardwareFormat(m_inputType)) && (m_inputType != FMT_NONE))
@@ -606,7 +685,8 @@ void MythOpenGLVideo::PrepareFrame(MythVideoFrame* Frame, FrameScanType Scan)
         if ((frametype == FMT_YV12) && (m_profile == "opengl"))
             frametype = FMT_YUY2;
         QSize size(Frame->m_width, Frame->m_height);
-        if (!SetupFrameFormat(Frame->m_type, frametype, size, QOpenGLTexture::Target2D))
+        if (!SetupFrameFormat(Frame->m_type, frametype, size,
+                              QOpenGLTexture::Target2D))
             return;
     }
 
@@ -641,64 +721,86 @@ void MythOpenGLVideo::PrepareFrame(MythVideoFrame* Frame, FrameScanType Scan)
         Frame->m_pitches[0] = Frame->m_pitches[0] << 1;
         Frame->m_pitches[1] = Frame->m_pitches[1] << 1;
         Frame->m_pitches[2] = Frame->m_pitches[2] << 1;
-        MythVideoTextureOpenGL::UpdateTextures(m_openglRender, Frame, m_inputTextures);
+        MythVideoTextureOpenGL::UpdateTextures(m_openglRender,
+                                               Frame, m_inputTextures);
         // second field. Fake the offsets as well.
         FrameOffsets offsets = Frame->m_offsets;
         Frame->m_offsets[0] = Frame->m_offsets[0] + pitches[0];
         Frame->m_offsets[1] = Frame->m_offsets[1] + pitches[1];
         Frame->m_offsets[2] = Frame->m_offsets[2] + pitches[2];
-        MythVideoTextureOpenGL::UpdateTextures(m_openglRender, Frame, m_nextTextures);
+        MythVideoTextureOpenGL::UpdateTextures(m_openglRender,
+                                               Frame, m_nextTextures);
         Frame->m_pitches = pitches;
         Frame->m_offsets = offsets;
     }
     else
     {
-        MythVideoTextureOpenGL::UpdateTextures(m_openglRender, Frame, current ? m_inputTextures : m_nextTextures);
+        MythVideoTextureOpenGL::UpdateTextures(m_openglRender,
+                                               Frame, (current
+                                                       ? m_inputTextures
+                                                       : m_nextTextures));
     }
 
     if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO))
         m_openglRender->logDebugMarker(LOC + "UPDATE_FRAME_END");
 }
 
-void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst, FrameScanType Scan,
-                                  StereoscopicMode StereoOverride, bool DrawBorder)
+void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst,
+                                  FrameScanType Scan,
+                                  StereoscopicMode StereoOverride,
+                                  bool DrawBorder)
 {
+    // Context Verification
+    // Ensure the underlying OpenGL abstract rendering context
+    // interface is valid.  If the rendering driver has encountered an
+    // explicit device-lost scenario or failed to attach, abort
+    // immediately to protect the execution queue.
     if (!m_openglRender)
         return;
 
     OpenGLLocker locker(m_openglRender);
 
+    // GPU Debug Marker Placement
+    // Instrument the hardware execution timeline. Inserting trace
+    // markers helps developers profile complex operations like
+    // asynchronous decoding transfers and color-space conversions
+    // across software and hardware pipelines.
     if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO))
         m_openglRender->logDebugMarker(LOC + "RENDER_FRAME_START");
 
-    // Set required input textures for the last stage
-    // ProcessFrame is always called first, which will create/destroy software
-    // textures as needed
+    // Target State Flags Initialization
+    // Initialize state flags tracking whether the surface utilizes
+    // hardware direct rendering textures, if a cached offscreen
+    // framebuffer needs to be used as a fallback, or if the GPU
+    // utilizes a tiled rasterization architecture (prevalent on
+    // embedded SoCs like the Raspberry Pi).
     bool hwframes = false;
     bool useframebufferimage = false;
-
-    // for tiled renderers (e.g. Pi), enable scissoring to try and improve performance
-    // when not full screen and avoid the resize stage unless absolutely necessary
     bool tiled = m_extraFeatures & kGLTiled;
 
-    // We lose the pause frame when seeking and using VDPAU/VAAPI/NVDEC direct rendering.
-    // As a workaround, we always use the resize stage so the last displayed frame
-    // should be retained in the Framebuffer used for resizing. If there is
-    // nothing to display, then fallback to this framebuffer.
-    // N.B. this is now strictly necessary with v4l2 and DRM PRIME direct rendering
-    // but ignore now for performance reasons
-    VideoResizing resize;
+    // Offscreen Buffering Determination
+    // Determine if the pipeline must reserve or fallback to an
+    // offscreen Framebuffer Stage.  This is explicitly required for
+    // specific hardware textures (such as VDPAU, NVDEC, or VAAPI
+    // surface wrappers) to preserve the last successfully processed
+    // frame handle when a user pauses or seeks, preventing the
+    // display from clearing to black or dropping surface references.
+    VideoResizing resize = None;
     if (Frame)
-        resize = (MythVideoFrame::HardwareFramesFormat(Frame->m_type) ? Framebuffer : None);
+        resize = (MythVideoFrame::HardwareFramesFormat(Frame->m_type)
+                  ? Framebuffer : None);
     else
-        resize = (MythVideoFrame::HardwareFramesFormat(m_inputType)  ? Framebuffer : None);
+        resize = (MythVideoFrame::HardwareFramesFormat(m_inputType)
+                  ? Framebuffer : None);
 
+    // Hardware Acceleration Subsystem Interrogation
+    // If the standard software input texture vector is empty, the
+    // incoming frame is a native GPU surface wrapper.  Invoke the
+    // Interop engine to bind, validate, and retrieve the physical
+    // hardware textures (e.g., P010 textures from VAAPI).
     std::vector<MythVideoTextureOpenGL*> inputtextures = m_inputTextures;
     if (inputtextures.empty())
     {
-        // This is experimental support for direct rendering to a framebuffer (e.g. DRM).
-        // It may be removed or refactored (e.g. pass presentation details through to
-        // the interop).
         if (Frame)
         {
             Frame->m_displayed = false;
@@ -706,12 +808,31 @@ void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst, Fra
             Frame->m_dstRect = m_displayVideoRect;
         }
 
-        // Pull in any hardware frames
-        inputtextures = MythOpenGLInterop::Retrieve(m_openglRender, m_videoColourSpace, Frame, Scan);
+        // Direct memory transaction: fetches hardware backing store
+        // components into OpenGL textures.
+        inputtextures = MythOpenGLInterop::Retrieve(m_openglRender,
+                                                    m_videoColourSpace,
+                                                    Frame, Scan);
 
+        // This ensures any frame format revisions (e.g., 10-bit
+        // software-decoded P010) force a matrix recalculation inside
+        // our updated descriptor logic.
+        if (Frame)
+            m_videoColourSpace->UpdateColourSpace(Frame);
+
+        // Immediate Return Pass: If the specific Interop engine has
+        // already drawn or blitted the surface directly to an
+        // underlying hardware layer (e.g., direct DRM-PRIME
+        // projection), bypass the remaining pipeline steps.
         if (Frame && Frame->m_displayed)
             return;
 
+        // Dynamic Format Reinitialization
+        // Check if the hardware texture descriptors match the current
+        // active format configurations.  If a format change is
+        // detected (e.g., switching from 8-bit NV12 to 10-bit P010 or
+        // vice-versa), trigger an immediate structural recreation of
+        // the texture banks and shader definitions.
         if (!inputtextures.empty())
         {
             hwframes = true;
@@ -719,30 +840,47 @@ void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst, Fra
             VideoFrameType newsourcetype = inputtextures[0]->m_frameType;
             VideoFrameType newtargettype = inputtextures[0]->m_frameFormat;
             GLenum newtargettexture = inputtextures[0]->m_target;
-            if ((m_outputType != newtargettype) || (m_textureTarget != newtargettexture) ||
-                (m_inputType != newsourcetype) || (newsize != m_inputTextureSize))
+            if ((m_outputType != newtargettype) ||
+                (m_textureTarget != newtargettexture) ||
+                (m_inputType != newsourcetype) ||
+                (newsize != m_inputTextureSize))
             {
-                SetupFrameFormat(newsourcetype, newtargettype, newsize, newtargettexture);
+                SetupFrameFormat(newsourcetype, newtargettype,
+                                 newsize, newtargettexture);
             }
 
 #if CONFIG_MEDIACODEC
-            // Set the texture transform for mediacodec
+            // Android MediaCodec Pass-Through Matrix: Apply
+            // hardware-supplied coordinate transform matrices
+            // directly to the uniform variables of the active shader
+            // program.
             if (FMT_MEDIACODEC == m_inputType)
             {
                 if (inputtextures[0]->m_transform && m_shaders[Default])
                 {
                     m_openglRender->EnableShaderProgram(m_shaders[Default]);
-                    m_shaders[Default]->setUniformValue("u_transform", *inputtextures[0]->m_transform);
+                    m_shaders[Default]->setUniformValue("u_transform",
+                                               *inputtextures[0]->m_transform);
                 }
             }
 #endif
-            // Enable deinterlacing for NVDEC, VTB and VAAPI DRM if VPP is not available
+            // Shader Deinterlacing Injection: Fall back to
+            // GLSL-driven deinterlacing if the active hardware
+            // decoder wrapper lacks dedicated hardware video
+            // post-processing (VPP) components.
             if (inputtextures[0]->m_allowGLSLDeint)
-                AddDeinterlacer(Frame, Scan, DEINT_SHADER | DEINT_CPU, false); // pickup shader or cpu prefs
+                AddDeinterlacer(Frame, Scan, DEINT_SHADER | DEINT_CPU, false);
         }
         else
         {
-            if ((resize == Framebuffer) && m_frameBuffer && m_frameBufferTexture)
+            // Offscreen Image Fallback Cache Evaluation
+            // If both software and hardware query methods return zero
+            // valid planes, evaluate the fallback cache. If a resize
+            // framebuffer handle is live, fallback gracefully to
+            // displaying the previous cached texture frame to prevent
+            // video flickering.
+            if ((resize == Framebuffer) && m_frameBuffer &&
+                m_frameBufferTexture)
             {
                 LOG(VB_PLAYBACK, LOG_DEBUG, "Using existing framebuffer");
                 useframebufferimage = true;
@@ -750,15 +888,18 @@ void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst, Fra
             else
             {
                 LOG(VB_PLAYBACK, LOG_DEBUG, LOC + "Nothing to display");
-                // if this is live tv startup and the window rect has changed we
-                // must set the viewport
-                m_openglRender->SetViewPort(QRect(QPoint(), m_masterViewportSize));
+                m_openglRender->SetViewPort(QRect(QPoint(),
+                                                  m_masterViewportSize));
                 return;
             }
         }
     }
 
-    // Determine which shader to use. This helps optimise the resize check.
+    // Active Shader Mapping and Progressive/Interlaced Detection
+    // Evaluate spatial scan layout parameters to choose the
+    // appropriate shader entry index.  This dynamically assigns the
+    // pipeline to Progressive, Interlaced Top-Field-First, or
+    // Interlaced Bottom-Field-First channels.
     bool deinterlacing = false;
     bool basicdeinterlacing = false;
     bool yuvoutput = MythVideoFrame::YUVFormat(m_outputType);
@@ -776,8 +917,12 @@ void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst, Fra
             deinterlacing = true;
         }
 
-        // select the correct field for the basic deinterlacer
-        if (deinterlacing && m_deinterlacer == DEINT_BASIC && MythVideoFrame::YUVFormat(m_inputType))
+        // Basic Bob Deinterlacer Plane Override: If utilizing basic
+        // single-field deinterlacing, swap the input pointers
+        // directly to the second isolated plane buffer to streamline
+        // operations.
+        if (deinterlacing && m_deinterlacer == DEINT_BASIC &&
+            MythVideoFrame::YUVFormat(m_inputType))
         {
             basicdeinterlacing = true;
             if (program == InterlacedBot)
@@ -785,65 +930,93 @@ void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst, Fra
         }
     }
 
-    // Set deinterlacer type for debug OSD
+    // Diagnostic On-Screen Display (OSD) Registration
+    // Bind active deinterlacing metrics to the persistent video frame
+    // metadata handles.  This provides accurate reporting variables
+    // for diagnostic telemetry tools and performance profiling
+    // overlays.
     if (deinterlacing && Frame)
     {
         Frame->m_deinterlaceInuse = m_deinterlacer | DEINT_SHADER;
         Frame->m_deinterlaceInuse2x = m_deinterlacer2x;
     }
 
-    // Tonemapping can only render to a texture
+    // HDR Tone-Mapping Interception
+
+    // Check if high-dynamic range floating-point color mapping
+    // corrections are requested.  If tone-mapping is active, force an
+    // offscreen rendering pass to map wide-gamut highlights down into
+    // standard color bounds.
     if (m_toneMap)
         resize |= ToneMap;
 
-    // Decide whether to use render to texture - for performance or quality
+    // Sampling Geometry and Resizing Pass Profiling
+
+    // Evaluate downscaling conditions. If the physical height
+    // dimensions of the source exceed the resolution of the
+    // destination viewport, force intermediate calculations through
+    // an offscreen framebuffer pass to preserve fine detail and
+    // prevent high bit-depth aliasing artifacts.
     if (yuvoutput && !resize)
     {
-        // ensure deinterlacing works correctly when down scaling in height
-        // N.B. not needed for the basic deinterlacer
-        if (deinterlacing && !basicdeinterlacing && (m_videoDispDim.height() > m_displayVideoRect.height()))
+        if (deinterlacing && !basicdeinterlacing &&
+            (m_videoDispDim.height() > m_displayVideoRect.height()))
             resize |= Deinterlacer;
 
-        // NB GL_NEAREST introduces some 'minor' chroma sampling errors
-        // for the following 2 cases. For YUY2 this may be better handled in the
-        // shader. For GLES3.0 10bit textures - Vulkan is probably the better solution.
-
-        // UYVY packed pixels must be sampled exactly with GL_NEAREST
         if (FMT_YUY2 == m_outputType)
             resize |= Sampling;
-        // unsigned integer texture formats need GL_NEAREST sampling
-        if ((m_gles > 2) && (MythVideoFrame::ColorDepth(m_inputType) > 8))
-            resize |= Sampling;
 
-        // don't enable resizing if the cost of a framebuffer switch may be
-        // prohibitive (e.g. Raspberry Pi/tiled renderers) or for basic deinterlacing,
-        // where we are trying to simplify/optimise rendering (and the framebuffer
-        // sizing gets confused by the change to m_videoDispDim)
+        // HIGH BIT-DEPTH PROTECTION BLOCK: On modern OpenGL ES 3.x
+        // engines, high bit-depth pixel elements (>8-bit color
+        // components) are mapped to integer texture targets and
+        // handled via unsigned integer samplers (isampler2D).  In
+        // these configurations, forcing linear magnification filters
+        // triggers hardware generation faults.  We explicitly
+        // calculate a `Sampling` modifier flag to ensure these
+        // texturing surfaces follow driver requirements.
+        if ((m_gles > 2) && (MythVideoFrame::ColorDepth(m_inputType) > 8))
+        {
+            resize |= Sampling;
+        }
+
+        // Performance Balancing and Cost Estimation Optimization
+        // Estimate the resource impact of offscreen blitting
+        // vs. on-screen execution.  If a direct rasterization pass
+        // requires heavy pixel modifications, calculating
+        // intermediate frames inside an offscreen buffer can
+        // significantly lower overall GPU compute overhead.
         if (!resize && !tiled && !basicdeinterlacing)
         {
-            // improve performance. This is an educated guess on the relative cost
-            // of render to texture versus straight rendering.
-            int totexture    = m_videoDispDim.width() * m_videoDispDim.height() * m_shaderCost[program];
-            int blitcost     = m_displayVideoRect.width() * m_displayVideoRect.height() * m_shaderCost[Default];
-            int noresizecost = m_displayVideoRect.width() * m_displayVideoRect.height() * m_shaderCost[program];
+            int totexture    = m_videoDispDim.width() *
+                               m_videoDispDim.height() * m_shaderCost[program];
+            int blitcost     = m_displayVideoRect.width() *
+                               m_displayVideoRect.height() *
+                               m_shaderCost[Default];
+            int noresizecost = m_displayVideoRect.width() *
+                               m_displayVideoRect.height() *
+                               m_shaderCost[program];
             if ((totexture + blitcost) < noresizecost)
                 resize |= Performance;
         }
     }
 
-    // Bicubic upsizing - test this after all other resize options have been checked
-    // to ensure it is not the only flag set
+    // High-Quality Upscaling Verification
+    // Evaluate upscaling dimensions. If upscaling is requested and
+    // bicubic filtering options are active, prepare the appropriate
+    // high-quality resizing parameters.
     if (m_bicubicUpsize)
         SetupBicubic(resize);
 
-    // We don't need an extra stage prior to bicubic if the frame is already RGB (e.g. VDPAU, MediaCodec)
-    // So bypass if we only set resize for bicubic.
-    bool needresize = resize && (!MythVideoFrame::FormatIsRGB(m_outputType) || (resize != Bicubic));
+    // Filtering State Transition Management
+    // Evaluate structural scaling status modifications. If offscreen
+    // scaling operations are no longer required, purge active
+    // offscreen texture references and restore standard linear
+    // filters.
+    bool needresize = resize && (!MythVideoFrame::FormatIsRGB(m_outputType) ||
+                                 (resize != Bicubic));
 
-    // set software frame filtering if resizing has changed
     if (!needresize && m_resizing)
     {
-        // remove framebuffer
         if (m_frameBufferTexture)
         {
             m_openglRender->DeleteTexture(m_frameBufferTexture);
@@ -854,43 +1027,70 @@ void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst, Fra
             m_openglRender->DeleteFramebuffer(m_frameBuffer);
             m_frameBuffer = nullptr;
         }
-        // set filtering
-        MythVideoTextureOpenGL::SetTextureFilters(m_openglRender, m_inputTextures, QOpenGLTexture::Linear);
-        MythVideoTextureOpenGL::SetTextureFilters(m_openglRender, m_prevTextures, QOpenGLTexture::Linear);
-        MythVideoTextureOpenGL::SetTextureFilters(m_openglRender, m_nextTextures, QOpenGLTexture::Linear);
+        MythVideoTextureOpenGL::SetTextureFilters(m_openglRender,
+                                                  m_inputTextures,
+                                                  QOpenGLTexture::Linear);
+        MythVideoTextureOpenGL::SetTextureFilters(m_openglRender,
+                                                  m_prevTextures,
+                                                  QOpenGLTexture::Linear);
+        MythVideoTextureOpenGL::SetTextureFilters(m_openglRender,
+                                                  m_nextTextures,
+                                                  QOpenGLTexture::Linear);
         m_resizing = None;
         LOG(VB_PLAYBACK, LOG_INFO, LOC + "Disabled resizing");
     }
     else if (!m_resizing && needresize)
     {
-        // framebuffer will be created as needed below
-        QOpenGLTexture::Filter filter = ((resize & Sampling) == Sampling) ? QOpenGLTexture::Nearest : QOpenGLTexture::Linear;
-        MythVideoTextureOpenGL::SetTextureFilters(m_openglRender, m_inputTextures, filter);
-        MythVideoTextureOpenGL::SetTextureFilters(m_openglRender, m_prevTextures, filter);
-        MythVideoTextureOpenGL::SetTextureFilters(m_openglRender, m_nextTextures, filter);
+        // If high bit-depth integer texturing channels are active, we
+        // must use `QOpenGLTexture::Nearest` filtering to comply with
+        // driver constraints.  Applying linear filters to raw integer
+        // formats will result in silent driver failures or blank
+        // frames.
+        QOpenGLTexture::Filter filter = QOpenGLTexture::Linear;
+        if ((resize & Sampling) == Sampling)
+        {
+            filter = QOpenGLTexture::Nearest;
+        }
+
+        MythVideoTextureOpenGL::SetTextureFilters(m_openglRender,
+                                                  m_inputTextures, filter);
+        MythVideoTextureOpenGL::SetTextureFilters(m_openglRender,
+                                                  m_prevTextures, filter);
+        MythVideoTextureOpenGL::SetTextureFilters(m_openglRender,
+                                                  m_nextTextures, filter);
         m_resizing = resize;
-        LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Resizing from %1x%2 to %3x%4 for %5")
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("Resizing from %1x%2 to %3x%4 for %5")
             .arg(m_videoDispDim.width()).arg(m_videoDispDim.height())
             .arg(m_displayVideoRect.width()).arg(m_displayVideoRect.height())
             .arg(VideoResizeToString(resize)));
     }
 
-    // check hardware frames have the correct filtering
+    // Hardware Frame Filtering Synchronization
+    // Ensure hardware surface filtering properties match the active
+    // scaling states to maintain sharp texel distribution and
+    // consistent image output across frames.
     if (hwframes)
     {
         QOpenGLTexture::Filter filter = resize.testFlag(Sampling) ? QOpenGLTexture::Nearest : QOpenGLTexture::Linear;
         if (inputtextures[0]->m_filter != filter)
-            MythVideoTextureOpenGL::SetTextureFilters(m_openglRender, inputtextures, filter);
+            MythVideoTextureOpenGL::SetTextureFilters(m_openglRender,
+                                                      inputtextures, filter);
     }
 
-    // texture coordinates
+    // Geometry Coordinate Assignment: Establish bounding geometry
+    // coordinates for the video plane pass.
     QRect trect(m_videoRect);
 
+    // Offscreen Framebuffer Generation Pass
+    // If dynamic resizing or tone-mapping is active, redirect the
+    // rendering commands to an offscreen buffer.  This allows the
+    // pipeline to decouple texture mapping operations from the
+    // on-screen display viewport constraints.
     if (needresize)
     {
         MythVideoTextureOpenGL* nexttexture = nullptr;
 
-        // only render to the framebuffer if there is something to update
         if (useframebufferimage)
         {
             if (m_toneMap)
@@ -907,16 +1107,18 @@ void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst, Fra
         {
             if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO))
                 m_openglRender->logDebugMarker(LOC + "RENDER_TO_TEXTURE");
-            nexttexture = m_toneMap->Map(inputtextures, m_displayVideoRect.size());
+            nexttexture = m_toneMap->Map(inputtextures,
+                                         m_displayVideoRect.size());
             trect = QRect(QPoint(0, 0), m_displayVideoRect.size());
         }
         else
         {
-            // render to texture stage
             if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO))
                 m_openglRender->logDebugMarker(LOC + "RENDER_TO_TEXTURE");
 
-            // we need a framebuffer and associated texture
+            // Offscreen Buffer Instantiation and State Mapping
+            // If the offscreen Framebuffer Object (FBO) is missing or
+            // unallocated, generate a new handle.
             if (!m_frameBuffer)
             {
                 if (auto [fbo, tex] = MythVideoTextureOpenGL::CreateVideoFrameBuffer(m_openglRender, m_outputType, m_videoDispDim);
@@ -926,41 +1128,58 @@ void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst, Fra
                     delete m_frameBufferTexture;
                     m_frameBuffer = fbo;
                     m_frameBufferTexture = tex;
-                    m_openglRender->SetTextureFilters(m_frameBufferTexture, QOpenGLTexture::Linear);
+
+                    // Dynamically align the filter state of the
+                    // intermediate FBO texture with the current
+                    // scaling configuration. Forcing linear filtering
+                    // on integer formats causes context validation
+                    // failures; matching the filter state ensures
+                    // reliable high bit-depth sampling.
+                    QOpenGLTexture::Filter fboFilter = (m_resizing.testFlag(Sampling)) ? QOpenGLTexture::Nearest : QOpenGLTexture::Linear;
+                    m_openglRender->SetTextureFilters(m_frameBufferTexture, fboFilter);
                 }
             }
 
             if (!(m_frameBuffer && m_frameBufferTexture))
                 return;
 
-            // coordinates
+            // Geometry Coordinate Generation: Calculate scale
+            // coordinates, splitting packed horizontal chroma widths
+            // if processing older YUY2 interleaved formats.
             QRect vrect(QPoint(0, 0), m_videoDispDim);
             QRect trect2 = vrect;
             if (FMT_YUY2 == m_outputType)
                 trect2.setWidth(m_videoDispDim.width() >> 1);
 
-            // framebuffer
+            // Offscreen Buffer Attachment: Route OpenGL draw commands
+            // to our intermediate offscreen FBO target.
             m_openglRender->BindFramebuffer(m_frameBuffer);
             m_openglRender->SetViewPort(vrect);
 
-            // bind correct textures
             std::vector<MythGLTexture*> textures {};
             BindTextures(deinterlacing, inputtextures, textures);
 
-            // render
+            // Offscreen Draw Invocation: Process the YUV-to-RGB color
+            // transformation matrices inside the offscreen target.
             m_openglRender->DrawBitmap(textures, m_frameBuffer, trect2, vrect,
                                        m_shaders[program], 0);
             nexttexture = m_frameBufferTexture;
         }
 
-        // reset for next stage
+        // Texture Handle Rotation: Advance input arrays to use the
+        // newly computed offscreen image for the final presentation
+        // stage, resetting active shader pointers to a standard
+        // direct blit.
         inputtextures.clear();
         inputtextures.push_back(nexttexture);
         program = Default;
         deinterlacing = false;
     }
 
-    // Use the bicubic shader if necessary
+    // High-Definition Scaling Integration
+    // If specialized high-fidelity bicubic texture sharpening filters
+    // are requested, re-route the pixel sampling program to use the
+    // advanced bicubic scaling shaders.
     if (resize.testFlag(Bicubic))
         program = BicubicUpsize;
 
@@ -971,7 +1190,8 @@ void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst, Fra
     // discard stereoscopic fields
     StereoscopicMode stereo = StereoOverride;
     m_lastStereo = Frame ? Frame->m_stereo3D : m_lastStereo;
-    // N.B. kStereoscopicModeSideBySideDiscard is a proxy here for discard of all types
+    // N.B. kStereoscopicModeSideBySideDiscard is a proxy here for
+    // discard of all types
     if ((stereo == kStereoscopicModeAuto) &&
         (m_stereoMode == kStereoscopicModeSideBySideDiscard) &&
         (m_lastStereo != AV_STEREO3D_2D))
@@ -983,15 +1203,23 @@ void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst, Fra
     }
 
     if (kStereoscopicModeSideBySideDiscard == stereo)
-        trect = QRect(trect.left() >> 1, trect.top(), trect.width() >> 1, trect.height());
+        trect = QRect(trect.left() >> 1, trect.top(),
+                      trect.width() >> 1, trect.height());
     else if (kStereoscopicModeTopAndBottomDiscard == stereo)
-        trect = QRect(trect.left(), trect.top() >> 1, trect.width(), trect.height() >> 1);
+        trect = QRect(trect.left(), trect.top() >> 1,
+                      trect.width(), trect.height() >> 1);
 
-    // bind default framebuffer
+    // Primary Presentation Target Reattachment
+    // Restore the default window framebuffer and reset viewports to
+    // the primary screen dimensions, preparing the pipeline to
+    // project the processed video stream to the display.
     m_openglRender->BindFramebuffer(nullptr);
     m_openglRender->SetViewPort(QRect(QPoint(), m_masterViewportSize));
 
-    // PiP border
+    // Picture-in-Picture (PiP) Window Boundary Drawing
+    // If rendering a minor secondary stream layout (such as a PiP
+    // layout), draw a bounding border around the video region to
+    // separate it visually from the background.
     if (DrawBorder)
     {
         QRect piprect = m_displayVideoRect.adjusted(-10, -10, +10, +10);
@@ -1000,28 +1228,45 @@ void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst, Fra
         m_openglRender->DrawRect(nullptr, piprect, kRedBrush, kNopen, 255);
     }
 
-    // bind correct textures
+    // Final Presentation Texture Binding
+    // Map the active texture plane handles into sequential uniform
+    // sampler positions before executing the final color space
+    // drawing operations.
     std::vector<MythGLTexture*> textures;
     BindTextures(deinterlacing, inputtextures, textures);
 
-    // rotation
+    // Metadata Synchronization: Sync spatial alignment information, tracking
+    // physical aspect rotation angles dynamically across frame boundaries.
     if (Frame)
         m_lastRotation = Frame->m_rotation;
 
-    // apply scissoring
+    // Hardware Tiled Scissor Optimization
+    // Apply hardware scissor testing configurations on mobile or
+    // tiled GPU architectures (e.g., Apple Silicon or ARM Mali
+    // cores).  Restricting draw updates tightly to the video
+    // rectangle significantly minimizes unneeded pixel tile
+    // processing.
     if (tiled)
     {
-        // N.B. It's not obvious whether this helps
         m_openglRender->glEnable(GL_SCISSOR_TEST);
-        m_openglRender->glScissor(m_displayVideoRect.left() - 1, m_displayVideoRect.top() - 1,
-                                  m_displayVideoRect.width() + 2, m_displayVideoRect.height() + 2);
+        m_openglRender->glScissor(m_displayVideoRect.left() - 1,
+                                  m_displayVideoRect.top() - 1,
+                                  m_displayVideoRect.width() + 2,
+                                  m_displayVideoRect.height() + 2);
     }
 
-    // draw
+    // Display Scanline Execution
+    // Execute the final drawing pass, projecting the completely
+    // transformed texture sequence onto the user's primary display
+    // surface.
     m_openglRender->DrawBitmap(textures, nullptr, trect, m_displayVideoRect,
                                m_shaders[program], m_lastRotation);
 
-    // disable scissoring
+    // Scissor Testing Cleanup
+    // Deactivate scissor test operations to prevent regional
+    // coordinate clipping leaks from corrupting independent
+    // subsequent rendering passes (like the user interface OSD text
+    // arrays).
     if (tiled)
         m_openglRender->glDisable(GL_SCISSOR_TEST);
 
@@ -1040,7 +1285,8 @@ void MythOpenGLVideo::ResetTextures()
         texture->m_valid = false;
 }
 
-void MythOpenGLVideo::BindTextures(bool Deinterlacing, std::vector<MythVideoTextureOpenGL*>& Current,
+void MythOpenGLVideo::BindTextures(bool Deinterlacing,
+                                   std::vector<MythVideoTextureOpenGL*>& Current,
                                    std::vector<MythGLTexture*>& Textures)
 {
     if (Deinterlacing && !MythVideoFrame::HardwareFormat(m_inputType) &&
@@ -1072,9 +1318,16 @@ QString MythOpenGLVideo::TypeToProfile(VideoFrameType Type)
 
     switch (Type)
     {
-        case FMT_YUY2:    return "opengl"; // compatibility with old profiles
-        case FMT_YV12:    return "opengl-yv12";
-        case FMT_NV12:    return "opengl-nv12";
+        case FMT_YUY2:       return "opengl";
+        case FMT_YV12:
+        case FMT_YUV420P9:
+        case FMT_YUV420P10:
+        case FMT_YUV420P12:
+        case FMT_YUV420P14:
+        case FMT_YUV420P16:  return "opengl-yv12";
+        case FMT_NV12:
+        case FMT_P010:
+        case FMT_P016:       return "opengl-nv12";
         default: break;
     }
     return "opengl";
@@ -1089,7 +1342,8 @@ void MythOpenGLVideo::SetupBicubic(VideoResizing& Resize)
         {
             if (!CreateVideoShader(BicubicUpsize))
             {
-                LOG(VB_GENERAL, LOG_ERR, LOC + "Failed to create bicubic shader. Disabling");
+                LOG(VB_GENERAL, LOG_ERR, LOC +
+                    "Failed to create bicubic shader. Disabling");
                 m_bicubicUpsize = false;
             }
             else

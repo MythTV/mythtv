@@ -68,7 +68,8 @@ class MTV_PUBLIC MythVideoProfileItem
     // Other
     bool CheckRange(const QString& Key, float Value, bool *Ok = nullptr) const;
     bool CheckRange(const QString& Key, int Value, bool *Ok = nullptr) const;
-    bool CheckRange(const QString& Key, float FValue, int IValue, bool IsFloat, bool *Ok = nullptr) const;
+    bool CheckRange(const QString& Key, float FValue, int IValue,
+                    bool IsFloat, bool *Ok = nullptr) const;
     bool IsMatch(QSize Size, float Framerate, const QString &CodecName,
                  const QStringList &DisallowedDecoders = QStringList()) const;
     auto IsValid() const;
@@ -97,7 +98,8 @@ class MTV_PUBLIC MythVideoProfile : public QObject
     MythVideoProfile();
    ~MythVideoProfile() override = default;
 
-    void    SetInput(QSize Size, float Framerate = 0, const QString &CodecName = QString(),
+    void    SetInput(QSize Size, float Framerate = 0,
+                     const QString &CodecName = QString(),
                      const QStringList &DisallowedDecoders = QStringList());
     void    SetOutput(float Framerate);
     float   GetOutput() const;
@@ -122,32 +124,43 @@ class MTV_PUBLIC MythVideoProfile : public QObject
     static QString     GetDecoderHelp(const QString &Decoder = QString());
     static QString     GetVideoRendererName(const QString &Renderer);
     static QString     GetDefaultProfileName(const QString &HostName);
-    static void        SetDefaultProfileName(const QString &ProfileName, const QString &HostName);
-    static uint        GetProfileGroupID(const QString &ProfileName, const QString &HostName);
+    static void        SetDefaultProfileName(const QString &ProfileName,
+                                             const QString &HostName);
+    static uint        GetProfileGroupID(const QString &ProfileName,
+                                         const QString &HostName);
     static QStringList GetProfiles(const QString &HostName);
-    static bool        DeleteProfileGroup(const QString &GroupName, const QString &HostName);
-    static uint        CreateProfileGroup(const QString &ProfileName, const QString &HostName);
+    static bool        DeleteProfileGroup(const QString &GroupName,
+                                          const QString &HostName);
+    static uint        CreateProfileGroup(const QString &ProfileName,
+                                          const QString &HostName);
     static void        CreateProfile(uint GroupId, uint Priority,
-                                     const QString& Width, const QString& Height,
-                                     const QString& Codecs, const QString& Decoder,
-                                     uint MaxCpus, bool SkipLoop, const QString& VideoRenderer,
-                                     const QString& Deint1, const QString& Deint2,
+                                     const QString& Width,
+                                     const QString& Height,
+                                     const QString& Codecs,
+                                     const QString& Decoder,
+                                     uint MaxCpus, bool SkipLoop,
+                                     const QString& VideoRenderer,
+                                     const QString& Deint1,
+                                     const QString& Deint2,
                                      const QString& Upscale = UPSCALE_DEFAULT);
     static void        CreateProfiles(const QString &HostName);
     static QStringList GetVideoRenderers(const QString &Decoder);
     static QString     GetVideoRendererHelp(const QString &Renderer);
     static QString     GetPreferredVideoRenderer(const QString &Decoder);
-    static QStringList GetFilteredRenderers(const QString &Decoder, const QStringList &Renderers);
+    static QStringList GetFilteredRenderers(const QString &Decoder,
+                                            const QStringList &Renderers);
     static QString     GetBestVideoRenderer(const QStringList &Renderers);
     static std::vector<MythVideoProfileItem> LoadDB(uint GroupId);
-    static bool        DeleteDB(uint GroupId, const std::vector<MythVideoProfileItem>& Items);
+    static bool        DeleteDB(uint GroupId,
+                                const std::vector<MythVideoProfileItem>& Items);
     static bool        SaveDB(uint GroupId, std::vector<MythVideoProfileItem>& Items);
 
   private:
     std::vector<MythVideoProfileItem>::const_iterator
             FindMatch(QSize Size, float Framerate, const QString &CodecName,
                       const QStringList& DisallowedDecoders = QStringList());
-    void    LoadBestPreferences(QSize Size, float Framerate, const QString &CodecName,
+    void    LoadBestPreferences(QSize Size, float Framerate,
+                                const QString &CodecName,
                                 const QStringList &DisallowedDecoders = QStringList());
     QString GetPreference(const QString &Key) const;
     void    SetPreference(const QString &Key, const QString &Value);

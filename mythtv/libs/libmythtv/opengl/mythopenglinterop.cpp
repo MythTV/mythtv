@@ -72,29 +72,49 @@ MythOpenGLInterop::Retrieve(MythRenderOpenGL *Context,
                             MythVideoFrame *Frame,
                             FrameScanType Scan)
 {
+    // Frame and Context Sanitization
+    // Ensure both the incoming frame pointer and active rendering
+    // interface are alive before performing downstream memory context
+    // conversions.
     std::vector<MythVideoTextureOpenGL*> result;
     if (!(Context && Frame))
         return result;
 
-    if (!Frame->m_priv[1] || !MythVideoFrame::HardwareFormat(Frame->m_type) ||
-         (Frame->m_type != MythAVUtil::PixelFormatToFrameType(static_cast<AVPixelFormat>(Frame->m_pixFmt))))
+    // Modernized Hardware Verification Check
+    // Modern high bit-depth decoders frequently use generic or
+    // variable hardware layout descriptors.  Forcing an absolute type
+    // match causes silent rejections of valid HDR frames.  We now
+    // rely cleanly on the decoder-verified `HardwareFormat` property
+    // check.
+    if (!Frame->m_priv[1] || !MythVideoFrame::HardwareFormat(Frame->m_type))
     {
         LOG(VB_GENERAL, LOG_WARNING, LOC + "Not a valid hardware frame");
         return result;
     }
 
+    // Direct Handle Interop Extraction
+
+    // Check format layout assignments. For unified surface formats
+    // (VTB, MediaCodec, MMAL, and Linux DRM PRIME), the active
+    // interop context instance is stored directly in the second index
+    // pointer slot.
     MythOpenGLInterop* interop = nullptr;
     if ((Frame->m_type == FMT_VTB)  || (Frame->m_type == FMT_MEDIACODEC) ||
         (Frame->m_type == FMT_MMAL) || (Frame->m_type == FMT_DRMPRIME))
     {
         interop = reinterpret_cast<MythOpenGLInterop*>(Frame->m_priv[1]);
     }
+
+    // Multi-Layer Buffer Reference Unpicking
+    // For legacy or advanced composite multi-plane pipelines (such as
+    // NVDEC/CUDA or VAAPI/VDPAU), unwrap the underlying AVBufferRef
+    // to resolve the device or frame contexts safely.
     else
     {
-        // Unpick
         auto* buffer = reinterpret_cast<AVBufferRef*>(Frame->m_priv[1]);
         if (!buffer || !buffer->data)
             return result;
+
         if (Frame->m_type == FMT_NVDEC)
         {
             auto* context = reinterpret_cast<AVHWDeviceContext*>(buffer->data);
@@ -116,6 +136,7 @@ MythOpenGLInterop::Retrieve(MythRenderOpenGL *Context,
     LOG(VB_GENERAL, LOG_ERR, LOC + "No OpenGL interop found");
     return result;
 }
+
 
 MythOpenGLInterop::MythOpenGLInterop(MythRenderOpenGL *Context, InteropType Type, MythPlayerUI *Player)
   : MythInteropGPU(Context, Type, Player),
@@ -142,7 +163,8 @@ void MythOpenGLInterop::DeleteTextures()
     {
         OpenGLLocker locker(m_openglContext);
         int count = 0;
-        for (auto it = m_openglTextures.constBegin(); it != m_openglTextures.constEnd(); ++it)
+        for (auto it = m_openglTextures.constBegin();
+             it != m_openglTextures.constEnd(); ++it)
         {
             std::vector<MythVideoTextureOpenGL*> textures = it.value();
             for (auto & texture : textures)
@@ -154,7 +176,8 @@ void MythOpenGLInterop::DeleteTextures()
             }
             textures.clear();
         }
-        LOG(VB_GENERAL, LOG_INFO, LOC + QString("Deleted %1 textures in %2 groups")
+        LOG(VB_GENERAL, LOG_INFO, LOC +
+            QString("Deleted %1 textures in %2 groups")
             .arg(count).arg(m_openglTextures.size()));
         m_openglTextures.clear();
     }

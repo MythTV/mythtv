@@ -44,19 +44,24 @@ class MythVideoOutput : public MythVideoBounds
     virtual bool Init(QSize VideoDim, QSize VideoDispDim,
                       float VideoAspect, QRect WindowRect, MythCodecID CodecID);
     virtual void SetVideoFrameRate(float VideoFrameRate);
-    virtual void SetDeinterlacing(bool Enable, bool DoubleRate, MythDeintType Force = DEINT_NONE);
-    virtual void PrepareFrame (MythVideoFrame* Frame, FrameScanType Scan = kScan_Ignore) = 0;
+    virtual void SetDeinterlacing(bool Enable, bool DoubleRate,
+                                  MythDeintType Force = DEINT_NONE);
+    virtual void PrepareFrame (MythVideoFrame* Frame,
+                               FrameScanType Scan = kScan_Ignore) = 0;
     virtual void RenderFrame  (MythVideoFrame* Frame, FrameScanType) = 0;
     virtual void RenderEnd    () = 0;
     virtual void EndFrame     () = 0;
     virtual bool InputChanged(QSize VideoDim, QSize VideoDispDim,
                               float VideoAspect, MythCodecID  CodecID,
-                              bool& AspectChanged, int ReferenceFrames, bool ForceChange);
+                              bool& AspectChanged, int ReferenceFrames,
+                              bool ForceChange);
     virtual void GetOSDBounds(QRect& Total, QRect& Visible,
                               float& VisibleAspect, float& FontScaling,
                               float ThemeAspect) const;
     virtual void SetFramesPlayed(long long FramesPlayed);
     virtual long long GetFramesPlayed();
+    virtual void ColourSpaceUpdate([[maybe_unused]] bool PrimariesChanged) {}
+
     bool         IsErrored() const;
     VideoErrorState GetError() const;
 

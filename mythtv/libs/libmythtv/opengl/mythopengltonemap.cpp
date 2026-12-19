@@ -21,7 +21,8 @@
 #define GL_WRITE_ONLY                     0x88B9
 #endif
 
-MythOpenGLTonemap::MythOpenGLTonemap(MythRenderOpenGL* Render, MythVideoColourSpace* ColourSpace)
+MythOpenGLTonemap::MythOpenGLTonemap(MythRenderOpenGL* Render,
+                                     MythVideoColourSpace* ColourSpace)
 {
     if (Render)
     {
@@ -34,7 +35,8 @@ MythOpenGLTonemap::MythOpenGLTonemap(MythRenderOpenGL* Render, MythVideoColourSp
     {
         ColourSpace->IncrRef();
         m_colourSpace = ColourSpace;
-        connect(m_colourSpace, &MythVideoColourSpace::Updated, this, &MythOpenGLTonemap::UpdateColourSpace);
+        connect(m_colourSpace, &MythVideoColourSpace::Updated, this,
+                &MythOpenGLTonemap::UpdateColourSpace);
     }
 }
 
@@ -55,13 +57,20 @@ MythOpenGLTonemap::~MythOpenGLTonemap()
         m_colourSpace->DecrRef();
 }
 
-void MythOpenGLTonemap::UpdateColourSpace([[maybe_unused]] bool PrimariesChanged)
+void MythOpenGLTonemap::UpdateColourSpace(bool PrimariesChanged)
 {
     OpenGLLocker locker(m_render);
+    if (PrimariesChanged)
+    {
+        m_primariesChanged = true; // Latch the internal tracking dirty flag
+    }
     if (m_shader)
     {
-        m_render->SetShaderProgramParams(m_shader, *m_colourSpace, "m_colourMatrix");
-        m_render->SetShaderProgramParams(m_shader, m_colourSpace->GetPrimaryMatrix(), "m_primaryMatrix");
+        m_render->SetShaderProgramParams(m_shader, *m_colourSpace,
+                                         "m_colourMatrix");
+        m_render->SetShaderProgramParams(m_shader,
+                                         m_colourSpace->GetPrimaryMatrix(),
+                                         "m_primaryMatrix");
     }
 }
 
@@ -82,12 +91,16 @@ MythVideoTextureOpenGL* MythOpenGLTonemap::Map(std::vector<MythVideoTextureOpenG
     if ((!m_texture || changed) && !CreateTexture(DisplaySize))
         return nullptr;
 
-    changed |= (m_inputCount != size) || (m_inputType != Inputs[0]->m_frameFormat) ||
-               (m_inputSize != Inputs[0]->m_size);
+    changed |= (m_inputCount != size) ||
+               (m_inputType != Inputs[0]->m_frameFormat) ||
+               (m_inputSize != Inputs[0]->m_size) || m_primariesChanged;
 
-    if ((!m_shader || changed) &&
-        !CreateShader(size, Inputs[0]->m_frameFormat, Inputs[0]->m_size))
-        return nullptr;
+    if (!m_shader || changed)
+    {
+        m_primariesChanged = false; // Reset the dirty latch flag
+        if (!CreateShader(size, Inputs[0]->m_frameFormat, Inputs[0]->m_size))
+            return nullptr;
+    }
 
     if (!m_storageBuffer)
     {
@@ -111,12 +124,14 @@ MythVideoTextureOpenGL* MythOpenGLTonemap::Map(std::vector<MythVideoTextureOpenG
         if (Inputs[i]->m_texture)
             Inputs[i]->m_texture->bind();
         else
-            m_render->glBindTexture(Inputs[i]->m_target, Inputs[i]->m_textureId);
+            m_render->glBindTexture(Inputs[i]->m_target,
+                                    Inputs[i]->m_textureId);
     }
 
     m_extra->glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_storageBuffer);
     m_extra->glMemoryBarrier(GL_ALL_BARRIER_BITS);
-    m_extra->glBindImageTexture(0, m_texture->m_textureId, 0, GL_FALSE, 0, GL_WRITE_ONLY, QOpenGLTexture::RGBA16F);
+    m_extra->glBindImageTexture(0, m_texture->m_textureId, 0, GL_FALSE, 0,
+                                GL_WRITE_ONLY, QOpenGLTexture::RGBA16F);
     m_extra->glDispatchCompute((static_cast<GLuint>(m_texture->m_size.width()) + 1) >> 3,
                                (static_cast<GLuint>(m_texture->m_size.height()) + 1) >> 3, 1);
     m_extra->glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
@@ -130,8 +145,11 @@ bool MythOpenGLTonemap::CreateShader(size_t InputSize, VideoFrameType Type, QSiz
     m_shader = nullptr;
     m_inputSize = Size;
 
-    QString source = (m_render->isOpenGLES() ? "#version 310 es\n" : "#version 430\n");
-    if (MythVideoFrame::FormatIs420(Type) || MythVideoFrame::FormatIs422(Type) || MythVideoFrame::FormatIs444(Type))
+    QString source = (m_render->isOpenGLES()
+                      ? "#version 310 es\n"
+                      : "#version 430\n");
+    if (MythVideoFrame::FormatIs420(Type) ||
+        MythVideoFrame::FormatIs422(Type) || MythVideoFrame::FormatIs444(Type))
         source.append("#define YV12\n");
     if (m_render->isOpenGLES() && MythVideoFrame::ColorDepth(Type) > 8)
         source.append("#define UNSIGNED\n");
@@ -144,8 +162,11 @@ bool MythOpenGLTonemap::CreateShader(size_t InputSize, VideoFrameType Type, QSiz
         m_inputType  = Type;
         m_render->EnableShaderProgram(m_shader);
         for (size_t i = 0; i < InputSize; ++i)
-            m_shader->setUniformValue(QString("texture%1").arg(i).toLatin1().constData(), static_cast<GLuint>(i));
-        LOG(VB_GENERAL, LOG_INFO, QString("Created tonemapping compute shader (%1 inputs)")
+            m_shader->setUniformValue(QString("texture%1")
+                                      .arg(i).toLatin1().constData(),
+                                      static_cast<GLuint>(i));
+        LOG(VB_GENERAL, LOG_INFO,
+            QString("Created tonemapping compute shader (%1 inputs)")
             .arg(InputSize));
         UpdateColourSpace(false);
         return true;
@@ -172,11 +193,13 @@ bool MythOpenGLTonemap::CreateTexture(QSize Size)
     m_texture->m_frameFormat = FMT_RGBA32;
     m_texture->m_target      = QOpenGLTexture::Target2D;
     m_texture->m_size        = Size;
-    m_texture->m_totalSize   = m_render->GetTextureSize(Size, m_texture->m_target != QOpenGLTexture::TargetRectangle);
+    m_texture->m_totalSize   = m_render->GetTextureSize(Size,
+                                                        m_texture->m_target != QOpenGLTexture::TargetRectangle);
     m_texture->m_vbo         = m_render->CreateVBO(static_cast<int>(MythRenderOpenGL::kVertexSize));
     m_extra->glBindTexture(m_texture->m_target, m_texture->m_textureId);
     m_extra->glTexStorage2D(m_texture->m_target, 1, QOpenGLTexture::RGBA16F,
-                            static_cast<GLsizei>(Size.width()), static_cast<GLsizei>(Size.height()));
+                            static_cast<GLsizei>(Size.width()),
+                            static_cast<GLsizei>(Size.height()));
     m_render->SetTextureFilters(m_texture, QOpenGLTexture::Linear);
     return true;
 }

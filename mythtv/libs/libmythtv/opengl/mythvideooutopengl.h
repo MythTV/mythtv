@@ -22,14 +22,17 @@ class MythVideoOutputOpenGL : public MythVideoOutputGPU
 
     MythVideoOutputOpenGL(MythMainWindow* MainWindow, MythRenderOpenGL* Render,
                           MythOpenGLPainter* Painter, MythDisplay* Display,
-                          const MythVideoProfilePtr& VideoProfile, QString& Profile);
+                          const MythVideoProfilePtr& VideoProfile,
+                          QString& Profile);
     ~MythVideoOutputOpenGL() override;
 
     static void GetRenderOptions (RenderOptions& Options);
-    static QStringList GetAllowedRenderers(MythRenderOpenGL* Render, MythCodecID CodecId, QSize VideoDim);
+    static QStringList GetAllowedRenderers(MythRenderOpenGL* Render,
+                                           MythCodecID CodecId, QSize VideoDim);
 
     bool          Init             (QSize VideoDim, QSize VideoDispDim,
-                                    float Aspect, QRect DisplayVisibleRect, MythCodecID CodecId) override;
+                                    float Aspect, QRect DisplayVisibleRect,
+                                    MythCodecID CodecId) override;
     void          PrepareFrame     (MythVideoFrame* Frame, FrameScanType Scan) override;
     void          RenderFrame      (MythVideoFrame* Frame, FrameScanType Scan) override;
     void          RenderEnd        () override;
@@ -38,7 +41,6 @@ class MythVideoOutputOpenGL : public MythVideoOutputGPU
   protected:
     QRect         GetDisplayVisibleRectAdj() override;
 
-  private:
     MythRenderOpenGL* m_openglRender   { nullptr };
     MythOpenGLPerf*   m_openGLPerf     { nullptr };
 };

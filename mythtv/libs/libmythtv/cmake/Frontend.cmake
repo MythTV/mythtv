@@ -313,6 +313,30 @@ if(TARGET any_opengl)
             visualisations/videovisualgoom.cpp)
 endif(TARGET any_opengl)
 
+if(TARGET PkgConfig::libplacebo)
+  message(STATUS "Frontend: Integrating libplacebo video renderer engine.")
+
+  target_link_libraries(mythtv PUBLIC PkgConfig::libplacebo)
+
+  # Manually add include directories for libplacebo.
+  target_include_directories(mythtv PRIVATE ${LIBPLACEBO_INCLUDE_DIRS})
+
+  if(TARGET any_opengl)
+    target_sources(
+      mythtv
+        PRIVATE opengl/mythopenglplacebovideo.cpp
+                opengl/mythopenglplacebovideo.h
+    )
+  endif()
+
+  # Synchronize both configuration flags across the master compilation tree
+  target_compile_definitions(mythtv PUBLIC HAVE_LIBPLACEBO=1 CONFIG_LIBPLACEBO=1 PL_HAVE_OPENGL=1
+                                       PL_HAVE_FFMPEG=1
+                                       PL_LIBAV_IMPLEMENTATION=0)
+else()
+  message(WARNING "libplacebo NOT found. Disabling.")
+endif()
+
 if(TARGET PkgConfig::LIBDNS_SD)
   target_link_libraries(mythtv PUBLIC PkgConfig::LIBDNS_SD)
   if(TARGET PkgConfig::LIBCRYPTO)
