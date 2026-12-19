@@ -69,7 +69,7 @@ void MythVideoOutputOpenGL::GetRenderOptions(RenderOptions& Options)
 
 #if CONFIG_LIBPLACEBO
     Options.renderers->append("opengl-pl");
-    Options.priorities->insert("opengl-pl", 75);
+    Options.priorities->insert("opengl-pl", 60);
 #endif
 
 #if CONFIG_VAAPI || CONFIG_VIDEOTOOLBOX || CONFIG_MEDIACODEC || CONFIG_VDPAU || CONFIG_NVDEC || CONFIG_MMAL || CONFIG_V4L2PRIME || CONFIG_EGL
@@ -77,7 +77,7 @@ void MythVideoOutputOpenGL::GetRenderOptions(RenderOptions& Options)
 #if CONFIG_LIBPLACEBO
     Options.renderers->append("opengl-pl-hw");
     (*Options.safe_renderers)["dummy"].append("opengl-pl-hw");
-    Options.priorities->insert("opengl-pl-hw", 115);
+    Options.priorities->insert("opengl-pl-hw", 105);
 #if CONFIG_VAAPI
     if (Options.decoders->contains("vaapi"))
         (*Options.safe_renderers)["vaapi"].append("opengl-pl-hw");

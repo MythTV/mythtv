@@ -1218,22 +1218,15 @@ void MythVideoProfile::CreateProfiles(const QString &HostName)
     {
         (void)tr("VAAPI Normal", "Sample: VAAPI average quality");
         uint groupid = CreateProfileGroup("VAAPI Normal", HostName);
-#if CONFIG_LIBPLACEBO
-#if CONFIG_VULKAN
+#if CONFIG_LIBPLACEBO && CONFIG_VULKAN
         CreateProfile(groupid, 1, "", "", "",
                       "vaapi", 2, true, "vulkan-pl-hw",
                       "shader:driver:high", "shader:driver:high");
 #endif
-#if CONFIG_OPENGL
         CreateProfile(groupid, 2, "", "", "",
-                      "vaapi", 2, true, "opengl-pl-hw",
-                      "shader:driver:high", "shader:driver:high");
-#endif
-#endif
-        CreateProfile(groupid, 3, "", "", "",
                       "vaapi", 2, true, "opengl-hw",
                       "shader:driver:high", "shader:driver:high");
-        CreateProfile(groupid, 4, "", "", "",
+        CreateProfile(groupid, 3, "", "", "",
                       "ffmpeg", 2, true, "opengl-yv12",
                       "shader:medium", "shader:medium");
     }
