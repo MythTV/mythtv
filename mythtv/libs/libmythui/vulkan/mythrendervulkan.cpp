@@ -54,16 +54,21 @@ MythVulkanObject::MythVulkanObject(MythVulkanObject* Other)
 
 void MythVulkanObject::CheckValid()
 {
-    if (!(m_vulkanRender && m_vulkanDevice && m_vulkanFuncs && m_vulkanWindow))
+    if (m_vulkanRender && m_vulkanWindow)
     {
-        m_vulkanValid = false;
-        LOG(VB_GENERAL, LOG_ERR, "VulkanBase: Invalid Myth vulkan object");
+        m_vulkanDevice = m_vulkanWindow->device();
+        m_vulkanFuncs  = m_vulkanDevice
+                         ? m_vulkanWindow->vulkanInstance()->deviceFunctions(m_vulkanDevice)
+                         : nullptr;
     }
+    m_vulkanValid = (m_vulkanRender && m_vulkanDevice &&
+                     m_vulkanFuncs && m_vulkanWindow);
 }
 
 bool MythVulkanObject::IsValidVulkan() const
 {
-    return m_vulkanValid;
+    return m_vulkanRender && m_vulkanWindow &&
+        (m_vulkanWindow->device() != VK_NULL_HANDLE);
 }
 
 MythRenderVulkan* MythVulkanObject::Render()
@@ -73,11 +78,13 @@ MythRenderVulkan* MythVulkanObject::Render()
 
 VkDevice MythVulkanObject::Device()
 {
+    CheckValid();
     return m_vulkanDevice;
 }
 
 QVulkanDeviceFunctions* MythVulkanObject::Funcs()
 {
+    CheckValid();
     return m_vulkanFuncs;
 }
 
@@ -175,9 +182,11 @@ void MythRenderVulkan::preInitResources(void)
 void MythRenderVulkan::initResources(void)
 {
     LOG(VB_GENERAL, LOG_INFO, LOC + __FUNCTION__);
-    m_device = m_window->device();
-    m_funcs = m_window->vulkanInstance()->functions();
+    m_device   = m_window->device();
+    m_funcs    = m_window->vulkanInstance()->functions();
     m_devFuncs = m_window->vulkanInstance()->deviceFunctions(m_device);
+    m_frameExpected = false;
+    m_frameStarted  = false;
 
     static bool s_debugged = false;
     if (!s_debugged)
@@ -309,6 +318,8 @@ void MythRenderVulkan::initSwapChainResources(void)
 void MythRenderVulkan::releaseSwapChainResources(void)
 {
     LOG(VB_GENERAL, LOG_INFO, LOC + __FUNCTION__);
+    m_frameStarted  = false;
+    m_frameExpected = false;
 }
 
 void MythRenderVulkan::releaseResources(void)
@@ -339,11 +350,12 @@ void MythRenderVulkan::logicalDeviceLost(void)
     emit LogicalDeviceLost();
 }
 
-void MythRenderVulkan::SetFrameExpected(void)
+void MythRenderVulkan::SetFrameExpected(bool Expected)
 {
-    if (m_frameExpected)
-        LOG(VB_GENERAL, LOG_ERR, LOC + "Starting frame rendering before last is finished");
-    m_frameExpected = true;
+    if (Expected && m_frameExpected)
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            "Starting frame rendering before last is finished");
+    m_frameExpected = Expected;
 }
 
 bool MythRenderVulkan::GetFrameExpected(void) const
@@ -691,8 +703,11 @@ VkPipeline MythRenderVulkan::CreatePipeline(MythShaderVulkan* Shader,
                                             const QRect Viewport,
                                             std::vector<VkDynamicState> Dynamic)
 {
-    if (!(Shader && Viewport.isValid()))
+    if (!(Shader && Viewport.isValid() && m_device && m_devFuncs &&
+          m_window && m_window->defaultRenderPass()))
+    {
         return MYTH_NULL_DISPATCH;
+    }
 
     // shaders
     const auto & shaderstages = Shader->Stages();

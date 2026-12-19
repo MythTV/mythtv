@@ -71,7 +71,7 @@ class MUI_PUBLIC MythRenderVulkan : public QObject, public QVulkanWindowRenderer
 
     void SetVulkanWindow           (MythWindowVulkan *VulkanWindow);
     MythWindowVulkan* GetVulkanWindow(void);
-    void SetFrameExpected          (void);
+    void SetFrameExpected          (bool Expected = true);
     bool GetFrameExpected          (void) const;
     bool GetFrameStarted           (void) const;
     void EndFrame                  (void);
