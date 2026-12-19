@@ -81,16 +81,28 @@ MythPainterWindowVulkan::MythPainterWindowVulkan(MythMainWindow* MainWindow)
     m_window->installEventFilter(m_parent);
 }
 
+
+/*
+  Note: In Mesa 25.0.7 (libvulkan_intel.so Wayland WSI) + Qt < 6.9
+  there is a bug in vkDestroySwapchainKHR() which will cause
+  mythfrontend to crash when switching from Vulkan to OpenGL. I have
+  tried to work around it without success. After switching from Vulkan
+  to OpenGL, restarting mythfrontend (after the crash) will then work
+  fine.
+*/
 MythPainterWindowVulkan::~MythPainterWindowVulkan()
 {
     // N.B. m_render is owned by QVulkanWindow - do not delete/decref
-    if (m_window)
-        m_window->destroy();
+    if (m_window && m_parent)
+        m_window->removeEventFilter(m_parent);
     delete m_wrapper;
-    m_window = nullptr;
+    m_wrapper = nullptr;
+    m_window  = nullptr;
+
     if (m_vulkan)
         m_vulkan->destroy();
     delete m_vulkan;
+    m_vulkan = nullptr;
 }
 
 bool MythPainterWindowVulkan::IsValid(void) const

@@ -1202,8 +1202,14 @@ bool MythWaylandHDR::ApplyWaylandSurfaceHDR(HDRType Type,
 
     if (Type == SDR)
     {
-        wp_color_management_surface_v1_unset_image_description(m_wpSurface);
-        wl_display_flush(m_wlDisplay);
+        if (m_wpSurface)
+        {
+            wp_color_management_surface_v1_unset_image_description(m_wpSurface);
+            wp_color_management_surface_v1_destroy(m_wpSurface);
+            m_wpSurface = nullptr;
+            m_wlSurface = nullptr;
+            wl_display_flush(m_wlDisplay);
+        }
         return true;
     }
 
