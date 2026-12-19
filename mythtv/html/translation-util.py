@@ -26,8 +26,8 @@
 
 import os, sys, re
 import json
-import asyncio
 from optparse import OptionParser
+from time import sleep
 from deep_translator import MyMemoryTranslator
 from flatten_dict import flatten
 from flatten_dict import unflatten
@@ -171,6 +171,13 @@ def translate(src_text, lang):
 
     result = MyMemoryTranslator(source='en-US', target=lang).translate(src_text)
 
+    # Google limits translations so sleep a bit here
+    sleep(2.0)
+    translate.count += 1
+    if translate.count % 100 == 0:
+        print("Sleeping for 60 seconds to avoid Google translate rate limit")
+        sleep(60.0)
+
     destMatches = re.findall(r"({.*?})", result)
 
     if len(srcMatches) > 0 and len(srcMatches) == len(destMatches):
@@ -179,6 +186,7 @@ def translate(src_text, lang):
             result = result.replace(match, srcMatches[index], 1)
 
     return result
+translate.count = 0
 
 def sortUSTrans():
     # open source file
