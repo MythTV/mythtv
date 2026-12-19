@@ -1365,7 +1365,6 @@ void MythDisplay::ConfigureQtGUI(int SwapInterval, const MythCommandLineParser& 
             format.setRedBufferSize(8);
             format.setGreenBufferSize(8);
             format.setBlueBufferSize(8);
-            format.setAlphaBufferSize(8);
         }
     }
     format.setSwapBehavior(QSurfaceFormat::DoubleBuffer);
