@@ -822,7 +822,10 @@ void ExternalStreamHandler::run(void)
             continue;
 
         if (!m_listenerLock.tryLock())
+        {
+            m_streamLock.unlock();
             continue;
+        }
 
         for (auto sit = m_streamDataList.cbegin();
              sit != m_streamDataList.cend(); ++sit)
@@ -1093,6 +1096,7 @@ void ExternalStreamHandler::CloseApp(void)
                     LOG(VB_GENERAL, LOG_ERR,
                         QString("Unable to kill existing '%1'.")
                         .arg(full_command));
+                    m_ioLock.unlock();
                     return;
                 }
             }
