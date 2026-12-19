@@ -754,7 +754,11 @@ void MythVideoOutputGPU::UpdatePauseFrame(FrameScanType Scan)
     m_videoBuffers.EndLock();
 
     if (release)
+    {
+        if (m_video && m_render && m_render->Type() == kRenderVulkan)
+            m_video->PrepareFrame(release, Scan);
         DoneDisplayingFrame(release);
+    }
 }
 
 void MythVideoOutputGPU::EndFrame()
