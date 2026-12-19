@@ -358,13 +358,28 @@ bool HwScaledFrameReader::initFilterGraph(const AVFrame *srcFrame)
     QString filterDesc;
     if (srcFormat == AV_PIX_FMT_VAAPI && hwFrames)
     {
-        filterDesc = QString("scale_vaapi=w=%1:h=%2:format=nv12,hwdownload,format=nv12")
-                         .arg(kScaleW).arg(kScaleH);
+        filterDesc = QString("scale_vaapi=w=%1:h=%2:format=nv12,hwdownload,"
+                             "format=nv12")
+                     .arg(kScaleW).arg(kScaleH);
+    }
+    else if (srcFormat == AV_PIX_FMT_CUDA && hwFrames &&
+             avfilter_get_by_name("scale_cuda"))
+    {
+        filterDesc = QString("scale_cuda=w=%1:h=%2:format=nv12,hwdownload,"
+                             "format=nv12")
+                     .arg(kScaleW).arg(kScaleH);
     }
     else if (isHwFmt && hwFrames)
     {
-        filterDesc = QString("hwdownload,scale=w=%1:h=%2,format=nv12")
-                         .arg(kScaleW).arg(kScaleH);
+        const auto *framesCtx =
+            reinterpret_cast<const AVHWFramesContext *>(hwFrames->data);
+        const char *swFmtName = av_get_pix_fmt_name(framesCtx->sw_format);
+        if (!swFmtName)
+            swFmtName = "nv12";
+
+        filterDesc = QString("hwdownload,format=%1,scale=w=%2:h=%3:"
+                             "flags=fast_bilinear,format=nv12")
+                     .arg(swFmtName).arg(kScaleW).arg(kScaleH);
     }
     else
     {
@@ -587,6 +602,7 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
     };
 
     bool keepGoing = true;
+    bool hadError  = false;
     while (keepGoing)
     {
         int ret = av_read_frame(m_fmtCtx, pkt);
@@ -619,8 +635,10 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
                     if ((curIdx % static_cast<uint64_t>(m_frameStride)) == 0)
                     {
                         const auto fmt = static_cast<AVPixelFormat>(decFrame->format);
-                        if ((!m_filterGraph || fmt != m_filterInFmt) && (!initFilterGraph(decFrame)))
+                        if ((!m_filterGraph || fmt != m_filterInFmt) &&
+                            (!initFilterGraph(decFrame)))
                         {
+                            hadError  = true;
                             keepGoing = false;
                             av_frame_unref(decFrame);
                             break;
@@ -684,5 +702,5 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
     av_frame_free(&filtFrame);
     av_frame_free(&decFrame);
     av_packet_free(&pkt);
-    return true;
+    return !hadError;
 }
