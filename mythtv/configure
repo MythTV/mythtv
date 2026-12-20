@@ -4276,7 +4276,7 @@ QT6_DEPRECATION_FIXED="6.10.0"
 
 # Look for a Qt6 qmake.  The generic "qmake" may belong to an older Qt, so
 # when it wasn't explicitly specified, check the Qt6 specific names first.
-QT6_QMAKE_PATHS="/usr/lib64/qt6/bin/qmake /usr/lib/x86_64-linux-gnu/qt6/bin/qmake /usr/lib/i386-linux-gnu/qt6/bin/qmake /usr/lib/arm-linux-gnueabihf/qt6/bin/qmake /usr/local/lib/qt6/bin/qmake /usr/pkg/qt6/bin/qmake"
+QT6_QMAKE_PATHS="/usr/lib/qt6/bin/qmake /usr/lib64/qt6/bin/qmake /usr/lib/x86_64-linux-gnu/qt6/bin/qmake /usr/lib/i386-linux-gnu/qt6/bin/qmake /usr/lib/arm-linux-gnueabihf/qt6/bin/qmake /usr/local/lib/qt6/bin/qmake /usr/pkg/qt6/bin/qmake"
 if [ x"$qmake" = "xqmake" ]; then
     CHECK_QMAKE="`which qmake6 2>/dev/null` `which qmake-qt6 2>/dev/null` $QT6_QMAKE_PATHS `which $qmake 2>/dev/null`"
 else
