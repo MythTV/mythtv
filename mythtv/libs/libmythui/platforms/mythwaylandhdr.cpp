@@ -84,7 +84,7 @@ static const wl_registry_listener s_registryListener = {
         static_cast<MythWaylandHDR*>(data)->HandleGlobal(registry, name,
                                                          interface, version);
     },
-    [](void* /*data*/, wl_registry* /*registry*/, uint32_t /*name*/) {}
+    [](void* /*data*/, wl_registry* /*registry*/, uint32_t /*name*/) {},
 };
 
 static const wp_color_manager_v1_listener s_colorManagerListener = {
@@ -98,7 +98,7 @@ static const wp_color_manager_v1_listener s_colorManagerListener = {
     // supported_primaries_named
     [](void* /*data*/, wp_color_manager_v1* /*mgr*/, uint32_t /*primaries*/) {},
     // done
-    [](void* /*data*/, wp_color_manager_v1* /*mgr*/) {}
+    [](void* /*data*/, wp_color_manager_v1* /*mgr*/) {},
 };
 
 struct ImageDescState
@@ -131,7 +131,7 @@ static const wp_image_description_v1_listener s_descListener = {
     {
         auto* state  = static_cast<ImageDescState*>(data);
         state->ready = true;
-    }
+    },
 };
 
 struct ImageInfoState
@@ -188,7 +188,7 @@ static const wp_image_description_info_v1_listener s_infoListener = {
        uint32_t /*max_cll*/) {},
     // 11. target_max_fall
     [](void* /*data*/, wp_image_description_info_v1* /*info*/,
-       uint32_t /*max_fall*/) {}
+       uint32_t /*max_fall*/) {},
 };
 
 struct OutputChangeState
@@ -198,7 +198,7 @@ struct OutputChangeState
 
 static const wp_color_management_output_v1_listener s_outputListener = {
     [](void* data, wp_color_management_output_v1* /*out*/)
-    { static_cast<OutputChangeState*>(data)->changed = true; }
+    { static_cast<OutputChangeState*>(data)->changed = true; },
 };
 #endif
 
@@ -691,7 +691,7 @@ bool MythWaylandHDR::VerifyDisplayHDRActive()
         checkProc.setProcessEnvironment(GetSwayProcessEnv());
         checkProc.start(QStringLiteral("swaymsg"),
                         { QStringLiteral("-t"), QStringLiteral("get_outputs"),
-                          QStringLiteral("-r") });
+                          QStringLiteral("-r"), });
         if (!checkProc.waitForFinished(1500) || checkProc.exitCode() != 0)
             return false;
 
@@ -790,7 +790,7 @@ MythWaylandHDR::ToggleResult MythWaylandHDR::ToggleDisplayHDR(bool Enable)
         const QString state = Enable ? "enable" : "disable";
         QStringList   args  = {
             QString("output.%1.hdr.%2").arg(m_outputName, state),
-            QString("output.%1.wcg.%2").arg(m_outputName, state)
+            QString("output.%1.wcg.%2").arg(m_outputName, state),
         };
 
         if (!Enable)
@@ -820,7 +820,7 @@ MythWaylandHDR::ToggleResult MythWaylandHDR::ToggleDisplayHDR(bool Enable)
         proc.start(QStringLiteral("swaymsg"),
                    { QStringLiteral("output"), m_outputName,
                      QStringLiteral("render_bit_depth"), bitDepth,
-                     QStringLiteral("hdr"), state });
+                     QStringLiteral("hdr"), state, });
     }
     else if (m_backend == DisplayBackend::Gdctl)
     {
@@ -863,7 +863,7 @@ MythWaylandHDR::ToggleResult MythWaylandHDR::ToggleDisplayHDR(bool Enable)
         QStringList args = { QStringLiteral("set"),
             QStringLiteral("--logical-monitor"),
             QStringLiteral("--primary"),
-            QStringLiteral("--monitor"), m_outputName };
+            QStringLiteral("--monitor"), m_outputName, };
         if (!activeMode.isEmpty())
             args << QStringLiteral("--mode") << activeMode;
         args << QStringLiteral("--color-mode") << mode;
@@ -922,7 +922,7 @@ MythWaylandHDR::ToggleResult MythWaylandHDR::ToggleDisplayHDR(bool Enable)
                                    QStringLiteral("render_bit_depth"),
                                    QStringLiteral("8"),
                                    QStringLiteral("hdr"),
-                                   QStringLiteral("off") });
+                                   QStringLiteral("off"), });
                 revertProc.waitForFinished(1500);
             }
             m_weEnabledHDR = false;
@@ -958,7 +958,7 @@ void MythWaylandHDR::SetHDRMetadata(HDRType Type,
     // If no switcher is available or the display cannot switch to HDR,
     // keep m_currentType = SDR so libplacebo handles HDR -> SDR tone-mapping.
     if (m_currentType == SDR && !m_weEnabledHDR && !m_hdrCapable &&
-        !ProbeKScreenCapability(disp)))
+        !ProbeKScreenCapability(disp))
     {
         m_controllable   = false;
         m_supportedTypes = SDR;
@@ -1017,7 +1017,7 @@ void MythWaylandHDR::SetHDRMetadata(HDRType Type,
             QProcess proc;
             proc.start("kscreen-doctor",
                        { QString("output.%1.maxBrightnessOverride.10000")
-                         .arg(m_outputName) });
+                         .arg(m_outputName), });
             proc.waitForFinished(1500);
         }
     }

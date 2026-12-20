@@ -170,7 +170,7 @@ bool MythEGL::SupportsWayland10Bit(void)
         EGL_RED_SIZE,        10,
         EGL_GREEN_SIZE,      10,
         EGL_BLUE_SIZE,       10,
-        EGL_ALPHA_SIZE,      2
+        EGL_ALPHA_SIZE,      2,
     };
 
     // Match Qt's q_configFromGLFormat behavior: filter out 16-bit float configs

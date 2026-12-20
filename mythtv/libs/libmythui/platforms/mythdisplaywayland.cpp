@@ -144,7 +144,7 @@ bool MythDisplayWayland::QuerySway(bool PopulateModes)
     const QByteArray raw =
         RunCmd(QStringLiteral("swaymsg"),
                { QStringLiteral("-t"), QStringLiteral("get_outputs"),
-                 QStringLiteral("-r") });
+                 QStringLiteral("-r"), });
     const QJsonDocument doc = QJsonDocument::fromJson(raw);
     if (!doc.isArray())
         return false;
@@ -346,7 +346,7 @@ bool MythDisplayWayland::SwitchToVideoMode(QSize Size, double DesiredRate)
     {
         prog = QStringLiteral("swaymsg");
         args = { QStringLiteral("output"), m_outputName, QStringLiteral("mode"),
-            token };
+            token, };
     }
     else if (m_backend == Backend::KScreen)
     {
@@ -365,7 +365,7 @@ bool MythDisplayWayland::SwitchToVideoMode(QSize Size, double DesiredRate)
             QStringLiteral("--monitor"),
             m_outputName,
             QStringLiteral("--mode"),
-            token };
+            token, };
         if (curState.contains(QLatin1String("bt2100")))
             args << QStringLiteral("--color-mode") << QStringLiteral("bt2100");
     }

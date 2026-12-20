@@ -40,7 +40,7 @@ class MUI_PUBLIC MythWaylandHDR : public MythHDR
         None,
         KScreen,
         Sway,
-        Gdctl
+        Gdctl,
     };
 
     enum class ToggleResult : std::uint8_t

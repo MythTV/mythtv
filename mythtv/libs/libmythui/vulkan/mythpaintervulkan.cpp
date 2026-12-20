@@ -212,7 +212,7 @@ bool MythPainterVulkan::Ready()
     {
         QRect viewport(QPoint{0, 0}, m_vulkan->Window()->size());
         std::vector<VkDynamicState> dynamic = {VK_DYNAMIC_STATE_VIEWPORT,
-                                               VK_DYNAMIC_STATE_SCISSOR};
+                                               VK_DYNAMIC_STATE_SCISSOR,};
         m_texturePipeline = m_vulkan->Render()->CreatePipeline(
             m_textureShader, viewport, dynamic);
         if (!m_texturePipeline)
@@ -233,7 +233,7 @@ bool MythPainterVulkan::Ready()
     {
         QRect viewport(QPoint{0, 0}, m_vulkan->Window()->size());
         std::vector<VkDynamicState> dynamic = {VK_DYNAMIC_STATE_VIEWPORT,
-                                               VK_DYNAMIC_STATE_SCISSOR};
+                                               VK_DYNAMIC_STATE_SCISSOR,};
         m_rectPipeline = m_vulkan->Render()->CreatePipeline(
             m_rectShader, viewport, dynamic);
         if (!m_rectPipeline)
@@ -254,7 +254,7 @@ bool MythPainterVulkan::Ready()
     {
         QRect viewport(QPoint{0, 0}, m_vulkan->Window()->size());
         std::vector<VkDynamicState> dynamic = {VK_DYNAMIC_STATE_VIEWPORT,
-                                               VK_DYNAMIC_STATE_SCISSOR};
+                                               VK_DYNAMIC_STATE_SCISSOR,};
         m_edgePipeline = m_vulkan->Render()->CreatePipeline(
             m_edgeShader, viewport, dynamic);
         if (!m_edgePipeline)
@@ -672,7 +672,7 @@ void MythPainterVulkan::DrawImage(const QRect Dest, MythImage* Image,
                            m_texturePipeline,
                            m_textureShader->GetPipelineLayout(),
                            {},
-                           m_clipRect};
+                           m_clipRect,};
         if (const void* src = texture->Data())
         {
             std::memcpy(item.data.data(), src, MYTH_PUSHBUFFER_SIZE);

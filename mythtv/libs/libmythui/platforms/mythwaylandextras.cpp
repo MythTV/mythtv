@@ -73,7 +73,7 @@ bool MythWaylandDevice::SetOpaqueRegion(const QRect Region) const
 
 const struct wl_registry_listener MythWaylandExtras::kRegistryListener =
     { .global = &MythWaylandExtras::AnnounceGlobal,
-      .global_remove = &MythWaylandExtras::RemoveGlobal };
+      .global_remove = &MythWaylandExtras::RemoveGlobal, };
 
 void MythWaylandExtras::RemoveGlobal(void * /*Opaque*/,
                                      struct wl_registry * /*Reg*/,

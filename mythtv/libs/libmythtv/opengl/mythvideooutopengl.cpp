@@ -148,7 +148,7 @@ MythVideoOutputOpenGL::MythVideoOutputOpenGL(MythMainWindow* MainWindow,
         FMT_YUV420P9,  FMT_YUV420P10, FMT_YUV420P12, FMT_YUV420P14,
         FMT_YUV420P16, FMT_YUV422P9,  FMT_YUV422P10, FMT_YUV422P12,
         FMT_YUV422P14, FMT_YUV422P16, FMT_YUV444P9,  FMT_YUV444P10,
-        FMT_YUV444P12, FMT_YUV444P14, FMT_YUV444P16, FMT_P010, FMT_P016
+        FMT_YUV444P12, FMT_YUV444P14, FMT_YUV444P16, FMT_P010, FMT_P016,
     };
 
     // OpenGL ES 2.0 and OpenGL1.X only allow luminance textures
@@ -175,7 +175,7 @@ MythVideoOutputOpenGL::MythVideoOutputOpenGL(MythMainWindow* MainWindow,
     {
         m_openGLPerf = new MythOpenGLPerf("GLVidPerf: ",
                                           { "Upload:", "Clear:", "Render:",
-                                            "Flush:", "Swap:" });
+                                            "Flush:", "Swap:", });
         if (!m_openGLPerf->isCreated())
         {
             delete m_openGLPerf;
