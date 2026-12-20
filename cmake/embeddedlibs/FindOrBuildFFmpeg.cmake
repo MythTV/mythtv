@@ -104,13 +104,20 @@ function(find_or_build_ffmpeg)
     list(APPEND FF_ARGS --disable-vulkan)
   endif()
 
-  if(APPLE)
-    list(APPEND FF_ARGS --disable-cuda-llvm)
+  # cuda_llvm needs a clang built with the NVPTX backend; several of
+  # the *BSD systems lack it.
+  find_program(CLANG_EXECUTABLE clang)
+  set(_clang_targets "")
+  if(CLANG_EXECUTABLE)
+    execute_process(
+      COMMAND "${CLANG_EXECUTABLE}" --print-targets
+      OUTPUT_VARIABLE _clang_targets
+      ERROR_QUIET)
+  endif()
+  if(_clang_targets MATCHES "nvptx64")
+    list(APPEND FF_ARGS --enable-cuda-llvm "--nvcc=${CLANG_EXECUTABLE}")
   else()
-    find_program(CLANG_EXECUTABLE clang)
-    if(CLANG_EXECUTABLE)
-      list(APPEND FF_ARGS --enable-cuda-llvm)
-    endif()
+    list(APPEND FF_ARGS --disable-cuda-llvm)
   endif()
 
   #
