@@ -101,7 +101,7 @@ QMatrix4x4 MythColourSpace::RGBtoXYZ(const MythColourSpace& Primaries)
  * It prevents severe color casting (e.g., green/yellow tinting) when mixing
  * theatrical masterings (Cwp/DCI white) with standard consumer displays (D65).
  */
-QMatrix4x4 MythColourSpace::GetChromaticAdaptation(const MythPrimaryFloat& SrcWhite, const MythPrimaryFloat& DstWhite)
+QMatrix4x4 MythColourSpace::GetChromaticAdaptation(const MythPrimaryFloat SrcWhite, const MythPrimaryFloat DstWhite)
 {
     // If the white points match closely, return an identity matrix (no adaptation needed)
     if (qFuzzyCompare(SrcWhite[0], DstWhite[0]) && qFuzzyCompare(SrcWhite[1], DstWhite[1]))

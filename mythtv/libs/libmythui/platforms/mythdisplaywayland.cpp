@@ -149,7 +149,8 @@ bool MythDisplayWayland::QuerySway(bool PopulateModes)
     if (!doc.isArray())
         return false;
 
-    for (const auto& val : doc.array())
+    const auto &docArray = doc.array();
+    for (const auto& val : docArray)
     {
         const QJsonObject out  = val.toObject();
         const QString     name = out.value(QLatin1String("name")).toString();
@@ -171,8 +172,8 @@ bool MythDisplayWayland::QuerySway(bool PopulateModes)
         if (PopulateModes)
         {
             DisplayModeMap map;
-            for (const auto& mv :
-                     out.value(QLatin1String("modes")).toArray())
+            const auto &modes = out.value(QLatin1String("modes")).toArray();
+            for (const auto& mv : modes)
             {
                 const QJsonObject mo = mv.toObject();
                 const int         w  = mo.value(QLatin1String("width")).toInt();
@@ -213,8 +214,8 @@ bool MythDisplayWayland::QueryKScreen(bool PopulateModes)
     if (!doc.isObject())
         return false;
 
-    for (const auto& val :
-             doc.object().value(QLatin1String("outputs")).toArray())
+    const auto &outputs = doc.object().value(QLatin1String("outputs")).toArray();
+    for (const auto& val : outputs)
     {
         const QJsonObject out  = val.toObject();
         const QString     name = out.value(QLatin1String("name")).toString();
@@ -227,7 +228,8 @@ bool MythDisplayWayland::QueryKScreen(bool PopulateModes)
         const QString curId =
             out.value(QLatin1String("currentModeId")).toString();
         DisplayModeMap map;
-        for (const auto& mv : out.value(QLatin1String("modes")).toArray())
+        const auto &modes = out.value(QLatin1String("modes")).toArray();
+        for (const auto& mv : modes)
         {
             const QJsonObject mo = mv.toObject();
             const QJsonObject sz = mo.value(QLatin1String("size")).toObject();
@@ -281,7 +283,8 @@ bool MythDisplayWayland::QueryGdctl(bool PopulateModes)
     static const QRegularExpression kRe(QStringLiteral("(\\d+)x(\\d+)[@+](\\d+(?:\\.\\d+)?)(\\S*)([^\\n]*)"));
     bool           inMon = false;
     DisplayModeMap map;
-    for (const QString& line : text.split(QLatin1Char('\n')))
+    const auto &lines = text.split(QLatin1Char('\n'));
+    for (const QString& line : lines)
     {
         if (line.contains(QLatin1String("Monitor ")) &&
             !line.contains(QLatin1String("Monitors:")))

@@ -101,7 +101,7 @@ bool MythWindowVulkan::event(QEvent* Event)
             {
                 auto* mainWin = MythMainWindow::getMainWindow();
                 auto* painter =
-                    dynamic_cast<MythPainterGPU*>(mainWin->GetPainter());
+                    qobject_cast<MythPainterGPU*>(mainWin->GetPainter());
                 if (painter &&
                     painter->GetViewControl().testFlag(MythPainterGPU::Framebuffer))
                 {

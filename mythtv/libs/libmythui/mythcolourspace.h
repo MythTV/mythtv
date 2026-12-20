@@ -10,9 +10,9 @@
 // MythTV
 #include "mythuiexp.h"
 
-using MythPrimaryFloat    = std::array<float,2>;;
+using MythPrimaryFloat    = std::array<float,2>;
 using MythPrimariesFloat  = std::array<MythPrimaryFloat,3>;
-using MythPrimaryUInt16   = std::array<uint16_t,2>;;
+using MythPrimaryUInt16   = std::array<uint16_t,2>;
 using MythPrimariesUInt16 = std::array<MythPrimaryUInt16,3>;
 
 class MUI_PUBLIC MythColourSpace
@@ -32,8 +32,8 @@ class MUI_PUBLIC MythColourSpace
 
     // Generates a 3x3 chromatic adaptation matrix mapping source
     // white point to destination white point
-    static QMatrix4x4 GetChromaticAdaptation(const MythPrimaryFloat& SrcWhite,
-                                             const MythPrimaryFloat& DstWhite);
+    static QMatrix4x4 GetChromaticAdaptation(MythPrimaryFloat SrcWhite,
+                                             MythPrimaryFloat DstWhite);
 
     MythColourSpace() = default;
     MythColourSpace(const MythPrimariesFloat& Primaries, MythPrimaryFloat WhitePoint);

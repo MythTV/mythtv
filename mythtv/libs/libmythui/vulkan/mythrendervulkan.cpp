@@ -543,7 +543,7 @@ void MythRenderVulkan::startNextFrame(void)
         if (HasMythMainWindow())
         {
             auto* mainWin = MythMainWindow::getMainWindow();
-            auto* painter = dynamic_cast<MythPainterGPU*>(mainWin->GetPainter());
+            auto* painter = qobject_cast<MythPainterGPU*>(mainWin->GetPainter());
             if (mainWin->updatesEnabled() && painter &&
                 painter->GetViewControl().testFlag(MythPainterGPU::Framebuffer))
             {

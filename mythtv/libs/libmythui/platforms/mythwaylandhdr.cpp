@@ -563,7 +563,8 @@ bool MythWaylandHDR::ProbeGnomeCapability()
     bool supportsBt = false;
     bool activeBt   = false;
 
-    for (const QString& line : out.split(QLatin1Char('\n')))
+    const auto &lines = out.split(QLatin1Char('\n'));
+    for (const QString& line : lines)
     {
         if (line.contains(QLatin1String("Monitor ")) &&
             !line.contains(QLatin1String("Monitors:")))
@@ -700,7 +701,8 @@ bool MythWaylandHDR::VerifyDisplayHDRActive()
         if (!doc.isArray())
             return false;
 
-        for (const auto& val : doc.array())
+        const auto &docArray = doc.array();
+        for (const auto& val : docArray)
         {
             const QJsonObject out = val.toObject();
             if (out.value(QStringLiteral("name")).toString() == m_outputName)
@@ -730,8 +732,8 @@ bool MythWaylandHDR::VerifyDisplayHDRActive()
         const QJsonDocument doc =
             QJsonDocument::fromJson(StripAnsiCodes(checkProc.readAllStandardOutput()));
 
-        for (const auto& val :
-                 doc.object().value(QStringLiteral("outputs")).toArray())
+        const auto &outputs = doc.object().value(QStringLiteral("outputs")).toArray();
+        for (const auto& val : outputs)
         {
             const QJsonObject out = val.toObject();
             if (out.value(QStringLiteral("name")).toString() == m_outputName)
@@ -753,7 +755,8 @@ bool MythWaylandHDR::VerifyDisplayHDRActive()
         const QString out =
             QString::fromUtf8(StripAnsiCodes(checkProc.readAllStandardOutput()));
         bool inMon = false;
-        for (const QString& line : out.split(QLatin1Char('\n')))
+        const auto &lines = out.split(QLatin1Char('\n'));
+        for (const QString& line : lines)
         {
             if (line.contains(QLatin1String("Monitor ")) &&
                 !line.contains(QLatin1String("Monitors:")))
@@ -835,7 +838,8 @@ MythWaylandHDR::ToggleResult MythWaylandHDR::ToggleDisplayHDR(bool Enable)
                 QString::fromUtf8(StripAnsiCodes(showProc.readAllStandardOutput()));
             static const QRegularExpression kCurModeRe(QStringLiteral("(\\d+x\\d+[@+]\\d+(?:\\.\\d+)?\\S*).*\\*"));
             bool inMon = false;
-            for (const QString& line : out.split(QLatin1Char('\n')))
+            const auto &lines = out.split(QLatin1Char('\n'));
+            for (const QString& line : lines)
             {
                 if (line.contains(QLatin1String("Monitor ")) &&
                     !line.contains(QLatin1String("Monitors:")))

@@ -485,6 +485,9 @@ bool MythOpenGLVideo::CreateVideoShader(VideoShaderType Type,
             QStringList replacelist0;
             QStringList replacelist1;
             QStringList replacelist2;
+            replacelist0.reserve(count);
+            replacelist1.reserve(count);
+            replacelist2.reserve(count);
             for (int i = 0; i < count; ++i)
             {
                 replacelist0 << QString("s_texture%1").arg(i);
