@@ -1,14 +1,18 @@
 // Qt
 #include <QGuiApplication>
 #include <QPlatformSurfaceEvent>
-#include <qpa/qplatformnativeinterface.h>
 
 // MythTV
+#include "libmythbase/mythconfig.h"
 #include "libmythbase/mythlogging.h"
 #include "mythmainwindow.h"
 #include "mythpaintergpu.h"
 #include "vulkan/mythrendervulkan.h"
 #include "vulkan/mythwindowvulkan.h"
+
+#if CONFIG_QTPRIVATEHEADERS
+#include <qpa/qplatformnativeinterface.h>
+#endif
 
 #define LOC QString("VulkanWindow: ")
 
@@ -65,6 +69,7 @@ bool MythWindowVulkan::event(QEvent* Event)
             return QWindow::event(Event); // NOLINT(bugprone-parent-virtual-call)
         }
 
+#if CONFIG_QTPRIVATEHEADERS
         // On Wayland, hiding a window destroys its wl_surface synchronously
         // without necessarily firing SurfaceAboutToBeDestroyed; verify the
         // native wl_surface is still alive before QVulkanWindow queries it.
@@ -80,6 +85,7 @@ bool MythWindowVulkan::event(QEvent* Event)
                 return QWindow::event(Event); // NOLINT(bugprone-parent-virtual-call)
             }
         }
+#endif
 
         if (m_render && !m_render->GetFrameExpected())
         {
