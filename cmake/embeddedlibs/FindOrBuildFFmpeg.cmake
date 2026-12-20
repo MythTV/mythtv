@@ -104,9 +104,13 @@ function(find_or_build_ffmpeg)
     list(APPEND FF_ARGS --disable-vulkan)
   endif()
 
-  find_program(CLANG_EXECUTABLE clang)
-  if(CLANG_EXECUTABLE)
-    list(APPEND FF_ARGS --enable-cuda-llvm)
+  if(APPLE)
+    list(APPEND FF_ARGS --disable-cuda-llvm)
+  else()
+    find_program(CLANG_EXECUTABLE clang)
+    if(CLANG_EXECUTABLE)
+      list(APPEND FF_ARGS --enable-cuda-llvm)
+    endif()
   endif()
 
   #
