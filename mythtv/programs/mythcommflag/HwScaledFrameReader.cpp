@@ -2,6 +2,7 @@
 
 // C++ headers
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstring>
@@ -594,11 +595,11 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
                 break;
             if (ret < 0)
             {
-                char errBuf[AV_ERROR_MAX_STRING_SIZE] {};
-                av_strerror(ret, errBuf, sizeof(errBuf));
+                std::array<char,AV_ERROR_MAX_STRING_SIZE> errBuf {};
+                av_strerror(ret, errBuf.data(), errBuf.size());
                 LOG(VB_COMMFLAG, LOG_WARNING, LOC +
                     QString("buffersink error: %1 (%2); resetting filter graph")
-                    .arg(errBuf).arg(ret));
+                    .arg(errBuf.data()).arg(ret));
 
                 if (m_usingHw && ++totalSinkErrs == 3)
                 {
@@ -635,7 +636,7 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
         return true;
     };
 
-    constexpr int64_t kLiveReadMargin = 2 * 1024 * 1024;
+    constexpr int64_t kLiveReadMargin = int64_t{2} * 1024 * 1024;
     int64_t cachedFileSize = 0;
 
     bool keepGoing = true;
@@ -682,10 +683,11 @@ bool HwScaledFrameReader::scanStream(const SampleCallback &cb,
         }
         if (ret < 0)
         {
-            char errBuf[AV_ERROR_MAX_STRING_SIZE] {};
-            av_strerror(ret, errBuf, sizeof(errBuf));
+            std::array<char,AV_ERROR_MAX_STRING_SIZE> errBuf {};
+            av_strerror(ret, errBuf.data(), errBuf.size());
             LOG(VB_COMMFLAG, LOG_WARNING, LOC +
-                QString("av_read_frame stopped early: %1 (%2)").arg(errBuf).arg(ret));
+                QString("av_read_frame stopped early: %1 (%2)")
+                    .arg(errBuf.data()).arg(ret));
             break;
         }
 

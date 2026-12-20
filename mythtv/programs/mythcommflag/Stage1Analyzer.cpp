@@ -1432,7 +1432,7 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                 sp.s0 = bestP0;
                 sp.s1 = bestP1;
             }
-            else if (!m_hasLearnedBug)
+            else if (!m_hasLearnedBug) // NOLINT(readability-redundant-nested-if)
             {
                 // Without Stage 2 to verify unbookended bug-less spans, drop
                 // them to avoid false positives. When Stage 2 is enabled,

@@ -1,5 +1,6 @@
 // C++ headers
 #include <algorithm>
+#include <array>
 
 // MythTV
 #include "libmythbase/mythcorecontext.h"
@@ -729,11 +730,11 @@ void MythNVDECContext::InitFramesContext(AVCodecContext *Context)
     int ret = av_hwframe_ctx_init(framesref);
     if (ret < 0)
     {
-        char errbuf[AV_ERROR_MAX_STRING_SIZE]{};
-        av_strerror(ret, errbuf, sizeof(errbuf));
+        std::array<char,AV_ERROR_MAX_STRING_SIZE> errbuf {};
+        av_strerror(ret, errbuf.data(), errbuf.size());
         LOG(VB_GENERAL, LOG_ERR, LOC +
             QString("av_hwframe_ctx_init failed (%1): sw_fmt=%2 %3x%4 pool=%5")
-                .arg(errbuf)
+                .arg(errbuf.data())
                 .arg(av_get_pix_fmt_name(frames->sw_format))
                 .arg(frames->width)
                 .arg(frames->height)
