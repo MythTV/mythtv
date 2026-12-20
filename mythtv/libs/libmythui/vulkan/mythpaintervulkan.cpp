@@ -717,7 +717,7 @@ void MythPainterVulkan::DrawRoundRect(const QRect Area, int CornerRadius,
     // Clamp the outer corner radius so it stays within [1.0, min(w/2, h/2)].
     const float halfWidth = Area.width() / 2.0F;
     const float halfHeight = Area.height() / 2.0F;
-    float radius = static_cast<float>(CornerRadius);
+    auto radius = static_cast<float>(CornerRadius);
     radius = std::max(radius, 1.0F);
     radius = std::min(radius, halfWidth);
     radius = std::min(radius, halfHeight);
@@ -775,7 +775,7 @@ void MythPainterVulkan::DrawRoundRect(const QRect Area, int CornerRadius,
     // Queue the rounded border/edge draw call if a line pen is active.
     if (edge && m_edgePipeline && m_edgeShader)
     {
-        const float lineWidth = static_cast<float>(LinePen.width());
+        const auto lineWidth = static_cast<float>(LinePen.width());
         const float innerRadius = std::max(radius - lineWidth, 1.0F);
         queueShape(m_edgePipeline, m_edgeShader->GetPipelineLayout(),
                    LinePen.color(), radius, innerRadius, lineWidth);

@@ -106,7 +106,7 @@ QMatrix4x4 MythColourSpace::GetChromaticAdaptation(const MythPrimaryFloat& SrcWh
     // If the white points match closely, return an identity matrix (no adaptation needed)
     if (qFuzzyCompare(SrcWhite[0], DstWhite[0]) && qFuzzyCompare(SrcWhite[1], DstWhite[1]))
     {
-        return QMatrix4x4();
+        return {};
     }
 
     // 1. Convert 2D xy chromaticity coordinates to 3D CIE XYZ space

@@ -151,8 +151,8 @@ uint VideoBuffers::GetNumBuffers(int PixelFormat, int MaxReferenceFrames, bool D
         case FMT_NONE:  return 8; // NOLINT(bugprone-branch-clone)
         // As for copyback, these decoders buffer internally
         case FMT_NVDEC: return 20;
-        case FMT_MEDIACODEC: return 8;
-        case FMT_MMAL: return 8;
+        case FMT_MEDIACODEC: return 8; // NOLINT(bugprone-branch-clone)
+        case FMT_MMAL: return 8; // NOLINT(bugprone-branch-clone)
         // the default number of output buffers in FFmpeg v4l2_m2m.h is 6
         case FMT_DRMPRIME: return 6;
         // Standard software decode

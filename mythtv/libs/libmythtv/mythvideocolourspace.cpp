@@ -196,8 +196,8 @@ void MythVideoColourSpace::Update(void)
                          (m_range == AVCOL_RANGE_UNSPECIFIED &&
                           m_colourSpace == AVCOL_SPC_RGB);
 
-    float max_levels = static_cast<float>((1 << m_colourSpaceDepth) - 1);
-    float bit_scalar = static_cast<float>(1 << (m_colourSpaceDepth - 8));
+    auto max_levels = static_cast<float>((1 << m_colourSpaceDepth) - 1);
+    auto bit_scalar = static_cast<float>(1 << (m_colourSpaceDepth - 8));
 
 float luma_scale   = 1.0F;
     float chroma_scale = 1.0F;

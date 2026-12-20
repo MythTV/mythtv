@@ -48,6 +48,7 @@ bool MythWindowVulkan::event(QEvent* Event)
     {
         // Track native surface teardown so queued UpdateRequest events
         // cannot call into QVulkanWindow::beginFrame() after destruction.
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
         auto* surfEvent = static_cast<QPlatformSurfaceEvent*>(Event);
         if (surfEvent->surfaceEventType() ==
             QPlatformSurfaceEvent::SurfaceAboutToBeDestroyed)

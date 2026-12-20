@@ -38,6 +38,7 @@ class MUI_PUBLIC MythPainterVulkan : public MythPainterGPU
     void FreeResources() override;
     void Begin(QPaintDevice* /*Parent*/) override;
     void End() override;
+    bool Ready() override;
     void SetClipRect(QRect ClipRect) override;
     void DrawImage(QRect Dest, MythImage* Image, QRect Source,
                    int Alpha) override;
@@ -61,7 +62,6 @@ class MUI_PUBLIC MythPainterVulkan : public MythPainterGPU
   private:
     Q_DISABLE_COPY(MythPainterVulkan)
 
-    bool Ready() override;
     void ClearCache();
     MythTextureVulkan* GetTextureFromCache(MythImage* Image);
 

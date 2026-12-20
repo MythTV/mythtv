@@ -468,7 +468,7 @@ bool MythWaylandHDR::ProbeKScreenCapability(MythDisplay* MDisplay)
 
     bool             foundOutput = false;
     const QJsonArray outputs     = doc.object().value("outputs").toArray();
-    for (const QJsonValue& val : outputs)
+    for (const auto& val : outputs)
     {
         const QJsonObject out = val.toObject();
         if (out.value("name").toString() == m_outputName)
@@ -520,7 +520,7 @@ bool MythWaylandHDR::ProbeSwayCapability()
     if (doc.isArray())
     {
         const QJsonArray outputs = doc.array();
-        for (const QJsonValue& val : outputs)
+        for (const auto& val : outputs)
         {
             const QJsonObject out = val.toObject();
             if (out.value("name").toString() == m_outputName)
@@ -700,7 +700,7 @@ bool MythWaylandHDR::VerifyDisplayHDRActive()
         if (!doc.isArray())
             return false;
 
-        for (const QJsonValue& val : doc.array())
+        for (const auto& val : doc.array())
         {
             const QJsonObject out = val.toObject();
             if (out.value(QStringLiteral("name")).toString() == m_outputName)
@@ -730,7 +730,7 @@ bool MythWaylandHDR::VerifyDisplayHDRActive()
         const QJsonDocument doc =
             QJsonDocument::fromJson(StripAnsiCodes(checkProc.readAllStandardOutput()));
 
-        for (const QJsonValue& val :
+        for (const auto& val :
                  doc.object().value(QStringLiteral("outputs")).toArray())
         {
             const QJsonObject out = val.toObject();

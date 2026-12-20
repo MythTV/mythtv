@@ -149,7 +149,7 @@ bool MythDisplayWayland::QuerySway(bool PopulateModes)
     if (!doc.isArray())
         return false;
 
-    for (const QJsonValue& val : doc.array())
+    for (const auto& val : doc.array())
     {
         const QJsonObject out  = val.toObject();
         const QString     name = out.value(QLatin1String("name")).toString();
@@ -171,7 +171,7 @@ bool MythDisplayWayland::QuerySway(bool PopulateModes)
         if (PopulateModes)
         {
             DisplayModeMap map;
-            for (const QJsonValue& mv :
+            for (const auto& mv :
                      out.value(QLatin1String("modes")).toArray())
             {
                 const QJsonObject mo = mv.toObject();
@@ -213,7 +213,7 @@ bool MythDisplayWayland::QueryKScreen(bool PopulateModes)
     if (!doc.isObject())
         return false;
 
-    for (const QJsonValue& val :
+    for (const auto& val :
              doc.object().value(QLatin1String("outputs")).toArray())
     {
         const QJsonObject out  = val.toObject();
@@ -227,7 +227,7 @@ bool MythDisplayWayland::QueryKScreen(bool PopulateModes)
         const QString curId =
             out.value(QLatin1String("currentModeId")).toString();
         DisplayModeMap map;
-        for (const QJsonValue& mv : out.value(QLatin1String("modes")).toArray())
+        for (const auto& mv : out.value(QLatin1String("modes")).toArray())
         {
             const QJsonObject mo = mv.toObject();
             const QJsonObject sz = mo.value(QLatin1String("size")).toObject();
