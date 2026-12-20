@@ -135,13 +135,13 @@ QMatrix4x4 MythColourSpace::GetChromaticAdaptation(const MythPrimaryFloat& SrcWh
     // 3. Transform the source and destination white points into LMS
     // cone space coordinates Using clean coordinate access prevents
     // bad pointer offsets in Qt's matrix wrapper
-    float src_L = M_Bradford(0,0)*src_X + M_Bradford(0,1)*src_Y + M_Bradford(0,2)*src_Z;
-    float src_M = M_Bradford(1,0)*src_X + M_Bradford(1,1)*src_Y + M_Bradford(1,2)*src_Z;
-    float src_S = M_Bradford(2,0)*src_X + M_Bradford(2,1)*src_Y + M_Bradford(2,2)*src_Z;
+    float src_L = (M_Bradford(0,0)*src_X) + (M_Bradford(0,1)*src_Y) + (M_Bradford(0,2)*src_Z);
+    float src_M = (M_Bradford(1,0)*src_X) + (M_Bradford(1,1)*src_Y) + (M_Bradford(1,2)*src_Z);
+    float src_S = (M_Bradford(2,0)*src_X) + (M_Bradford(2,1)*src_Y) + (M_Bradford(2,2)*src_Z);
 
-    float dst_L = M_Bradford(0,0)*dst_X + M_Bradford(0,1)*dst_Y + M_Bradford(0,2)*dst_Z;
-    float dst_M = M_Bradford(1,0)*dst_X + M_Bradford(1,1)*dst_Y + M_Bradford(1,2)*dst_Z;
-    float dst_S = M_Bradford(2,0)*dst_X + M_Bradford(2,1)*dst_Y + M_Bradford(2,2)*dst_Z;
+    float dst_L = (M_Bradford(0,0)*dst_X) + (M_Bradford(0,1)*dst_Y) + (M_Bradford(0,2)*dst_Z);
+    float dst_M = (M_Bradford(1,0)*dst_X) + (M_Bradford(1,1)*dst_Y) + (M_Bradford(1,2)*dst_Z);
+    float dst_S = (M_Bradford(2,0)*dst_X) + (M_Bradford(2,1)*dst_Y) + (M_Bradford(2,2)*dst_Z);
 
     // 4. Create the LMS scaling matrix based on the ratios of the cone responses
     QMatrix4x4 M_Scale;

@@ -754,11 +754,11 @@ void MythPainterVulkan::DrawRoundRect(const QRect Area, int CornerRadius,
         payload.at(22) = halfWidth;
         payload.at(23) = halfHeight;
 
-        payload.at(24) = static_cast<float>(Color.redF());
-        payload.at(25) = static_cast<float>(Color.greenF());
-        payload.at(26) = static_cast<float>(Color.blueF());
+        payload.at(24) = Color.redF();
+        payload.at(25) = Color.greenF();
+        payload.at(26) = Color.blueF();
         payload.at(27) =
-            static_cast<float>(Color.alphaF()) * (Alpha / 255.0F);
+            Color.alphaF() * (Alpha / 255.0F);
 
         QueuedTexture item{nullptr, Pipeline, Layout, {}, m_clipRect};
         std::memcpy(item.data.data(), payload.data(), MYTH_PUSHBUFFER_SIZE);

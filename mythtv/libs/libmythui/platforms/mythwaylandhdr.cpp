@@ -957,15 +957,13 @@ void MythWaylandHDR::SetHDRMetadata(HDRType Type,
     // Probe display switcher once when transitioning from SDR to HDR playback.
     // If no switcher is available or the display cannot switch to HDR,
     // keep m_currentType = SDR so libplacebo handles HDR -> SDR tone-mapping.
-    if (m_currentType == SDR && !m_weEnabledHDR && !m_hdrCapable)
+    if (m_currentType == SDR && !m_weEnabledHDR && !m_hdrCapable &&
+        !ProbeKScreenCapability(disp)))
     {
-        if (!ProbeKScreenCapability(disp))
-        {
-            m_controllable   = false;
-            m_supportedTypes = SDR;
-            m_currentType    = SDR;
-            return;
-        }
+        m_controllable   = false;
+        m_supportedTypes = SDR;
+        m_currentType    = SDR;
+        return;
     }
 
     const ToggleResult res = ToggleDisplayHDR(true);
@@ -1133,7 +1131,7 @@ void MythWaylandHDR::QueryWaylandOutputLuminance(MythDisplay* MDisplay,
         wp_color_management_output_v1_add_listener(cmOut, &s_outputListener,
                                                    &outState);
 
-        auto queryOnce = [&]()
+        auto queryOnce = [&]
         {
             m_hasTargetLuminance = false;
             m_outputIsHDR        = false;
@@ -1249,7 +1247,9 @@ bool MythWaylandHDR::ApplyWaylandSurfaceHDR(HDRType Type,
         if (p.at(0).at(0) > 0 && p.at(1).at(0) > 0 && p.at(2).at(0) > 0 &&
             wp.at(0) > 0)
         {
-            int rIdx = 0, gIdx = 0, bIdx = 0;
+            int rIdx = 0;
+            int gIdx = 0;
+            int bIdx = 0;
             for (int i = 1; i < 3; ++i)
             {
                 if (p.at(i).at(0) > p.at(rIdx).at(0))

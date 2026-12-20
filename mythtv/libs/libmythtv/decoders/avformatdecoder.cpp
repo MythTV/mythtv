@@ -3512,6 +3512,7 @@ bool AvFormatDecoder::ProcessVideoFrame(AVCodecContext* context, AVStream *Strea
                 targetType = FMT_YV12;
             }
 
+            // NOLINTNEXTLINE(readability-redundant-nested-if)
             if ((frame->m_type != targetType) || (frame->m_width != AvFrame->width) || (frame->m_height != AvFrame->height))
             {
                 if (!VideoBuffers::ReinitBuffer(frame, targetType, m_videoCodecId, AvFrame->width, AvFrame->height))

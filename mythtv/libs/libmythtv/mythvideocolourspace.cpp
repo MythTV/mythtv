@@ -732,7 +732,9 @@ QMatrix4x4 MythVideoColourSpace::GetPrimaryConversion(int Source, int Dest)
 
     if (VERBOSE_LEVEL_CHECK(VB_PLAYBACK, LOG_DEBUG))
     {
-        QVector4D p0 = result.row(0), p1 = result.row(1), p2 = result.row(2);
+        QVector4D p0 = result.row(0);
+        QVector4D p1 = result.row(1);
+        QVector4D p2 = result.row(2);
         LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("DIAG [PrimaryMatrix R0] %1, %2, %3, %4").arg(static_cast<double>(p0.x())).arg(static_cast<double>(p0.y())).arg(static_cast<double>(p0.z())).arg(static_cast<double>(p0.w())));
         LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("DIAG [PrimaryMatrix R1] %1, %2, %3, %4").arg(static_cast<double>(p1.x())).arg(static_cast<double>(p1.y())).arg(static_cast<double>(p1.z())).arg(static_cast<double>(p1.w())));
         LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("DIAG [PrimaryMatrix R2] %1, %2, %3, %4").arg(static_cast<double>(p2.x())).arg(static_cast<double>(p2.y())).arg(static_cast<double>(p2.z())).arg(static_cast<double>(p2.w())));

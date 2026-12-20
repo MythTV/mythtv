@@ -1135,7 +1135,7 @@ void MythOpenGLVideo::RenderFrame(MythVideoFrame* Frame, bool TopFieldFirst,
                     // on integer formats causes context validation
                     // failures; matching the filter state ensures
                     // reliable high bit-depth sampling.
-                    QOpenGLTexture::Filter fboFilter = (m_resizing.testFlag(Sampling)) ? QOpenGLTexture::Nearest : QOpenGLTexture::Linear;
+                    QOpenGLTexture::Filter fboFilter = m_resizing.testFlag(Sampling) ? QOpenGLTexture::Nearest : QOpenGLTexture::Linear;
                     m_openglRender->SetTextureFilters(m_frameBufferTexture, fboFilter);
                 }
             }

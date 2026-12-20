@@ -918,11 +918,17 @@ void MythPlayerUI::GetCodecDescription(InfoMap& Map)
             Map["videodescrip"] = interlaced ? "HD_1080_I" : "HD_1080_P";
     }
     else if ((width == 1280 || height == 720) && !interlaced)
+    {
         Map["videodescrip"] = "HD_720_P";
+    }
     else if (height >= 720)
+    {
         Map["videodescrip"] = "HD";
+    }
     else
+    {
         Map["videodescrip"] = "SD";
+    }
 }
 
 void MythPlayerUI::OSDDebugVisibilityChanged(bool Visible)

@@ -87,7 +87,9 @@ bool MythDisplayWayland::ProbeBackend()
         m_backend = Backend::Gdctl;
     }
     else
+    {
         return false;
+    }
 
     LOG(VB_GENERAL, LOG_INFO,
         LOC + QString("Active for output '%1'").arg(m_outputName));

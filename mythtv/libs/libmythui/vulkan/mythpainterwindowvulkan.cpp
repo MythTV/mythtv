@@ -137,11 +137,11 @@ bool MythPainterWindowVulkan::event(QEvent* Event)
     // widget, which can cause Qt's widget backing store to clip out
     // paintEvent().  Calling requestUpdate() here coalesces with
     // paintEvent() into a single Wayland frame callback.
-    if (Event->type() == QEvent::UpdateLater ||
-        Event->type() == QEvent::UpdateRequest)
+    if ((Event->type() == QEvent::UpdateLater ||
+         Event->type() == QEvent::UpdateRequest) && m_window)
     {
-        if (m_window)
-            m_window->requestUpdate();
+        m_window->requestUpdate();
     }
+
     return MythPainterWindow::event(Event);
 }
