@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <vector>
 #include <map>
+#include <unordered_map>
 
 #include "libmythbase/mythdb.h"
 #include "libmythbase/stringutil.h"
@@ -31,7 +32,7 @@ class SingleValueImp
     using entry_list = std::vector<entry>;
 
   private:
-    using entry_map = std::map<int, QString>;
+    using entry_map = std::unordered_map<int, QString>;
 
   public:
     SingleValueImp(QString table_name, QString id_name, QString value_name)
@@ -42,6 +43,7 @@ class SingleValueImp
                 .arg(m_tableName, m_valueName);
         m_fillSql = QString("SELECT %1, %2 FROM %3")
                 .arg(m_idName, m_valueName, m_tableName);
+        m_countSql = QString("SELECT COUNT(*) FROM %1").arg(m_tableName);
         m_deleteSql = QString("DELETE FROM %1 WHERE %2 = :ID")
                 .arg(m_tableName, m_idName);
     }
@@ -179,14 +181,24 @@ class SingleValueImp
 
         MSqlQuery query(MSqlQuery::InitCon());
 
-        if (query.exec(m_fillSql))
+        if (query.exec(m_countSql) && query.next())
         {
-            while (query.next())
-            {
-                int id = query.value(0).toInt();
-                QString val = query.value(1).toString();
-                m_entries.insert(entry_map::value_type(id, val));
-            }
+            qulonglong rows = query.value(0).toULongLong();
+            if (rows > 0)
+                m_entries.reserve(rows);
+        }
+
+        if (!query.exec(m_fillSql))
+        {
+            MythDB::DBError("single value fill", query);
+            return;
+        }
+
+        while (query.next())
+        {
+            int id = query.value(0).toInt();
+            QString val = query.value(1).toString();
+            m_entries.insert(entry_map::value_type(id, val));
         }
     }
 
@@ -197,6 +209,7 @@ class SingleValueImp
 
     QString m_insertSql;
     QString m_fillSql;
+    QString m_countSql;
     QString m_deleteSql;
 
     bool m_ready {false};
@@ -256,7 +269,7 @@ class MultiValueImp
     using entry = MultiValue::entry;
 
   private:
-    using id_map = std::map<int, entry>;
+    using id_map = std::unordered_map<int, entry>;
 
   public:
     MultiValueImp(QString table_name, QString id_name,
@@ -268,6 +281,8 @@ class MultiValueImp
                 .arg(m_tableName, m_idName, m_valueName);
         m_fillSql = QString("SELECT %1, %2 FROM %3 ORDER BY %4")
                 .arg(m_idName, m_valueName, m_tableName, m_idName);
+        m_countSql = QString("SELECT COUNT(DISTINCT %1) FROM %2")
+                .arg(m_idName, m_tableName);
     }
 
     mutable QMutex m_mutex;
@@ -339,6 +354,12 @@ class MultiValueImp
         return false;
     }
 
+    const entry *find(int id) const
+    {
+        auto p = m_valMap.find(id);
+        return (p != m_valMap.end()) ? &p->second : nullptr;
+    }
+
     void remove(int id, int value)
     {
         auto p = m_valMap.find(id);
@@ -407,27 +428,29 @@ class MultiValueImp
 
         MSqlQuery query(MSqlQuery::InitCon());
 
-        if (query.exec(m_fillSql) && query.size() > 0)
+        if (query.exec(m_countSql) && query.next())
         {
-            auto p = m_valMap.end();
-            while (query.next())
-            {
-                int id = query.value(0).toInt();
-                int val = query.value(1).toInt();
+            qulonglong ids = query.value(0).toULongLong();
+            if (ids > 0)
+                m_valMap.reserve(ids);
+        }
 
-                if (p == m_valMap.end() ||
-                        (p != m_valMap.end() && p->first != id))
-                {
-                    p = m_valMap.find(id);
-                    if (p == m_valMap.end())
-                    {
-                        entry e;
-                        e.id = id;
-                        p = m_valMap.insert(id_map::value_type(id, e)).first;
-                    }
-                }
-                p->second.values.push_back(val);
+        if (!query.exec(m_fillSql))
+        {
+            MythDB::DBError("multi value fill", query);
+            return;
+        }
+
+        entry *cur = nullptr;
+        while (query.next())
+        {
+            int id = query.value(0).toInt();
+            if (cur == nullptr || cur->id != id)
+            {
+                cur = &m_valMap[id];
+                cur->id = id;
             }
+            cur->values.push_back(query.value(1).toInt());
         }
     }
 
@@ -440,6 +463,7 @@ class MultiValueImp
 
     QString m_insertSql;
     QString m_fillSql;
+    QString m_countSql;
     QString m_idSql;
 
     bool m_ready {false};
@@ -456,6 +480,11 @@ int MultiValue::add(int id, int value)
 bool MultiValue::get(int id, entry &values)
 {
     return m_imp->get(id, values);
+}
+
+const MultiValue::entry *MultiValue::find(int id) const
+{
+    return m_imp->find(id);
 }
 
 void MultiValue::remove(int id, int value)

@@ -48,6 +48,7 @@ class META_PUBLIC MultiValue
   public:
     int add(int id, int value);
     bool get(int id, entry &values);
+    const entry *find(int id) const;
     void remove(int id, int value);
     void remove(int id);
     bool exists(int id, int value);

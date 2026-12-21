@@ -407,13 +407,9 @@ class VideoListImp
     }
 
     void InvalidateCache() {
-        // Set the type to none to avoid refreshList thinking it doesn't
-        // need to.
+        // Set the type to none so the next refreshList()/fillMetadata()
+        // reloads from the database.
         m_metadataListType = VideoListImp::ltNone;
-
-        metadata_list ml;
-        VideoMetadataListManager::loadAllFromDatabase(ml);
-        m_metadata.setList(ml);
     }
 
   private:

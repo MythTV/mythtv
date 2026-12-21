@@ -1,7 +1,30 @@
 #include <array>
 #include <bit>
+#include <string_view>
+
 #include <QObject>
+
 #include "stringutil.h"
+
+namespace {
+// Same result as QChar::isPunct() (Unicode general category P*),
+// with an inline fast path for ASCII.
+inline bool isPunctFast(QChar c)
+{
+    static constexpr std::array<bool, 128> kPunct = [] {
+        std::array<bool, 128> t {};
+        for (char ch : std::string_view(R"(!"#%&'()*,-./:;?@[\]_{})"))
+            t[static_cast<unsigned char>(ch)] = true;
+        return t;
+    }();
+
+    char16_t u = c.unicode();
+    if (u < 0x80)
+        return kPunct[u];
+    return c.isPunct();
+}
+} // namespace
+
 
 // For the spaceship operator, the c++ standard library explicitly
 // requires '0' and not nullptr.  NOLINTBEGIN(modernize-use-nullptr)
@@ -121,6 +144,10 @@ Dead link.  QCollator might be of relevance.
 */
 std::strong_ordering StringUtil::naturalCompare(const QString &_a, const QString &_b, Qt::CaseSensitivity caseSensitivity)
 {
+    // Early exit if passed the same string.
+    if (_a == _b)
+        return std::strong_ordering::equal;
+
     QString a;
     QString b;
 
@@ -138,11 +165,6 @@ std::strong_ordering StringUtil::naturalCompare(const QString &_a, const QString
     const QChar* currA = a.unicode(); // iterator over a
     const QChar* currB = b.unicode(); // iterator over b
 
-    if (currA == currB)
-    {
-        return std::strong_ordering::equal;
-    }
-
     while (!currA->isNull() && !currB->isNull())
     {
         const QChar* begSeqA = currA; // beginning of a new character sequence of a
@@ -159,31 +181,34 @@ std::strong_ordering StringUtil::naturalCompare(const QString &_a, const QString
             return std::strong_ordering::less;
 
         // find sequence of characters ending at the first non-character
-        while (!currA->isNull() && !currA->isDigit() && !currA->isPunct() &&
+        while (!currA->isNull() && !currA->isDigit() && !isPunctFast(*currA) &&
                !currA->isSpace())
         {
             ++currA;
         }
 
-        while (!currB->isNull() && !currB->isDigit() && !currB->isPunct() &&
+        while (!currB->isNull() && !currB->isDigit() && !isPunctFast(*currB) &&
                !currB->isSpace())
         {
             ++currB;
         }
 
         // compare these sequences
-        const QString& subA(a.mid(begSeqA - a.unicode(), currA - begSeqA));
-        const QString& subB(b.mid(begSeqB - b.unicode(), currB - begSeqB));
-        int cmp = QString::localeAwareCompare(subA, subB);
-        if (cmp != 0)
-            return cmp < 0 ? std::strong_ordering::less : std::strong_ordering::greater;
+        QStringView subA(begSeqA, currA - begSeqA);
+        QStringView subB(begSeqB, currB - begSeqB);
+        if (subA != subB)
+        {
+            int cmp = QString::localeAwareCompare(subA, subB);
+            if (cmp != 0)
+                return cmp < 0 ? std::strong_ordering::less : std::strong_ordering::greater;
+        }
 
         if (currA->isNull() || currB->isNull())
             break;
 
         // find sequence of characters ending at the first non-character
-        while ((currA->isPunct() || currA->isSpace()) &&
-               (currB->isPunct() || currB->isSpace()))
+        while ((isPunctFast(*currA) || currA->isSpace()) &&
+               (isPunctFast(*currB) || currB->isSpace()))
         {
             auto cmp2 = (currA->unicode() <=> currB->unicode());
             if (cmp2 != 0)

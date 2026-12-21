@@ -115,6 +115,7 @@ class VideoMetadataImp
             m_genres = rhs.m_genres;
             m_countries = rhs.m_countries;
             m_cast = rhs.m_cast;
+            m_castLoaded = rhs.m_castLoaded;
             m_filename = rhs.m_filename;
             m_sortFilename = rhs.m_sortFilename;
             m_hash = rhs.m_hash;
@@ -225,8 +226,24 @@ class VideoMetadataImp
         m_countries = countries;
     }
 
-    const cast_list &GetCast() const { return m_cast; }
-    void SetCast(const cast_list &cast) { m_cast = cast; }
+    // This function is const but loads the cast list the first time
+    // it's called, so an instance must not be shared between threads.
+    // It's used by the video browser's UI thread in the frontend, and
+    // by the services API in the backend.
+    //
+    // Note: fillCast() reads the global VideoCastMap and VideoCast
+    // caches, which are not locked.
+    const cast_list &GetCast() const
+    {
+        if (!m_castLoaded)
+            fillCast();
+        return m_cast;
+    }
+    void SetCast(const cast_list &cast)
+    {
+        m_cast = cast;
+        m_castLoaded = true;
+    }
 
     const QString &GetHost() const { return m_host; }
     void SetHost(const QString &host) { m_host = host; }
@@ -333,7 +350,7 @@ class VideoMetadataImp
     void fillCountries();
     void updateCountries();
     void fillGenres();
-    void fillCast();
+    void fillCast() const;
     void updateGenres();
     void updateCast();
     bool removeDir(const QString &dirName);
@@ -357,7 +374,8 @@ class VideoMetadataImp
     QString              m_category;
     genre_list           m_genres;
     country_list         m_countries;
-    cast_list            m_cast;
+    mutable cast_list    m_cast;
+    mutable bool         m_castLoaded    {true};
     QString              m_filename;
     QString              m_sortFilename;
     QString              m_hash;
@@ -497,54 +515,59 @@ bool VideoMetadataImp::IsHostSet() const
 void VideoMetadataImp::fillGenres()
 {
     m_genres.clear();
-    VideoGenreMap &vgm = VideoGenreMap::getGenreMap();
-    VideoGenreMap::entry genres;
-    if (vgm.get(m_id, genres))
+    const VideoGenreMap::entry *genres =
+        VideoGenreMap::getGenreMap().find(m_id);
+    if (genres == nullptr)
+        return;
+
+    VideoGenre &vg = VideoGenre::getGenre();
+    m_genres.reserve(genres->values.size());
+    for (long value : genres->values)
     {
-        VideoGenre &vg = VideoGenre::getGenre();
-        for (long value : genres.values)
-        {
-            // Just add empty string for no-name genres
-            QString name;
-            vg.get(value, name);
-            m_genres.emplace_back(value, name);
-        }
+        // Just add empty string for no-name genres
+        QString name;
+        vg.get(value, name);
+        m_genres.emplace_back(value, name);
     }
 }
 
 void VideoMetadataImp::fillCountries()
 {
     m_countries.clear();
-    VideoCountryMap &vcm = VideoCountryMap::getCountryMap();
-    VideoCountryMap::entry countries;
-    if (vcm.get(m_id, countries))
+    const VideoCountryMap::entry *countries =
+        VideoCountryMap::getCountryMap().find(m_id);
+    if (countries == nullptr)
+        return;
+
+    VideoCountry &vc = VideoCountry::getCountry();
+    m_countries.reserve(countries->values.size());
+    for (long value : countries->values)
     {
-        VideoCountry &vc = VideoCountry::getCountry();
-        for (long value : countries.values)
-        {
-            // Just add empty string for no-name countries
-            QString name;
-            vc.get(value, name);
-            m_countries.emplace_back(value, name);
-        }
+        // Just add empty string for no-name countries
+        QString name;
+        vc.get(value, name);
+        m_countries.emplace_back(value, name);
     }
 }
 
-void VideoMetadataImp::fillCast()
+void VideoMetadataImp::fillCast() const
 {
     m_cast.clear();
-    VideoCastMap &vcm = VideoCastMap::getCastMap();
-    VideoCastMap::entry cast;
-    if (vcm.get(m_id, cast))
+    m_castLoaded = true;
+
+    const VideoCastMap::entry *cast =
+        VideoCastMap::getCastMap().find(m_id);
+    if (cast == nullptr)
+        return;
+
+    VideoCast &vc = VideoCast::GetCast();
+    m_cast.reserve(cast->values.size());
+    for (long value : cast->values)
     {
-        VideoCast &vc = VideoCast::GetCast();
-        for (long value : cast.values)
-        {
-            // Just add empty string for no-name cast
-            QString name;
-            vc.get(value, name);
-            m_cast.emplace_back(value, name);
-        }
+        // Just add empty string for no-name cast
+        QString name;
+        vc.get(value, name);
+        m_cast.emplace_back(value, name);
     }
 }
 
@@ -604,8 +627,9 @@ void VideoMetadataImp::fromDBRow(MSqlQuery &query)
     //Countries
     fillCountries();
 
-    // Cast
-    fillCast();
+    // Cast: resolved on first GetCast()
+    m_cast.clear();
+    m_castLoaded = false;
 }
 
 void VideoMetadataImp::saveToDatabase()
@@ -865,6 +889,9 @@ void VideoMetadataImp::updateCountries()
 
 void VideoMetadataImp::updateCast()
 {
+    if (!m_castLoaded)
+        fillCast();
+
     VideoCastMap::getCastMap().remove(m_id);
 
     // ensure that all cast we have are in the DB

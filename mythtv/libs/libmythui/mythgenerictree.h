@@ -33,8 +33,6 @@ class MUI_PUBLIC MythGenericTree
                     bool selectable_flag = false);
     virtual ~MythGenericTree();
 
-    void ensureSortFields(void);
-
     MythGenericTree *addNode(const QString &a_string, int an_int = 0,
                              bool selectable_flag = false, bool visible = true);
     MythGenericTree *addNode(const QString &a_string, const QString &sortText = "",
@@ -81,7 +79,7 @@ class MUI_PUBLIC MythGenericTree
     void SetTextCb(mgtCbFn fn, void *data);
     QString GetText(const QString &name="") const;
 
-    QString GetSortText() const { return m_sortText; }
+    QString GetSortText() const;
     void SetSortText(const QString &text) { m_sortText = text; }
 
     void SetImage(const QString &filename, const QString &name="");
@@ -128,7 +126,7 @@ class MUI_PUBLIC MythGenericTree
     void reorderSubnodes(void);
 
     QString m_text;
-    QString m_sortText;
+    mutable QString m_sortText;
     QMap<QString, TextProperties> m_strings;
     InfoMap m_imageFilenames;
     InfoMap m_states;
