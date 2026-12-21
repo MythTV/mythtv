@@ -69,6 +69,7 @@ class ActiveGame
     QDateTime getStartTime()   const { return m_startTime; }
     QString   getStartTimeAsString() const
         { return m_startTime.toString(Qt::ISODate); }
+    std::chrono::minutes getEndLate() const { return m_endLate; }
 
     void      setInfo(const SportInfo& info) { m_info = info; }
     void      setTeams(QString team1, QString team2)
@@ -82,6 +83,7 @@ class ActiveGame
     void      setInfoUrl(QUrl url);
     void      setGameUrl(QUrl url);
     void      setStartTime(const QDateTime& time) { m_startTime = time; }
+    void      setEndLate(std::chrono::minutes endLate) { m_endLate = endLate; }
 
     bool isValid() const
     {
@@ -105,6 +107,7 @@ class ActiveGame
     QUrl           m_infoUrl;
     QUrl           m_gameUrl;
     QDateTime      m_startTime;
+    std::chrono::minutes m_endLate {0};
 };
 
 //
@@ -334,8 +337,9 @@ class RecordingExtender : public QObject, public MThread
     static bool parseProgramInfo(const QString& subtitle, const QString& description,
                                  QString& team1, QString& team2);
     static QString ruleIdAsString(const RecordingRule *rr);
-    static void finishRecording(const RecordingInfo* ri, RecordingRule *rr, const ActiveGame& game);
-    void extendRecording(const RecordingInfo* ri, RecordingRule *rr, const ActiveGame& game);
+    bool finishRecording(const RecordingInfo* ri, RecordingRule *rr, const ActiveGame& game);
+    bool extendRecording(const RecordingInfo* ri, RecordingRule *rr, const ActiveGame& game,
+                         std::chrono::minutes minutesToAdd);
     static void unchangedRecording(const RecordingInfo* ri, RecordingRule *rr, const ActiveGame& game);
     void processNewRecordings();
     void processActiveRecordings();

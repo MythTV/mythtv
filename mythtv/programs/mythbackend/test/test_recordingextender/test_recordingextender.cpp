@@ -760,6 +760,56 @@ void TestRecordingExtender::test_parseEspn(void)
     QCOMPARE(gameState.getTextState(), expectedTextState);
 }
 
+void TestRecordingExtender::test_parseEspnSummary_data(void)
+{
+    QTest::addColumn<QByteArray>("json");
+    QTest::addColumn<bool>      ("expectedValid");
+    QTest::addColumn<int>       ("expectedPeriod");
+    QTest::addColumn<bool>      ("expectedFinished");
+    QTest::addColumn<QString>   ("expectedTextState");
+
+    QTest::newRow("in progress")
+        << QByteArray(R"({"header":{"competitions":[{"status":{"period":5,
+            "type":{"id":"2","description":"In Progress","detail":"Top 5th"}}}]}})")
+        << true << 5 << false << "Top 5th";
+    QTest::newRow("final, no period")
+        << QByteArray(R"({"header":{"competitions":[{"status":{
+            "type":{"id":"3","description":"Final","detail":"Final"}}}]}})")
+        << true << 0 << true << "Final";
+    QTest::newRow("empty competitions")
+        << QByteArray(R"({"header":{"competitions":[]}})")
+        << false << 0 << false << "";
+    QTest::newRow("no status")
+        << QByteArray(R"({"header":{"competitions":[{"id":"1"}]}})")
+        << false << 0 << false << "";
+}
+
+void TestRecordingExtender::test_parseEspnSummary(void)
+{
+    QFETCH(QByteArray, json);
+    QFETCH(bool,       expectedValid);
+    QFETCH(int,        expectedPeriod);
+    QFETCH(bool,       expectedFinished);
+    QFETCH(QString,    expectedTextState);
+
+    QJsonDocument doc = QJsonDocument::fromJson(json);
+    QVERIFY(!doc.isNull());
+
+    ActiveGame game(0, "MLB Baseball");
+    game.setTeams("Chicago White Sox", "Detroit Tigers");
+
+    auto source = std::make_unique<TestRecExtEspnDataSource>(this);
+    auto* page = source->newPage(doc);
+    auto state = page->findGameScore(game);
+
+    QCOMPARE(state.isValid(), expectedValid);
+    if (!expectedValid)
+        return;
+    QCOMPARE(state.getPeriod(), expectedPeriod);
+    QCOMPARE(state.isFinished(), expectedFinished);
+    QCOMPARE(state.getTextState(), expectedTextState);
+}
+
 void TestRecordingExtender::test_parseMlb_data(void)
 {
     QTest::addColumn<QString>("infoFile");

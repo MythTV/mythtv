@@ -421,8 +421,8 @@ static QString normalizeString(const QString& s)
 // This shows all the scheduled games.
 // http://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?date=20220126&groups=50&limit=500
 
-static const QString espnInfoUrlFmt {"http://site.api.espn.com/apis/site/v2/sports/%1/%2/scoreboard"};
-static const QString espnGameUrlFmt {"http://sports.core.api.espn.com/v2/sports/%1/leagues/%2/events/%3/competitions/%3/status"};
+static const QString espnInfoUrlFmt {"https://site.api.espn.com/apis/site/v2/sports/%1/%2/scoreboard"};
+static const QString espnGameUrlFmt {"https://site.api.espn.com/apis/site/v2/sports/%1/%2/summary?event=%3"};
 
 /// A list of the ESPN status that mean the game is over.
 const QList<RecExtEspnDataPage::GameStatus> RecExtEspnDataPage::kFinalStatuses {
@@ -547,17 +547,45 @@ GameState RecExtEspnDataPage::findGameScore(ActiveGame& game)
     if (json.isEmpty())
         return {};
 
-    int period {-1};
+    // The ".../summary?event=N" page nests the status object at
+    // header/competitions[0]/status. The older core API
+    // ".../competitions/N/status" page is the status object itself.
+    QJsonObject status = json;
+    if (json.contains("header"))
+    {
+        QJsonObject header;
+        QJsonArray competitions;
+        if (!getJsonObject(json, "header", header) ||
+            !getJsonArray(header, "competitions", competitions) ||
+            competitions.isEmpty() ||
+            !competitions.first().isObject())
+        {
+            LOG(VB_GENERAL, LOG_INFO, LOC +
+                QString("malformed json document, step %1.").arg(5));
+            return {};
+        }
+        QJsonObject competition = competitions.first().toObject();
+        if (!getJsonObject(competition, "status", status))
+        {
+            LOG(VB_GENERAL, LOG_INFO, LOC +
+                QString("malformed json document, step %1.").arg(6));
+            return {};
+        }
+    }
+
+    int period {0};
     QString typeId;
     QString detail;
     QString description;
-    if (!getJsonInt(json, "period", period) ||
-        !getJsonString(json, "type/id", typeId) ||
-        !getJsonString(json, "type/description", description) ||
-        !getJsonString(json, "type/detail", detail))
+    if (status.contains("period"))
+        getJsonInt(status, "period", period);
+    if (!getJsonString(status, "type/id", typeId) ||
+        !getJsonString(status, "type/description", description) ||
+        !getJsonString(status, "type/detail", detail))
     {
         LOG(VB_GENERAL, LOG_INFO, LOC +
-            QString("malformed json document, step %1.").arg(5));
+            QString("malformed json document, step %1. url %2")
+            .arg(QString::number(7), game.getGameUrl().url()));
         return {};
     }
     auto stateId = static_cast<GameStatus>(typeId.toInt());
@@ -1374,28 +1402,35 @@ void RecordingExtender::nameCleanup(const SportInfo& info, QString& name1, QStri
         nameCleanup(info, name2);
 }
 
-/// Stop the current recording early. The main idea behind having this
-/// function is to catch games that are called on account of rain,
-/// etc, and not record whatever random programming the network shows
-/// after the game is postponed.
+/// The game is over. Adjust the recording to end at the current time
+/// plus the rule's "end late" value. This may shorten the recording
+/// (e.g. a game called on account of rain) or lengthen it.
 ///
 /// @param ri A pointer to the RecordingInfo for the recording to be
 ///           extended.
 /// @param rr A pointer to the RecordingRule for the recording to be
 ///           extended.
 /// @param game A reference to the current sporting event.
-void RecordingExtender::finishRecording(
+/// @returns true if the new ending time was saved, or no change was needed.
+bool RecordingExtender::finishRecording(
     const RecordingInfo *ri, RecordingRule *rr, ActiveGame const& game)
 {
-    LOG(VB_GENERAL, LOG_INFO, LOC +
-        QString("Recording %1 rule %2 for '%3 @ %4' has finished. Stop recording.")
-        .arg(ri->GetRecordingID())
-        .arg(ruleIdAsString(rr), game.getTeam1(), game.getTeam2()));
+    QDateTime newEnd = MythDate::current().addSecs(
+        duration_cast<std::chrono::seconds>(game.getEndLate()).count());
+    auto delta = std::chrono::seconds(ri->GetRecordingEndTime().secsTo(newEnd));
+    // Round up so the recording never ends before now + end late.
+    auto minutesToAdd = std::chrono::ceil<std::chrono::minutes>(delta);
 
-    MythEvent me(QString("STOP_RECORDING %1 %2")
-                 .arg(ri->GetChanID())
-                 .arg(ri->GetRecordingStartTime(MythDate::ISODate)));
-    gCoreContext->dispatch(me);
+    LOG(VB_GENERAL, LOG_INFO, LOC +
+        QString("Recording %1 rule %2 for '%3 @ %4' has finished. Ending at %5 (%6 min adjustment).")
+        .arg(ri->GetRecordingID())
+        .arg(ruleIdAsString(rr), game.getTeam1(), game.getTeam2(),
+             newEnd.toString(Qt::ISODate))
+        .arg(minutesToAdd.count()));
+
+    if (minutesToAdd == std::chrono::minutes::zero())
+        return true;
+    return extendRecording(ri, rr, game, minutesToAdd);
 }
 
 /// Extend the current recording by XX minutes. The first time this is
@@ -1406,13 +1441,18 @@ void RecordingExtender::finishRecording(
 /// @param rr A pointer to the RecordingRule for the recording to be
 ///           extended.
 /// @param game A reference to the current sporting event.
-void RecordingExtender::extendRecording(
-    const RecordingInfo *ri, RecordingRule *rr, const ActiveGame& game)
+/// @param minutesToAdd The number of minutes (positive or negative)
+///           to add to the recording.
+/// @returns true if the override rule was saved.
+bool RecordingExtender::extendRecording(
+    const RecordingInfo *ri, RecordingRule *rr, const ActiveGame& game,
+    std::chrono::minutes minutesToAdd)
 {
     LOG(VB_GENERAL, LOG_DEBUG, LOC +
-        QString("Recording %1 rule %2 for '%3 @ %4' scheduled to end soon. Extending recording.")
+        QString("Recording %1 rule %2 for '%3 @ %4' end time changing by %5 min.")
         .arg(ri->GetRecordingID())
-        .arg(ruleIdAsString(rr), game.getTeam1(), game.getTeam2()));
+        .arg(ruleIdAsString(rr), game.getTeam1(), game.getTeam2())
+        .arg(minutesToAdd.count()));
 
     // Create an override to make it easy to clean up later.
     if (rr->m_type != kOverrideRecord)
@@ -1428,9 +1468,10 @@ void RecordingExtender::extendRecording(
     // Update the recording end time.  The m_endOffset field is the
     // one that is used by the scheduler for timing.  The others are
     // only updated for consistency.
-    rr->m_endOffset += kExtensionTime.count();
+    rr->m_endOffset += minutesToAdd.count();
     QDateTime oldDt = ri->GetRecordingEndTime();
-    QDateTime newDt = oldDt.addSecs(kExtensionTimeInSec);
+    std::chrono::seconds secondsToAdd = minutesToAdd;
+    QDateTime newDt = oldDt.addSecs(secondsToAdd.count());
     rr->m_enddate = newDt.date();
     rr->m_endtime = newDt.time();
 
@@ -1442,7 +1483,7 @@ void RecordingExtender::extendRecording(
         LOG(VB_GENERAL, LOG_ERR, LOC +
             QString("Recording %1, couldn't save override rule for '%2 @ %3'.")
             .arg(ri->GetRecordingID()).arg(game.getTeam1(), game.getTeam2()));
-        return;
+        return false;
     }
 
     // Debugging
@@ -1457,6 +1498,7 @@ void RecordingExtender::extendRecording(
     // Remember the new rule number for later cleanup.
     if (!exists)
         m_overrideRules.append(rr->m_recordID);
+    return true;
 }
 
 /// Log that this recording hasn't changed.
@@ -1544,6 +1586,16 @@ void RecordingExtender::processNewRecordings ()
         ActiveGame game(recordedID, ri->GetTitle());
         QString team1;
         QString team2;
+        int endLate = rr->m_endOffset;
+        if (rr->m_type == kOverrideRecord && rr->m_parentRecID > 0)
+        {
+            // The override's offset may already include extensions.
+            RecordingRule parent;
+            parent.m_recordID = rr->m_parentRecID;
+            if (parent.Load())
+                endLate = parent.m_endOffset;
+        }
+        game.setEndLate(std::chrono::minutes(endLate));
         if (!parseProgramInfo(ri->GetSubtitle(), ri->GetDescription(),
                               team1, team2))
         {
@@ -1655,15 +1707,19 @@ void RecordingExtender::processActiveRecordings ()
         }
         if (gameState.isFinished())
         {
-            finishRecording(ri.get(), rr, game);
-            it = m_activeGames.erase(it);
+            // If the save failed, keep the game and retry next time
+            // around. It's dropped once the recording ends.
+            if (finishRecording(ri.get(), rr, game))
+                it = m_activeGames.erase(it);
+            else
+                it++;
             delete source;
             continue;
         }
         if (ri->GetScheduledEndTime() <
             MythDate::current().addSecs(kExtensionTimeInSec))
         {
-            extendRecording(ri.get(), rr, game);
+            extendRecording(ri.get(), rr, game, kExtensionTime);
             it++;
             delete source;
             continue;
