@@ -385,7 +385,10 @@ bool Stage2Verifier::isDeepBlackSilence(double sec,
 bool Stage2Verifier::needsDeepScan(const CandidateBreak &brk,
                                    double totalSecs,
                                    bool hasLearnedBug,
-                                   const std::vector<SampleTelemetry> &tel)
+                                   const std::vector<SampleTelemetry> &tel,
+                                   float confNoLogo,
+                                   float confBookended,
+                                   float confUnbookended)
 {
     const double dur  = brk.endSecs - brk.startSecs;
     const bool isHead = (brk.startSecs <= 5.0);
@@ -393,32 +396,38 @@ bool Stage2Verifier::needsDeepScan(const CandidateBreak &brk,
     const bool crispBoth = isDeepBlackSilence(brk.startSecs, tel) &&
                            isDeepBlackSilence(brk.endSecs, tel);
 
-    // Without a learned bug, trust Stage 1 only when BOTH edges have crisp
-    // black+silence fades, confidence >=0.72, and normal pod length (60..340s).
+    // Without a learned bug, trust Stage 1 only when BOTH edges have
+    // crisp black+silence fades, confidence >=confNoLogo, and normal
+    // pod length (60..340s).
     if (!hasLearnedBug)
     {
-        return !crispBoth || brk.confidence < 0.72F ||
+        return !crispBoth || brk.confidence < confNoLogo ||
             dur < 60.0 || dur > 340.0;
     }
 
-    // With a learned bug, strongly confirmed pods (conf >=0.88, up to 7-min
-    // Hallmark breaks) skip Stage 2 even without black+silence bookends.
-    if (brk.confidence >= 0.88F && dur <= 420.0 &&
+    // With a learned bug, strongly confirmed pods (conf
+    // >=confUnbookended, up to 7-min Hallmark breaks) skip Stage 2
+    // even without black+silence bookends.
+    if (brk.confidence >= confUnbookended && dur <= 420.0 &&
         (dur >= 60.0 || isHead || isTail))
     {
         return false;
     }
 
-    // Moderate bug-learned pods (0.78..0.88) still skip Stage 2 if bookended
-    // by black+silence; anything below 0.78 or outside 60..420s gets scanned.
-    if (brk.confidence < 0.78F || dur < 60.0 || dur > 420.0)
-        return true;
-
-    if (!isDeepBlackSilence(brk.startSecs, tel) ||
-        !isDeepBlackSilence(brk.endSecs, tel))
+    // Moderate bug-learned pods (confBookended..confUnbookended) still skip
+    // Stage 2 if bookended by black+silence (or anchored at file start/end);
+    // anything below confBookended or outside 60..420s gets scanned.
+    if (brk.confidence < confBookended || dur > 420.0 ||
+        (dur < 60.0 && !isHead && !isTail))
     {
         return true;
     }
+
+    const bool startOk = isHead || isDeepBlackSilence(brk.startSecs, tel);
+    const bool endOk   = isTail || isDeepBlackSilence(brk.endSecs, tel);
+    if (!startOk || !endOk)
+        return true;
+
     return false;
 }
 
@@ -843,10 +852,13 @@ int findTransitionTile(const std::vector<int> &tileClass,
 
 struct PromptTemplates
 {
-    int     tileCount     {kTiles}; // max grid tiles per sheet (1..25)
-    int     zoomTileCount {8};      // zoom tiles per edge sheet (4..25)
-    double  stepSecs      {5.0};    // seconds between zoom tiles (0.5..30.0)
-    bool    think         {false};  // enable native thinking for reasoning VLMs
+    int     tileCount       {kTiles}; // max grid tiles per sheet (1..25)
+    int     zoomTileCount   {8};      // zoom tiles per edge sheet (4..25)
+    double  stepSecs        {5.0};    // seconds between zoom tiles (0.5..30.0)
+    bool    think           {false};  // enable native thinking for reasoning VLMs
+    float   confNoLogo      {0.72F};  // bug-less confidence threshold (0..1.01)
+    float   confBookended   {0.67F};  // bug-learned bookended threshold (0..1.01)
+    float   confUnbookended {0.88F};  // bug-learned unbookended threshold (0..1.01)
     QString gridPrompt;
     QString breakStartPrompt;
     QString breakEndPrompt;
@@ -869,10 +881,11 @@ PromptTemplates loadPromptTemplates(const QString &iniPath)
             "cards), station IDs, or sponsorship bumpers.\n"
             "- program: ONLY the main TV program itself (typically carrying "
             "the channel's translucent corner network bug) and black "
-            "transition frames carrying that network bug. In-show lower-third "
-            "banners or \"coming up next\" / title overlays at the bottom of a "
-            "live program scene are still 'program' (only full-screen "
-            "promos/title cards are 'ad').");
+            "transition frames carrying that network bug. In-show teases and "
+            "banners -- including top \"COMING UP\" banners, lower-third "
+            "tickers, or bottom title overlays on a live news/program scene "
+            "-- are still 'program' (only full-screen promos/title cards are "
+            "'ad').");
     tpl.breakStartPrompt =
         QStringLiteral(
             "This {zoom_layout} contact sheet shows {zoom_tile_count} "
@@ -886,10 +899,11 @@ PromptTemplates loadPromptTemplates(const QString &iniPath)
             "sponsorship bumpers, or full-screen promos/trailers for other "
             "shows.\n"
             "- program: the main TV program itself (typically with the "
-            "channel's translucent corner network bug). In-show lower-third "
-            "banners or \"coming up next\" / title overlays at the bottom of a "
-            "live program scene are still 'program' (only full-screen "
-            "promos/title cards are 'ad').");
+            "channel's translucent corner network bug). In-show teases and "
+            "banners -- including top \"COMING UP\" banners, lower-third "
+            "tickers, or bottom title overlays on a live news/program scene "
+            "-- are still 'program' (only full-screen promos/title cards are "
+            "'ad').");
     tpl.breakEndPrompt =
         QStringLiteral(
             "This {zoom_layout} contact sheet shows {zoom_tile_count} "
@@ -903,10 +917,11 @@ PromptTemplates loadPromptTemplates(const QString &iniPath)
             "sponsorship bumpers, or full-screen promos/trailers for other "
             "shows.\n"
             "- program: the resumed main TV program (typically with the "
-            "channel's translucent corner network bug). In-show lower-third "
-            "banners or \"coming up next\" / title overlays at the bottom of a "
-            "live program scene are still 'program' (only full-screen "
-            "promos/title cards are 'ad').");
+            "channel's translucent corner network bug). In-show teases and "
+            "banners -- including top \"COMING UP\" banners, lower-third "
+            "tickers, or bottom title overlays on a live news/program scene "
+            "-- are still 'program' (only full-screen promos/title cards are "
+            "'ad').");
 
     const QString path = iniPath.trimmed();
     if (path.isEmpty())
@@ -1093,18 +1108,54 @@ PromptTemplates loadPromptTemplates(const QString &iniPath)
         }
     }
 
+    auto parseConfPct = [&](const QString &k, float &target) -> bool {
+        const QString s = parseScalarStr(k);
+        if (s.isEmpty())
+            return false;
+        bool ok = false;
+        const double val = s.toDouble(&ok);
+        if (ok && val >= 0.0 && val <= 100.0)
+        {
+            target = (val >= 100.0) ? 1.01F
+                                    : static_cast<float>(val / 100.0);
+            return true;
+        }
+        LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+            QString("Ignoring invalid %1='%2' in '%3' (expected 0..100)")
+            .arg(k, s, path));
+        return false;
+    };
+
+    float maxConf = -1.0F;
+    if (parseConfPct("stage1_max_confidence", maxConf))
+    {
+        tpl.confNoLogo      = maxConf;
+        tpl.confBookended   = maxConf;
+        tpl.confUnbookended = maxConf;
+    }
+    parseConfPct("stage1_conf_nologo",      tpl.confNoLogo);
+    parseConfPct("stage1_conf_bookended",   tpl.confBookended);
+    parseConfPct("stage1_conf_unbookended", tpl.confUnbookended);
+
     pick("grid_prompt", tpl.gridPrompt);
     pick("break_start_prompt", tpl.breakStartPrompt);
     pick("break_end_prompt", tpl.breakEndPrompt);
 
+    auto pctDisp = [](float f) {
+        return std::min(100, static_cast<int>(std::lround(f * 100.0F)));
+    };
     LOG(VB_COMMFLAG, LOG_INFO, LOC +
         QString("Loaded Stage 2 config from '%1' "
-                "(tile_count=%2, zoom_tile_count=%3, step_secs=%4, think=%5)")
+                "(tile_count=%2, zoom_tile_count=%3, step_secs=%4, think=%5, "
+                "conf=%6/%7/%8%)")
         .arg(path)
         .arg(tpl.tileCount)
         .arg(tpl.zoomTileCount)
         .arg(tpl.stepSecs, 0, 'g', 4)
-        .arg(tpl.think ? "on" : "off"));
+        .arg(tpl.think ? "on" : "off")
+        .arg(pctDisp(tpl.confNoLogo))
+        .arg(pctDisp(tpl.confBookended))
+        .arg(pctDisp(tpl.confUnbookended)));
     return tpl;
 }
 } // namespace
@@ -1123,6 +1174,8 @@ bool Stage2Verifier::verify(const QString &inputUrl,
     if (candidates.empty() || telemetry.empty())
         return true;
 
+    const PromptTemplates prompts =
+        loadPromptTemplates(cfg.promptConfigFile);
     const double totalSecs = telemetry.back().ptsSeconds;
 
     struct ScanRegion
@@ -1141,7 +1194,10 @@ bool Stage2Verifier::verify(const QString &inputUrl,
     for (const auto &brk : candidates)
     {
         const bool deep = needsDeepScan(brk, totalSecs,
-                                        hasLearnedBug, telemetry);
+                                        hasLearnedBug, telemetry,
+                                        prompts.confNoLogo,
+                                        prompts.confBookended,
+                                        prompts.confUnbookended);
 
         // Bug-less scans pad +/-135s to catch adjacent missed pods or merged
         // hammock acts. Bug-learned scans pad asymmetrically (-75s / +15s):
@@ -1198,8 +1254,6 @@ bool Stage2Verifier::verify(const QString &inputUrl,
         return true;
     }
 
-    const PromptTemplates prompts =
-        loadPromptTemplates(cfg.promptConfigFile);
     const int gridTiles = prompts.tileCount;
     const int gridCols =
         std::max(1, static_cast<int>(std::ceil(std::sqrt(gridTiles))));
@@ -1427,17 +1481,10 @@ bool Stage2Verifier::verify(const QString &inputUrl,
                 continue;
             if (!isStart && centerSec >= totalSecs - 3.0)
                 continue;
-            if (brk.reason != QLatin1String("stage2-grid") &&
-                isDeepBlackSilence(centerSec, telemetry))
-            {
+            if (isDeepBlackSilence(centerSec, telemetry))
                 continue;
-            }
-            if (hasLearnedBug &&
-                (brk.confidence >= 0.88F ||
-                 isDeepBlackSilence(centerSec, telemetry)))
-            {
+            if (hasLearnedBug && brk.confidence >= prompts.confUnbookended)
                 continue;
-            }
 
             const QString zoomMsg =
                 QString("AI Stage 2: refining break %1/%2 %3 (%4)")

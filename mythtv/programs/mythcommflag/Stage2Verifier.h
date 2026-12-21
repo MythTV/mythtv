@@ -59,10 +59,20 @@ class Stage2Verifier
     static bool isDeepBlackSilence(double sec,
                                    const std::vector<SampleTelemetry> &tel);
 
+    // Returns true if Stage 1's candidate break needs Ollama
+    // grid/zoom verification. Defaults match PromptTemplates in
+    // Stage2Verifier.cpp: confNoLogo = 0.72F (bug-less, requires
+    // crisp black+silence bookends) confBookended = 0.67F
+    // (bug-learned, bookended or anchored at head/tail)
+    // confUnbookended = 0.88F (bug-learned, no black+silence bookends
+    // required)
     static bool needsDeepScan(const CandidateBreak &brk,
                               double totalSecs,
                               bool hasLearnedBug,
-                              const std::vector<SampleTelemetry> &tel);
+                              const std::vector<SampleTelemetry> &tel,
+                              float confNoLogo      = 0.72F,
+                              float confBookended   = 0.67F,
+                              float confUnbookended = 0.88F);
 
     static QByteArray buildContactSheetJpeg(const std::vector<QImage> &tiles,
                                             const std::vector<QString> &labels,
