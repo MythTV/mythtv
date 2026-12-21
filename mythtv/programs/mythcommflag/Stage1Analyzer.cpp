@@ -309,27 +309,49 @@ void Stage1Analyzer::pushSample(const ScaledVideoSample &sample)
             for (int gy = 0; gy < 12; ++gy)
             {
                 const ptrdiff_t y = oy[c] + (gy * 2);
-                const uint8_t *row  = sample.luma192x108.data() + (y * W);
-                const uint8_t *rowU = sample.luma192x108.data() + ((y - 1) * W);
-                const uint8_t *rowD = sample.luma192x108.data() + ((y + 1) * W);
-
                 const ptrdiff_t cy = y / 2;
-                const uint8_t *uvRow  = hasUv ? (sample.uv96x54.data() + (cy * W))       : nullptr;
-                const uint8_t *uvRowU = hasUv ? (sample.uv96x54.data() + ((cy - 1) * W)) : nullptr;
-                const uint8_t *uvRowD = hasUv ? (sample.uv96x54.data() + ((cy + 1) * W)) : nullptr;
+                const uint8_t *uvRow  = hasUv
+                                        ? (sample.uv96x54.data() + (cy * W))
+                                        : nullptr;
+                const uint8_t *uvRowU = hasUv
+                                        ? (sample.uv96x54.data() + ((cy - 1) * W))
+                                        : nullptr;
+                const uint8_t *uvRowD = hasUv
+                                        ? (sample.uv96x54.data() + ((cy + 1) * W))
+                                        : nullptr;
 
                 for (int gx = 0; gx < 24; ++gx, ++bitIdx)
                 {
                     const int x = ox[c] + (gx * 2);
-                    const int dx = std::abs(static_cast<int>(row[x + 1]) -
-                                            static_cast<int>(row[x - 1]));
-                    const int dy = std::abs(static_cast<int>(rowD[x]) -
-                                            static_cast<int>(rowU[x]));
 
-                    // Manhattan gradient >=28 on 192x108 luma rejects MPEG
-                    // block noise and soft backgrounds while retaining
-                    // translucent station bugs.
-                    bool isEdge = ((dx + dy) >= 28);
+                    // 2x2 max-pool over the luma cell so thin 1px cursive
+                    // strokes don't alias between sample points. Manhattan
+                    // gradient >=24 rejects MPEG block noise while retaining
+                    // faint translucent station bugs.
+                    bool isEdge = false;
+                    for (int dyOff = 0; dyOff < 2 && !isEdge; ++dyOff)
+                    {
+                        const ptrdiff_t py  = y + dyOff;
+                        const uint8_t *row  = sample.luma192x108.data() +
+                                              (py * W);
+                        const uint8_t *rowU = sample.luma192x108.data() +
+                                              ((py - 1) * W);
+                        const uint8_t *rowD = sample.luma192x108.data() +
+                                              ((py + 1) * W);
+                        for (int dxOff = 0; dxOff < 2; ++dxOff)
+                        {
+                            const int px = x + dxOff;
+                            const int dx = std::abs(static_cast<int>(row[px + 1]) -
+                                                    static_cast<int>(row[px - 1]));
+                            const int dy = std::abs(static_cast<int>(rowD[px]) -
+                                                    static_cast<int>(rowU[px]));
+                            if ((dx + dy) >= 24)
+                            {
+                                isEdge = true;
+                                break;
+                            }
+                        }
+                    }
 
                     if (!isEdge && hasUv)
                     {
@@ -1011,21 +1033,46 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
         }
 
         // 1B) Extend sp.s1 up to +50s (+65s bug-less) if a slow trailing spot
-        // ended the span early, stopping if the bug returns for 3s or total
-        // pod length exceeds 320s. If baseS1 was already dark+silence, require
-        // >=0.20 cuts/s in the extension so calm show scenes are not swallowed.
+        // ended the span early, stopping if the bug returns for 3s (unless a
+        // deep black+silence + TV rating-badge show return sits further ahead)
+        // or total pod length exceeds 320s. If baseS1 was already dark+silence,
+        // require >=0.20 cuts/s in the extension so calm show scenes are not
+        // swallowed.
         if (!isPreRollCand && !isPostRollCand &&
-            (!isDarkSilenceSec(sp.s1) ||
-             (!m_hasLearnedBug && (sp.s1 - sp.s0) < 245)))
+            (!isDarkSilenceSec(sp.s1) || (sp.s1 - sp.s0) < 245))
         {
             const int baseS1 = sp.s1;
             const int maxExt = std::min(numSec - 5,
                                         baseS1 + (m_hasLearnedBug ? 50 : 65));
+
+            auto hasRatingReturnAhead = [&](int fromSec) -> bool
+            {
+                for (int k = fromSec + 1; k <= maxExt; ++k)
+                {
+                    const float l2 = std::min(secMinLuma[k], secMinLuma[k + 1]);
+                    const float d2 = std::min(secMinDb[k],   secMinDb[k + 1]);
+                    if (l2 >= 18.5F || d2 >= -75.0F)
+                        continue;
+
+                    int ratSec = 0;
+                    const int ratHi = std::min(numSec - 1, k + 15);
+                    for (int r = k + 1; r <= ratHi; ++r)
+                    {
+                        if (secRating[r] >= 0.65F)
+                            ++ratSec;
+                    }
+                    if (ratSec >= 3)
+                        return true;
+                }
+                return false;
+            };
+
             for (int cand = baseS1 + 1; cand <= maxExt; ++cand)
             {
                 if (m_hasLearnedBug && cand + 2 < numSec &&
                     secLogo[cand] > 0.55F && secLogo[cand + 1] > 0.55F &&
-                    secLogo[cand + 2] > 0.55F)
+                    secLogo[cand + 2] > 0.55F &&
+                    !hasRatingReturnAhead(cand))
                 {
                     break;
                 }
@@ -1328,15 +1375,22 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                 // cut pacing is calm show dialogue (< 0.28 cuts/s).
                 const bool bugConfirmsShow =
                     !m_hasLearnedBug || (tailLogoOn >= 3);
-                const double darkTailRate = bugConfirmsShow ? 0.55 : 0.26;
+                const double darkTailRate = bugConfirmsShow ? 0.55 : 0.30;
                 const double maxTailRate = isDarkSilenceSec(cand)
                                            ? darkTailRate
                                            : 0.28;
+                const bool allowRateRewind =
+                    (isDarkSilenceSec(cand) || bugConfirmsShow || back <= 15) &&
+                    (tailRate < maxTailRate);
+                const bool deepDarkFade =
+                    (candLuma2 < 18.5F) && (candDb2 < -75.0F);
                 const bool ratingConfirmsShow =
-                    ratingSec >= 3 && maxRating >= 0.65F &&
-                    (m_hasLearnedBug ? (tailLogoOn >= 3 && tailRate < 0.45)
-                                     : (tailRate < 0.28));
-
+                    maxRating >= 0.65F &&
+                    (m_hasLearnedBug
+                     ? ((ratingSec >= 3 && tailLogoOn >= 3 && tailRate < 0.45) ||
+                        (deepDarkFade && tailRate < 0.45 &&
+                         (ratingSec >= 3 || (ratingSec >= 2 && maxRating >= 0.80F))))
+                     : (ratingSec >= 3 && tailRate < 0.28));
                 const bool confirmedRecapStart =
                     isPreRollCand && deepShowStart &&
                     tailDarkTrans <= 1 && tailRate < 0.50;
@@ -1348,7 +1402,7 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                                          : (confirmedRecapStart ||
                                             (tailDarkTrans == 0 &&
                                              (ratingConfirmsShow ||
-                                              tailRate < maxTailRate ||
+                                              allowRateRewind ||
                                               deepShowStart)));
                 if (allowRewind)
                 {
