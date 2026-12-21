@@ -895,9 +895,22 @@ MythWaylandHDR::ToggleResult MythWaylandHDR::ToggleDisplayHDR(bool Enable)
     }
     if (proc.exitCode() != 0)
     {
+        const QString errOut = QString::fromUtf8(
+            proc.readAllStandardError() +
+            proc.readAllStandardOutput()).trimmed();
+
         LOG(VB_GENERAL, LOG_ERR,
-            LOC + QString("Display switcher failed to toggle HDR (exit %1)")
-            .arg(proc.exitCode()));
+            LOC + QString("Display switcher failed to toggle HDR (exit %1): %2")
+            .arg(proc.exitCode()).arg(errOut));
+
+        if (Enable && VerifyDisplayHDRActive())
+        {
+            LOG(VB_GENERAL, LOG_WARNING, LOC +
+                QString("Display '%1' entered HDR despite switcher exit %2")
+                .arg(m_outputName).arg(proc.exitCode()));
+            m_weEnabledHDR = true;
+            return ToggleResult::Success;
+        }
         return ToggleResult::Failed;
     }
 
