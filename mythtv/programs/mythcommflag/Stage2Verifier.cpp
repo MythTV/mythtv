@@ -1171,12 +1171,184 @@ bool Stage2Verifier::verify(const QString &inputUrl,
                             const std::function<bool()> &shouldStop,
                             const std::function<void(const QString&)> &statusCb)
 {
-    if (candidates.empty() || telemetry.empty())
+    if (telemetry.empty())
         return true;
 
     const PromptTemplates prompts =
         loadPromptTemplates(cfg.promptConfigFile);
     const double totalSecs = telemetry.back().ptsSeconds;
+
+    const int gridTiles = prompts.tileCount;
+    const int gridCols =
+        std::max(1, static_cast<int>(std::ceil(std::sqrt(gridTiles))));
+    const int gridRows = (gridTiles + gridCols - 1) / gridCols;
+    const int gridTileW = (gridCols <= 2) ? 480 : 320;
+    const int gridTileH = (gridCols <= 2) ? 270 : 180;
+
+    RandomAccessGrabber grabber;
+    bool grabberOpen = false;
+    auto ensureGrabberOpen = [&]() -> bool {
+        if (grabberOpen)
+            return true;
+        if (!grabber.open(inputUrl))
+        {
+            LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+                "Unable to reopen stream for Stage 2; keeping Stage 1 breaks.");
+            return false;
+        }
+        grabberOpen = true;
+        return true;
+    };
+
+    int netFailures = 0;
+    int sheetSeq    = 0;
+
+    // Stage 1.5 safety-net: probe long uncovered stretches (>= 15
+    // min) where Stage 1 may have been blinded by a full-width
+    // overlay or banner. Batch probes using prompts.tileCount (4
+    // tiles) so the VLM stays accurate.
+    constexpr double kMinGapSecs     = 900.0; // 15 min without a break
+    constexpr double kGapMarginSecs  = 120.0; // stay clear of adjacent breaks
+    constexpr double kProbeStepSecs  = 150.0; // hits any >=2.5 min pod
+
+    std::vector<double> probeSecs;
+    auto collectGapProbes = [&](double g0, double g1) {
+        if ((g1 - g0) < kMinGapSecs)
+            return;
+        const double inner0 = g0 + kGapMarginSecs;
+        const double inner1 = g1 - kGapMarginSecs;
+        for (double t = inner0; t <= inner1; t += kProbeStepSecs)
+        {
+            // Pick the brightest non-cut frame within +/-10s of t so the VLM
+            // sees clear scene content rather than a fade-to-black.
+            double bestSec  = t;
+            float  bestLuma = -1.0F;
+            auto it = std::ranges::lower_bound(telemetry, t - 10.0, {},
+                                               &SampleTelemetry::ptsSeconds);
+            for (; it != telemetry.end() && it->ptsSeconds <= t + 10.0; ++it)
+            {
+                if (it->cutProb < 0.35F && it->lumaMean > bestLuma)
+                {
+                    bestLuma = it->lumaMean;
+                    bestSec  = it->ptsSeconds;
+                }
+            }
+            probeSecs.push_back(bestSec);
+        }
+    };
+
+    if (totalSecs >= kMinGapSecs)
+    {
+        double prevEnd = 0.0;
+        for (const auto &brk : candidates)
+        {
+            collectGapProbes(prevEnd, brk.startSecs);
+            prevEnd = std::max(prevEnd, brk.endSecs);
+        }
+        collectGapProbes(prevEnd, totalSecs);
+    }
+
+    if (!probeSecs.empty() && ensureGrabberOpen())
+    {
+        std::vector<double> hitSecs;
+        const auto probeStep = static_cast<size_t>(gridTiles);
+        for (size_t p0 = 0; p0 < probeSecs.size() && netFailures < 2;
+             p0 += probeStep)
+        {
+            if (shouldStop && shouldStop())
+                return false;
+
+            const size_t cnt = std::min<size_t>(probeStep,
+                                                probeSecs.size() - p0);
+            const QString probeMsg =
+                QString("AI Stage 1.5: probing gap frames %1..%2 (%3/%4)")
+                .arg(fmtClock(probeSecs[p0]),
+                     fmtClock(probeSecs[p0 + cnt - 1]))
+                .arg(p0 + cnt)
+                .arg(probeSecs.size());
+            LOG(VB_COMMFLAG, LOG_INFO, LOC + probeMsg);
+            if (statusCb)
+                statusCb(probeMsg);
+
+            std::vector<QImage>  tiles;
+            std::vector<QString> labels;
+            for (size_t k = 0; k < cnt; ++k)
+            {
+                const double sec = probeSecs[p0 + k];
+                tiles.push_back(grabber.grabAtSeconds(sec, gridTileW,
+                                                      gridTileH));
+                labels.push_back(QString("#%1 %2")
+                                 .arg(k + 1)
+                                 .arg(fmtClock(sec)));
+            }
+
+            const int actualRows = std::clamp((static_cast<int>(cnt) +
+                                               gridCols - 1) / gridCols,
+                                              1, gridRows);
+            const QByteArray jpeg =
+                buildContactSheetJpeg(tiles, labels, gridCols, actualRows);
+            QString prompt = prompts.gridPrompt;
+            prompt.replace(QLatin1String("{grid_layout}"),
+                           QString("%1x%2").arg(gridCols).arg(actualRows));
+            prompt.replace(QLatin1String("{tile_count}"),
+                           QString::number(cnt));
+
+            const QJsonObject probeSchema =
+                makeTileSchema(static_cast<int>(cnt));
+            QJsonObject resp;
+            if (!queryOllamaJson(cfg, prompt, jpeg, probeSchema,
+                                 resp, shouldStop, prompts.think))
+            {
+                if (shouldStop && shouldStop())
+                    return false;
+                ++netFailures;
+                continue;
+            }
+            netFailures = 0;
+            ++sheetSeq;
+            dumpSheetDebug(QString("s15_%1_probe")
+                           .arg(sheetSeq, 2, 10, QChar('0')),
+                           jpeg, prompt, resp,
+                           probeSecs[p0], probeSecs[p0 + cnt - 1]);
+
+            const std::vector<int> tileClass = parseTileTypes(resp, cnt);
+            for (size_t k = 0; k < cnt; ++k)
+            {
+                if (tileClass[k] > 0)
+                    hitSecs.push_back(probeSecs[p0 + k]);
+            }
+        }
+
+        // Convert ad hits into low-confidence Stage 2 seeds (merging adjacent
+        // hits within 200s so one pod becomes one seed).
+        for (size_t i = 0; i < hitSecs.size(); )
+        {
+            size_t j = i;
+            while (j + 1 < hitSecs.size() &&
+                   (hitSecs[j + 1] - hitSecs[j]) <= 200.0)
+            {
+                ++j;
+            }
+            CandidateBreak seed;
+            seed.startSecs  = std::max(0.0, hitSecs[i] - 30.0);
+            seed.endSecs    = std::min(totalSecs, hitSecs[j] + 30.0);
+            seed.confidence = 0.50F;
+            seed.reason     = QStringLiteral("stage1.5-probe");
+            LOG(VB_COMMFLAG, LOG_INFO, LOC +
+                QString("Stage 1.5 hit: seeding candidate %1..%2 for Stage 2")
+                .arg(fmtClock(seed.startSecs), fmtClock(seed.endSecs)));
+            candidates.push_back(seed);
+            i = j + 1;
+        }
+
+        if (!hitSecs.empty())
+        {
+            std::ranges::sort(candidates, {}, &CandidateBreak::startSecs);
+        }
+    }
+
+    if (candidates.empty())
+        return true;
 
     struct ScanRegion
     {
@@ -1193,19 +1365,26 @@ bool Stage2Verifier::verify(const QString &inputUrl,
     regions.reserve(candidates.size());
     for (const auto &brk : candidates)
     {
-        const bool deep = needsDeepScan(brk, totalSecs,
+        const bool isProbeSeed =
+            (brk.reason == QLatin1String("stage1.5-probe"));
+        const bool deep = isProbeSeed ||
+                          needsDeepScan(brk, totalSecs,
                                         hasLearnedBug, telemetry,
                                         prompts.confNoLogo,
                                         prompts.confBookended,
                                         prompts.confUnbookended);
 
-        // Bug-less scans pad +/-135s to catch adjacent missed pods or merged
-        // hammock acts. Bug-learned scans pad asymmetrically (-75s / +15s):
-        // wide before start to catch leading promos, tight after end so
-        // post-break in-show banners don't drag the break into the show.
+        // Bug-less scans pad +/-135s; Stage 1.5 probe seeds pad +/-150s so
+        // a hit anywhere inside a missed pod captures both edges. Bug-learned
+        // Stage 1 scans pad asymmetrically (-75s / +15s).
         double padStart {0.0};
         double padEnd   {0.0};
-        if (!hasLearnedBug)
+        if (isProbeSeed)
+        {
+            padStart = 150.0;
+            padEnd   = 150.0;
+        }
+        else if (!hasLearnedBug)
         {
             padStart = 135.0;
             padEnd   = 135.0;
@@ -1246,20 +1425,8 @@ bool Stage2Verifier::verify(const QString &inputUrl,
         return true;
     }
 
-    RandomAccessGrabber grabber;
-    if (!grabber.open(inputUrl))
-    {
-        LOG(VB_COMMFLAG, LOG_WARNING, LOC +
-            "Unable to reopen stream for Stage 2; keeping Stage 1 breaks.");
+    if (!ensureGrabberOpen())
         return true;
-    }
-
-    const int gridTiles = prompts.tileCount;
-    const int gridCols =
-        std::max(1, static_cast<int>(std::ceil(std::sqrt(gridTiles))));
-    const int gridRows = (gridTiles + gridCols - 1) / gridCols;
-    const int gridTileW = (gridCols <= 2) ? 480 : 320;
-    const int gridTileH = (gridCols <= 2) ? 270 : 180;
 
     const int zoomTiles = prompts.zoomTileCount;
     const int zoomCols =
@@ -1271,8 +1438,6 @@ bool Stage2Verifier::verify(const QString &inputUrl,
     const QJsonObject zoomSchema = makeTileSchema(zoomTiles);
 
     std::vector<CandidateBreak> rebuilt;
-    int netFailures = 0;
-    int sheetSeq    = 0;
 
     for (size_t rIdx = 0; rIdx < regions.size(); ++rIdx)
     {

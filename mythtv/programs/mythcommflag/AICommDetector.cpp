@@ -451,7 +451,7 @@ bool AICommDetector::go()
                                          m_totalDecodedFrames, m_breakMap,
                                          /*isFinal=*/true, useOllama);
 
-        if (useOllama && !inputUrl.isEmpty() && !m_candidates.empty())
+        if (useOllama && !inputUrl.isEmpty())
         {
             Stage2Verifier::verify(inputUrl, s2Cfg, m_stage1.inferredFps(),
                             m_totalDecodedFrames, m_stage1.hasLearnedBug(),
@@ -685,7 +685,7 @@ bool AICommDetector::go()
             .arg(silentSamples)
             .arg(timer.elapsed() / 1000.0, 0, 'f', 2));
 
-    if (useOllama && !m_candidates.empty())
+    if (useOllama)
     {
         const bool s2Ok = Stage2Verifier::verify(
             inputUrl,
