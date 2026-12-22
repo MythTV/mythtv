@@ -189,7 +189,7 @@ void MythPlayerVideoUI::ReinitOSD()
         float aspect = NAN;
         float scaling = NAN;
         m_videoOutput->GetOSDBounds(total, visible, aspect, scaling, 1.0F);
-        int stretch = static_cast<int>(lroundf(aspect * 100));
+        int stretch = static_cast<int>(lroundf(scaling * 100));
         if ((m_osd.Bounds() != visible) || (m_osd.GetFontStretch() != stretch))
         {
             uint old = m_captionsState.m_textDisplayMode;

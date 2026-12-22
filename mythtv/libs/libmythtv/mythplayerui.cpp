@@ -426,7 +426,7 @@ void MythPlayerUI::VideoStart()
 
     m_osdLock.lock();
     m_videoOutput->GetOSDBounds(total, visible, aspect, scaling, 1.0F);
-    m_osd.Init(visible, aspect);
+    m_osd.Init(visible, scaling);
     m_captionsOverlay.Init(visible, aspect);
     m_captionsOverlay.EnableSubtitles(kDisplayNone);
 
