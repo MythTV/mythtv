@@ -17539,7 +17539,7 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="274"/>
         <source>H.Fill</source>
-        <translation>Remplissage H.</translation>
+        <translation>Remplissage H</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="275"/>
@@ -29182,7 +29182,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1260"/>
         <source>No videos in library, or no files found.  If you have configured a video directory, press &quot;M&quot; (or the MENU key) and select &quot;Scan for Change.&quot;</source>
-        <translation>Aucune vidéo dans la vidéothèque, ou aucun fichier trouvé.  Si vous avez configuré un répertoire de vidéos, appuyez sur &quot;M&quot; (ou sur la touche MENU) et sélectionnez &quot;Rechercher les modifications&quot;.</translation>
+        <translation>Aucune vidéo dans la vidéothèque, ou aucun fichier trouvé.  Si vous avez configuré un répertoire de vidéos, appuyez sur &quot;M&quot; (ou sur la touche MENU) et sélectionnez &quot;Rechercher les modifications&quot;</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1261"/>
@@ -32658,7 +32658,7 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1947"/>
         <source>Trans</source>
-        <translation>Trans.</translation>
+        <translation>Trans</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1948"/>
