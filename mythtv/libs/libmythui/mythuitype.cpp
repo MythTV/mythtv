@@ -304,6 +304,9 @@ void MythUIType::SetRedraw(void)
 
 void MythUIType::SetChildNeedsRedraw(MythUIType *child)
 {
+    if (m_area.width() == 0 || m_area.height() == 0)
+        return;
+
     QRegion childRegion = child->GetDirtyArea();
 
     if (childRegion.isEmpty())
@@ -472,6 +475,9 @@ void MythUIType::Draw(MythPainter *p, int xoffset, int yoffset, int alphaMod,
         return;
 
     QRect realArea = m_area.toQRect();
+    if (realArea.isEmpty())
+        return;
+
     realArea.translate(xoffset, yoffset);
 
     // Children may extend beyond this widget's area, so only skip drawing
