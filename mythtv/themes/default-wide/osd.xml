@@ -9,183 +9,264 @@
         <fontdef name="file" from="medium">
             <color>#CCCCFF</color>
         </fontdef>
-        <area>50,50,1180,130</area>
+        <area>50,50,1180,215</area>
         <shape name="background">
             <area>0,0,100%,100%</area>
             <fill color="#000000" alpha="200" />
         </shape>
         <textarea name="file">
             <font>file</font>
-            <area>5,5,180,25</area>
+            <area>5,5,155,25</area>
             <align>right,vcenter</align>
             <value>Filename :</value>
         </textarea>
         <textarea name="filename">
             <font>file</font>
-            <area>190,5,980,25</area>
+            <area>165,5,1010,25</area>
             <align>left,vcenter</align>
         </textarea>
+
+        <!-- Column 1: Pipeline & Decode -->
         <textarea name="storage">
             <font>medium</font>
-            <area>5,30,180,25</area>
+            <area>5,30,155,25</area>
             <align>right,vcenter</align>
             <value>Storage to Buffer :</value>
         </textarea>
         <textarea name="storagerate">
             <font>medium</font>
-            <area>190,30,200,25</area>
+            <area>165,30,170,25</area>
             <align>left,vcenter</align>
         </textarea>
         <textarea name="decoder">
             <font>medium</font>
-            <area>5,55,180,25</area>
+            <area>5,55,155,25</area>
             <align>right,vcenter</align>
             <value>Buffer to Decoder :</value>
         </textarea>
         <textarea name="decoderrate">
             <font>medium</font>
-            <area>190,55,605,25</area>
+            <area>165,55,170,25</area>
             <align>left,vcenter</align>
         </textarea>
         <textarea name="buffer">
             <font>medium</font>
-            <area>5,80,180,25</area>
+            <area>5,80,155,25</area>
             <align>right,vcenter</align>
             <value>Available Buffer :</value>
         </textarea>
         <textarea name="bufferavail">
             <font>medium</font>
-            <area>190,80,605,25</area>
+            <area>165,80,170,25</area>
             <align>left,vcenter</align>
             <template>%BUFFERAVAIL% of %BUFFERSIZE%Mb</template>
         </textarea>
-
-        <textarea name="video">
+        <textarea name="frames">
             <font>medium</font>
-            <area>260,30,150,25</area>
+            <area>5,105,155,25</area>
             <align>right,vcenter</align>
-            <value>Video :</value>
+            <value>Frames dec/free :</value>
         </textarea>
-        <textarea name="videowidth">
+        <textarea name="videoframes">
             <font>medium</font>
-            <area>415,30,250,25</area>
-            <align>left,vcenter</align>
-            <template>%VIDEOWIDTH%x%VIDEOHEIGHT%@%VIDEOFRAMERATE%fps</template>
-        </textarea>
-        <textarea name="vidcodec">
-            <font>medium</font>
-            <area>260,55,150,25</area>
-            <align>right,vcenter</align>
-            <value>Codec/Dec :</value>
-        </textarea>
-        <textarea name="videocodec">
-            <font>medium</font>
-            <area>415,55,200,25</area>
-            <align>left,vcenter</align>
-            <template>%VIDEOCODEC% %VIDEODECODER%</template>
-        </textarea>
-        <textarea name="cpuload">
-            <font>medium</font>
-            <area>260,80,150,25</area>
-            <align>right,vcenter</align>
-            <value>CPUs :</value>
-        </textarea>
-        <textarea name="load">
-            <font>medium</font>
-            <area>415,80,200,25</area>
+            <area>165,105,170,25</area>
             <align>left,vcenter</align>
         </textarea>
-        <textarea name="deint">
-            <font>medium</font>
-            <area>260,105,150,25</area>
-            <align>right,vcenter</align>
-            <value>Deint :</value>
-        </textarea>
-        <textarea name="deinterlacer">
-            <font>medium</font>
-            <area>415,105,200,25</area>
-            <align>left,vcenter</align>
-        </textarea>
-
         <textarea name="fps">
             <font>medium</font>
-            <area>600,30,200,25</area>
+            <area>5,130,155,25</area>
             <align>right,vcenter</align>
             <value>FPS :</value>
         </textarea>
         <textarea name="framerate">
             <font>medium</font>
-            <area>805,30,250,25</area>
+            <area>165,130,170,25</area>
             <align>left,vcenter</align>
         </textarea>
-        <textarea name="sync">
+        <textarea name="vidcodec">
             <font>medium</font>
-            <area>650,55,150,25</area>
+            <area>5,155,155,25</area>
             <align>right,vcenter</align>
-            <value>A/V Sync :</value>
+            <value>Codec/Dec :</value>
         </textarea>
-        <textarea name="avsync">
+        <textarea name="videocodec">
             <font>medium</font>
-            <area>805,55,150,25</area>
+            <area>165,155,170,25</area>
             <align>left,vcenter</align>
+            <template>%VIDEOCODEC% %VIDEODECODER%</template>
         </textarea>
-        <textarea name="frames">
+        <textarea name="deint">
             <font>medium</font>
-            <area>600,80,200,25</area>
+            <area>5,180,155,25</area>
             <align>right,vcenter</align>
-            <value>Frames decoded/free :</value>
+            <value>Deint :</value>
         </textarea>
-        <textarea name="videoframes">
+        <textarea name="deinterlacer">
             <font>medium</font>
-            <area>805,80,250,25</area>
+            <area>165,180,170,25</area>
             <align>left,vcenter</align>
+        </textarea>
+
+        <!-- Column 2: Video & Audio -->
+        <textarea name="video">
+            <font>medium</font>
+            <area>340,30,125,25</area>
+            <align>right,vcenter</align>
+            <value>Video :</value>
+        </textarea>
+        <textarea name="videowidth">
+            <font>medium</font>
+            <area>470,30,225,25</area>
+            <align>left,vcenter</align>
+            <template>%VIDEOWIDTH%x%VIDEOHEIGHT%@%VIDEOFRAMERATE%fps</template>
         </textarea>
         <textarea name="display">
             <font>medium</font>
-            <area>650,105,150,25</area>
+            <area>340,55,125,25</area>
             <align>right,vcenter</align>
             <value>Display :</value>
         </textarea>
         <textarea name="displayfps">
             <font>medium</font>
-            <area>805,105,200,25</area>
+            <area>470,55,225,25</area>
             <align>left,vcenter</align>
         </textarea>
-
+        <textarea name="cpuload">
+            <font>medium</font>
+            <area>340,80,125,25</area>
+            <align>right,vcenter</align>
+            <value>CPUs :</value>
+        </textarea>
+        <textarea name="load">
+            <font>medium</font>
+            <area>470,80,225,25</area>
+            <align>left,vcenter</align>
+        </textarea>
         <textarea name="audio">
             <font>medium</font>
-            <area>865,30,150,25</area>
+            <area>340,105,125,25</area>
             <align>right,vcenter</align>
             <value>Audio :</value>
         </textarea>
         <textarea name="audiocodec">
             <font>medium</font>
-            <area>1020,30,250,25</area>
+            <area>470,105,225,25</area>
             <align>left,vcenter</align>
         </textarea>
         <textarea name="channels">
             <font>medium</font>
-            <area>865,55,150,25</area>
+            <area>340,130,125,25</area>
             <align>right,vcenter</align>
             <value>Channels :</value>
         </textarea>
         <textarea name="audiochannels">
             <font>medium</font>
-            <area>1020,55,150,25</area>
+            <area>470,130,225,25</area>
             <align>left,vcenter</align>
         </textarea>
         <textarea name="audiorate">
             <font>medium</font>
-            <area>865,80,150,25</area>
+            <area>340,155,125,25</area>
             <align>right,vcenter</align>
             <value>Sample rate :</value>
         </textarea>
         <textarea name="samplerate">
             <font>medium</font>
-            <area>1020,80,150,25</area>
+            <area>470,155,225,25</area>
+            <align>left,vcenter</align>
+        </textarea>
+        <textarea name="sync">
+            <font>medium</font>
+            <area>340,180,125,25</area>
+            <align>right,vcenter</align>
+            <value>A/V Sync :</value>
+        </textarea>
+        <textarea name="avsync">
+            <font>medium</font>
+            <area>470,180,225,25</area>
             <align>left,vcenter</align>
         </textarea>
 
+        <!-- Column 3: Color & HDR (Wide) -->
+        <textarea name="dispfmt_label">
+            <font>medium</font>
+            <area>700,30,125,25</area>
+            <align>right,vcenter</align>
+            <value>Display Fmt :</value>
+        </textarea>
+        <textarea name="displayformat">
+            <font>medium</font>
+            <area>830,30,345,25</area>
+            <align>left,vcenter</align>
+        </textarea>
+        <textarea name="displuma_label">
+            <font>medium</font>
+            <area>700,55,125,25</area>
+            <align>right,vcenter</align>
+            <value>Display Luma :</value>
+        </textarea>
+        <textarea name="displayluma">
+            <font>medium</font>
+            <area>830,55,345,25</area>
+            <align>left,vcenter</align>
+        </textarea>
+        <textarea name="hdrluma_label">
+            <font>medium</font>
+            <area>700,80,125,25</area>
+            <align>right,vcenter</align>
+            <value>Master Luma :</value>
+        </textarea>
+        <textarea name="hdrluma">
+            <font>medium</font>
+            <area>830,80,345,25</area>
+            <align>left,vcenter</align>
+        </textarea>
+        <textarea name="hdrcll_label">
+            <font>medium</font>
+            <area>700,105,125,25</area>
+            <align>right,vcenter</align>
+            <value>MaxCLL/FALL :</value>
+        </textarea>
+        <textarea name="hdrcll">
+            <font>medium</font>
+            <area>830,105,345,25</area>
+            <align>left,vcenter</align>
+        </textarea>
+        <textarea name="trc_label">
+            <font>medium</font>
+            <area>700,130,125,25</area>
+            <align>right,vcenter</align>
+            <value>Transfer :</value>
+        </textarea>
+        <textarea name="colortransfer">
+            <font>medium</font>
+            <area>830,130,345,25</area>
+            <align>left,vcenter</align>
+            <template>%COLORDEPTH% %COLORTRANSFER%</template>
+        </textarea>
+        <textarea name="matrix_label">
+            <font>medium</font>
+            <area>700,155,125,25</area>
+            <align>right,vcenter</align>
+            <value>Color Matrix :</value>
+        </textarea>
+        <textarea name="colormatrix">
+            <font>medium</font>
+            <area>830,155,345,25</area>
+            <align>left,vcenter</align>
+        </textarea>
+        <textarea name="prim_label">
+            <font>medium</font>
+            <area>700,180,125,25</area>
+            <align>right,vcenter</align>
+            <value>Primaries :</value>
+        </textarea>
+        <textarea name="colorprimaries">
+            <font>medium</font>
+            <area>830,180,345,25</area>
+            <align>left,vcenter</align>
+            <template>%COLORPRIMARIES% (TM: %TONEMAP%)</template>
+        </textarea>
     </window>
 
     <window name="osd_message">
