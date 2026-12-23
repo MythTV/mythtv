@@ -12,7 +12,7 @@
         <area>30,40,740,180</area>
         <shape name="background">
             <area>0,0,100%,100%</area>
-            <fill color="#000000" alpha="200" />
+            <fill color="#000000" alpha="100" />
         </shape>
         <textarea name="file">
             <font>file</font>
