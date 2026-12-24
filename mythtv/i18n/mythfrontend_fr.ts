@@ -14563,7 +14563,7 @@ de lecture ne peut pas être vide.</translation>
         <location filename="../libs/libmyth/mythcontext.cpp" line="1038"/>
         <source>Cannot connect to backend</source>
         <comment>Backend Setup</comment>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de se connecter au backend</translation>
     </message>
     <message>
         <location filename="../libs/libmyth/mythcontext.cpp" line="1416"/>
@@ -14595,7 +14595,9 @@ de lecture ne peut pas être vide.</translation>
         <source>mythtv-setup is deprecated.
 To set up MythTV, start mythbackend and use:
 http://localhost:6544/setupwizard</source>
-        <translation type="unfinished"></translation>
+        <translation>mythtv-setup est déprécié.
+Pour configurer MythTV, démarrez mythbackend et utilisez :
+http://localhost:6544/setupwizard</translation>
     </message>
     <message>
         <location filename="../libs/libmyth/mythcontext.cpp" line="1624"/>
@@ -14774,7 +14776,7 @@ http://localhost:6544/setupwizard</source>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscan_sm.cpp" line="687"/>
         <source>Program %1 Testing Decryption</source>
-        <translation type="unfinished"></translation>
+        <translation>Programme %1 : test du décryptage</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscan_sm.cpp" line="1022"/>
@@ -14918,42 +14920,42 @@ http://localhost:6544/setupwizard</source>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="128"/>
         <source>Logical Channel Numbers required</source>
-        <translation type="unfinished"></translation>
+        <translation>Numéros de chaîne logiques requis</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="130"/>
         <source>If set, only services with a Logical Channel Number will be added during the scan. This will filter out services for set-top-box firmware download and video-on-demand that can be present on DVB-C networks.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si activé, seuls les services ayant un numéro de chaîne logique seront ajoutés pendant le balayage. Cela écarte les services de téléchargement de micrologiciel de décodeur et de vidéo à la demande qui peuvent être présents sur les réseaux DVB-C.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="144"/>
         <source>Complete scan data required</source>
-        <translation type="unfinished"></translation>
+        <translation>Données de balayage complètes requises</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="146"/>
         <source>If set, only services that are present in the PAT, the PMT and the SDT and that have a name will be added during the scan. On satellites there are many incomplete channels, such as feeds and offline channels, that are not useful in a MythTV system. These are filtered out by this option.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si activé, seuls les services présents dans la PAT, la PMT et la SDT et qui ont un nom seront ajoutés pendant le balayage. Les satellites comportent de nombreuses chaînes incomplètes, comme les flux de service et les chaînes hors antenne, qui ne sont pas utiles dans un système MythTV. Cette option les écarte.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="162"/>
         <source>Full search for old channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche complète des anciennes chaînes</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="164"/>
         <source>If set, compare all channels in the database with the channels found in the scan; otherwise only the channels in the same transport are compared. This option is useful when you want to keep channel data such as the xmltvid and the icon path when doing a rescan after channels have been rearranged across transports.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si activé, toutes les chaînes de la base de données sont comparées aux chaînes trouvées pendant le balayage ; sinon, seules les chaînes du même transport sont comparées. Cette option est utile pour conserver les données des chaînes, comme le xmltvid et le chemin de l&apos;icône, lors d&apos;un nouveau balayage après une réorganisation des chaînes entre les transports.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="179"/>
         <source>Remove duplicates</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer les doublons</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="181"/>
         <source>If set, select the transport stream multiplex with the best signal when identical transports are received on different frequencies. This option is useful for DVB-T2 and ATSC/OTA when a transport can sometimes be received from different transmitters.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si activé, sélectionne le multiplex ayant le meilleur signal lorsque des transports identiques sont reçus sur des fréquences différentes. Cette option est utile en DVB-T2 et ATSC/OTA, quand un transport peut parfois être reçu depuis plusieurs émetteurs.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="195"/>
@@ -14963,7 +14965,7 @@ http://localhost:6544/setupwizard</source>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="197"/>
         <source>If set, create MPTS channels, which allow recording of the full, unaltered, transport stream.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si activé, crée des chaînes MPTS, qui permettent d&apos;enregistrer le flux de transport complet et non modifié.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="209"/>
@@ -14978,12 +14980,12 @@ http://localhost:6544/setupwizard</source>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="226"/>
         <source>Satellite tuning data</source>
-        <translation type="unfinished"></translation>
+        <translation>Données de réglage du satellite</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="228"/>
         <source>Select a satellite from this list for the tuning data of the reference transponder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionnez un satellite dans cette liste pour les données de réglage du transpondeur de référence.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="277"/>
@@ -14997,13 +14999,15 @@ http://localhost:6544/setupwizard</source>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="278"/>
         <source>Frequency (Option has no default)
 The frequency for this transport (multiplex) in kHz.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fréquence (option sans valeur par défaut)
+La fréquence de ce transport (multiplex) en kHz.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="289"/>
         <source>Frequency (Option has no default)
 The frequency for this transport (multiplex) in Hz.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fréquence (option sans valeur par défaut)
+La fréquence de ce transport (multiplex) en Hz.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="299"/>
@@ -15017,13 +15021,15 @@ The frequency for this transport (multiplex) in Hz.</source>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="301"/>
         <source>Symbol Rate (symbols/second).
 Most DVB-S transponders transmit at 27500000 symbols per second.</source>
-        <translation type="unfinished"></translation>
+        <translation>Taux de symboles (symboles/seconde).
+La plupart des transpondeurs DVB-S émettent à 27500000 symboles par seconde.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="325"/>
         <source>Symbol Rate (symbols/second).
 Most DVB-C transports transmit at 6900000 or 6875000 symbols per second.</source>
-        <translation type="unfinished"></translation>
+        <translation>Taux de symboles (symboles/seconde).
+La plupart des transports DVB-C émettent à 6900000 ou 6875000 symboles par seconde.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="343"/>
@@ -15245,18 +15251,18 @@ La plupart des cartes peuvent autodétecter cela maintenant, donc laissez-la à 
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="482"/>
         <source>Modulation system (Default: DVB-S2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Type de modulation (par défaut : DVB-S2)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="494"/>
         <source>Modulation system (Default: DVB-T2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Type de modulation (par défaut : DVB-T2)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="506"/>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="828"/>
         <source>Modulation System (Default: DVB-C/A)</source>
-        <translation type="unfinished"></translation>
+        <translation>Type de modulation (par défaut : DVB-C/A)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanmiscsettings.h" line="518"/>
@@ -15273,7 +15279,7 @@ La plupart des cartes peuvent autodétecter cela maintenant, donc laissez-la à 
     <message>
         <location filename="../libs/libmythtv/channelscan/channelscanner_web.cpp" line="208"/>
         <source>This scan type is not supported</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce type de balayage n&apos;est pas pris en charge</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/frequencytablesetting.cpp" line="39"/>
@@ -15383,7 +15389,7 @@ La plupart des cartes peuvent autodétecter cela maintenant, donc laissez-la à 
         <location filename="../libs/libmythtv/channelscan/frequencytablesetting.cpp" line="75"/>
         <location filename="../libs/libmythtv/channelscan/frequencytablesetting.cpp" line="90"/>
         <source>Netherlands</source>
-        <translation type="unfinished"></translation>
+        <translation>Pays-Bas</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/frequencytablesetting.cpp" line="76"/>
@@ -15409,12 +15415,12 @@ La plupart des cartes peuvent autodétecter cela maintenant, donc laissez-la à 
     <message>
         <location filename="../libs/libmythtv/channelscan/inputselectorsetting.cpp" line="46"/>
         <source>Select a capture card from the capture cards that are connected to the currently selected video source.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionnez une carte d&apos;acquisition parmi celles connectées à la source vidéo actuellement sélectionnée.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/scanwizardconfig.cpp" line="245"/>
         <source>For DVB-T/T2 and scan type &apos;Full Scan&apos; select a country to get the correct set of frequencies.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pour le DVB-T/T2 et le type de balayage &apos;Balayage complet&apos;, sélectionnez un pays pour obtenir les bonnes fréquences.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelscan/scanwizardconfig.h" line="113"/>
@@ -15424,17 +15430,17 @@ La plupart des cartes peuvent autodétecter cela maintenant, donc laissez-la à 
     <message>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="465"/>
         <source>Transport ID</source>
-        <translation type="unfinished">ID de transport</translation>
+        <translation>ID de transport</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="467"/>
         <source>The transport stream ID (tid) can be used to identify the transport of this channel in the Transport Editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>L&apos;ID du flux de transport (tid) permet d&apos;identifier le transport de cette chaîne dans l&apos;éditeur de transports.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/channelsettings.cpp" line="480"/>
         <source>Frequency of the transport of this channel in Hz for DVB-T/T2/C or in kHz plus polarization H or V for DVB-S/S2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fréquence du transport de cette chaîne, en Hz pour le DVB-T/T2/C ou en kHz avec la polarisation H ou V pour le DVB-S/S2.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/eithelper.cpp" line="702"/>
@@ -16586,7 +16592,7 @@ La plupart des cartes peuvent autodétecter cela maintenant, donc laissez-la à 
     <message>
         <location filename="../libs/libmythtv/recordingstatus.cpp" line="205"/>
         <source>This showing is about to record.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette diffusion est sur le point d&apos;être enregistrée.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/recordingstatus.cpp" line="208"/>
@@ -16936,57 +16942,57 @@ La plupart des cartes peuvent autodétecter cela maintenant, donc laissez-la à 
     <message>
         <location filename="../libs/libmythtv/recordingtypes.cpp" line="368"/>
         <source>Do not automatically extend recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Ne pas prolonger automatiquement l&apos;enregistrement</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/recordingtypes.cpp" line="370"/>
         <source>Automatically extend recording using ESPN</source>
-        <translation type="unfinished"></translation>
+        <translation>Prolonger automatiquement l&apos;enregistrement à l&apos;aide d&apos;ESPN</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/recordingtypes.cpp" line="372"/>
         <source>Automatically extend recording using MLB</source>
-        <translation type="unfinished"></translation>
+        <translation>Prolonger automatiquement l&apos;enregistrement à l&apos;aide de MLB</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/restoredata.cpp" line="63"/>
         <source>Restore XMLTV ID</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurer l&apos;ID XMLTV</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/restoredata.cpp" line="65"/>
         <source>If checked, copy the XMLTV ID in field &quot;xmltvid&quot; from a deleted channel or from a channel in another video source.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si coché, copie l&apos;ID XMLTV du champ &quot;xmltvid&quot; depuis une chaîne supprimée ou depuis une chaîne d&apos;une autre source vidéo.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/restoredata.cpp" line="78"/>
         <source>Restore Visible status</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurer l&apos;état Visible</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/restoredata.cpp" line="80"/>
         <source>If checked, copy the Visible status in field &quot;visible&quot; from a deleted channel in this video source.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si coché, copie l&apos;état Visible du champ &quot;visible&quot; depuis une chaîne supprimée de cette source vidéo.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/restoredata.cpp" line="92"/>
         <source>Restore Icon filename</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurer le nom du fichier d&apos;icône</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/restoredata.cpp" line="94"/>
         <source>If checked, copy the Icon filename in field &quot;icon&quot; from a deleted channel or from a channel in another video source.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si coché, copie le nom du fichier d&apos;icône du champ &quot;icon&quot; depuis une chaîne supprimée ou depuis une chaîne d&apos;une autre source vidéo.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/restoredata.cpp" line="137"/>
         <source>The video source is selected in the Channel Editor page. Searching for non-scanned data is done for all channels in this video source.</source>
-        <translation type="unfinished"></translation>
+        <translation>La source vidéo est sélectionnée dans la page Éditeur de chaîne. La recherche des données non obtenues par balayage porte sur toutes les chaînes de cette source vidéo.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/restoredata.cpp" line="154"/>
         <source>Start searching for non-scanned data. The data is written to the database when &apos;Save and Exit&apos; is selected in the &apos;Exit Settings?&apos; dialog box.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lancer la recherche des données non obtenues par balayage. Les données sont écrites dans la base de données lorsque &apos;Enregistrer et quitter&apos; est sélectionné dans la boîte de dialogue &apos;Quitter les réglages ?&apos;.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="68"/>
@@ -16997,7 +17003,7 @@ La plupart des cartes peuvent autodétecter cela maintenant, donc laissez-la à 
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="98"/>
         <source>Sorry, the Transport Editor can only edit transports of a video source that is connected to a capture card.</source>
-        <translation type="unfinished"></translation>
+        <translation>Désolé, l&apos;éditeur de transports ne peut modifier que les transports d&apos;une source vidéo connectée à une carte d&apos;acquisition.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="135"/>
@@ -17007,7 +17013,7 @@ La plupart des cartes peuvent autodétecter cela maintenant, donc laissez-la à 
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="171"/>
         <source>The capture cards connected to this transport&apos;s video source are incompatible. Please create separate video sources per capture card type.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les cartes d&apos;acquisition connectées à la source vidéo de ce transport sont incompatibles. Veuillez créer des sources vidéo distinctes pour chaque type de carte d&apos;acquisition.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="449"/>
@@ -17043,7 +17049,8 @@ La plupart des cartes peuvent autodétecter cela maintenant, donc laissez-la à 
         <location filename="../libs/libmythtv/transporteditor.cpp" line="475"/>
         <source>Frequency (Option has no default).
 The frequency for this transport (multiplex) in</source>
-        <translation type="unfinished"></translation>
+        <translation>Fréquence (option sans valeur par défaut).
+La fréquence de ce transport (multiplex) en</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="489"/>
@@ -17082,7 +17089,7 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="638"/>
         <source>Bandwidth for DVB-T2 (Default: Auto)</source>
-        <translation type="unfinished"></translation>
+        <translation>Bande passante pour le DVB-T2 (par défaut : Auto)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="640"/>
@@ -17092,38 +17099,38 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="716"/>
         <source>Guard Interval for DVB-T (Default: Auto)</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervalle de garde pour le DVB-T (par défaut : Auto)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="732"/>
         <source>Guard Interval for DVB-T2 (Default: Auto)</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervalle de garde pour le DVB-T2 (par défaut : Auto)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="750"/>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="767"/>
         <source>Transmission Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode de transmission</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="751"/>
         <source>Transmission Mode for DVB-T (Default: Auto)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode de transmission pour le DVB-T (par défaut : Auto)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="768"/>
         <source>Transmission Mode for DVB-T2 (Default: Auto)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode de transmission pour le DVB-T2 (par défaut : Auto)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="802"/>
         <source>Modulation System (Default: DVB-T2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Type de modulation (par défaut : DVB-T2)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/transporteditor.cpp" line="815"/>
         <source>Modulation System (Default: DVB-S2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Type de modulation (par défaut : DVB-S2)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/tv.cpp" line="55"/>
@@ -17194,17 +17201,17 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="152"/>
         <source>Exact</source>
-        <translation type="unfinished"></translation>
+        <translation>Exact</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="174"/>
         <source>Auto 3D</source>
-        <translation type="unfinished">3D Auto</translation>
+        <translation>3D Auto</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="175"/>
         <source>Ignore 3D</source>
-        <translation type="unfinished">Ignorer la 3D</translation>
+        <translation>Ignorer la 3D</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="176"/>
@@ -17229,7 +17236,7 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="204"/>
         <source>Progressive (Forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>Progressif (forcé)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="204"/>
@@ -17239,7 +17246,7 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="205"/>
         <source>Interlaced (Forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrelacé (forcé)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="205"/>
@@ -17249,7 +17256,7 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="206"/>
         <source>Interlaced (Reversed, Forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrelacé (inversé, forcé)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="206"/>
@@ -17314,7 +17321,7 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="274"/>
         <source>H.Fill</source>
-        <translation>Remplissage H.</translation>
+        <translation>Remplissage H</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="275"/>
@@ -17349,7 +17356,7 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="292"/>
         <source>Range</source>
-        <translation type="unfinished"></translation>
+        <translation>Plage</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videoouttypes.h" line="293"/>
@@ -17364,12 +17371,12 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="78"/>
         <source>Select a video source that is connected to one or more capture cards. Default is the video source selected in the Channel Editor page.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionnez une source vidéo connectée à une ou plusieurs cartes d&apos;acquisition. Par défaut, c&apos;est la source vidéo sélectionnée dans la page Éditeur de chaîne.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="143"/>
         <source>The video source that is selected in the Channel Editor page.</source>
-        <translation type="unfinished"></translation>
+        <translation>La source vidéo sélectionnée dans la page Éditeur de chaîne.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="183"/>
@@ -17379,17 +17386,17 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="186"/>
         <source>Maximum number of simultaneous recordings MythTV will attempt using this device.  If set to a value other than 1, MythTV can sometimes record multiple programs on the same multiplex or overlapping copies of the same program on a single channel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre maximal d&apos;enregistrements simultanés que MythTV tentera avec ce périphérique.  Avec une valeur autre que 1, MythTV peut parfois enregistrer plusieurs programmes du même multiplex, ou des copies qui se chevauchent du même programme sur une même chaîne.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="207"/>
         <source>Schedule as group</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmer en groupe</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="210"/>
         <source>Schedule all virtual inputs on this device as a group.  This is more efficient than scheduling each input individually.  Additional, virtual inputs will be automatically added as needed to fulfill the recording load.</source>
-        <translation type="unfinished"></translation>
+        <translation>Programme toutes les entrées virtuelles de ce périphérique en tant que groupe.  C&apos;est plus efficace que de programmer chaque entrée séparément.  Des entrées virtuelles supplémentaires seront ajoutées automatiquement selon les besoins d&apos;enregistrement.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="283"/>
@@ -17409,12 +17416,12 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="449"/>
         <source>Scan Frequency</source>
-        <translation type="unfinished"></translation>
+        <translation>Fréquence de balayage</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="450"/>
         <source>The frequency to start scanning this video source. This is then default for &apos;Full Scan (Tuned)&apos; channel scanning. Frequency value in Hz for DVB-T/T2/C, in kHz for DVB-S/S2. Leave at 0 if not known. </source>
-        <translation type="unfinished"></translation>
+        <translation>La fréquence à laquelle commencer le balayage de cette source vidéo. C&apos;est ensuite la valeur par défaut du balayage de chaînes &apos;Balayage complet (ajusté)&apos;. Fréquence en Hz pour le DVB-T/T2/C, en kHz pour le DVB-S/S2. Laisser à 0 si elle est inconnue. </translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="469"/>
@@ -17430,32 +17437,32 @@ La plupart des transpondeurs DVB-C transmettent à 6,9 ou 6,875 million de symbo
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="491"/>
         <source>Bouquet ID</source>
-        <translation type="unfinished"></translation>
+        <translation>ID de bouquet</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="492"/>
         <source>Bouquet ID for Freesat or Sky on satellite Astra-2 28.2E. Leave this at 0 if you do not receive this satellite. This is needed to get the Freesat and Sky channel numbers. Value 272 selects Freesat bouquet &apos;England HD&apos;. See the MythTV Wiki https://www.mythtv.org/wiki/DVB_UK.</source>
-        <translation type="unfinished"></translation>
+        <translation>ID de bouquet pour Freesat ou Sky sur le satellite Astra-2 28.2E. Laisser à 0 si vous ne recevez pas ce satellite. Il est nécessaire pour obtenir les numéros de chaîne Freesat et Sky. La valeur 272 sélectionne le bouquet Freesat &apos;England HD&apos;. Voir le wiki MythTV https://www.mythtv.org/wiki/DVB_UK.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="513"/>
         <source>Region ID</source>
-        <translation type="unfinished"></translation>
+        <translation>ID de région</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="514"/>
         <source>Region ID for Freesat or Sky on satellite Astra-2 28.2E. Leave this at 0 you do not receive this satellite.  This is needed to get the Freesat and Sky channel numbers. Value 1 selects region London. See the MythTV Wiki https://www.mythtv.org/wiki/DVB_UK.</source>
-        <translation type="unfinished"></translation>
+        <translation>ID de région pour Freesat ou Sky sur le satellite Astra-2 28.2E. Laisser à 0 si vous ne recevez pas ce satellite.  Il est nécessaire pour obtenir les numéros de chaîne Freesat et Sky. La valeur 1 sélectionne la région de Londres. Voir le wiki MythTV https://www.mythtv.org/wiki/DVB_UK.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="535"/>
         <source>Logical Channel Number Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>Décalage des numéros de chaîne logiques</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="536"/>
         <source>The offset is added to each logical channel number found during a scan of a DVB video source. This makes it possible to give different video sources a non-overlapping range of channel numbers. Leave at 0 if you have only one video source or if the video sources do not have DVB logical channel numbers.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce décalage est ajouté à chaque numéro de chaîne logique trouvé pendant le balayage d&apos;une source vidéo DVB. Cela permet de donner à plusieurs sources vidéo des plages de numéros de chaîne qui ne se chevauchent pas. Laisser à 0 si vous n&apos;avez qu&apos;une source vidéo ou si les sources vidéo n&apos;ont pas de numéros de chaîne logiques DVB.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="553"/>
@@ -17496,7 +17503,7 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="732"/>
         <source>This will usually only work with ATSC or DVB channels, and generally provides data only for the next few days.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cela ne fonctionne généralement qu&apos;avec les chaînes ATSC ou DVB, et ne fournit le plus souvent des données que pour les prochains jours.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="752"/>
@@ -17526,7 +17533,7 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1043"/>
         <source>Specify the command to run, with any needed arguments.</source>
-        <translation type="unfinished"></translation>
+        <translation>Indiquez la commande à exécuter, avec les arguments nécessaires.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1061"/>
@@ -17613,12 +17620,12 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
         <location filename="../libs/libmythtv/videosource.cpp" line="1257"/>
         <location filename="../libs/libmythtv/videosource.cpp" line="2967"/>
         <source>Delivery system</source>
-        <translation type="unfinished"></translation>
+        <translation>Système de diffusion</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1259"/>
         <source>If your card supports more than one delivery system then you can select here the one that you want to use.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si votre carte prend en charge plusieurs systèmes de diffusion, vous pouvez sélectionner ici celui que vous voulez utiliser.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1269"/>
@@ -17628,7 +17635,7 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1271"/>
         <source>Identification string reported by the card. If the message &quot;Could not get card info...&quot; appears the card can be in use by another program.</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne d&apos;identification renvoyée par la carte. Si le message &quot;Could not get card info...&quot; apparaît, la carte est peut-être utilisée par un autre programme.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1284"/>
@@ -17658,7 +17665,7 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1327"/>
         <source>If enabled, activate active scanning for program data (EIT). When this option is enabled the DVB card is constantly in use.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si activé, lance le balayage actif des données de programme (EIT). Lorsque cette option est activée, la carte DVB est constamment utilisée.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1344"/>
@@ -17733,22 +17740,22 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1538"/>
         <source>Use HDHomeRun for active EIT scan</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser le HDHomeRun pour le balayage EIT actif</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1541"/>
         <source>If enabled, activate active scanning for program data (EIT). When this option is enabled the HDHomeRun is constantly in use.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si activé, lance le balayage actif des données de programme (EIT). Lorsque cette option est activée, le HDHomeRun est constamment utilisé.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1559"/>
         <source>Use HDHomeRun %1 (%2 %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser le HDHomeRun %1 (%2 %3)</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1563"/>
         <source>If enabled, use tuners from this HDHomeRun device.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si activé, utilise les tuners de ce périphérique HDHomeRun.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1683"/>
@@ -17788,7 +17795,7 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1899"/>
         <source>URL of M3U file containing RTSP/RTP/UDP/HTTP channel URLs, example for HDHomeRun: http://&lt;ipv4&gt;/lineup.m3u and for Freebox: http://mafreebox.freebox.fr/freeboxtv/playlist.m3u.</source>
-        <translation type="unfinished"></translation>
+        <translation>URL du fichier M3U contenant les URL de chaînes RTSP/RTP/UDP/HTTP, par exemple pour HDHomeRun : http://&lt;ipv4&gt;/lineup.m3u et pour Freebox : http://mafreebox.freebox.fr/freeboxtv/playlist.m3u.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="1920"/>
@@ -17843,7 +17850,7 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="2865"/>
         <source>Sat&gt;IP networked tuner</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuner réseau Sat&gt;IP</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="2870"/>
@@ -17913,17 +17920,17 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="2968"/>
         <source>This shows the delivery system (modulation), for instance DVB-T2, that you have selected when you configured the capture card. This must be the same as the modulation used by the video source. </source>
-        <translation type="unfinished"></translation>
+        <translation>Indique le système de diffusion (modulation), par exemple DVB-T2, que vous avez sélectionné lors de la configuration de la carte d&apos;acquisition. Il doit être identique à la modulation utilisée par la source vidéo. </translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="2983"/>
         <source>Display name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom affiché</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="2984"/>
         <source>This name is displayed on screen when Live TV begins and in various other places.  Make sure the last two characters are unique for each input or use a slash (&apos;/&apos;) to designate the unique portion.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce nom est affiché à l&apos;écran au démarrage de LiveTV et à divers autres endroits.  Assurez-vous que les deux derniers caractères sont uniques pour chaque entrée, ou utilisez une barre oblique (&apos;/&apos;) pour désigner la partie unique.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="3024"/>
@@ -18083,12 +18090,12 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="4239"/>
         <source>DiSEqC position</source>
-        <translation type="unfinished"></translation>
+        <translation>Position DiSEqC</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.cpp" line="4240"/>
         <source>Position of the LNB on the DiSEqC switch. Leave at 1 if there is no DiSEqC switch and the LNB is directly connected to the SatIP server. This value is used as signal source (attribute src) in the SatIP tune command.</source>
-        <translation type="unfinished"></translation>
+        <translation>Position du LNB sur le commutateur DiSEqC. Laisser à 1 s&apos;il n&apos;y a pas de commutateur DiSEqC et que le LNB est directement connecté au serveur SatIP. Cette valeur est utilisée comme source du signal (attribut src) dans la commande de réglage SatIP.</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/videosource.h" line="226"/>
@@ -18103,7 +18110,7 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../libs/libmythtv/videosource.h" line="910"/>
         <source>This channel is shown when &apos;Watch TV&apos; is selected on the main menu. It is updated on every Live TV channel change. When the value is not valid a suitable default will be chosen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette chaîne est affichée lorsque &apos;Regarder la TV&apos; est sélectionné dans le menu principal. Elle est mise à jour à chaque changement de chaîne en LiveTV. Si la valeur n&apos;est pas valide, une valeur par défaut adaptée est choisie.</translation>
     </message>
     <message>
         <location filename="../libs/libmythui/mediamonitor.cpp" line="39"/>
@@ -18128,37 +18135,37 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../libs/libmythui/mythhdr.cpp" line="69"/>
         <source>HDR10</source>
-        <translation type="unfinished"></translation>
+        <translation>HDR10</translation>
     </message>
     <message>
         <location filename="../libs/libmythui/mythhdr.cpp" line="70"/>
         <source>Hybrid Log-Gamma</source>
-        <translation type="unfinished"></translation>
+        <translation>Hybrid Log-Gamma</translation>
     </message>
     <message>
         <location filename="../libs/libmythui/mythvrr.cpp" line="124"/>
         <source>FreeSync</source>
-        <translation type="unfinished"></translation>
+        <translation>FreeSync</translation>
     </message>
     <message>
         <location filename="../libs/libmythui/mythvrr.cpp" line="125"/>
         <source>GSync</source>
-        <translation type="unfinished"></translation>
+        <translation>GSync</translation>
     </message>
     <message>
         <location filename="../libs/libmythui/mythvrr.cpp" line="126"/>
         <source>GSync Compatible</source>
-        <translation type="unfinished"></translation>
+        <translation>GSync Compatible</translation>
     </message>
     <message>
         <location filename="../libs/libmythui/mythvrr.cpp" line="136"/>
         <source>Range: %1-%2%3</source>
-        <translation type="unfinished"></translation>
+        <translation>Plage : %1-%2%3</translation>
     </message>
     <message>
         <location filename="../libs/libmythui/standardsettings.cpp" line="561"/>
         <source>New entry</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouvelle entrée</translation>
     </message>
     <message>
         <location filename="../libs/libmythupnp/mythxmlclient.cpp" line="93"/>
@@ -18853,32 +18860,32 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="19"/>
         <source>This server is the Master Backend</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce serveur est le backend maître</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="21"/>
         <source>Enable this if this is the only backend or is the master backend server. If enabled, all frontend and non-master backend machines will connect to this server. To change to a new master backend, run setup on that server and select it as master backend.</source>
-        <translation type="unfinished"></translation>
+        <translation>Activez cette option si c&apos;est le seul backend ou le serveur backend maître. Si elle est activée, tous les frontends et les backends autres que le maître se connecteront à ce serveur. Pour changer de backend maître, exécutez la configuration sur le nouveau serveur et sélectionnez-le comme backend maître.</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="34"/>
         <source>Master Backend Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom du backend maître</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="38"/>
         <source>Host name of Master Backend. This is set by selecting &quot;This server is the Master Backend&quot; on that server.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom d&apos;hôte du backend maître. Il est défini en sélectionnant &quot;Ce serveur est le backend maître&quot; sur ce serveur.</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="47"/>
         <source>Allow Connections from all Subnets</source>
-        <translation type="unfinished"></translation>
+        <translation>Autoriser les connexions depuis tous les sous-réseaux</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="49"/>
         <source>Allow this backend to receive connections from any IP address on the internet. NOT recommended for most users. Use this only if you have secure IPV4 and IPV6 firewalls.</source>
-        <translation type="unfinished"></translation>
+        <translation>Autorise ce backend à recevoir des connexions depuis n&apos;importe quelle adresse IP sur Internet. Déconseillé pour la plupart des utilisateurs. À n&apos;utiliser que si vous avez des pare-feu IPv4 et IPv6 sûrs.</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="59"/>
@@ -18893,7 +18900,7 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="81"/>
         <source>Listen on IPv6 address</source>
-        <translation type="unfinished"></translation>
+        <translation>Écouter sur l&apos;adresse IPv6</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="106"/>
@@ -18934,12 +18941,12 @@ Votre récupérateur ne fournit pas les numéros de chaînes, vous devez donc le
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="182"/>
         <source>Primary IP address / DNS name</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse IP principale / nom DNS</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="184"/>
         <source>The Primary IP address of this backend server. You can select an IP address from the list or type a DNS name or host name. Other systems will contact this server using this address. If you use a host name make sure it is assigned an ip address other than 127.0.0.1 in the hosts file.</source>
-        <translation type="unfinished"></translation>
+        <translation>L&apos;adresse IP principale de ce serveur backend. Vous pouvez sélectionner une adresse IP dans la liste ou saisir un nom DNS ou un nom d&apos;hôte. Les autres systèmes contacteront ce serveur à cette adresse. Si vous utilisez un nom d&apos;hôte, assurez-vous qu&apos;une adresse IP autre que 127.0.0.1 lui est attribuée dans le fichier hosts.</translation>
     </message>
     <message>
         <location filename="../programs/mythtv-setup/backendsettings.cpp" line="199"/>
@@ -21113,10 +21120,6 @@ du groupe de stockage ?</translation>
 </context>
 <context>
     <name>StorageGroupEditor</name>
-    <message>
-        <source>Default</source>
-        <translation type="vanished">Défaut</translation>
-    </message>
     <message>
         <location filename="../libs/libmythui/storagegroupeditor.cpp" line="32"/>
         <location filename="../libs/libmythui/storagegroupeditor.cpp" line="78"/>
@@ -23693,7 +23696,7 @@ Voulez-vous continuer à utiliser MythTV ?</translation>
     <message>
         <location filename="../themes/themestrings.h" line="218"/>
         <source>%startdate%%| year%, %starttime% - %endtime% (%lenmins%)</source>
-        <translation type="unfinished"></translation>
+        <translation>%startdate%%| year%, %starttime% - %endtime% (%lenmins%)</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="219"/>
@@ -23713,32 +23716,32 @@ Voulez-vous continuer à utiliser MythTV ?</translation>
     <message>
         <location filename="../themes/themestrings.h" line="222"/>
         <source>%station% - %channel%</source>
-        <translation type="unfinished"></translation>
+        <translation>%station% - %channel%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="223"/>
         <source>%time%</source>
-        <translation type="unfinished"></translation>
+        <translation>%time%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="224"/>
         <source>%timedate% (%channel%)</source>
-        <translation type="unfinished"></translation>
+        <translation>%timedate% (%channel%)</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="225"/>
         <source>%timedate% (%lenmins%)</source>
-        <translation type="unfinished"></translation>
+        <translation>%timedate% (%lenmins%)</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="226"/>
         <source>%timedate% (%lenmins%) - %channel%</source>
-        <translation type="unfinished"></translation>
+        <translation>%timedate% (%lenmins%) - %channel%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="227"/>
         <source>%timedate% - %description%</source>
-        <translation type="unfinished"></translation>
+        <translation>%timedate% - %description%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="228"/>
@@ -23748,12 +23751,12 @@ Voulez-vous continuer à utiliser MythTV ?</translation>
     <message>
         <location filename="../themes/themestrings.h" line="229"/>
         <source>%title%</source>
-        <translation type="unfinished"></translation>
+        <translation>%title%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="230"/>
         <source>%title%  |  %timedate% on %channel%</source>
-        <translation type="unfinished"></translation>
+        <translation>%title%  |  %timedate% sur %channel%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="231"/>
@@ -23763,12 +23766,12 @@ Voulez-vous continuer à utiliser MythTV ?</translation>
     <message>
         <location filename="../themes/themestrings.h" line="232"/>
         <source>%title%% - |artist%</source>
-        <translation type="unfinished"></translation>
+        <translation>%title%% - |artist%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="233"/>
         <source>%title%% - |subtitle%</source>
-        <translation type="unfinished"></translation>
+        <translation>%title%% - |subtitle%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="234"/>
@@ -23778,47 +23781,47 @@ Voulez-vous continuer à utiliser MythTV ?</translation>
     <message>
         <location filename="../themes/themestrings.h" line="235"/>
         <source>%titlesubtitle%</source>
-        <translation type="unfinished"></translation>
+        <translation>%titlesubtitle%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="236"/>
         <source>%titlesubtitle%  (Priority: %progpriority% / %finalpriority%)</source>
-        <translation type="unfinished"></translation>
+        <translation>%titlesubtitle%  (Priorité : %progpriority% / %finalpriority%)</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="237"/>
         <source>%titlesubtitle%  |  %timedate% (%lenmins%)</source>
-        <translation type="unfinished"></translation>
+        <translation>%titlesubtitle%  |  %timedate% (%lenmins%)</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="238"/>
         <source>%userrating%</source>
-        <translation type="unfinished"></translation>
+        <translation>%userrating%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="239"/>
         <source>%userrating|/10%</source>
-        <translation type="unfinished"></translation>
+        <translation>%userrating|/10%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="240"/>
         <source>%volume% %(|mute|)%</source>
-        <translation type="unfinished"></translation>
+        <translation>%volume% %(|mute|)%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="241"/>
         <source>%watchedpercent%</source>
-        <translation type="unfinished"></translation>
+        <translation>%watchedpercent%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="242"/>
         <source>%year%% by |director%%, |length%%, rating: |userrating%</source>
-        <translation type="unfinished"></translation>
+        <translation>%year%% par |director%%, |length%%, note : |userrating%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="243"/>
         <source>%year|, %%timedate%</source>
-        <translation type="unfinished"></translation>
+        <translation>%year|, %%timedate%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="244"/>
@@ -24384,17 +24387,17 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="350"/>
         <source>AP</source>
-        <translation type="unfinished"></translation>
+        <translation>AP</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="351"/>
         <source>AUTOEXPIRE</source>
-        <translation type="unfinished"></translation>
+        <translation>AUTO-EXPIRATION</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="352"/>
         <source>AVCHD</source>
-        <translation type="unfinished"></translation>
+        <translation>AVCHD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="353"/>
@@ -24584,12 +24587,12 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="390"/>
         <source>Archive Utilities</source>
-        <translation type="unfinished"></translation>
+        <translation>Utilitaires d&apos;archivage</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="391"/>
         <source>Archives</source>
-        <translation type="unfinished"></translation>
+        <translation>Archives</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="392"/>
@@ -24599,17 +24602,17 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="393"/>
         <source>Article item:</source>
-        <translation type="unfinished"></translation>
+        <translation>Article :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="394"/>
         <source>Artist:</source>
-        <translation type="unfinished"></translation>
+        <translation>Artiste :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="395"/>
         <source>Artwork Results</source>
-        <translation type="unfinished"></translation>
+        <translation>Résultats des illustrations</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="396"/>
@@ -24624,7 +24627,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="398"/>
         <source>Artwork and Metadata</source>
-        <translation type="unfinished"></translation>
+        <translation>Illustrations et métadonnées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="399"/>
@@ -24634,12 +24637,12 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="400"/>
         <source>Artwork selector</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélecteur d&apos;illustrations</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="401"/>
         <source>Artwork, Metadata Sources</source>
-        <translation type="unfinished"></translation>
+        <translation>Sources d&apos;illustrations et de métadonnées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="402"/>
@@ -24649,12 +24652,12 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="403"/>
         <source>Aspect:</source>
-        <translation type="unfinished"></translation>
+        <translation>Proportions :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="404"/>
         <source>Aspect: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Proportions : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="405"/>
@@ -24664,7 +24667,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="406"/>
         <source>Associate File</source>
-        <translation type="unfinished"></translation>
+        <translation>Associer un fichier</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="407"/>
@@ -24674,17 +24677,17 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="408"/>
         <source>Attempting to connect to Database.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tentative de connexion à la base de données.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="409"/>
         <source>Attempting to connect to master backend.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tentative de connexion au backend maître.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="410"/>
         <source>Attempting to wake master backend.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tentative de réveil du backend maître.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="411"/>
@@ -24704,7 +24707,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="414"/>
         <source>Audio Details</source>
-        <translation type="unfinished"></translation>
+        <translation>Détails audio</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="415"/>
@@ -24714,117 +24717,117 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="416"/>
         <source>Audio Setup</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuration audio</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="417"/>
         <source>Audio Track:</source>
-        <translation type="unfinished"></translation>
+        <translation>Piste audio :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="418"/>
         <source>Audio codec:</source>
-        <translation type="unfinished"></translation>
+        <translation>Codec audio :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="419"/>
         <source>Audio volume:</source>
-        <translation type="unfinished"></translation>
+        <translation>Volume audio :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="420"/>
         <source>Audio: %audiocodec%</source>
-        <translation type="unfinished"></translation>
+        <translation>Audio : %audiocodec%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="421"/>
         <source>Audio: 5 CH.</source>
-        <translation type="unfinished"></translation>
+        <translation>Audio : 5 can.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="422"/>
         <source>Audio: 7 CH.</source>
-        <translation type="unfinished"></translation>
+        <translation>Audio : 7 can.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="423"/>
         <source>Audio: 7.1 CH.</source>
-        <translation type="unfinished"></translation>
+        <translation>Audio : 7.1 can.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="424"/>
         <source>Audio: Mono</source>
-        <translation type="unfinished"></translation>
+        <translation>Audio : mono</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="425"/>
         <source>AudioChannels: 5.1</source>
-        <translation type="unfinished"></translation>
+        <translation>Canaux audio : 5.1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="426"/>
         <source>AudioChannels: Stereo</source>
-        <translation type="unfinished"></translation>
+        <translation>Canaux audio : stéréo</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="427"/>
         <source>AudioCodec: AAC</source>
-        <translation type="unfinished"></translation>
+        <translation>AudioCodec: AAC</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="428"/>
         <source>AudioCodec: AC3</source>
-        <translation type="unfinished"></translation>
+        <translation>AudioCodec: AC3</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="429"/>
         <source>AudioCodec: BLURAY</source>
-        <translation type="unfinished"></translation>
+        <translation>AudioCodec: BLURAY</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="430"/>
         <source>AudioCodec: DTS</source>
-        <translation type="unfinished"></translation>
+        <translation>AudioCodec: DTS</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="431"/>
         <source>AudioCodec: E-AC3</source>
-        <translation type="unfinished"></translation>
+        <translation>AudioCodec: E-AC3</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="432"/>
         <source>AudioCodec: MP2</source>
-        <translation type="unfinished"></translation>
+        <translation>AudioCodec: MP2</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="433"/>
         <source>AudioCodec: MP3</source>
-        <translation type="unfinished"></translation>
+        <translation>AudioCodec: MP3</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="434"/>
         <source>AudioCodec: PCM_DVD</source>
-        <translation type="unfinished"></translation>
+        <translation>AudioCodec: PCM_DVD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="435"/>
         <source>AudioCodec: TRUEHD</source>
-        <translation type="unfinished"></translation>
+        <translation>AudioCodec: TRUEHD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="436"/>
         <source>AudioCodec: VORBIS</source>
-        <translation type="unfinished"></translation>
+        <translation>AudioCodec: VORBIS</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="437"/>
         <source>AudioCodec: WMAPRO</source>
-        <translation type="unfinished"></translation>
+        <translation>AudioCodec: WMAPRO</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="438"/>
         <source>Auto Extend:</source>
-        <translation type="unfinished"></translation>
+        <translation>Prolongation auto :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="439"/>
@@ -24839,7 +24842,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="441"/>
         <source>Automatically Extend:</source>
-        <translation type="unfinished"></translation>
+        <translation>Prolonger automatiquement :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="442"/>
@@ -24884,7 +24887,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="450"/>
         <source>BOOKMARKED</source>
-        <translation type="unfinished"></translation>
+        <translation>AVEC SIGNET</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="451"/>
@@ -24894,12 +24897,12 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="452"/>
         <source>Back more</source>
-        <translation type="unfinished"></translation>
+        <translation>Reculer davantage</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="453"/>
         <source>Backend Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélection du backend</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="454"/>
@@ -24909,7 +24912,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="455"/>
         <source>Backend is idle!</source>
-        <translation type="unfinished"></translation>
+        <translation>Le backend est inactif !</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="456"/>
@@ -24919,7 +24922,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="457"/>
         <source>Backend is offline!</source>
-        <translation type="unfinished"></translation>
+        <translation>Le backend est hors ligne !</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="458"/>
@@ -24929,7 +24932,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="459"/>
         <source>Backend is recording!</source>
-        <translation type="unfinished"></translation>
+        <translation>Le backend enregistre !</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="460"/>
@@ -24954,7 +24957,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="464"/>
         <source>Banner Image:</source>
-        <translation type="unfinished"></translation>
+        <translation>Image de bannière :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="465"/>
@@ -24964,7 +24967,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="466"/>
         <source>Banner: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Bannière : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="467"/>
@@ -24974,17 +24977,17 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="468"/>
         <source>Based on Mythbuntu theme with 14ch 4hr guide full menus</source>
-        <translation type="unfinished"></translation>
+        <translation>Basé sur le thème Mythbuntu, avec guide de 14 chaînes sur 4 heures et menus complets</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="469"/>
         <source>Basic configuration</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuration de base</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="470"/>
         <source>Basic configuration wizard</source>
-        <translation type="unfinished"></translation>
+        <translation>Assistant de configuration de base</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="471"/>
@@ -25004,7 +25007,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="474"/>
         <source>Blu-ray</source>
-        <translation type="unfinished"></translation>
+        <translation>Blu-ray</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="475"/>
@@ -25039,7 +25042,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="481"/>
         <source>BlueRay Disc</source>
-        <translation type="unfinished"></translation>
+        <translation>Disque Blu-ray</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="482"/>
@@ -25084,7 +25087,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="490"/>
         <source>Browse Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Parcourir les vidéos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="491"/>
@@ -25094,7 +25097,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="492"/>
         <source>Browse Web</source>
-        <translation type="unfinished"></translation>
+        <translation>Parcourir le web</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="493"/>
@@ -25104,17 +25107,17 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="494"/>
         <source>Browse popular video sites</source>
-        <translation type="unfinished"></translation>
+        <translation>Parcourir les sites de vidéos populaires</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="495"/>
         <source>Browse the</source>
-        <translation type="unfinished"></translation>
+        <translation>Parcourir le</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="496"/>
         <source>Browse the World Wide Web</source>
-        <translation type="unfinished"></translation>
+        <translation>Parcourir le World Wide Web</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="497"/>
@@ -25139,7 +25142,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="501"/>
         <source>Browse your movie library</source>
-        <translation type="unfinished"></translation>
+        <translation>Parcourir votre bibliothèque de films</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="502"/>
@@ -25154,7 +25157,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="504"/>
         <source>Browse your video games library</source>
-        <translation type="unfinished"></translation>
+        <translation>Parcourir votre bibliothèque de jeux vidéo</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="505"/>
@@ -25174,22 +25177,22 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="508"/>
         <source>Browseable: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Visible : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="509"/>
         <source>Browseble:</source>
-        <translation type="unfinished"></translation>
+        <translation>Visible :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="510"/>
         <source>Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigateur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="511"/>
         <source>BrowsingLiveTV</source>
-        <translation type="unfinished"></translation>
+        <translation>BrowsingLiveTV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="512"/>
@@ -25204,12 +25207,12 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="514"/>
         <source>Buffer to Decoder: %decoderrate%</source>
-        <translation type="unfinished"></translation>
+        <translation>Tampon vers décodeur : %decoderrate%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="515"/>
         <source>Buffer: %bufferstatus%</source>
-        <translation type="unfinished"></translation>
+        <translation>Tampon : %bufferstatus%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="516"/>
@@ -25229,7 +25232,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="519"/>
         <source>CCTV</source>
-        <translation type="unfinished"></translation>
+        <translation>CCTV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="520"/>
@@ -25244,27 +25247,27 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="522"/>
         <source>CFLAGQUEUED</source>
-        <translation type="unfinished"></translation>
+        <translation>BALISAGE EN ATTENTE</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="523"/>
         <source>COMFLAGGED</source>
-        <translation type="unfinished"></translation>
+        <translation>PUBS BALISÉES</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="524"/>
         <source>COMFLAGGING</source>
-        <translation type="unfinished"></translation>
+        <translation>BALISAGE DES PUBS</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="525"/>
         <source>CPU load:</source>
-        <translation type="unfinished"></translation>
+        <translation>Charge du processeur :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="526"/>
         <source>CPU load: %load%</source>
-        <translation type="unfinished"></translation>
+        <translation>Charge du processeur : %load%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="527"/>
@@ -25274,7 +25277,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="528"/>
         <source>CUTLIST</source>
-        <translation type="unfinished"></translation>
+        <translation>LISTE DE COUPURE</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="529"/>
@@ -25299,17 +25302,17 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="533"/>
         <source>Captions</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="534"/>
         <source>Card: %card%</source>
-        <translation type="unfinished"></translation>
+        <translation>Carte : %card%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="535"/>
         <source>Cards</source>
-        <translation type="unfinished"></translation>
+        <translation>Cartes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="536"/>
@@ -25329,22 +25332,22 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="539"/>
         <source>Cast: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Distribution : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="540"/>
         <source>Catagories</source>
-        <translation type="unfinished"></translation>
+        <translation>Catégories</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="541"/>
         <source>Catagory</source>
-        <translation type="unfinished"></translation>
+        <translation>Catégorie</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="542"/>
         <source>Categorie</source>
-        <translation type="unfinished"></translation>
+        <translation>Catégorie</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="543"/>
@@ -25374,7 +25377,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="548"/>
         <source>Category: %CATEGORY%               PlayBackGroup: %PLAYGROUP%               RecGroup: %RECORDINGGROUP%               StorageGroup: %STORAGEGROUP%</source>
-        <translation type="unfinished"></translation>
+        <translation>Catégorie : %CATEGORY%               Groupe de lecture : %PLAYGROUP%               Groupe d&apos;enr. : %RECORDINGGROUP%               Groupe de stockage : %STORAGEGROUP%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="549"/>
@@ -25434,22 +25437,22 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="560"/>
         <source>Change display groups</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier les groupes d&apos;affichage</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="561"/>
         <source>Change mythtv key bindings</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier les touches de raccourci de MythTV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="562"/>
         <source>Change recording group password</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier le mot de passe du groupe d&apos;enregistrement</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="563"/>
         <source>Change:</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="564"/>
@@ -25509,7 +25512,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="575"/>
         <source>Channel Rec Priority</source>
-        <translation type="unfinished"></translation>
+        <translation>Priorité d&apos;enr. de la chaîne</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="576"/>
@@ -25534,12 +25537,12 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="580"/>
         <source>Channel name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom de la chaîne :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="581"/>
         <source>Channel number:</source>
-        <translation type="unfinished"></translation>
+        <translation>Numéro de la chaîne :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="582"/>
@@ -25564,27 +25567,27 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="586"/>
         <source>Channels:</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaînes :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="587"/>
         <source>Channels: %audiochannels%</source>
-        <translation type="unfinished"></translation>
+        <translation>Canaux : %audiochannels%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="588"/>
         <source>Check the</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérifier le</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="589"/>
         <source>Check your Surveillance</source>
-        <translation type="unfinished"></translation>
+        <translation>Consulter votre surveillance</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="590"/>
         <source>Check your Surveillance Cameras</source>
-        <translation type="unfinished"></translation>
+        <translation>Consulter vos caméras de surveillance</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="591"/>
@@ -25594,22 +25597,22 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="592"/>
         <source>Choose Country and Language</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir le pays et la langue</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="593"/>
         <source>Choose a</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir un</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="594"/>
         <source>Choose a Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir un thème</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="595"/>
         <source>Choose a local theme or download new</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir un thème local ou en télécharger un nouveau</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="596"/>
@@ -25634,17 +25637,17 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="600"/>
         <source>Choose sources for your</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir les sources pour vos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="601"/>
         <source>Choose which artwork you like most</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir l&apos;illustration que vous préférez</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="602"/>
         <source>Choose which movie or tvserie you look for</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir le film ou la série TV que vous cherchez</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="603"/>
@@ -25654,7 +25657,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="604"/>
         <source>Choose your mythtv backend server</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir votre serveur backend MythTV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="605"/>
@@ -25669,7 +25672,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="607"/>
         <source>Clear database contents (Resync required):</source>
-        <translation type="unfinished"></translation>
+        <translation>Effacer le contenu de la base de données (resynchronisation requise) :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="608"/>
@@ -25729,7 +25732,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="619"/>
         <source>Codec :</source>
-        <translation type="unfinished"></translation>
+        <translation>Codec :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="620"/>
@@ -25744,12 +25747,12 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="622"/>
         <source>Codec/Dec:</source>
-        <translation type="unfinished"></translation>
+        <translation>Codec/Déc :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="623"/>
         <source>Codec/Dec: %VIDEOCODEC% %VIDEODECODER%</source>
-        <translation type="unfinished"></translation>
+        <translation>Codec/Déc : %VIDEOCODEC% %VIDEODECODER%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="624"/>
@@ -25769,7 +25772,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="627"/>
         <source>Commercial Flag recordings:</source>
-        <translation type="unfinished"></translation>
+        <translation>Baliser les pubs des enregistrements :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="628"/>
@@ -25779,12 +25782,12 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="629"/>
         <source>Conduct Power</source>
-        <translation type="unfinished"></translation>
+        <translation>Effectuer une recherche</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="630"/>
         <source>Conduct Power search</source>
-        <translation type="unfinished"></translation>
+        <translation>Effectuer une recherche avancée</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="631"/>
@@ -25799,7 +25802,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="633"/>
         <source>Configure Mythtv key bindings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les touches de raccourci de MythTV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="634"/>
@@ -25814,17 +25817,17 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="636"/>
         <source>Configure audio settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les réglages audio</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="637"/>
         <source>Configure display of</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer l&apos;affichage des</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="638"/>
         <source>Configure display of Pictures</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer l&apos;affichage des photos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="639"/>
@@ -25834,7 +25837,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="640"/>
         <source>Configure how mythtv</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer comment MythTV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="641"/>
@@ -25844,7 +25847,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="642"/>
         <source>Configure information plugins</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les modules d&apos;information</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="643"/>
@@ -25854,7 +25857,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="644"/>
         <source>Configure media plugins</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les modules multimédias</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="645"/>
@@ -25864,22 +25867,22 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="646"/>
         <source>Configure mythtv core</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer le cœur de MythTV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="647"/>
         <source>Configure mythtv look and feel</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer l&apos;apparence de MythTV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="648"/>
         <source>Configure playback</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer la lecture</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="649"/>
         <source>Configure playback and</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer la lecture et</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="650"/>
@@ -25889,7 +25892,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="651"/>
         <source>Configure playback and TV settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer la lecture et les réglages TV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="652"/>
@@ -25899,17 +25902,17 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="653"/>
         <source>Configure playback of</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer la lecture des</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="654"/>
         <source>Configure playback of Music</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer la lecture de la musique</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="655"/>
         <source>Configure playback of Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer la lecture des vidéos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="656"/>
@@ -25919,22 +25922,22 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="657"/>
         <source>Configure playback of media streams</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer la lecture des flux multimédias</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="658"/>
         <source>Configure playing of</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer le lancement des</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="659"/>
         <source>Configure playing of Games</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer le lancement des jeux</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="660"/>
         <source>Configure sources for</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les sources pour</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="661"/>
@@ -25949,12 +25952,12 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="663"/>
         <source>Configure system settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les réglages système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="664"/>
         <source>Configure the metadata</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les métadonnées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="665"/>
@@ -25964,17 +25967,17 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="666"/>
         <source>Configure the skin and</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer l&apos;habillage et</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="667"/>
         <source>Configure video and DVD</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les vidéos et DVD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="668"/>
         <source>Configure video and DVD archives</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les archives vidéo et DVD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="669"/>
@@ -25994,37 +25997,37 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="672"/>
         <source>Configure your capture</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer vos cartes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="673"/>
         <source>Configure your capture cards</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer vos cartes d&apos;acquisition</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="674"/>
         <source>Configure your video</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer vos sources</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="675"/>
         <source>Configure your video Sources</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer vos sources vidéo</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="676"/>
         <source>Configure your web</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer votre web</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="677"/>
         <source>Connect your cards to</source>
-        <translation type="unfinished"></translation>
+        <translation>Connecter vos cartes aux</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="678"/>
         <source>Connect your cards to video sources</source>
-        <translation type="unfinished"></translation>
+        <translation>Connecter vos cartes aux sources vidéo</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="679"/>
@@ -26034,7 +26037,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="680"/>
         <source>Context:</source>
-        <translation type="unfinished"></translation>
+        <translation>Contexte :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="681"/>
@@ -26044,7 +26047,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="682"/>
         <source>Controls:</source>
-        <translation type="unfinished"></translation>
+        <translation>Commandes :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="683"/>
@@ -26054,7 +26057,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="684"/>
         <source>Core Setup</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuration principale</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="685"/>
@@ -26069,7 +26072,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="687"/>
         <source>Country and Language selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélection du pays et de la langue</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="688"/>
@@ -26109,7 +26112,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="695"/>
         <source>Coverart Image:</source>
-        <translation type="unfinished"></translation>
+        <translation>Image de l&apos;affiche :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="696"/>
@@ -26119,12 +26122,12 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="697"/>
         <source>Coverart: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Affiche : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="698"/>
         <source>Coverfile:</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier d&apos;affiche :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="699"/>
@@ -26134,7 +26137,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="700"/>
         <source>Create advanced recording rules</source>
-        <translation type="unfinished"></translation>
+        <translation>Créer des règles d&apos;enregistrement avancées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="701"/>
@@ -26164,7 +26167,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="706"/>
         <source>Current Rule Phrase:</source>
-        <translation type="unfinished"></translation>
+        <translation>Expression actuelle de la règle :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="707"/>
@@ -26174,7 +26177,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="708"/>
         <source>Current phrase to search for:</source>
-        <translation type="unfinished"></translation>
+        <translation>Expression actuelle à rechercher :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="709"/>
@@ -26184,7 +26187,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="710"/>
         <source>Currently Playing:</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture en cours :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="711"/>
@@ -26239,42 +26242,42 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="721"/>
         <source>Customize meta data of your Recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Personnaliser les métadonnées de vos enregistrements</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="722"/>
         <source>Customize meta data of your videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Personnaliser les métadonnées de vos vidéos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="723"/>
         <source>Customize your channel icons</source>
-        <translation type="unfinished"></translation>
+        <translation>Personnaliser vos icônes de chaînes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="724"/>
         <source>Customize your channels settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Personnaliser les réglages de vos chaînes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="725"/>
         <source>Customize your country settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Personnaliser les réglages de votre pays</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="726"/>
         <source>Customize your grabber settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Personnaliser les réglages de votre récupérateur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="727"/>
         <source>Customize your recording schedule</source>
-        <translation type="unfinished"></translation>
+        <translation>Personnaliser votre programmation d&apos;enregistrements</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="728"/>
         <source>DOLBY</source>
-        <translation type="unfinished"></translation>
+        <translation>DOLBY</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="729"/>
@@ -26299,17 +26302,17 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="733"/>
         <source>DVD drive:</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecteur de DVD :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="734"/>
         <source>DVD player:</source>
-        <translation type="unfinished"></translation>
+        <translation>Logiciel de lecture DVD :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="735"/>
         <source>Damaged</source>
-        <translation type="unfinished">Endommagé</translation>
+        <translation>Endommagé</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="736"/>
@@ -26319,12 +26322,12 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="737"/>
         <source>Database failed to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>La base de données n&apos;a pas démarré.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="738"/>
         <source>Database machine failed to wake up.</source>
-        <translation type="unfinished"></translation>
+        <translation>La machine de la base de données ne s&apos;est pas réveillée.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="739"/>
@@ -26339,12 +26342,12 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="741"/>
         <source>Decoder :</source>
-        <translation type="unfinished"></translation>
+        <translation>Décodeur :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="742"/>
         <source>Decoder rate:</source>
-        <translation type="unfinished"></translation>
+        <translation>Débit du décodeur :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="743"/>
@@ -26354,7 +26357,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="744"/>
         <source>Default player:</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecteur par défaut :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="745"/>
@@ -26364,7 +26367,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="746"/>
         <source>Deint :</source>
-        <translation type="unfinished"></translation>
+        <translation>Désentrel. :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="747"/>
@@ -26384,7 +26387,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="750"/>
         <source>Delete Recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer des enregistrements</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="751"/>
@@ -26399,7 +26402,7 @@ Réalisateur : |DIRECTOR%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="753"/>
         <source>Delete system Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer le profil système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="754"/>
@@ -26436,12 +26439,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="760"/>
         <source>Detailed information about your video</source>
-        <translation type="unfinished"></translation>
+        <translation>Informations détaillées sur votre vidéo</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="761"/>
         <source>Detailed information of your video</source>
-        <translation type="unfinished"></translation>
+        <translation>Informations détaillées de votre vidéo</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="762"/>
@@ -26451,12 +26454,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="763"/>
         <source>Details:</source>
-        <translation type="unfinished"></translation>
+        <translation>Détails :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="764"/>
         <source>Directed By:</source>
-        <translation type="unfinished"></translation>
+        <translation>Réalisé par :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="765"/>
@@ -26471,7 +26474,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="767"/>
         <source>Directed by %director%%, |year%</source>
-        <translation type="unfinished"></translation>
+        <translation>Réalisé par %director%%, |year%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="768"/>
@@ -26481,12 +26484,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="769"/>
         <source>Directed by: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Réalisé par : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="770"/>
         <source>Director</source>
-        <translation type="unfinished"></translation>
+        <translation>Réalisateur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="771"/>
@@ -26496,12 +26499,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="772"/>
         <source>Director: %director% - %length%</source>
-        <translation type="unfinished"></translation>
+        <translation>Réalisateur : %director% - %length%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="773"/>
         <source>Directories</source>
-        <translation type="unfinished"></translation>
+        <translation>Répertoires</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="774"/>
@@ -26516,17 +26519,17 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="776"/>
         <source>Disk space:  %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Espace disque :  %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="777"/>
         <source>Disks</source>
-        <translation type="unfinished"></translation>
+        <translation>Disques</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="778"/>
         <source>Display :</source>
-        <translation type="unfinished"></translation>
+        <translation>Affichage :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="779"/>
@@ -26546,7 +26549,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="782"/>
         <source>Download icons</source>
-        <translation type="unfinished"></translation>
+        <translation>Télécharger les icônes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="783"/>
@@ -26556,7 +26559,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="784"/>
         <source>Download status</source>
-        <translation type="unfinished"></translation>
+        <translation>État du téléchargement</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="785"/>
@@ -26576,22 +26579,22 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="788"/>
         <source>Duplicate Method:</source>
-        <translation type="unfinished"></translation>
+        <translation>Méthode de détection des doublons :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="789"/>
         <source>Duplicate Scope:</source>
-        <translation type="unfinished"></translation>
+        <translation>Portée des doublons :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="790"/>
         <source>Duplication Methode:</source>
-        <translation type="unfinished"></translation>
+        <translation>Méthode de détection des doublons :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="791"/>
         <source>Duplication Scope:</source>
-        <translation type="unfinished"></translation>
+        <translation>Portée des doublons :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="792"/>
@@ -26606,7 +26609,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="794"/>
         <source>Duration of an image transition (ms):</source>
-        <translation type="unfinished"></translation>
+        <translation>Durée d&apos;une transition d&apos;image (ms) :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="795"/>
@@ -26631,7 +26634,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="799"/>
         <source>Edit Command for</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer la commande pour</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="800"/>
@@ -26656,7 +26659,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="804"/>
         <source>Edit Metadata Information</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer les métadonnées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="805"/>
@@ -26676,7 +26679,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="808"/>
         <source>Edit Powersearch</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer la recherche avancée</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="809"/>
@@ -26686,7 +26689,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="810"/>
         <source>Edit System events</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer les évènements système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="811"/>
@@ -26706,7 +26709,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="814"/>
         <source>Edit keys</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer les touches</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="815"/>
@@ -26716,7 +26719,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="816"/>
         <source>Edit search item:</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer l&apos;élément de recherche :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="817"/>
@@ -26731,27 +26734,27 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="819"/>
         <source>Edit your</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer vos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="820"/>
         <source>Edit your Channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer vos chaînes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="821"/>
         <source>Edit your television channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer vos chaînes de télévision</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="822"/>
         <source>Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditeur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="823"/>
         <source>Eject</source>
-        <translation type="unfinished"></translation>
+        <translation>Éjecter</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="824"/>
@@ -26766,7 +26769,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="826"/>
         <source>Eject optical from drive</source>
-        <translation type="unfinished"></translation>
+        <translation>Éjecter le disque du lecteur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="827"/>
@@ -26816,7 +26819,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="836"/>
         <source>End late:</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin retardée :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="837"/>
@@ -26847,22 +26850,22 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="841"/>
         <source>End time:</source>
-        <translation type="unfinished"></translation>
+        <translation>Heure de fin :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="842"/>
         <source>End: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="843"/>
         <source>Enter</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrer</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="844"/>
         <source>Enter Plot:</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisir le résumé :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="845"/>
@@ -26872,7 +26875,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="846"/>
         <source>Enter Search Text:</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisir le texte à rechercher :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="847"/>
@@ -26882,17 +26885,17 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="848"/>
         <source>Enter information for action</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisir les informations de l&apos;action</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="849"/>
         <source>Enter phrase to search for:</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisir l&apos;expression à rechercher :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="850"/>
         <source>Enter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisir :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="851"/>
@@ -26902,7 +26905,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="852"/>
         <source>Episode %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Épisode %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="853"/>
@@ -26922,7 +26925,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="856"/>
         <source>Events</source>
-        <translation type="unfinished"></translation>
+        <translation>Évènements</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="857"/>
@@ -26947,7 +26950,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="861"/>
         <source>Exit from MythTV.</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitter MythTV.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="862"/>
@@ -26962,7 +26965,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="864"/>
         <source>Extra</source>
-        <translation type="unfinished"></translation>
+        <translation>Extra</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="865"/>
@@ -26982,12 +26985,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="868"/>
         <source>FPS:</source>
-        <translation type="unfinished"></translation>
+        <translation>IPS :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="869"/>
         <source>FPS: %framerate%</source>
-        <translation type="unfinished"></translation>
+        <translation>IPS : %framerate%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="870"/>
@@ -27002,7 +27005,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="872"/>
         <source>Fanart: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Affiche personnalisée : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="873"/>
@@ -27012,17 +27015,17 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="874"/>
         <source>Fast fwd</source>
-        <translation type="unfinished"></translation>
+        <translation>Avance rapide</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="875"/>
         <source>File :</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="876"/>
         <source>File Associations</source>
-        <translation type="unfinished"></translation>
+        <translation>Associations de fichiers</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="877"/>
@@ -27032,7 +27035,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="878"/>
         <source>File Buffer:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tampon de fichier :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="879"/>
@@ -27042,7 +27045,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="880"/>
         <source>File Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>Gestionnaire de fichiers</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="881"/>
@@ -27052,7 +27055,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="882"/>
         <source>File Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille du fichier :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="883"/>
@@ -27062,12 +27065,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="884"/>
         <source>File browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigateur de fichiers</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="885"/>
         <source>File info:</source>
-        <translation type="unfinished"></translation>
+        <translation>Infos sur le fichier :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="886"/>
@@ -27082,7 +27085,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="888"/>
         <source>FileBrowser</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigateur de fichiers</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="889"/>
@@ -27102,12 +27105,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="892"/>
         <source>Filename: %filename%</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom du fichier : %filename%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="893"/>
         <source>Fill</source>
-        <translation type="unfinished"></translation>
+        <translation>Remplir</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="894"/>
@@ -27137,7 +27140,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="899"/>
         <source>Filter:  %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Filtre :  %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="900"/>
@@ -27157,7 +27160,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="903"/>
         <source>Filters you can apply:</source>
-        <translation type="unfinished"></translation>
+        <translation>Filtres que vous pouvez appliquer :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="904"/>
@@ -27167,7 +27170,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="905"/>
         <source>Final Priority</source>
-        <translation type="unfinished"></translation>
+        <translation>Priorité finale</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="906"/>
@@ -27212,7 +27215,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="914"/>
         <source>Find OnNet</source>
-        <translation type="unfinished"></translation>
+        <translation>Chercher sur Internet</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="915"/>
@@ -27252,7 +27255,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="922"/>
         <source>Find broadcasted programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Trouver des programmes diffusés</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="923"/>
@@ -27292,7 +27295,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="930"/>
         <source>Find your</source>
-        <translation type="unfinished"></translation>
+        <translation>Trouver vos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="931"/>
@@ -27317,7 +27320,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="935"/>
         <source>Flag</source>
-        <translation type="unfinished"></translation>
+        <translation>Baliser</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="936"/>
@@ -27337,17 +27340,17 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="939"/>
         <source>Frame Number</source>
-        <translation type="unfinished"></translation>
+        <translation>Numéro de trame</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="940"/>
         <source>Frame audio level +/-0.5</source>
-        <translation type="unfinished"></translation>
+        <translation>Niveau audio de la trame +/-0.5</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="941"/>
         <source>Frame: %framedisplay%  |  %cutindicator%</source>
-        <translation type="unfinished"></translation>
+        <translation>Trame : %framedisplay%  |  %cutindicator%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="942"/>
@@ -27362,7 +27365,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="944"/>
         <source>Frames decoded/free: %videoframes%</source>
-        <translation type="unfinished"></translation>
+        <translation>Trames décodées/libres : %videoframes%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="945"/>
@@ -27382,12 +27385,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="948"/>
         <source>Full plot</source>
-        <translation type="unfinished"></translation>
+        <translation>Synopsis complet</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="949"/>
         <source>Fwd more</source>
-        <translation type="unfinished"></translation>
+        <translation>Avancer davantage</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="950"/>
@@ -27432,7 +27435,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="958"/>
         <source>General movie</source>
-        <translation type="unfinished"></translation>
+        <translation>Film général</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="959"/>
@@ -27457,7 +27460,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="963"/>
         <source>Genres</source>
-        <translation type="unfinished"></translation>
+        <translation>Genres</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="964"/>
@@ -27502,7 +27505,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="972"/>
         <source>Grabber</source>
-        <translation type="unfinished"></translation>
+        <translation>Récupérateur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="973"/>
@@ -27512,22 +27515,22 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="974"/>
         <source>Group By:</source>
-        <translation type="unfinished"></translation>
+        <translation>Grouper par :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="975"/>
         <source>Group by: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Grouper par : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="976"/>
         <source>Group selector</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélecteur de groupe</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="977"/>
         <source>Group your favorite</source>
-        <translation type="unfinished"></translation>
+        <translation>Grouper vos favoris</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="978"/>
@@ -27537,7 +27540,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="979"/>
         <source>Grouplist item:</source>
-        <translation type="unfinished"></translation>
+        <translation>Élément de la liste de groupes :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="980"/>
@@ -27547,7 +27550,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="981"/>
         <source>Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guide</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="982"/>
@@ -27572,12 +27575,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="986"/>
         <source>HD1080</source>
-        <translation type="unfinished"></translation>
+        <translation>HD1080</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="987"/>
         <source>HD720P</source>
-        <translation type="unfinished"></translation>
+        <translation>HD720P</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="988"/>
@@ -27587,12 +27590,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="989"/>
         <source>Handlers</source>
-        <translation type="unfinished"></translation>
+        <translation>Gestionnaires</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="990"/>
         <source>Hardware Configuration</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuration matérielle</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="991"/>
@@ -27612,7 +27615,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="994"/>
         <source>Hide Channels without channel number</source>
-        <translation type="unfinished"></translation>
+        <translation>Cacher les chaînes sans numéro</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="995"/>
@@ -27622,7 +27625,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="996"/>
         <source>Hide Channels without channel number:</source>
-        <translation type="unfinished"></translation>
+        <translation>Cacher les chaînes sans numéro :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="997"/>
@@ -27662,7 +27665,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1004"/>
         <source>IMDB</source>
-        <translation type="unfinished"></translation>
+        <translation>IMDB</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1005"/>
@@ -27677,7 +27680,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1007"/>
         <source>INETREF:</source>
-        <translation type="unfinished"></translation>
+        <translation>INETREF:</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1008"/>
@@ -27697,7 +27700,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1011"/>
         <source>Icon Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Importation d&apos;icônes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1012"/>
@@ -27732,7 +27735,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1018"/>
         <source>Image Loading...</source>
-        <translation type="unfinished"></translation>
+        <translation>Chargement de l&apos;image...</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1019"/>
@@ -27757,12 +27760,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1023"/>
         <source>Import and Export</source>
-        <translation type="unfinished"></translation>
+        <translation>Importation et exportation</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1024"/>
         <source>Import and Export your videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer et exporter vos vidéos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1025"/>
@@ -27777,7 +27780,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1027"/>
         <source>Import your music from CD</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer votre musique depuis un CD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1028"/>
@@ -27832,17 +27835,17 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1038"/>
         <source>Info Setup</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuration des infos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1039"/>
         <source>Info about your</source>
-        <translation type="unfinished"></translation>
+        <translation>Infos sur votre</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1040"/>
         <source>Info about your system</source>
-        <translation type="unfinished"></translation>
+        <translation>Infos sur votre système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1041"/>
@@ -27857,7 +27860,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1043"/>
         <source>Information about your System</source>
-        <translation type="unfinished"></translation>
+        <translation>Informations sur votre système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1044"/>
@@ -27867,7 +27870,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1045"/>
         <source>Information and Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Informations et outils</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1046"/>
@@ -27877,7 +27880,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1047"/>
         <source>Inputs</source>
-        <translation type="unfinished"></translation>
+        <translation>Entrées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1048"/>
@@ -27887,17 +27890,17 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1049"/>
         <source>Install Rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Installer la règle</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1050"/>
         <source>Installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Installé</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1051"/>
         <source>Internet</source>
-        <translation type="unfinished"></translation>
+        <translation>Internet</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1052"/>
@@ -27927,7 +27930,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1057"/>
         <source>Job 1 of 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Tâche 1 sur 1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1058"/>
@@ -27985,12 +27988,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1068"/>
         <source>Key Bindings</source>
-        <translation type="unfinished"></translation>
+        <translation>Touches de raccourci</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1069"/>
         <source>Key Grabber</source>
-        <translation type="unfinished"></translation>
+        <translation>Capture de touche</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1070"/>
@@ -28030,12 +28033,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1077"/>
         <source>Language:</source>
-        <translation type="unfinished"></translation>
+        <translation>Langue :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1078"/>
         <source>Last Played:</source>
-        <translation type="unfinished"></translation>
+        <translation>Dernière lecture :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1079"/>
@@ -28050,17 +28053,17 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1081"/>
         <source>Last Recorded:</source>
-        <translation type="unfinished"></translation>
+        <translation>Dernier enregistrement :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1082"/>
         <source>Last recorded %lastrecordeddate%</source>
-        <translation type="unfinished"></translation>
+        <translation>Dernier enregistrement : %lastrecordeddate%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1083"/>
         <source>Last: %statusbefore%</source>
-        <translation type="unfinished"></translation>
+        <translation>Avant : %statusbefore%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1084"/>
@@ -28070,7 +28073,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1085"/>
         <source>Lenght</source>
-        <translation type="unfinished"></translation>
+        <translation>Durée</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1086"/>
@@ -28085,7 +28088,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1088"/>
         <source>Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Niveau</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1089"/>
@@ -28100,22 +28103,22 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1091"/>
         <source>List item:</source>
-        <translation type="unfinished"></translation>
+        <translation>Élément de la liste :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1092"/>
         <source>Listen to</source>
-        <translation type="unfinished"></translation>
+        <translation>Écouter la</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1093"/>
         <source>Listen to Internet</source>
-        <translation type="unfinished"></translation>
+        <translation>Écouter la radio</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1094"/>
         <source>Listen to Internet Radio Streams</source>
-        <translation type="unfinished"></translation>
+        <translation>Écouter des flux de radio Internet</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1095"/>
@@ -28150,7 +28153,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1101"/>
         <source>Lists</source>
-        <translation type="unfinished"></translation>
+        <translation>Listes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1102"/>
@@ -28160,7 +28163,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1103"/>
         <source>Live Television</source>
-        <translation type="unfinished"></translation>
+        <translation>Télévision en direct</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1104"/>
@@ -28171,12 +28174,13 @@ Erreur : %ERRATA%</translation>
         <location filename="../themes/themestrings.h" line="1105"/>
         <source>Loading Video Library
  If no videos appear your library is either empty or unconfigured (Press M to adjust settings)</source>
-        <translation type="unfinished"></translation>
+        <translation>Chargement de la vidéothèque
+ Si aucune vidéo n&apos;apparaît, votre vidéothèque est vide ou n&apos;est pas configurée (appuyez sur M pour modifier les réglages)</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1106"/>
         <source>Loading content for playback...</source>
-        <translation type="unfinished"></translation>
+        <translation>Chargement du contenu à lire...</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1107"/>
@@ -28186,22 +28190,22 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1108"/>
         <source>Local Banner</source>
-        <translation type="unfinished"></translation>
+        <translation>Bannière locale</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1109"/>
         <source>Local Coverart</source>
-        <translation type="unfinished"></translation>
+        <translation>Affiche locale</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1110"/>
         <source>Local Fanart</source>
-        <translation type="unfinished"></translation>
+        <translation>Affiche personnalisée locale</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1111"/>
         <source>Local Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche locale</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1112"/>
@@ -28211,12 +28215,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1113"/>
         <source>Locally installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Installé localement</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1114"/>
         <source>Location and sources for</source>
-        <translation type="unfinished"></translation>
+        <translation>Emplacement et sources pour</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1115"/>
@@ -28226,7 +28230,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1116"/>
         <source>Lock: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Verrouillage : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1117"/>
@@ -28251,7 +28255,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1121"/>
         <source>Look at the TV Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Consulter le guide TV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1122"/>
@@ -28261,12 +28265,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1123"/>
         <source>Look what is on the</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir ce qu&apos;il y a sur le</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1124"/>
         <source>Looks</source>
-        <translation type="unfinished"></translation>
+        <translation>Apparence</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1125"/>
@@ -28281,12 +28285,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1127"/>
         <source>MANAGE RECORDING RULES</source>
-        <translation type="unfinished"></translation>
+        <translation>GÉRER LES RÈGLES D&apos;ENREGISTREMENT</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1128"/>
         <source>MONO</source>
-        <translation type="unfinished"></translation>
+        <translation>MONO</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1129"/>
@@ -28356,7 +28360,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1142"/>
         <source>Manual Schedule your Recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmer manuellement votre enregistrement</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1143"/>
@@ -28366,12 +28370,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1144"/>
         <source>Manually Schedule programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmer manuellement des programmes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1145"/>
         <source>Master backend failed to wake.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le backend maître ne s&apos;est pas réveillé.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1146"/>
@@ -28381,7 +28385,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1147"/>
         <source>Max episodes:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre max. d&apos;épisodes :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1148"/>
@@ -28391,12 +28395,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1149"/>
         <source>Maximum Number of Episodes to Keep:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre maximal d&apos;épisodes à conserver :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1150"/>
         <source>Maximum Number of Newest Episodes:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre maximal d&apos;épisodes les plus récents :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1151"/>
@@ -28411,7 +28415,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1153"/>
         <source>Media Setup</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuration des médias</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1154"/>
@@ -28426,17 +28430,17 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1156"/>
         <source>Message</source>
-        <translation type="unfinished"></translation>
+        <translation>Message</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1157"/>
         <source>MetaData</source>
-        <translation type="unfinished"></translation>
+        <translation>Métadonnées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1158"/>
         <source>Metadata</source>
-        <translation type="unfinished"></translation>
+        <translation>Métadonnées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1159"/>
@@ -28446,7 +28450,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1160"/>
         <source>Metadata OPTIONS</source>
-        <translation type="unfinished"></translation>
+        <translation>OPTIONS des métadonnées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1161"/>
@@ -28471,7 +28475,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1165"/>
         <source>Metadata settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages de métadonnées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1166"/>
@@ -28506,7 +28510,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1172"/>
         <source>More Actions</source>
-        <translation type="unfinished"></translation>
+        <translation>Plus d&apos;actions</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1173"/>
@@ -28516,7 +28520,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1174"/>
         <source>Move BottomLine</source>
-        <translation type="unfinished"></translation>
+        <translation>Déplacer la ligne du bas</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1175"/>
@@ -28526,7 +28530,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1176"/>
         <source>Move the selected amber arrow to the corner of the TV screen.  Press SELECT to edit the other arrow.  Press MENU for options and ESC to quit.</source>
-        <translation type="unfinished"></translation>
+        <translation>Déplacez la flèche ambre sélectionnée vers le coin de l&apos;écran du téléviseur.  Appuyez sur SELECT pour éditer l&apos;autre flèche.  Appuyez sur MENU pour les options et sur ÉCHAP pour quitter.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1177"/>
@@ -28551,12 +28555,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1181"/>
         <source>Move the selected corner of the preview image to the corner of the TV screen.  Press SELECT to edit the other corner. Press MENU for options and ESC to quit.</source>
-        <translation type="unfinished"></translation>
+        <translation>Déplacez le coin sélectionné de l&apos;image d&apos;aperçu vers le coin de l&apos;écran du téléviseur.  Appuyez sur SELECT pour éditer l&apos;autre coin. Appuyez sur MENU pour les options et sur ÉCHAP pour quitter.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1182"/>
         <source>Movie Details</source>
-        <translation type="unfinished"></translation>
+        <translation>Détails du film</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1183"/>
@@ -28571,22 +28575,22 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1185"/>
         <source>Movie Rating:</source>
-        <translation type="unfinished"></translation>
+        <translation>Note du film :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1186"/>
         <source>Movie Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages des films</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1187"/>
         <source>Movie/TV DB</source>
-        <translation type="unfinished"></translation>
+        <translation>BD films/TV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1188"/>
         <source>Movie/TV DB:</source>
-        <translation type="unfinished"></translation>
+        <translation>BD films/TV :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1189"/>
@@ -28631,12 +28635,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1197"/>
         <source>My audio subsystem supports DTS-HD:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mon système audio prend en charge le DTS-HD :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1198"/>
         <source>My audio subsystem supports DTS:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mon système audio prend en charge le DTS :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1199"/>
@@ -28646,7 +28650,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1200"/>
         <source>My audio subsystem supports Dolby Digital:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mon système audio prend en charge le Dolby Digital :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1201"/>
@@ -28666,7 +28670,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1204"/>
         <source>My audio subsystem supports TrueHD:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mon système audio prend en charge le TrueHD :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1205"/>
@@ -28716,17 +28720,17 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1214"/>
         <source>MythTV Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages de MythTV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1215"/>
         <source>MythTV Startup Status</source>
-        <translation type="unfinished"></translation>
+        <translation>État du démarrage de MythTV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1216"/>
         <source>MythTV is a Free Open Source software digital video recorder (DVR) project distributed under the terms of the GNU GPL  -  It has been under heavy development since 2002  -  Now it contains most features one would expect from a good DVR and many new ones that you soon won&apos;t be able to live without  -  This theme is based on and inspired by the original XBMC skin called Aeon by Duncan Harris  -  When using this theme you should select the customized menu called &apos;MythAeon&apos; as this menu lay-out and items are tailored for this particular theme</source>
-        <translation type="unfinished"></translation>
+        <translation>MythTV est un projet de magnétoscope numérique (DVR) libre et open source, distribué selon les termes de la licence GNU GPL  -  Il est activement développé depuis 2002  -  Il offre aujourd&apos;hui la plupart des fonctions attendues d&apos;un bon magnétoscope numérique, et beaucoup de nouvelles dont vous ne pourrez bientôt plus vous passer  -  Ce thème est basé sur l&apos;habillage XBMC original Aeon de Duncan Harris et s&apos;en inspire  -  Avec ce thème, il est conseillé de sélectionner le menu personnalisé appelé &apos;MythAeon&apos;, dont la disposition et les entrées sont adaptées à ce thème</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1217"/>
@@ -28746,7 +28750,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1220"/>
         <source>MythTV is in standby mode!</source>
-        <translation type="unfinished"></translation>
+        <translation>MythTV est en veille !</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1221"/>
@@ -28756,7 +28760,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1222"/>
         <source>NO</source>
-        <translation type="unfinished"></translation>
+        <translation>NON</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1223"/>
@@ -28766,7 +28770,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1224"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1225"/>
@@ -28781,12 +28785,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1227"/>
         <source>Navigation</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigation</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1228"/>
         <source>Navigation control:</source>
-        <translation type="unfinished"></translation>
+        <translation>Commande de navigation :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1229"/>
@@ -28801,7 +28805,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1231"/>
         <source>New Password</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouveau mot de passe</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1232"/>
@@ -28821,7 +28825,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1235"/>
         <source>New: %statusafter%</source>
-        <translation type="unfinished"></translation>
+        <translation>Après : %statusafter%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1236"/>
@@ -28861,7 +28865,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1243"/>
         <source>Next Song:</source>
-        <translation type="unfinished"></translation>
+        <translation>Morceau suivant :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1244"/>
@@ -28891,7 +28895,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1249"/>
         <source>No additional info available</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune information complémentaire disponible</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1250"/>
@@ -28901,12 +28905,12 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1251"/>
         <source>No extra info available</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune information supplémentaire disponible</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1252"/>
         <source>No listings found for this program search.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun programme trouvé pour cette recherche.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1253"/>
@@ -28921,7 +28925,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1255"/>
         <source>No resolution specified</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune résolution indiquée</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1256"/>
@@ -28946,7 +28950,7 @@ Erreur : %ERRATA%</translation>
     <message>
         <location filename="../themes/themestrings.h" line="1260"/>
         <source>No videos in library, or no files found.  If you have configured a video directory, press &quot;M&quot; (or the MENU key) and select &quot;Scan for Change.&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune vidéo dans la vidéothèque, ou aucun fichier trouvé.  Si vous avez configuré un répertoire de vidéos, appuyez sur &quot;M&quot; (ou sur la touche MENU) et sélectionnez &quot;Rechercher les modifications&quot;</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1261"/>
@@ -28969,7 +28973,7 @@ Si vous avez configuré un répertoire vidéo, pressez &quot;M&quot; (ou la touc
     <message>
         <location filename="../themes/themestrings.h" line="1264"/>
         <source>No volume controls configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun contrôle du volume configuré</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1265"/>
@@ -28994,22 +28998,22 @@ Si vous avez configuré un répertoire vidéo, pressez &quot;M&quot; (ou la touc
     <message>
         <location filename="../themes/themestrings.h" line="1269"/>
         <source>Not applicable</source>
-        <translation type="unfinished"></translation>
+        <translation>Sans objet</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1270"/>
         <source>Not recorded yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas encore enregistré</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1271"/>
         <source>Not sure which screen this is:</source>
-        <translation type="unfinished"></translation>
+        <translation>Écran non identifié :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1272"/>
         <source>Number of Recordings:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre d&apos;enregistrements :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1273"/>
@@ -29024,7 +29028,7 @@ Si vous avez configuré un répertoire vidéo, pressez &quot;M&quot; (ou la touc
     <message>
         <location filename="../themes/themestrings.h" line="1275"/>
         <source>OSD</source>
-        <translation type="unfinished"></translation>
+        <translation>OSD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1276"/>
@@ -29044,7 +29048,7 @@ Si vous avez configuré un répertoire vidéo, pressez &quot;M&quot; (ou la touc
     <message>
         <location filename="../themes/themestrings.h" line="1279"/>
         <source>OSD Input Message</source>
-        <translation type="unfinished"></translation>
+        <translation>Message de saisie OSD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1280"/>
@@ -29059,7 +29063,7 @@ Si vous avez configuré un répertoire vidéo, pressez &quot;M&quot; (ou la touc
     <message>
         <location filename="../themes/themestrings.h" line="1282"/>
         <source>OSD Notification Message</source>
-        <translation type="unfinished"></translation>
+        <translation>Message de notification OSD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1283"/>
@@ -29103,17 +29107,17 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1290"/>
         <source>Online Banner</source>
-        <translation type="unfinished"></translation>
+        <translation>Bannière en ligne</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1291"/>
         <source>Online Coverart</source>
-        <translation type="unfinished"></translation>
+        <translation>Affiche en ligne</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1292"/>
         <source>Online Fanart</source>
-        <translation type="unfinished"></translation>
+        <translation>Affiche personnalisée en ligne</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1293"/>
@@ -29128,12 +29132,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1295"/>
         <source>Optional category:</source>
-        <translation type="unfinished"></translation>
+        <translation>Catégorie facultative :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1296"/>
         <source>Optional channel:</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne facultative :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1297"/>
@@ -29143,7 +29147,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1298"/>
         <source>Optional genre:</source>
-        <translation type="unfinished"></translation>
+        <translation>Genre facultatif :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1299"/>
@@ -29163,7 +29167,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1302"/>
         <source>Order By:</source>
-        <translation type="unfinished"></translation>
+        <translation>Trier par :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1303"/>
@@ -29198,37 +29202,37 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1309"/>
         <source>PLAYLIST</source>
-        <translation type="unfinished"></translation>
+        <translation>LISTE DE LECTURE</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1310"/>
         <source>POSTPROCESSING OPTIONS</source>
-        <translation type="unfinished"></translation>
+        <translation>OPTIONS DE TRAITEMENT ULTÉRIEUR</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1311"/>
         <source>PROGRAM DETAILS</source>
-        <translation type="unfinished"></translation>
+        <translation>DÉTAILS DU PROGRAMME</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1312"/>
         <source>PROGRAM GUIDE</source>
-        <translation type="unfinished"></translation>
+        <translation>GUIDE DES PROGRAMMES</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1313"/>
         <source>PROGRAM LIST</source>
-        <translation type="unfinished"></translation>
+        <translation>LISTE DES PROGRAMMES</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1314"/>
         <source>PROGRAM SEARCH</source>
-        <translation type="unfinished"></translation>
+        <translation>RECHERCHE DE PROGRAMMES</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1315"/>
         <source>Parental</source>
-        <translation type="unfinished"></translation>
+        <translation>Parental</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1316"/>
@@ -29308,7 +29312,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1331"/>
         <source>Parential level:</source>
-        <translation type="unfinished"></translation>
+        <translation>Niveau parental :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1332"/>
@@ -29343,12 +29347,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1338"/>
         <source>Perform daily updates of recording artwork:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour chaque jour les illustrations des enregistrements :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1339"/>
         <source>Perform daily updates:</source>
-        <translation type="unfinished"></translation>
+        <translation>Effectuer des mises à jour quotidiennes :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1340"/>
@@ -29363,7 +29367,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1342"/>
         <source>Perform query</source>
-        <translation type="unfinished"></translation>
+        <translation>Exécuter la requête</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1343"/>
@@ -29388,7 +29392,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1347"/>
         <source>Pick a program from a set of lists</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir un programme dans un ensemble de listes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1348"/>
@@ -29418,7 +29422,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1353"/>
         <source>Pick programs to be recorded</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisir les programmes à enregistrer</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1354"/>
@@ -29451,17 +29455,17 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1359"/>
         <source>Play Back Group:</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe de lecture :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1360"/>
         <source>Play Back Group: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe de lecture : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1361"/>
         <source>Play Blu-ray and DVD</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire des Blu-ray et des DVD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1362"/>
@@ -29516,12 +29520,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1372"/>
         <source>Play a film on</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire un film sur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1373"/>
         <source>Play a film on Blu-ray Disk</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire un film sur disque Blu-ray</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1374"/>
@@ -29531,7 +29535,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1375"/>
         <source>Play a film on a DVD</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire un film sur DVD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1376"/>
@@ -29541,7 +29545,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1377"/>
         <source>Play any of your recorded programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire l&apos;un de vos programmes enregistrés</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1378"/>
@@ -29551,7 +29555,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1379"/>
         <source>Play group:</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe de lecture :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1380"/>
@@ -29561,7 +29565,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1381"/>
         <source>Play next</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire le suivant</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1382"/>
@@ -29601,7 +29605,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1389"/>
         <source>Play your video</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire votre vidéo</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1390"/>
@@ -29621,7 +29625,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1393"/>
         <source>Playback starting ...</source>
-        <translation type="unfinished"></translation>
+        <translation>Démarrage de la lecture ...</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1394"/>
@@ -29631,7 +29635,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1395"/>
         <source>Player</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecteur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1396"/>
@@ -29641,7 +29645,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1397"/>
         <source>Player CMD</source>
-        <translation type="unfinished"></translation>
+        <translation>Commande du lecteur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1398"/>
@@ -29661,32 +29665,32 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1401"/>
         <source>Player:</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecteur :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1402"/>
         <source>Playlist duration:</source>
-        <translation type="unfinished"></translation>
+        <translation>Durée de la liste de lecture :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1403"/>
         <source>Playlist item:</source>
-        <translation type="unfinished"></translation>
+        <translation>Élément de la liste de lecture :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1404"/>
         <source>Playlist position:</source>
-        <translation type="unfinished"></translation>
+        <translation>Position dans la liste de lecture :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1405"/>
         <source>Playlist progress:</source>
-        <translation type="unfinished"></translation>
+        <translation>Progression de la liste de lecture :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1406"/>
         <source>Playlist: %playlisttime%</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste de lecture : %playlisttime%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1407"/>
@@ -29696,7 +29700,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1408"/>
         <source>Please Wait....</source>
-        <translation type="unfinished"></translation>
+        <translation>Veuillez patienter....</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1409"/>
@@ -29716,7 +29720,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1412"/>
         <source>Plot: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Résumé : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1413"/>
@@ -29736,7 +29740,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1416"/>
         <source>Post Process Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditeur de traitement ultérieur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1417"/>
@@ -29756,12 +29760,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1420"/>
         <source>Post Processing Options Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditeur d&apos;options de traitement ultérieur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1421"/>
         <source>Post processing</source>
-        <translation type="unfinished"></translation>
+        <translation>Traitement ultérieur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1422"/>
@@ -29776,17 +29780,17 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1424"/>
         <source>Powersearch</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche avancée</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1425"/>
         <source>PreRecorded</source>
-        <translation type="unfinished"></translation>
+        <translation>Préenregistré</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1426"/>
         <source>Press &apos;up&apos;, &apos;down, &apos;left&apos; and &apos;right&apos; arrows to move through the files and folders. Press &apos;select&apos; or &apos;enter&apos; key to select the file or folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Appuyez sur les flèches &apos;haut&apos;, &apos;bas&apos;, &apos;gauche&apos; et &apos;droite&apos; pour parcourir les fichiers et les dossiers. Appuyez sur la touche &apos;select&apos; ou &apos;entrée&apos; pour sélectionner le fichier ou le dossier.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1427"/>
@@ -29826,7 +29830,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1434"/>
         <source>Preview Schedule Changes:</source>
-        <translation type="unfinished"></translation>
+        <translation>Aperçu des changements de programmation :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1435"/>
@@ -29841,7 +29845,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1437"/>
         <source>Priorities</source>
-        <translation type="unfinished"></translation>
+        <translation>Priorités</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1438"/>
@@ -29856,7 +29860,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1440"/>
         <source>Prioritize some shows over others</source>
-        <translation type="unfinished"></translation>
+        <translation>Donner la priorité à certains programmes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1441"/>
@@ -29876,17 +29880,17 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1444"/>
         <source>Priority:  %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Priorité :  %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1445"/>
         <source>Priority: %finalpriority%</source>
-        <translation type="unfinished"></translation>
+        <translation>Priorité : %finalpriority%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1446"/>
         <source>Priority: %priority%</source>
-        <translation type="unfinished"></translation>
+        <translation>Priorité : %priority%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1447"/>
@@ -29901,12 +29905,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1449"/>
         <source>Profile:</source>
-        <translation type="unfinished"></translation>
+        <translation>Profil :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1450"/>
         <source>Profiles</source>
-        <translation type="unfinished">Profils</translation>
+        <translation>Profils</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1451"/>
@@ -29931,7 +29935,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1455"/>
         <source>Program Guide Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Vidéo du guide des programmes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1456"/>
@@ -29956,7 +29960,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1460"/>
         <source>Program Searches</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherches de programmes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1461"/>
@@ -29966,7 +29970,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1462"/>
         <source>Programid</source>
-        <translation type="unfinished"></translation>
+        <translation>ID du programme</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1463"/>
@@ -30515,37 +30519,37 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1569"/>
         <source>SD</source>
-        <translation type="unfinished"></translation>
+        <translation>SD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1570"/>
         <source>SEARCH</source>
-        <translation type="unfinished"></translation>
+        <translation>RECHERCHE</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1571"/>
         <source>STEREO</source>
-        <translation type="unfinished"></translation>
+        <translation>STÉRÉO</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1572"/>
         <source>STORAGE OPTIONS</source>
-        <translation type="unfinished"></translation>
+        <translation>OPTIONS DE STOCKAGE</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1573"/>
         <source>SUB</source>
-        <translation type="unfinished"></translation>
+        <translation>S-T</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1574"/>
         <source>SUBTITLES</source>
-        <translation type="unfinished"></translation>
+        <translation>SOUS-TITRES</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1575"/>
         <source>SURROUND</source>
-        <translation type="unfinished"></translation>
+        <translation>SURROUND</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1576"/>
@@ -30655,7 +30659,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1597"/>
         <source>Schedule Rule:</source>
-        <translation type="unfinished"></translation>
+        <translation>Règle de programmation :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1598"/>
@@ -30685,7 +30689,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1603"/>
         <source>Schedule programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmer des programmes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1604"/>
@@ -30700,7 +30704,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1606"/>
         <source>Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Écran</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1607"/>
@@ -30710,7 +30714,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1608"/>
         <source>Screen setup</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuration de l&apos;écran</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1609"/>
@@ -30720,7 +30724,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1610"/>
         <source>Screenshot Image:</source>
-        <translation type="unfinished"></translation>
+        <translation>Image de la capture d&apos;écran :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1611"/>
@@ -30730,7 +30734,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1612"/>
         <source>Screenshot: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Capture d&apos;écran : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1613"/>
@@ -30745,7 +30749,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1615"/>
         <source>Search Field:</source>
-        <translation type="unfinished"></translation>
+        <translation>Champ de recherche :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1616"/>
@@ -30780,12 +30784,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1622"/>
         <source>Search Local</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche locale</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1623"/>
         <source>Search Net</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche sur Internet</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1624"/>
@@ -30810,17 +30814,17 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1628"/>
         <source>Search Terms:</source>
-        <translation type="unfinished"></translation>
+        <translation>Termes de recherche :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1629"/>
         <source>Search Times</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche par horaire</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1630"/>
         <source>Search Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher une vidéo</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1631"/>
@@ -30835,27 +30839,27 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1633"/>
         <source>Search by</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher par</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1634"/>
         <source>Search by alphabet</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher par ordre alphabétique</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1635"/>
         <source>Search by category</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher par catégorie</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1636"/>
         <source>Search by channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher par chaîne</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1637"/>
         <source>Search files on your harddisk</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher des fichiers sur votre disque dur</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1638"/>
@@ -30865,37 +30869,37 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1639"/>
         <source>Search item:</source>
-        <translation type="unfinished"></translation>
+        <translation>Élément recherché :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1640"/>
         <source>Search on</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher par</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1641"/>
         <source>Search on broadcast times</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher par horaire de diffusion</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1642"/>
         <source>Search on keywords</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher par mots-clés</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1643"/>
         <source>Search on people</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher par personne</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1644"/>
         <source>Search on titles</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher par titre</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1645"/>
         <source>Search or browse popular video sites</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher ou parcourir les sites de vidéos populaires</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1646"/>
@@ -30905,12 +30909,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1647"/>
         <source>Search programs using sorted lists</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher des programmes dans des listes triées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1648"/>
         <source>Search programs using words</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher des programmes par mots</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1649"/>
@@ -30920,7 +30924,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1650"/>
         <source>Search the local network for the MythTV Backend.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher le backend MythTV sur le réseau local.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1651"/>
@@ -30930,12 +30934,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1652"/>
         <source>Searches</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherches</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1653"/>
         <source>Searchlist item:</source>
-        <translation type="unfinished"></translation>
+        <translation>Élément de la liste de recherche :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1654"/>
@@ -30945,12 +30949,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1655"/>
         <source>Season and Episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Saison et épisode</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1656"/>
         <source>Season and Episode:</source>
-        <translation type="unfinished"></translation>
+        <translation>Saison et épisode :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1657"/>
@@ -30965,7 +30969,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1659"/>
         <source>Season/Episode: %s00e00%               ProgramID: %PROGRAMID%               SeriesID: %SERIESID%</source>
-        <translation type="unfinished"></translation>
+        <translation>Saison/Épisode : %s00e00%               ID du programme : %PROGRAMID%               ID de la série : %SERIESID%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1660"/>
@@ -30985,12 +30989,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1663"/>
         <source>See what is previously</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir ce qui a déjà été</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1664"/>
         <source>See what is previously recorded</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir ce qui a déjà été enregistré</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1665"/>
@@ -31015,17 +31019,17 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1669"/>
         <source>Seek Amount</source>
-        <translation type="unfinished"></translation>
+        <translation>Durée du saut</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1670"/>
         <source>Seek Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Saut arrière</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1671"/>
         <source>Seek Forward</source>
-        <translation type="unfinished"></translation>
+        <translation>Saut avant</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1672"/>
@@ -31035,17 +31039,17 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1673"/>
         <source>Select Date:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner la date :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1674"/>
         <source>Select Event:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner l&apos;évènement :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1675"/>
         <source>Select Icons</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner les icônes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1676"/>
@@ -31085,7 +31089,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1683"/>
         <source>Select Time:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner l&apos;heure :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1684"/>
@@ -31100,12 +31104,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1686"/>
         <source>Select a recording to watch:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner un enregistrement à regarder :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1687"/>
         <source>Select an option below.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionnez une option ci-dessous.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1688"/>
@@ -31120,7 +31124,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1690"/>
         <source>Select country and language</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner le pays et la langue</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1691"/>
@@ -31130,12 +31134,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1692"/>
         <source>Select item to be searched for from the list:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner dans la liste l&apos;élément à rechercher :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1693"/>
         <source>Select recording rule:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner une règle d&apos;enregistrement :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1694"/>
@@ -31145,7 +31149,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1695"/>
         <source>Select the country where you reside.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionnez le pays où vous résidez.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1696"/>
@@ -31175,7 +31179,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1701"/>
         <source>Select the recording rule:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner la règle d&apos;enregistrement :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1702"/>
@@ -31185,7 +31189,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1703"/>
         <source>Select your language.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionnez votre langue.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1704"/>
@@ -31195,7 +31199,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1705"/>
         <source>Select your theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner votre thème</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1706"/>
@@ -31205,12 +31209,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1707"/>
         <source>Select:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1708"/>
         <source>Selected Image</source>
-        <translation type="unfinished"></translation>
+        <translation>Image sélectionnée</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1709"/>
@@ -31225,7 +31229,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1711"/>
         <source>Send and receive</source>
-        <translation type="unfinished"></translation>
+        <translation>Envoyer et recevoir</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1712"/>
@@ -31240,12 +31244,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1714"/>
         <source>Set Priorities for</source>
-        <translation type="unfinished"></translation>
+        <translation>Définir les priorités des</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1715"/>
         <source>Set Priorities for channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Définir les priorités des chaînes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1716"/>
@@ -31260,12 +31264,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1718"/>
         <source>Set your recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Définir vos priorités</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1719"/>
         <source>Set your recording priorities</source>
-        <translation type="unfinished"></translation>
+        <translation>Définir vos priorités d&apos;enregistrement</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1720"/>
@@ -31275,7 +31279,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1721"/>
         <source>Settings for</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages pour</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1722"/>
@@ -31325,32 +31329,32 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1731"/>
         <source>Setup Audio Configuration</source>
-        <translation type="unfinished"></translation>
+        <translation>Définir la configuration audio</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1732"/>
         <source>Setup Custom Priorities rules</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer des règles de priorité personnalisées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1733"/>
         <source>Setup System event</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les évènements système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1734"/>
         <source>Setup System event handlers</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les gestionnaires d&apos;évènements système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1735"/>
         <source>Setup Video Configuration</source>
-        <translation type="unfinished"></translation>
+        <translation>Définir la configuration vidéo</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1736"/>
         <source>Setup Weather</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer la météo</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1737"/>
@@ -31360,72 +31364,72 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1738"/>
         <source>Setup behavior of the</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer le comportement des</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1739"/>
         <source>Setup file associations for your videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les associations de fichiers de vos vidéos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1740"/>
         <source>Setup filter for your video library</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer le filtre de votre vidéothèque</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1741"/>
         <source>Setup metadata for your video library</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les métadonnées de votre vidéothèque</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1742"/>
         <source>Setup navigation and</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer la navigation et</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1743"/>
         <source>Setup player to play your videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer le lecteur de vos vidéos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1744"/>
         <source>Setup recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer l&apos;enregistrement</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1745"/>
         <source>Setup recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les enregistrements</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1746"/>
         <source>Setup recordings profiles</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les profils d&apos;enregistrement</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1747"/>
         <source>Setup the behavior of the system events</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer le comportement des évènements système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1748"/>
         <source>Setup your</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer vos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1749"/>
         <source>Setup your Movie</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer vos films</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1750"/>
         <source>Setup your system</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer votre système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1751"/>
         <source>Setup your system events</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer vos évènements système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1752"/>
@@ -31435,12 +31439,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1753"/>
         <source>Share your</source>
-        <translation type="unfinished"></translation>
+        <translation>Partager votre</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1754"/>
         <source>Share your hardware profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Partager votre profil matériel</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1755"/>
@@ -31505,12 +31509,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1767"/>
         <source>Show files that are marked as hidden:</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher les fichiers marqués comme cachés :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1768"/>
         <source>Show:</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1769"/>
@@ -31525,12 +31529,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1771"/>
         <source>Shutting Down!</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêt en cours !</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1772"/>
         <source>Signal / Noise</source>
-        <translation type="unfinished"></translation>
+        <translation>Signal / bruit</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1773"/>
@@ -31545,17 +31549,17 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1775"/>
         <source>Site item:</source>
-        <translation type="unfinished"></translation>
+        <translation>Élément du site :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1776"/>
         <source>Skin</source>
-        <translation type="unfinished"></translation>
+        <translation>Habillage</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1777"/>
         <source>Skins</source>
-        <translation type="unfinished"></translation>
+        <translation>Habillages</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1778"/>
@@ -31605,7 +31609,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1787"/>
         <source>Sort: (1) by Title, (2) by Priority, (4) by Type.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tri : (1) par titre, (2) par priorité, (4) par type.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1788"/>
@@ -31625,22 +31629,22 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1791"/>
         <source>Sources</source>
-        <translation type="unfinished"></translation>
+        <translation>Sources</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1792"/>
         <source>Sources for metadata grabbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Sources des récupérateurs de métadonnées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1793"/>
         <source>Space</source>
-        <translation type="unfinished"></translation>
+        <translation>Espace</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1794"/>
         <source>Sports running</source>
-        <translation type="unfinished"></translation>
+        <translation>Sports en cours</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1795"/>
@@ -31650,7 +31654,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1796"/>
         <source>Standby Accessing Database</source>
-        <translation type="unfinished"></translation>
+        <translation>Veuillez patienter, accès à la base de données</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1797"/>
@@ -31660,17 +31664,17 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1798"/>
         <source>Star rating</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre d&apos;étoiles</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1799"/>
         <source>Starring</source>
-        <translation type="unfinished"></translation>
+        <translation>Avec</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1800"/>
         <source>Starring:</source>
-        <translation type="unfinished"></translation>
+        <translation>Avec :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1801"/>
@@ -31680,17 +31684,17 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1802"/>
         <source>Stars</source>
-        <translation type="unfinished"></translation>
+        <translation>Étoiles</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1803"/>
         <source>Stars:</source>
-        <translation type="unfinished"></translation>
+        <translation>Étoiles :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1804"/>
         <source>Start Date:</source>
-        <translation type="unfinished"></translation>
+        <translation>Date de début :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1805"/>
@@ -31700,12 +31704,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1806"/>
         <source>Start Hour:</source>
-        <translation type="unfinished"></translation>
+        <translation>Heure de début :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1807"/>
         <source>Start Minute:</source>
-        <translation type="unfinished"></translation>
+        <translation>Minute de début :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1808"/>
@@ -31730,7 +31734,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1812"/>
         <source>Start early:</source>
-        <translation type="unfinished"></translation>
+        <translation>Début avancé :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1813"/>
@@ -31766,12 +31770,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1818"/>
         <source>Start time:</source>
-        <translation type="unfinished"></translation>
+        <translation>Heure de début :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1819"/>
         <source>Start: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Début : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1820"/>
@@ -31781,12 +31785,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1821"/>
         <source>Stati</source>
-        <translation type="unfinished"></translation>
+        <translation>États</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1822"/>
         <source>Stations</source>
-        <translation type="unfinished"></translation>
+        <translation>Stations</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1823"/>
@@ -31806,17 +31810,17 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1826"/>
         <source>Status:</source>
-        <translation type="unfinished"></translation>
+        <translation>État :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1827"/>
         <source>Status: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>État : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1828"/>
         <source>Status: %rectypechar%</source>
-        <translation type="unfinished"></translation>
+        <translation>État : %rectypechar%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1829"/>
@@ -31826,12 +31830,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1830"/>
         <source>Storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Stockage</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1831"/>
         <source>Storage Details</source>
-        <translation type="unfinished"></translation>
+        <translation>Détails du stockage</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1832"/>
@@ -31841,7 +31845,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1833"/>
         <source>Storage Group: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe de stockage : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1834"/>
@@ -31856,12 +31860,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1836"/>
         <source>Storage group:</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe de stockage :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1837"/>
         <source>Storage rate:</source>
-        <translation type="unfinished"></translation>
+        <translation>Débit du stockage :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1838"/>
@@ -31876,12 +31880,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1840"/>
         <source>Storage to Buffer: %storagerate%</source>
-        <translation type="unfinished"></translation>
+        <translation>Stockage vers tampon : %storagerate%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1841"/>
         <source>Storage:</source>
-        <translation type="unfinished"></translation>
+        <translation>Stockage :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1842"/>
@@ -31891,12 +31895,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1843"/>
         <source>Store Rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer la règle</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1844"/>
         <source>Stored</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistré</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1845"/>
@@ -31906,7 +31910,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1846"/>
         <source>Streams</source>
-        <translation type="unfinished"></translation>
+        <translation>Flux</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1847"/>
@@ -31916,7 +31920,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1848"/>
         <source>Sub Title:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titre :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1849"/>
@@ -31931,7 +31935,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1851"/>
         <source>Submit system Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Envoyer le profil système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1852"/>
@@ -31956,7 +31960,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1856"/>
         <source>Subtitles:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titres :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1857"/>
@@ -31986,7 +31990,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1862"/>
         <source>System</source>
-        <translation type="unfinished"></translation>
+        <translation>Système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1863"/>
@@ -32006,7 +32010,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1866"/>
         <source>System Info</source>
-        <translation type="unfinished"></translation>
+        <translation>Infos système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1867"/>
@@ -32016,12 +32020,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1868"/>
         <source>System status</source>
-        <translation type="unfinished"></translation>
+        <translation>État du système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1869"/>
         <source>T: 1%</source>
-        <translation type="unfinished"></translation>
+        <translation>T: 1%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1870"/>
@@ -32041,7 +32045,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1873"/>
         <source>TMDB/TVDB ID:</source>
-        <translation type="unfinished"></translation>
+        <translation>ID TMDB/TVDB :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1874"/>
@@ -32051,7 +32055,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1875"/>
         <source>TRANSCODING</source>
-        <translation type="unfinished"></translation>
+        <translation>TRANSCODAGE</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1876"/>
@@ -32066,7 +32070,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1878"/>
         <source>TV Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guide TV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1879"/>
@@ -32081,12 +32085,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1881"/>
         <source>TV Setup</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuration TV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1882"/>
         <source>TV Shows</source>
-        <translation type="unfinished"></translation>
+        <translation>Séries TV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1883"/>
@@ -32101,7 +32105,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1885"/>
         <source>TVGuide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guide TV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1886"/>
@@ -32136,7 +32140,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1892"/>
         <source>Terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminal</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1893"/>
@@ -32161,7 +32165,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1897"/>
         <source>Test Rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Tester la règle</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1898"/>
@@ -32201,7 +32205,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1905"/>
         <source>The recording schedule would not be affected.</source>
-        <translation type="unfinished"></translation>
+        <translation>La programmation des enregistrements ne serait pas modifiée.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1906"/>
@@ -32216,7 +32220,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1908"/>
         <source>There are no Recordings Scheduled...</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun enregistrement n&apos;est programmé...</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1909"/>
@@ -32259,7 +32263,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1916"/>
         <source>This is a children&apos;s Christmas version of the popular MythCenter-wide theme with festive backgrounds and colour scheme.</source>
-        <translation type="unfinished"></translation>
+        <translation>Une version de Noël pour enfants du populaire thème MythCenter-wide, avec des fonds et des couleurs de fête.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1917"/>
@@ -32294,12 +32298,12 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1923"/>
         <source>Time to display each image during a slideshow (ms):</source>
-        <translation type="unfinished"></translation>
+        <translation>Durée d&apos;affichage de chaque image pendant un diaporama (ms) :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1924"/>
         <source>Time:</source>
-        <translation type="unfinished"></translation>
+        <translation>Heure :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1925"/>
@@ -32319,7 +32323,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1928"/>
         <source>Title 1 of 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Titre 1 sur 1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1929"/>
@@ -32334,7 +32338,7 @@ Si vous sélectionnez &quot;Utiliser le lecteur par défaut&quot;, la commande d
     <message>
         <location filename="../themes/themestrings.h" line="1931"/>
         <source>To be determined</source>
-        <translation type="unfinished"></translation>
+        <translation>À déterminer</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1932"/>
@@ -32362,7 +32366,7 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1935"/>
         <source>To give greater or lesser priority to a channel in your lineup, select it from the list.  To increase the channel&apos;s priority, press the right arrow.  To decrease its priority, press the left arrow.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pour donner plus ou moins de priorité à une chaîne de votre bouquet, sélectionnez-la dans la liste.  Pour augmenter la priorité de la chaîne, appuyez sur la flèche droite.  Pour la diminuer, appuyez sur la flèche gauche.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1936"/>
@@ -32382,17 +32386,17 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1939"/>
         <source>Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Outils</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1940"/>
         <source>Tools for your music library</source>
-        <translation type="unfinished"></translation>
+        <translation>Outils pour votre bibliothèque musicale</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1941"/>
         <source>Track: %time%</source>
-        <translation type="unfinished"></translation>
+        <translation>Piste : %time%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1942"/>
@@ -32412,7 +32416,7 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1945"/>
         <source>Trailer: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Bande-annonce : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1946"/>
@@ -32422,7 +32426,7 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1947"/>
         <source>Trans</source>
-        <translation type="unfinished"></translation>
+        <translation>Trans</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1948"/>
@@ -32432,7 +32436,7 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1949"/>
         <source>Transcode new recordings:</source>
-        <translation type="unfinished"></translation>
+        <translation>Transcoder les nouveaux enregistrements :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1950"/>
@@ -32442,7 +32446,7 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1951"/>
         <source>Transports</source>
-        <translation type="unfinished"></translation>
+        <translation>Transports</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1952"/>
@@ -32452,12 +32456,12 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1953"/>
         <source>Try again to establish connections.</source>
-        <translation type="unfinished"></translation>
+        <translation>Réessayer d&apos;établir les connexions.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1954"/>
         <source>Tweets</source>
-        <translation type="unfinished"></translation>
+        <translation>Tweets</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1955"/>
@@ -32487,7 +32491,7 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1960"/>
         <source>Type of transition between two images:</source>
-        <translation type="unfinished"></translation>
+        <translation>Type de transition entre deux images :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1961"/>
@@ -32497,17 +32501,17 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1962"/>
         <source>Types</source>
-        <translation type="unfinished"></translation>
+        <translation>Types</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1963"/>
         <source>Unable to connect to Database.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de se connecter à la base de données.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1964"/>
         <source>Unable to connect to master backend.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de se connecter au backend maître.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1965"/>
@@ -32522,12 +32526,12 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1967"/>
         <source>Unknown</source>
-        <translation type="unfinished"></translation>
+        <translation>Inconnu</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1968"/>
         <source>Unmute</source>
-        <translation type="unfinished"></translation>
+        <translation>Rétablir le son</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1969"/>
@@ -32542,12 +32546,12 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1971"/>
         <source>Up to date</source>
-        <translation type="unfinished"></translation>
+        <translation>À jour</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1972"/>
         <source>UpToDate</source>
-        <translation type="unfinished"></translation>
+        <translation>À jour</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1973"/>
@@ -32567,7 +32571,7 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1976"/>
         <source>Update available</source>
-        <translation type="unfinished"></translation>
+        <translation>Mise à jour disponible</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1977"/>
@@ -32577,7 +32581,7 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1978"/>
         <source>Update your channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Mettre à jour vos chaînes</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1979"/>
@@ -32587,32 +32591,32 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1980"/>
         <source>UpdateAvailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Mise à jour disponible</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1981"/>
         <source>Upload your hardware</source>
-        <translation type="unfinished"></translation>
+        <translation>Envoyer votre profil</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1982"/>
         <source>Upload your hardware profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Envoyer votre profil matériel</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1983"/>
         <source>Uptodate</source>
-        <translation type="unfinished"></translation>
+        <translation>À jour</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1984"/>
         <source>Usage:</source>
-        <translation type="unfinished"></translation>
+        <translation>Utilisation :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1985"/>
         <source>Use Database setup to enter database parameters.</source>
-        <translation type="unfinished"></translation>
+        <translation>Utilisez la configuration de la base de données pour saisir ses paramètres.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1986"/>
@@ -32637,12 +32641,12 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="1990"/>
         <source>Use music</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser la musique</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1991"/>
         <source>Use the</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser le</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="1992"/>
@@ -32687,12 +32691,12 @@ Une fois votre règle terminée, vous pourrez la tester, l&apos;activer immédia
     <message>
         <location filename="../themes/themestrings.h" line="2000"/>
         <source>UserRating:</source>
-        <translation type="unfinished"></translation>
+        <translation>Note des utilisateurs :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2001"/>
         <source>Userrating:</source>
-        <translation type="unfinished"></translation>
+        <translation>Note des utilisateurs :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2002"/>
@@ -32725,12 +32729,12 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2006"/>
         <source>VCD Drive:</source>
-        <translation type="unfinished"></translation>
+        <translation>Unité lecteur de VCD :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2007"/>
         <source>VCD Player:</source>
-        <translation type="unfinished"></translation>
+        <translation>Logiciel de lecture VCD :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2008"/>
@@ -32740,32 +32744,32 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2009"/>
         <source>VIDEO BROWSER</source>
-        <translation type="unfinished"></translation>
+        <translation>NAVIGATEUR VIDÉO</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2010"/>
         <source>VIDEO GALLERY</source>
-        <translation type="unfinished"></translation>
+        <translation>GALERIE VIDÉO</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2011"/>
         <source>VIDEO LIST</source>
-        <translation type="unfinished"></translation>
+        <translation>LISTE VIDÉO</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2012"/>
         <source>VIDEO MANAGER</source>
-        <translation type="unfinished"></translation>
+        <translation>GESTIONNAIRE VIDÉO</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2013"/>
         <source>VRC-Like recording scheduler</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmateur d&apos;enregistrements de type magnétoscope</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2014"/>
         <source>Values from %LOW% to %HIGH% in increments of %STEP%</source>
-        <translation type="unfinished"></translation>
+        <translation>Valeurs de %LOW% à %HIGH% par pas de %STEP%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2015"/>
@@ -32790,12 +32794,12 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2019"/>
         <source>Video #:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vidéo n° :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2020"/>
         <source>Video #: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vidéo n° : %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2021"/>
@@ -32805,7 +32809,7 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2022"/>
         <source>Video Browse View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vue navigation des vidéos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2023"/>
@@ -32840,7 +32844,7 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2029"/>
         <source>Video Gallery View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vue galerie des vidéos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2030"/>
@@ -32855,12 +32859,12 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2032"/>
         <source>Video List View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vue liste des vidéos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2033"/>
         <source>Video Manage View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vue gestion des vidéos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2034"/>
@@ -32895,7 +32899,7 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2040"/>
         <source>Video Res:</source>
-        <translation type="unfinished"></translation>
+        <translation>Rés. vidéo :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2041"/>
@@ -32915,77 +32919,77 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2044"/>
         <source>Video details</source>
-        <translation type="unfinished"></translation>
+        <translation>Détails de la vidéo</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2045"/>
         <source>Video sites you can</source>
-        <translation type="unfinished"></translation>
+        <translation>Sites de vidéos que vous pouvez</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2046"/>
         <source>Video#:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vidéo n° :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2047"/>
         <source>Video: %VIDEOWIDTH%x%VIDEOHEIGHT%@%VIDEOFRAMERATE%fps</source>
-        <translation type="unfinished"></translation>
+        <translation>Vidéo : %VIDEOWIDTH%x%VIDEOHEIGHT%@%VIDEOFRAMERATE%ips</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2048"/>
         <source>VideoCodec: H.263</source>
-        <translation type="unfinished"></translation>
+        <translation>VideoCodec: H.263</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2049"/>
         <source>VideoCodec: H.264</source>
-        <translation type="unfinished"></translation>
+        <translation>VideoCodec: H.264</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2050"/>
         <source>VideoCodec: MPEG-2</source>
-        <translation type="unfinished"></translation>
+        <translation>VideoCodec: MPEG-2</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2051"/>
         <source>VideoCodec: MPEG-4</source>
-        <translation type="unfinished"></translation>
+        <translation>VideoCodec: MPEG-4</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2052"/>
         <source>VideoCodec: RTjpeg</source>
-        <translation type="unfinished"></translation>
+        <translation>VideoCodec: RTjpeg</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2053"/>
         <source>VideoCodec: VC-1</source>
-        <translation type="unfinished"></translation>
+        <translation>VideoCodec: VC-1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2054"/>
         <source>VideoCodec: WMV3</source>
-        <translation type="unfinished"></translation>
+        <translation>VideoCodec: WMV3</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2055"/>
         <source>VideoDesc: HD_1080_I</source>
-        <translation type="unfinished"></translation>
+        <translation>VideoDesc: HD_1080_I</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2056"/>
         <source>VideoDesc: HD_1080_P</source>
-        <translation type="unfinished"></translation>
+        <translation>VideoDesc: HD_1080_P</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2057"/>
         <source>VideoDesc: HD_720_P</source>
-        <translation type="unfinished"></translation>
+        <translation>VideoDesc: HD_720_P</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2058"/>
         <source>VideoDesc: SD</source>
-        <translation type="unfinished"></translation>
+        <translation>VideoDesc: SD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2059"/>
@@ -33050,17 +33054,17 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2071"/>
         <source>View all</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir tous</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2072"/>
         <source>View all movies</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir tous les films</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2073"/>
         <source>View all searches stored</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir toutes les recherches enregistrées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2074"/>
@@ -33075,27 +33079,27 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2076"/>
         <source>View new</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir les nouveaux</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2077"/>
         <source>View new titles</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir les nouveaux titres</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2078"/>
         <source>View stored</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir les enregistrées</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2079"/>
         <source>View system Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir le profil système</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2080"/>
         <source>View the</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir le</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2081"/>
@@ -33105,12 +33109,12 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2082"/>
         <source>View upcoming</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir les prochains</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2083"/>
         <source>View upcoming recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir les prochains enregistrements</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2084"/>
@@ -33120,7 +33124,7 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2085"/>
         <source>View your</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir vos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2086"/>
@@ -33130,22 +33134,22 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2087"/>
         <source>View your recording</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir vos règles</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2088"/>
         <source>View your recording rules</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir vos règles d&apos;enregistrement</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2089"/>
         <source>View:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vue :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2090"/>
         <source>Viewing and TV</source>
-        <translation type="unfinished"></translation>
+        <translation>Visionnage et TV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2091"/>
@@ -33170,7 +33174,7 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2095"/>
         <source>W</source>
-        <translation type="unfinished"></translation>
+        <translation>W</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2096"/>
@@ -33180,12 +33184,12 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2097"/>
         <source>WATCH RECORDINGS</source>
-        <translation type="unfinished"></translation>
+        <translation>REGARDER LES ENREGISTREMENTS</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2098"/>
         <source>WATCHED</source>
-        <translation type="unfinished"></translation>
+        <translation>VU</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2099"/>
@@ -33200,12 +33204,12 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2101"/>
         <source>Waiting for Database to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>En attente du démarrage de la base de données.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2102"/>
         <source>Waking up Database Machine.</source>
-        <translation type="unfinished"></translation>
+        <translation>Réveil de la machine de la base de données.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2103"/>
@@ -33250,12 +33254,12 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2111"/>
         <source>Watch list</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste à regarder</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2112"/>
         <source>Watch live</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder en direct</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2113"/>
@@ -33270,7 +33274,7 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2115"/>
         <source>Watch your</source>
-        <translation type="unfinished"></translation>
+        <translation>Regarder vos</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2116"/>
@@ -33285,12 +33289,12 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2118"/>
         <source>Watched Programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmes vus</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2119"/>
         <source>Watched programs</source>
-        <translation type="unfinished"></translation>
+        <translation>Programmes vus</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2120"/>
@@ -33300,37 +33304,37 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2121"/>
         <source>WatchingBD</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture Blu-ray</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2122"/>
         <source>WatchingDVD</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture DVD</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2123"/>
         <source>WatchingLiveTM</source>
-        <translation type="unfinished"></translation>
+        <translation>WatchingLiveTM</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2124"/>
         <source>WatchingPreRecorded</source>
-        <translation type="unfinished"></translation>
+        <translation>WatchingPreRecorded</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2125"/>
         <source>WatchingRecording</source>
-        <translation type="unfinished"></translation>
+        <translation>WatchingRecording</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2126"/>
         <source>WatchingVideo</source>
-        <translation type="unfinished"></translation>
+        <translation>WatchingVideo</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2127"/>
         <source>Watchlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste à regarder</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2128"/>
@@ -33390,17 +33394,17 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2139"/>
         <source>Wizard</source>
-        <translation type="unfinished"></translation>
+        <translation>Assistant</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2140"/>
         <source>Wizard for main mythtv settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Assistant pour les principaux réglages de MythTV</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2141"/>
         <source>Words</source>
-        <translation type="unfinished"></translation>
+        <translation>Mots</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2142"/>
@@ -33430,7 +33434,7 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
     <message>
         <location filename="../themes/themestrings.h" line="2147"/>
         <source>XXXXXX %1</source>
-        <translation type="unfinished"></translation>
+        <translation>XXXXXX %1</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2148"/>
@@ -33461,7 +33465,8 @@ Lorsque vous avez éffectuer toutes vos corrections, cliquez sur le bouton &quot
         <location filename="../themes/themestrings.h" line="2153"/>
         <source>You Haven&apos;t Scheduled Any Programs To Be Recorded!
 To schedule a recording, exit this screen and select &apos;Program Guide&apos; or &apos;Program Finder&apos;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous n&apos;avez programmé aucun enregistrement !
+Pour programmer un enregistrement, quittez cet écran et sélectionnez &apos;Guide des programmes&apos; ou &apos;Recherche de programme&apos;.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2154"/>
@@ -33499,7 +33504,8 @@ Pour planifier un enregistrement, quitter cet écran et aller dans le &apos;Guid
         <location filename="../themes/themestrings.h" line="2159"/>
         <source>You Haven&apos;t Scheduled Any Programs To Be Recorded
  To schedule a recording, exit this screen and select &apos;Program Guide&apos; or &apos;Program Finder&apos; </source>
-        <translation type="unfinished"></translation>
+        <translation>Vous n&apos;avez programmé aucun enregistrement
+ Pour programmer un enregistrement, quittez cet écran et sélectionnez &apos;Guide des programmes&apos; ou &apos;Recherche de programme&apos; </translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2160"/>
@@ -33507,7 +33513,10 @@ Pour planifier un enregistrement, quitter cet écran et aller dans le &apos;Guid
 
 To schedule a recording, exit this screen and
 Select &apos;Program Guide&apos; or &apos;Program Finder&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous n&apos;avez programmé aucun enregistrement
+
+Pour programmer un enregistrement, quittez cet écran et
+sélectionnez &apos;Guide des programmes&apos; ou &apos;Recherche de programme&apos;</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2161"/>
@@ -33526,17 +33535,17 @@ Quand votre requète est complète, pressez &quot;OK&quot; pour effectuer la rec
     <message>
         <location filename="../themes/themestrings.h" line="2163"/>
         <source>You haven&apos;t made any changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous n&apos;avez fait aucune modification</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2164"/>
         <source>You haven&apos;t made any changes in your Schedule.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous n&apos;avez fait aucune modification dans votre programmation.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2165"/>
         <source>You may enter a value here or cancel to continue using the Spinbox.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous pouvez saisir une valeur ici, ou annuler pour continuer à utiliser le sélecteur numérique.</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2166"/>
@@ -33643,22 +33652,22 @@ Quand votre requète est complète, pressez &quot;OK&quot; pour effectuer la rec
     <message>
         <location filename="../themes/themestrings.h" line="2184"/>
         <source>browse your Pictures library</source>
-        <translation type="unfinished"></translation>
+        <translation>parcourir votre photothèque</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2185"/>
         <source>callsign: %callsign%</source>
-        <translation type="unfinished"></translation>
+        <translation>indicatif : %callsign%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2186"/>
         <source>dddd,  MMMM dd,  yyyy  |  hh:mm AP</source>
-        <translation type="unfinished"></translation>
+        <translation>dddd  d  MMMM  yyyy  |  HH:mm</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2187"/>
         <source>dddd, MMMM dd, yyyy  |</source>
-        <translation type="unfinished"></translation>
+        <translation>dddd d MMMM yyyy  |</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2188"/>
@@ -33677,7 +33686,7 @@ dd MMMM yyyy</translation>
     <message>
         <location filename="../themes/themestrings.h" line="2190"/>
         <source>decoded/free:</source>
-        <translation type="unfinished"></translation>
+        <translation>décodées/libres :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2191"/>
@@ -33687,7 +33696,7 @@ dd MMMM yyyy</translation>
     <message>
         <location filename="../themes/themestrings.h" line="2192"/>
         <source>h.264</source>
-        <translation type="unfinished"></translation>
+        <translation>h.264</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2193"/>
@@ -33697,19 +33706,21 @@ dd MMMM yyyy</translation>
     <message>
         <location filename="../themes/themestrings.h" line="2194"/>
         <source>hh:mm AP</source>
-        <translation type="unfinished"></translation>
+        <translation>HH:mm</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2195"/>
         <source>key pressed:
 %osd_number_entry%</source>
-        <translation type="unfinished"></translation>
+        <translation>touche pressée :
+%osd_number_entry%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2196"/>
         <source>message:
 %message_text%</source>
-        <translation type="unfinished"></translation>
+        <translation>message :
+%message_text%</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2197"/>
@@ -33724,7 +33735,7 @@ dd MMMM yyyy</translation>
     <message>
         <location filename="../themes/themestrings.h" line="2199"/>
         <source>no info available</source>
-        <translation type="unfinished"></translation>
+        <translation>aucune information disponible</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2200"/>
@@ -33744,7 +33755,7 @@ dd MMMM yyyy</translation>
     <message>
         <location filename="../themes/themestrings.h" line="2203"/>
         <source>publisher:</source>
-        <translation type="unfinished">éditeur:</translation>
+        <translation>éditeur :</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2204"/>
@@ -33769,7 +33780,7 @@ dd MMMM yyyy</translation>
     <message>
         <location filename="../themes/themestrings.h" line="2208"/>
         <source>smart</source>
-        <translation type="unfinished">smart</translation>
+        <translation>smart</translation>
     </message>
     <message>
         <location filename="../themes/themestrings.h" line="2209"/>

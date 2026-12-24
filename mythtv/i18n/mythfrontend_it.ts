@@ -11451,12 +11451,12 @@ Attendere...</translation>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1676"/>
         <source>Always display closed captioning or subtitles</source>
-        <translation>Mostra sempre didascalie o sottotitoli</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1681"/>
         <source>If enabled, captions will be displayed when playing back recordings or watching Live TV. Closed Captioning can be turned on or off by pressing &quot;T&quot; duringplayback.</source>
-        <translation>Se abilitato, le didascalie verranno visualizzate durante la riproduzione delle registrazioni o la Diretta TV. Le didascalie possono essere abilitate o disabilitate premendo &quot;T&quot; durante la riproduzione.</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1693"/>
@@ -12653,7 +12653,12 @@ Vuo veramentei eliminare:</translation>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="138"/>
         <source>Use FFmpeg&apos;s original MPEG-TS demuxer</source>
-        <translation>Usa demuxer originale MPEG-TS di FFmpeg</translation>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../programs/mythfrontend/globalsettings.cpp" line="142"/>
+        <source>Experimental: Enable this setting to use FFmpeg&apos;s native demuxer. Try this when encountering playback issues.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="152"/>
@@ -13005,11 +13010,6 @@ non può essere vuoto.</translation>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1780"/>
         <source>Action on playback exit</source>
         <translation>Azione all&apos;uscita della riproduzione</translation>
-    </message>
-    <message>
-        <location filename="../programs/mythfrontend/globalsettings.cpp" line="142"/>
-        <source>Experimental: Enable this setting to use FFmpeg&apos;s native demuxer. Try this when encountering playback issues.</source>
-        <translation>Sperimentale: Attiva questa impostazione per usare il demuxer FFmpeg nativo: Prova ad utilizzarla in caso di errori di riproduzione.</translation>
     </message>
     <message>
         <location filename="../programs/mythfrontend/globalsettings.cpp" line="1782"/>
