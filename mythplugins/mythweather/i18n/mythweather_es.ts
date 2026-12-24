@@ -6,37 +6,37 @@
     <message>
         <location filename="../mythweather/weatherUtils.cpp" line="18"/>
         <source>Current Conditions</source>
-        <translation type="unfinished">Condiciones actuales</translation>
+        <translation>Condiciones actuales</translation>
     </message>
     <message>
         <location filename="../mythweather/weatherUtils.cpp" line="21"/>
         <source>Three Day Forecast</source>
-        <translation type="unfinished">Pronóstico a 3 días</translation>
+        <translation>Pronóstico a 3 días</translation>
     </message>
     <message>
         <location filename="../mythweather/weatherUtils.cpp" line="24"/>
         <source>18 Hour Forecast</source>
-        <translation type="unfinished">Pronóstico de 18 horas</translation>
+        <translation>Pronóstico de 18 horas</translation>
     </message>
     <message>
         <location filename="../mythweather/weatherUtils.cpp" line="27"/>
         <source>Severe Weather Alerts</source>
-        <translation type="unfinished">Alertas por temporal</translation>
+        <translation>Alertas por temporal</translation>
     </message>
     <message>
         <location filename="../mythweather/weatherUtils.cpp" line="30"/>
         <source>Six Day Forecast</source>
-        <translation type="unfinished">Pronóstico a 6 días</translation>
+        <translation>Pronóstico a 6 días</translation>
     </message>
     <message>
         <location filename="../mythweather/weatherUtils.cpp" line="33"/>
         <source>Static Map</source>
-        <translation type="unfinished">Mapa estático</translation>
+        <translation>Mapa estático</translation>
     </message>
     <message>
         <location filename="../mythweather/weatherUtils.cpp" line="36"/>
         <source>Animated Map</source>
-        <translation type="unfinished">Mapa animado</translation>
+        <translation>Mapa animado</translation>
     </message>
 </context>
 <context>
@@ -55,22 +55,14 @@
         <translation>Buscar</translation>
     </message>
     <message>
-        <source>Searching ...</source>
-        <translation type="vanished">Buscando ...</translation>
-    </message>
-    <message>
-        <source>Searching ... Results: %1</source>
-        <translation type="vanished">Buscando ... resultados: %1</translation>
-    </message>
-    <message>
         <location filename="../mythweather/weatherSetup.cpp" line="897"/>
         <source>Searching...</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscando ...</translation>
     </message>
     <message>
         <location filename="../mythweather/weatherSetup.cpp" line="919"/>
         <source>Searching... Results: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscando ... Resultados: %1</translation>
     </message>
     <message>
         <location filename="../mythweather/weatherSetup.cpp" line="972"/>
@@ -101,37 +93,6 @@
         <location filename="../mythweather/mythweather.cpp" line="56"/>
         <source>Search List</source>
         <translation>Lista de búsqueda</translation>
-    </message>
-</context>
-<context>
-    <name>QObject</name>
-    <message>
-        <source>Current Conditions</source>
-        <translation type="vanished">Condiciones actuales</translation>
-    </message>
-    <message>
-        <source>Three Day Forecast</source>
-        <translation type="vanished">Pronóstico a 3 días</translation>
-    </message>
-    <message>
-        <source>18 Hour Forecast</source>
-        <translation type="vanished">Pronóstico de 18 horas</translation>
-    </message>
-    <message>
-        <source>Severe Weather Alerts</source>
-        <translation type="vanished">Alertas por temporal</translation>
-    </message>
-    <message>
-        <source>Six Day Forecast</source>
-        <translation type="vanished">Pronóstico a 6 días</translation>
-    </message>
-    <message>
-        <source>Static Map</source>
-        <translation type="vanished">Mapa estático</translation>
-    </message>
-    <message>
-        <source>Animated Map</source>
-        <translation type="vanished">Mapa animado</translation>
     </message>
 </context>
 <context>
@@ -257,10 +218,6 @@
         <location filename="../mythweather/sourceManager.cpp" line="93"/>
         <source>Searching for scripts</source>
         <translation>Buscando scripts</translation>
-    </message>
-    <message>
-        <source>Script %1 is still running when trying to do update, Make sure it isn&apos;t hanging, make sure timeout values are sane... Not running this time around</source>
-        <translation type="vanished">El script %1 se estaba ejecutando cuando se ha intentado actualizar. Asegúrese que no está bloqueado, y el tiempo de respuesta es correcto... No se ha ejecutado esta vez</translation>
     </message>
 </context>
 <context>
@@ -974,17 +931,17 @@
     <message>
         <location filename="themestrings.h" line="97"/>
         <source>Wind Direction: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Dirección del viento: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="98"/>
         <source>Wind(Dir)</source>
-        <translation type="unfinished"></translation>
+        <translation>Viento (dir.)</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="99"/>
         <source>Wind(Gust)</source>
-        <translation type="unfinished"></translation>
+        <translation>Viento (rachas)</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="95"/>
@@ -1069,45 +1026,37 @@
     <message>
         <location filename="themestrings.h" line="94"/>
         <source>Wind (Gust):</source>
-        <translation type="unfinished"></translation>
+        <translation>Viento (rachas):</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="7"/>
         <source>: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="6"/>
         <source>100%</source>
-        <translation type="unfinished"></translation>
+        <translation>100%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="30"/>
         <source>Global Weather Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración global de El Tiempo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="59"/>
         <source>Seconds to display each page</source>
-        <translation type="unfinished"></translation>
+        <translation>Segundos a mostrar cada página</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="51"/>
         <source>Retrieve data in the background</source>
-        <translation type="unfinished"></translation>
+        <translation>Obtener datos en segundo plano</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="28"/>
         <source>General weather options</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>This screen governs the behavior of the weather screens.  You can enable a background weather update which will run regardless of being on the weather screen, and configure how many seconds each screen will display.
-
-When you are done configuring the Weather Plugin, click &quot;Finish&quot; to continue.</source>
-        <translation type="vanished">Esta pantalla controla el comportamiento de la pantalla del tiempo. Puede actviar una actualización del tiempo en segundo plano que se ejecutará independientemente, y configure cuantos segundos se mostrará cada pantalla
-
-Cuando termine de configurar el plugin del tiempo, pulse &quot;Finalizar&quot; para continuar.</translation>
+        <translation>Opciones generales de El Tiempo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="50"/>
@@ -1181,62 +1130,62 @@ Cuando termine los cambios, pulse &quot;Finalizar&quot; para continuar.</transla
     <message>
         <location filename="themestrings.h" line="13"/>
         <source>Configure your global weather settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurar los ajustes globales del tiempo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="14"/>
         <source>Configure your weather</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurar el tiempo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="16"/>
         <source>Display</source>
-        <translation type="unfinished"></translation>
+        <translation>Pantalla</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="19"/>
         <source>Enter location:</source>
-        <translation type="unfinished"></translation>
+        <translation>Introduzca la ubicación:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="21"/>
         <source>Enter your current location, nearest large town or city. In some countries postal codes are also supported. Hit the right or down arrow to continue.</source>
-        <translation type="unfinished"></translation>
+        <translation>Introduzca su ubicación actual o la ciudad más cercana. En algunos países también se admiten códigos postales. Pulse la flecha derecha o abajo para continuar.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="24"/>
         <source>Feels Like: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sensación térmica: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="26"/>
         <source>General Mythweather options</source>
-        <translation type="unfinished"></translation>
+        <translation>Opciones generales de Mythweather</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="27"/>
         <source>General weather</source>
-        <translation type="unfinished"></translation>
+        <translation>Tiempo - general</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="33"/>
         <source>High: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Máx.: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="36"/>
         <source>Humidity: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Humedad: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="41"/>
         <source>Low: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Mín.: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="42"/>
         <source>N/A</source>
-        <translation type="unfinished"></translation>
+        <translation>N/A</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="44"/>
@@ -1246,134 +1195,136 @@ Cuando termine los cambios, pulse &quot;Finalizar&quot; para continuar.</transla
     <message>
         <location filename="themestrings.h" line="45"/>
         <source>Precip: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Precip.: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="48"/>
         <source>Pressure: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Presión: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="49"/>
         <source>Results</source>
-        <translation type="unfinished"></translation>
+        <translation>Resultados</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="53"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="56"/>
         <source>Screen setup</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración de la pantalla</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="58"/>
         <source>Search locations for your weather forecast</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar ubicaciones para su pronóstico del tiempo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="61"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="62"/>
         <source>Setup sources for your weather forecast</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurar las fuentes de su pronóstico del tiempo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="67"/>
         <source>Source setup</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración de las fuentes</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="68"/>
         <source>Sources</source>
-        <translation type="unfinished">Fuentes</translation>
+        <translation>Fuentes</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="70"/>
         <source>Temp: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Temp.: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="72"/>
         <source>This screen governs the behavior of the weather screens.  You can enable a background weather update which will run regardless of being on the weather screen, and configure how many seconds each screen will display.
 
 When you are done configuring the weather plugin, click &quot;Finish&quot; to continue.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esta pantalla controla el comportamiento de las pantallas de El Tiempo. Puede activar una actualización de El Tiempo en segundo plano que se ejecutará independientemente, y configurar cuántos segundos se mostrará cada pantalla
+
+Cuando termine de configurar el complemento de El Tiempo, pulse &quot;Finalizar&quot; para continuar.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="73"/>
         <source>This screen governs the behavior of the weather screens. You can enable a background weather update which will run regardless of being on the weather screen, and configure how many seconds each screen will display. When you are done configuring the weather plugin, click &quot;Finish&quot; to continue.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esta pantalla controla el comportamiento de las pantallas de El Tiempo. Puede activar una actualización de El Tiempo en segundo plano que se ejecutará independientemente y configurar cuántos segundos se mostrará cada pantalla. Cuando termine de configurar el complemento de El Tiempo, pulse &quot;Finalizar&quot; para continuar.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="77"/>
         <source>Visibility: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Visibilidad: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="78"/>
         <source>Visibilty</source>
-        <translation type="unfinished"></translation>
+        <translation>Visibilidad</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="79"/>
         <source>WEATHER</source>
-        <translation type="unfinished"></translation>
+        <translation>TIEMPO</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="82"/>
         <source>Weather Global Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes globales del tiempo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="84"/>
         <source>Weather Report</source>
-        <translation type="unfinished"></translation>
+        <translation>Informe del tiempo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="89"/>
         <source>Weather Source Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes de las fuentes del tiempo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="91"/>
         <source>Weather forecasts to</source>
-        <translation type="unfinished"></translation>
+        <translation>Pronósticos del tiempo para</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="92"/>
         <source>Weather forecasts to display on screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Pronósticos del tiempo para mostrar en pantalla</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="93"/>
         <source>Weather settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración de El Tiempo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="100"/>
         <source>Wind(Gust):</source>
-        <translation type="unfinished"></translation>
+        <translation>Viento (ráfagas):</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="101"/>
         <source>Wind(Gust): %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Viento (ráfagas): %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="102"/>
         <source>dddd,  MMMM dd,  yyyy  |  hh:mm AP</source>
-        <translation type="unfinished"></translation>
+        <translation>dddd,  d  MMMM  yyyy  |  HH:mm</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="103"/>
         <source>updating</source>
-        <translation type="unfinished"></translation>
+        <translation>actualizando</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="86"/>
@@ -1393,16 +1344,12 @@ When you are done configuring the weather plugin, click &quot;Finish&quot; to co
     <message>
         <location filename="themestrings.h" line="83"/>
         <source>Weather Location Search</source>
-        <translation type="unfinished">Búscar localización</translation>
+        <translation>Búsqueda de localidades</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="80"/>
         <source>Weather</source>
         <translation>Tiempo</translation>
-    </message>
-    <message>
-        <source>Global Setup</source>
-        <translation type="vanished">Configuración global</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="55"/>
@@ -1438,10 +1385,6 @@ When you are done configuring the weather plugin, click &quot;Finish&quot; to co
         <location filename="themestrings.h" line="23"/>
         <source>Feels Like:</source>
         <translation>Sensación térmica:</translation>
-    </message>
-    <message>
-        <source>General weather plugin options</source>
-        <translation type="vanished">Opciones generales del plugin del tiempo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="54"/>

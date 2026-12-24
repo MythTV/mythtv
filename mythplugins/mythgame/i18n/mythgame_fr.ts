@@ -69,7 +69,7 @@
     <message>
         <location filename="../mythgame/gamesettings.cpp" line="175"/>
         <source>MythGame Settings -- General</source>
-        <translation type="unfinished">MythGame -- Réglages généraux</translation>
+        <translation>MythGame -- Réglages généraux</translation>
     </message>
 </context>
 <context>
@@ -193,24 +193,24 @@ L&apos;enlever de la base de données ?</translation>
     <message>
         <location filename="../mythgame/gamesettings.cpp" line="353"/>
         <source>Game Players</source>
-        <translation type="unfinished">Émulateurs</translation>
+        <translation>Émulateurs</translation>
     </message>
     <message>
         <location filename="../mythgame/gamesettings.cpp" line="360"/>
         <source>(New Game Player)</source>
-        <translation type="unfinished">(Nouvel émulateur)</translation>
+        <translation>(Nouvel émulateur)</translation>
     </message>
     <message>
         <location filename="../mythgame/gamesettings.cpp" line="366"/>
         <source>%1 (%2)</source>
         <comment>Game player/emulator display</comment>
         <extracomment>%1 is the player/emulator name, %2 is the type of player/emulator</extracomment>
-        <translation type="unfinished">%1 (%2)</translation>
+        <translation>%1 (%2)</translation>
     </message>
     <message>
         <location filename="../mythgame/gamesettings.cpp" line="398"/>
         <source>Player Name</source>
-        <translation type="unfinished">Nom de l&apos;émulateur</translation>
+        <translation>Nom de l&apos;émulateur</translation>
     </message>
 </context>
 <context>
@@ -363,190 +363,6 @@ L&apos;enlever de la base de données ?</translation>
     </message>
 </context>
 <context>
-    <name>MythGameGeneralSettings</name>
-    <message>
-        <source>Game display order</source>
-        <translation type="vanished">Ordre d&apos;affichage des jeux</translation>
-    </message>
-    <message>
-        <source>Order in which to sort the games - this is for all systems. Available choices: system, year, genre and gamename</source>
-        <translation type="vanished">Ordre dans lequel les jeux sont triés - concerne tous les systèmes. Choix disponibles : system, year, genre et gamename</translation>
-    </message>
-    <message>
-        <source>Favorite display order</source>
-        <translation type="vanished">Ordre d&apos;affichage des favoris</translation>
-    </message>
-    <message>
-        <source>Order in which to sort the games marked as favorites - this is for all systems. Available choices: system, year, genre and gamename</source>
-        <translation type="vanished">Ordre dans lequel trier les jeux marqués comme favoris - concerne tous les systèmes. Choix disponibles : system, year, genre et gamename</translation>
-    </message>
-    <message>
-        <source>Indepth Game Scan</source>
-        <translation type="vanished">Analyse en profondeur du jeu</translation>
-    </message>
-    <message>
-        <source>Enabling this causes a game scan to gather CRC values and attempt to find out more detailed information about the game: NOTE this can greatly increase the time a game scan takes based on the amount of games scanned.</source>
-        <translation type="vanished">Cocher ceci provoque une analyse du jeu pour rassembler les valeurs CRC et tenter de trouver des informations détaillées sur le jeu. NOTE : ceci peut grandement augmenter le temps qu&apos;une analyse des jeux peut prendre en fonction du nombre de jeux analysés.</translation>
-    </message>
-    <message>
-        <source>Prompt for removal of deleted ROM(s)</source>
-        <translation type="vanished">Afficher une invite pour la suppression des ROMs effacées</translation>
-    </message>
-    <message>
-        <source>This enables a prompt for removing deleted ROMs from the database during a game scan</source>
-        <translation type="vanished">Active une invite pour la suppression des ROMs effacées de la base de données durant une analyse des jeux</translation>
-    </message>
-    <message>
-        <source>Display Files Names in Game Tree</source>
-        <translation type="vanished">Afficher les noms de fichiers dans l&apos;arborescence des jeux</translation>
-    </message>
-    <message>
-        <source>Enabling this causes the filenames to be displayed in the game tree rather than the trimmed/looked up game name</source>
-        <translation type="vanished">Provoque l&apos;affichage des noms de fichiers dans l&apos;arborescence des jeux plutôt que le nom tronqué/extrait du jeu</translation>
-    </message>
-    <message>
-        <source>Hash filenames in display</source>
-        <translation type="vanished">Calcul d&apos;empreinte des fichiers affichés</translation>
-    </message>
-    <message>
-        <source>Enable hashing of names in the display tree. This can make navigating long lists a little faster</source>
-        <translation type="vanished">Active le calcul d&apos;empreinte des noms dans l&apos;arborescence d&apos;affichage. Ceci peut légèrement accélérer la navigation des longues listes</translation>
-    </message>
-    <message>
-        <source>Directory where Game Screenshots are stored</source>
-        <translation type="vanished">Répertoire de stockage des copies d&apos;écrans des jeux</translation>
-    </message>
-    <message>
-        <source>This directory will be the default browse location when assigning screenshots.</source>
-        <translation type="vanished">Ce répertoire sera l&apos;emplacement de navigation par défaut lors de l&apos;assignation des copies d&apos;écran.</translation>
-    </message>
-    <message>
-        <source>Directory where Game Fanart is stored</source>
-        <translation type="vanished">Répertoire de stockage des affiches personnalisées des jeux</translation>
-    </message>
-    <message>
-        <source>This directory will be the default browse location when assigning fanart.</source>
-        <translation type="vanished">Ce répertoire sera l&apos;emplacement de navigation par défaut lors de l&apos;assignation des affiches personnalisées.</translation>
-    </message>
-    <message>
-        <source>Directory where Game Boxart is stored</source>
-        <translation type="vanished">Répertoire de stockage des pochettes des jeux</translation>
-    </message>
-    <message>
-        <source>This directory will be the default browse location when assigning boxart.</source>
-        <translation type="vanished">Ce répertoire sera l&apos;emplacement de navigation par défaut lors de l&apos;assignation des pochettes.</translation>
-    </message>
-    <message>
-        <source>MythGame Settings -- General</source>
-        <translation type="vanished">MythGame -- Réglages généraux</translation>
-    </message>
-</context>
-<context>
-    <name>MythGamePlayerEditor</name>
-    <message>
-        <source>(New Game Player)</source>
-        <translation type="vanished">(Nouvel émulateur)</translation>
-    </message>
-    <message>
-        <source>Game Player Menu</source>
-        <translation type="vanished">Menu des émulateurs</translation>
-    </message>
-    <message>
-        <source>Edit...</source>
-        <translation type="vanished">Éditer ...</translation>
-    </message>
-    <message>
-        <source>Delete...</source>
-        <translation type="vanished">Supprimer ...</translation>
-    </message>
-    <message>
-        <source>Are you sure you want to delete this item?</source>
-        <translation type="vanished">Étes-vous sûr de vouloir supprimer cet élément ?</translation>
-    </message>
-    <message>
-        <source>Yes, delete It</source>
-        <translation type="vanished">Oui</translation>
-    </message>
-    <message>
-        <source>No, don&apos;t</source>
-        <translation type="vanished">Non</translation>
-    </message>
-    <message>
-        <source>Game Players</source>
-        <translation type="vanished">Émulateurs</translation>
-    </message>
-</context>
-<context>
-    <name>MythGamePlayerSettings</name>
-    <message>
-        <source>Allow games to span multiple ROMs/disks</source>
-        <translation type="vanished">Permettre aux jeux de s&apos;étaler sur plusieurs ROMs/disques</translation>
-    </message>
-    <message>
-        <source>This setting means that we will look for items like game.1.rom, game.2.rom and consider them a single game.</source>
-        <translation type="vanished">Ce réglage signifie que nous allons chercher des éléments tels que jeu.1.rom, jeu.2.rom et les considérer comme un seul jeu.</translation>
-    </message>
-    <message>
-        <source>Command</source>
-        <translation type="vanished">Commande</translation>
-    </message>
-    <message>
-        <source>Binary and optional parameters. Multiple commands separated with &apos;;&apos; . Use %s for the ROM name. %d1, %d2, %d3 and %d4 represent disks in a multidisk/game. %s auto appended if not specified</source>
-        <translation type="vanished">Paramètres binaires et optionnels. Commandes multiples possibles avec le séparateur &apos;;&apos;. Utiliser %s pour le nom de la ROM et %d1, %d2, %d3 et %d4 pour les disques des jeux en ayant plusieurs. %s est automatiquement ajouté s&apos;il n&apos;est pas spécifié</translation>
-    </message>
-    <message>
-        <source>Type</source>
-        <extracomment>Game type</extracomment>
-        <translation type="vanished">Type</translation>
-    </message>
-    <message>
-        <source>Type of Game/Emulator. Mostly for informational purposes and has little effect on the function of your system.</source>
-        <translation type="vanished">Type de jeu/émulateur. Principalement à titre d&apos;information et avec peu d&apos;effet sur le fonctionnement de votre système.</translation>
-    </message>
-    <message>
-        <source>ROM Path</source>
-        <translation type="vanished">Chemin de la ROM</translation>
-    </message>
-    <message>
-        <source>Location of the ROM files for this emulator</source>
-        <translation type="vanished">Emplacement des fichiers ROM pour cet émulateur</translation>
-    </message>
-    <message>
-        <source>Working Directory</source>
-        <translation type="vanished">Répertoire de travail</translation>
-    </message>
-    <message>
-        <source>Directory to change to before launching emulator. Blank is usually fine</source>
-        <translation type="vanished">Répertoire à atteindre avant de lancer l&apos;émulateur. Laisser vide ne pose pas de souci en général</translation>
-    </message>
-    <message>
-        <source>File Extensions</source>
-        <translation type="vanished">Extensions de fichier</translation>
-    </message>
-    <message>
-        <source>A comma separated list of all file extensions for this emulator. Blank means any file under ROM PATH is considered to be used with this emulator</source>
-        <translation type="vanished">Liste de toutes les extensions de fichiers séparées par une virgule utilisables par cet émulateur. Un blanc signifie que tous les fichiers dans le répertoire de la ROM sont utilisables avec cet émulateur</translation>
-    </message>
-    <message>
-        <source>Game Player Setup</source>
-        <translation type="vanished">Réglages de l&apos;émulateur</translation>
-    </message>
-    <message>
-        <source>%1 (%2)</source>
-        <comment>Game player/emulator display</comment>
-        <extracomment>%1 is the player/emulator name, %2 is the type of player/emulator</extracomment>
-        <translation type="vanished">%1 (%2)</translation>
-    </message>
-    <message>
-        <source>Player Name</source>
-        <translation type="vanished">Nom de l&apos;émulateur</translation>
-    </message>
-    <message>
-        <source>Name of this Game and or Emulator</source>
-        <translation type="vanished">Nom de ce jeu et/ou émulateur</translation>
-    </message>
-</context>
-<context>
     <name>ThemeUI</name>
     <message>
         <location filename="themestrings.h" line="103"/>
@@ -627,72 +443,72 @@ L&apos;enlever de la base de données ?</translation>
     <message>
         <location filename="themestrings.h" line="87"/>
         <source>ROM:</source>
-        <translation type="unfinished"></translation>
+        <translation>ROM :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="89"/>
         <source>Rompath:</source>
-        <translation type="unfinished"></translation>
+        <translation>Chemin de la ROM :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="90"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarder</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="92"/>
         <source>Screenshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Capture d&apos;écran</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="94"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="95"/>
         <source>Search Boxart</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher une pochette</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="96"/>
         <source>Search Fanart</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher une affiche personnalisée</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="97"/>
         <source>Search Screenshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher une capture d&apos;écran</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="98"/>
         <source>Select Game</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner un jeu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="99"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="100"/>
         <source>Starring:</source>
-        <translation type="unfinished"></translation>
+        <translation>Avec :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="101"/>
         <source>System</source>
-        <translation type="unfinished"></translation>
+        <translation>Système</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="105"/>
         <source>Systems:</source>
-        <translation type="unfinished"></translation>
+        <translation>Systèmes :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="107"/>
         <source>Type</source>
-        <translation type="unfinished">Type</translation>
+        <translation>Type</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="108"/>
@@ -737,7 +553,7 @@ L&apos;enlever de la base de données ?</translation>
     <message>
         <location filename="themestrings.h" line="110"/>
         <source>Year: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Année : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="111"/>
@@ -863,49 +679,52 @@ L&apos;enlever de la base de données ?</translation>
         <location filename="themestrings.h" line="5"/>
         <source>%00x00| - %%&quot;|SUBTITLE|&quot;
 %%|YEARSTARS| - %%DESCRIPTION%</source>
-        <translation type="unfinished"></translation>
+        <translation>%00x00| - %%&quot;|SUBTITLE|&quot;
+%%|YEARSTARS| - %%DESCRIPTION%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="7"/>
         <source>%Published by |publisher|%%, |YEAR%</source>
-        <translation type="unfinished"></translation>
+        <translation>%Publié par |publisher|%%, |YEAR%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="8"/>
         <source>%&quot;|SUBTITLE|&quot;
 
 %%DESCRIPTION%</source>
-        <translation type="unfinished"></translation>
+        <translation>%&quot;|SUBTITLE|&quot;
+
+%%DESCRIPTION%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="9"/>
         <source>%cast%</source>
-        <translation type="unfinished"></translation>
+        <translation>%cast%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="10"/>
         <source>%playcount% times</source>
-        <translation type="unfinished"></translation>
+        <translation>%playcount% fois</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="11"/>
         <source>%romname%%, |(rompath)%</source>
-        <translation type="unfinished"></translation>
+        <translation>%romname%%, |(rompath)%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="13"/>
         <source>Add game to Favorites:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter le jeu aux favoris :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="14"/>
         <source>Add games to your</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter des jeux à votre</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="16"/>
         <source>Add to favorites:</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter aux favoris :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="17"/>
@@ -915,158 +734,153 @@ L&apos;enlever de la base de données ?</translation>
     <message>
         <location filename="themestrings.h" line="19"/>
         <source>CRC</source>
-        <translation type="unfinished"></translation>
+        <translation>CRC</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="23"/>
         <source>Clear data of all your games</source>
-        <translation type="unfinished"></translation>
+        <translation>Effacer les données de tous vos jeux</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="24"/>
         <source>Clear your game</source>
-        <translation type="unfinished"></translation>
+        <translation>Effacer votre jeu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="29"/>
         <source>Configure game emulators</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les émulateurs de jeu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="30"/>
         <source>Configure your game</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer votre jeu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="31"/>
         <source>Country</source>
-        <translation type="unfinished"></translation>
+        <translation>Pays</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="34"/>
         <source>Coverart</source>
-        <translation type="unfinished"></translation>
+        <translation>Pochette</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="35"/>
         <source>Coverart:</source>
-        <translation type="unfinished"></translation>
+        <translation>Pochette :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="36"/>
         <source>Customize meta data of your games</source>
-        <translation type="unfinished"></translation>
+        <translation>Personnaliser les métadonnées de vos jeux</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="37"/>
         <source>Data</source>
-        <translation type="unfinished"></translation>
+        <translation>Données</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="39"/>
         <source>Description: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Description : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="40"/>
         <source>Detailed information about your game</source>
-        <translation type="unfinished"></translation>
+        <translation>Informations détaillées sur votre jeu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="46"/>
         <source>Fanart</source>
-        <translation type="unfinished"></translation>
+        <translation>Affiche personnalisée</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="50"/>
         <source>File:</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier : </translation>
     </message>
     <message>
         <location filename="themestrings.h" line="51"/>
         <source>Filename</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom de fichier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="54"/>
         <source>GAMES</source>
-        <translation type="unfinished"></translation>
+        <translation>JEUX</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="58"/>
         <source>Game Type:</source>
-        <translation type="unfinished"></translation>
+        <translation>Type de jeu :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="59"/>
         <source>Game details</source>
-        <translation type="unfinished"></translation>
+        <translation>Détails du jeu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="60"/>
         <source>Game folders and general</source>
-        <translation type="unfinished"></translation>
+        <translation>Répertoires de jeux et général</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="62"/>
         <source>Game folders and general settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Répertoires de jeux et réglages généraux</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="64"/>
         <source>Game plot:</source>
-        <translation type="unfinished"></translation>
+        <translation>Intrigue du jeu :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="70"/>
         <source>Library</source>
-        <translation type="unfinished"></translation>
+        <translation>Bibliothèque</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="71"/>
         <source>Metadata</source>
-        <translation type="unfinished"></translation>
+        <translation>Métadonnées</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="73"/>
         <source>Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="74"/>
         <source>Navigation</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigation</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="77"/>
         <source>Path:</source>
-        <translation type="unfinished"></translation>
+        <translation>Chemin :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="80"/>
         <source>Players</source>
-        <translation type="unfinished"></translation>
+        <translation>Joueurs</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="82"/>
         <source>Publisher</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditeur</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="84"/>
         <source>ROM Path:</source>
         <oldsource>ROM Name:</oldsource>
-        <translation type="unfinished">Nom de la ROM :</translation>
-    </message>
-    <message>
-        <location filename="themestrings.h" line="84"/>
-        <source>ROM Path:</source>
         <translation>Chemin de la ROM :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="85"/>
         <source>ROM path</source>
-        <translation type="unfinished"></translation>
+        <translation>Chemin de la ROM</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="86"/>
@@ -1076,17 +890,17 @@ L&apos;enlever de la base de données ?</translation>
     <message>
         <location filename="themestrings.h" line="112"/>
         <source>_</source>
-        <translation type="unfinished"></translation>
+        <translation>_</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="113"/>
         <source>genre:</source>
-        <translation type="unfinished"></translation>
+        <translation>genre :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="114"/>
         <source>system:</source>
-        <translation type="unfinished"></translation>
+        <translation>système :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="38"/>

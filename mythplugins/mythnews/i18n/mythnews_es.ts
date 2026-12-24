@@ -11,17 +11,17 @@
     <message>
         <location filename="../mythnews/libmythnews.cpp" line="47"/>
         <source>Update news items</source>
-        <translation type="unfinished">Actualizar noticias</translation>
+        <translation>Actualizar noticias</translation>
     </message>
     <message>
         <location filename="../mythnews/libmythnews.cpp" line="49"/>
         <source>Force update news items</source>
-        <translation type="unfinished">Forzar actualización de noticias</translation>
+        <translation>Forzar la actualización de noticias</translation>
     </message>
     <message>
         <location filename="../mythnews/libmythnews.cpp" line="51"/>
         <source>Cancel news item updating</source>
-        <translation type="unfinished">Cancelar la actualización de noticias</translation>
+        <translation>Cancelar la actualización de noticias</translation>
     </message>
 </context>
 <context>
@@ -39,30 +39,22 @@
     <message>
         <location filename="../mythnews/mythnews.cpp" line="615"/>
         <source>Manage Feeds</source>
-        <translation type="unfinished"></translation>
+        <translation>Gestionar canales</translation>
     </message>
     <message>
         <location filename="../mythnews/mythnews.cpp" line="616"/>
         <source>Add Feed</source>
-        <translation type="unfinished"></translation>
+        <translation>Añadir canal</translation>
     </message>
     <message>
         <location filename="../mythnews/mythnews.cpp" line="619"/>
         <source>Edit Feed</source>
-        <translation type="unfinished"></translation>
+        <translation>Editar canal</translation>
     </message>
     <message>
         <location filename="../mythnews/mythnews.cpp" line="620"/>
         <source>Delete Feed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation type="vanished">Cancelar</translation>
-    </message>
-    <message>
-        <source>Edit News Site</source>
-        <translation type="vanished">Editar Fuente Noticias</translation>
+        <translation>Eliminar canal</translation>
     </message>
     <message>
         <location filename="../mythnews/mythnews.cpp" line="106"/>
@@ -70,21 +62,9 @@
         <translation>MythNews no tiene configurado ningún sitio.</translation>
     </message>
     <message>
-        <source>%1 of %2 (%3 percent)</source>
-        <translation type="vanished">%1 de %2 (%3 por ciento)</translation>
-    </message>
-    <message>
         <location filename="../mythnews/mythnews.cpp" line="522"/>
         <source>No browser command set! MythNews needs MythBrowser to be installed.</source>
         <translation>No hay ningún navegador configurado! MythNews necesita que MythBrowser esté instalado.</translation>
-    </message>
-    <message>
-        <source>Add News Site</source>
-        <translation type="vanished">Añadir Fuente Noticias</translation>
-    </message>
-    <message>
-        <source>Delete News Site</source>
-        <translation type="vanished">Borrar Fuente Noticias</translation>
     </message>
     <message>
         <location filename="../mythnews/mythnews.cpp" line="602"/>
@@ -147,7 +127,7 @@
     <message>
         <location filename="../mythnews/newssite.cpp" line="237"/>
         <source>No Cached News.</source>
-        <translation type="unfinished">Sin noticias almacenadas en caché.</translation>
+        <translation>No hay noticias en el archivo temporal.</translation>
     </message>
     <message>
         <location filename="../mythnews/newssite.cpp" line="256"/>
@@ -157,7 +137,7 @@
     <message>
         <location filename="../mythnews/newssite.cpp" line="264"/>
         <source>Showing Cached News.</source>
-        <translation type="unfinished">Mostrando noticias almacenadas en caché.</translation>
+        <translation>Mostrando noticias almacenadas temporalmente.</translation>
     </message>
     <message>
         <location filename="../mythnews/newssite.cpp" line="284"/>
@@ -168,13 +148,6 @@
         <location filename="../mythnews/newssite.cpp" line="229"/>
         <source>Retrieve Failed. </source>
         <translation>Descarga fallida. </translation>
-    </message>
-</context>
-<context>
-    <name>QObject</name>
-    <message>
-        <source>Downloading media...</source>
-        <translation type="vanished">Obteniendo recurso...</translation>
     </message>
 </context>
 <context>
@@ -236,7 +209,7 @@ Cuando haya terminado de editar, seleccione &quot;OK&quot; o &quot;Cancelar&quot
     <message>
         <location filename="themestrings.h" line="9"/>
         <source>Bookmark Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>Administrador de Favoritos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="40"/>
@@ -253,17 +226,19 @@ Cuando haya terminado de editar, seleccione &quot;OK&quot; o &quot;Cancelar&quot
         <source>%&quot;|SUBTITLE|&quot;
 
 %%DESCRIPTION%</source>
-        <translation type="unfinished"></translation>
+        <translation>%&quot;|SUBTITLE|&quot;
+
+%%DESCRIPTION%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="11"/>
         <source>Categories</source>
-        <translation type="unfinished"></translation>
+        <translation>Categorías</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="14"/>
         <source>Choose sites you want to receive news from</source>
-        <translation type="unfinished"></translation>
+        <translation>Elija los sitios de los que desea recibir noticias</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="15"/>
@@ -273,172 +248,172 @@ Cuando haya terminado de editar, seleccione &quot;OK&quot; o &quot;Cancelar&quot
     <message>
         <location filename="themestrings.h" line="16"/>
         <source>Choose which news channels interest you</source>
-        <translation type="unfinished"></translation>
+        <translation>Elija los canales de noticias que le interesan</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="17"/>
         <source>Date:</source>
-        <translation type="unfinished"></translation>
+        <translation>Fecha:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="21"/>
         <source>Enclosures:</source>
-        <translation type="unfinished"></translation>
+        <translation>Adjuntos:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="24"/>
         <source>Is Podcast:</source>
-        <translation type="unfinished"></translation>
+        <translation>Es un podcast:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="25"/>
         <source>NEWS</source>
-        <translation type="unfinished"></translation>
+        <translation>NOTICIAS</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="26"/>
         <source>Name site:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre del sitio:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="28"/>
         <source>Needs Download:</source>
-        <translation type="unfinished"></translation>
+        <translation>Necesita descarga:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="29"/>
         <source>News</source>
-        <translation type="unfinished"></translation>
+        <translation>Noticias</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="32"/>
         <source>News Feeds Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes de los canales de noticias</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="35"/>
         <source>News catagories</source>
-        <translation type="unfinished"></translation>
+        <translation>Categorías de noticias</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="36"/>
         <source>News settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes de noticias</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="37"/>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation>No</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="38"/>
         <source>No news sites available, please configure your subscriptions using the configuration menu</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay sitios de noticias disponibles, configure sus suscripciones en el menú de configuración</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="39"/>
         <source>Not Applicable</source>
-        <translation type="unfinished"></translation>
+        <translation>No aplicable</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="43"/>
         <source>RSS Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Editor RSS</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="44"/>
         <source>RSS Icon:</source>
-        <translation type="unfinished"></translation>
+        <translation>Icono RSS:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="45"/>
         <source>RSS Newsfeeds</source>
-        <translation type="unfinished"></translation>
+        <translation>Canales de noticias RSS</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="46"/>
         <source>RSS URL:</source>
-        <translation type="unfinished"></translation>
+        <translation>URL RSS:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="47"/>
         <source>RSS feed is podcast:</source>
-        <translation type="unfinished"></translation>
+        <translation>El canal RSS es un podcast:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="48"/>
         <source>RSS feed name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre del canal RSS:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="49"/>
         <source>Rating</source>
-        <translation type="unfinished"></translation>
+        <translation>Puntuación</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="50"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="51"/>
         <source>Select a feed to views</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccione un canal para verlo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="52"/>
         <source>Site icon:</source>
-        <translation type="unfinished"></translation>
+        <translation>Icono del sitio:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="53"/>
         <source>Subscribe to News Feeds</source>
-        <translation type="unfinished"></translation>
+        <translation>Suscribirse a canales de noticias</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="54"/>
         <source>Title:</source>
-        <translation type="unfinished"></translation>
+        <translation>Título:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="55"/>
         <source>URL site:</source>
-        <translation type="unfinished"></translation>
+        <translation>URL del sitio:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="57"/>
         <source>Unknown</source>
-        <translation type="unfinished">Desconocido</translation>
+        <translation>Desconocido</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="58"/>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizar</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="60"/>
         <source>You Haven&apos;t Specified Any News Feeds.</source>
-        <translation type="unfinished"></translation>
+        <translation>No ha especificado ningún canal de noticias.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="18"/>
         <source>Edit News</source>
-        <translation type="unfinished"></translation>
+        <translation>Editar noticias</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="30"/>
         <source>News Config</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración de las noticias</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="7"/>
         <source>Available Categories</source>
-        <translation type="unfinished"></translation>
+        <translation>Categorías disponibles</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="8"/>
         <source>Available Sites</source>
-        <translation type="unfinished"></translation>
+        <translation>Sitios disponibles</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="31"/>
@@ -448,7 +423,7 @@ Cuando haya terminado de editar, seleccione &quot;OK&quot; o &quot;Cancelar&quot
     <message>
         <location filename="themestrings.h" line="33"/>
         <source>News Settings</source>
-        <translation type="unfinished">Ajustes de las noticias</translation>
+        <translation>Configuración de noticias</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="12"/>
@@ -474,26 +449,6 @@ Cuando haya terminado de editar, seleccione &quot;OK&quot; o &quot;Cancelar&quot
         <location filename="themestrings.h" line="41"/>
         <source>Ok</source>
         <translation>OK</translation>
-    </message>
-    <message>
-        <source>Contexts</source>
-        <translation type="vanished">Contextos</translation>
-    </message>
-    <message>
-        <source>Actions</source>
-        <translation type="vanished">Acciones</translation>
-    </message>
-    <message>
-        <source>RSS Feeds</source>
-        <translation type="vanished">Fuentes RSS</translation>
-    </message>
-    <message>
-        <source>MythNews Configuration</source>
-        <translation type="vanished">Configuración de MythNews</translation>
-    </message>
-    <message>
-        <source>Minutes</source>
-        <translation type="vanished">Minutos</translation>
     </message>
 </context>
 </TS>

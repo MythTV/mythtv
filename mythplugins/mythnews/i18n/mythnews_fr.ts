@@ -261,7 +261,9 @@ Après modifications, taper &quot;Valider&quot; ou &quot;Annuler&quot; pour cont
         <source>%&quot;|SUBTITLE|&quot;
 
 %%DESCRIPTION%</source>
-        <translation type="unfinished"></translation>
+        <translation>%&quot;|SUBTITLE|&quot;
+
+%%DESCRIPTION%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="7"/>
@@ -276,7 +278,7 @@ Après modifications, taper &quot;Valider&quot; ou &quot;Annuler&quot; pour cont
     <message>
         <location filename="themestrings.h" line="11"/>
         <source>Categories</source>
-        <translation type="unfinished"></translation>
+        <translation>Catégories</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="12"/>
@@ -286,147 +288,147 @@ Après modifications, taper &quot;Valider&quot; ou &quot;Annuler&quot; pour cont
     <message>
         <location filename="themestrings.h" line="14"/>
         <source>Choose sites you want to receive news from</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisissez les sites dont vous voulez recevoir les actualités</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="16"/>
         <source>Choose which news channels interest you</source>
-        <translation type="unfinished"></translation>
+        <translation>Choisissez les chaînes d&apos;actualités qui vous intéressent</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="17"/>
         <source>Date:</source>
-        <translation type="unfinished"></translation>
+        <translation>Date :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="21"/>
         <source>Enclosures:</source>
-        <translation type="unfinished"></translation>
+        <translation>Pièces jointes :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="24"/>
         <source>Is Podcast:</source>
-        <translation type="unfinished"></translation>
+        <translation>Est un podcast :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="25"/>
         <source>NEWS</source>
-        <translation type="unfinished"></translation>
+        <translation>ACTUALITÉS</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="26"/>
         <source>Name site:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom du site :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="28"/>
         <source>Needs Download:</source>
-        <translation type="unfinished"></translation>
+        <translation>Téléchargement nécessaire :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="32"/>
         <source>News Feeds Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages des flux d&apos;actualités</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="35"/>
         <source>News catagories</source>
-        <translation type="unfinished"></translation>
+        <translation>Catégories d&apos;actualités</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="36"/>
         <source>News settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages des actualités</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="37"/>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation>Non</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="38"/>
         <source>No news sites available, please configure your subscriptions using the configuration menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun site d&apos;actualités disponible, veuillez configurer vos abonnements dans le menu de configuration</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="39"/>
         <source>Not Applicable</source>
-        <translation type="unfinished"></translation>
+        <translation>Sans objet</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="43"/>
         <source>RSS Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditeur RSS</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="44"/>
         <source>RSS Icon:</source>
-        <translation type="unfinished"></translation>
+        <translation>Icône RSS :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="45"/>
         <source>RSS Newsfeeds</source>
-        <translation type="unfinished"></translation>
+        <translation>Flux d&apos;actualités RSS</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="46"/>
         <source>RSS URL:</source>
-        <translation type="unfinished"></translation>
+        <translation>URL RSS :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="47"/>
         <source>RSS feed is podcast:</source>
-        <translation type="unfinished"></translation>
+        <translation>Le flux RSS est un podcast :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="48"/>
         <source>RSS feed name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom du flux RSS :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="49"/>
         <source>Rating</source>
-        <translation type="unfinished"></translation>
+        <translation>Évaluation</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="50"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarder</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="51"/>
         <source>Select a feed to views</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner un flux à afficher</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="52"/>
         <source>Site icon:</source>
-        <translation type="unfinished"></translation>
+        <translation>Icône du site :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="53"/>
         <source>Subscribe to News Feeds</source>
-        <translation type="unfinished"></translation>
+        <translation>S&apos;abonner à des flux d&apos;actualités</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="54"/>
         <source>Title:</source>
-        <translation type="unfinished"></translation>
+        <translation>Titre :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="55"/>
         <source>URL site:</source>
-        <translation type="unfinished"></translation>
+        <translation>URL du site :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="57"/>
         <source>Unknown</source>
-        <translation type="unfinished">Inconnu</translation>
+        <translation>Inconnu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="58"/>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>Mise à jour</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="62"/>
@@ -442,15 +444,6 @@ Après modifications, taper &quot;Valider&quot; ou &quot;Annuler&quot; pour cont
         <location filename="themestrings.h" line="19"/>
         <source>Edit RSS News Feed</source>
         <translation>Editer un nouveau flux RSS</translation>
-    </message>
-    <message>
-        <source>Contexts</source>
-        <translatorcomment>à valider</translatorcomment>
-        <translation type="vanished">Contextes</translation>
-    </message>
-    <message>
-        <source>Actions</source>
-        <translation type="vanished">Actions</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="31"/>

@@ -6,22 +6,22 @@
     <message>
         <location filename="../mythnetvision/mythnetvision.cpp" line="69"/>
         <source>Internet Television Client - Search</source>
-        <translation type="unfinished">Cliente de Televisión por Internet - Buscar</translation>
+        <translation>Cliente de televisión por Internet - Buscar</translation>
     </message>
     <message>
         <location filename="../mythnetvision/mythnetvision.cpp" line="71"/>
         <source>Internet Television Client - Site/Tree View</source>
-        <translation type="unfinished"></translation>
+        <translation>Cliente de televisión por Internet - Vista de sitio/árbol</translation>
     </message>
     <message>
         <location filename="../mythnetvision/mythnetvision.cpp" line="74"/>
         <source>Previous Page</source>
-        <translation type="unfinished">Página Anterior</translation>
+        <translation>Página Anterior</translation>
     </message>
     <message>
         <location filename="../mythnetvision/mythnetvision.cpp" line="76"/>
         <source>Next Page</source>
-        <translation type="unfinished">Página Siguiente</translation>
+        <translation>Página Siguiente</translation>
     </message>
 </context>
 <context>
@@ -29,28 +29,29 @@
     <message>
         <location filename="../mythnetvision/netbase.cpp" line="54"/>
         <source>Downloading Video...</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargando vídeo...</translation>
     </message>
     <message>
         <location filename="../mythnetvision/netbase.cpp" line="147"/>
         <source>No browser command set! MythNetTree needs MythBrowser installed to display the video.</source>
-        <translation type="unfinished"></translation>
+        <translation>¡No se ha definido un navegador! MythNetTree necesita que MythBrowser esté instalado para mostrar el vídeo.</translation>
     </message>
     <message>
         <location filename="../mythnetvision/netbase.cpp" line="184"/>
         <source>Are you sure you want to delete this file?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Estás seguro de querer borrar este archivo?</translation>
     </message>
     <message>
         <location filename="../mythnetvision/netbase.cpp" line="243"/>
         <source>Downloading Video...
 (%1 of %2 MB)</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargando vídeo...
+(%1 de %2 MB)</translation>
     </message>
     <message>
         <location filename="../mythnetvision/netbase.cpp" line="273"/>
         <source>Error downloading video to backend.</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al descargar el vídeo al servidor.</translation>
     </message>
 </context>
 <context>
@@ -58,7 +59,7 @@
     <message>
         <location filename="../mythnetvision/neteditorbase.cpp" line="76"/>
         <source>Querying Backend for Internet Content Sources...</source>
-        <translation type="unfinished"></translation>
+        <translation>Consultando al servidor sobre fuentes de contenidos en Internet...</translation>
     </message>
 </context>
 <context>
@@ -71,7 +72,7 @@
     <message>
         <location filename="../mythnetvision/netsearch.cpp" line="191"/>
         <source>Stream Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Emitir vídeo</translation>
     </message>
     <message>
         <location filename="../mythnetvision/netsearch.cpp" line="193"/>
@@ -106,12 +107,12 @@
     <message>
         <location filename="../mythnetvision/netsearch.cpp" line="233"/>
         <source>Skip 10 Pages Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Retroceder 10 páginas</translation>
     </message>
     <message>
         <location filename="../mythnetvision/netsearch.cpp" line="237"/>
         <source>Skip 10 Pages Forward</source>
-        <translation type="unfinished"></translation>
+        <translation>Saltar 10 páginas</translation>
     </message>
     <message>
         <location filename="../mythnetvision/netsearch.cpp" line="240"/>
@@ -127,22 +128,12 @@
         <location filename="../mythnetvision/netsearch.cpp" line="314"/>
         <location filename="../mythnetvision/netsearch.cpp" line="332"/>
         <source>Changing to page %1 of search &quot;%2&quot;...</source>
-        <translation type="unfinished">Cambiando a la página %1 de búsqueda &quot;%2&quot;...</translation>
+        <translation>Cambiando a la página %1 de búsqueda &quot;%2&quot;...</translation>
     </message>
     <message>
         <location filename="../mythnetvision/netsearch.cpp" line="408"/>
         <source>Timed out waiting for query to finish.  API might be down.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Are you sure you want to delete this file?</source>
-        <translation type="vanished">¿Estás seguro de querer borrar este archivo?</translation>
-    </message>
-    <message>
-        <source>This file already downloaded to:
-%1</source>
-        <translation type="vanished">Este archivo ya fue descargado en:
-%1</translation>
+        <translation>Caducado; esperando a que finalice la consulta.  La API puede estar desconectada.</translation>
     </message>
 </context>
 <context>
@@ -150,17 +141,17 @@
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="32"/>
         <source>RSS Feeds</source>
-        <translation type="unfinished"></translation>
+        <translation>Fuentes RSS</translation>
     </message>
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="33"/>
         <source>Searches</source>
-        <translation type="unfinished"></translation>
+        <translation>Búsquedas</translation>
     </message>
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="34"/>
         <source>Downloaded Files</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivos descargados</translation>
     </message>
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="400"/>
@@ -170,7 +161,7 @@
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="424"/>
         <source>Stream Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Emitir vídeo</translation>
     </message>
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="425"/>
@@ -210,7 +201,7 @@
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="454"/>
         <source>Switch to Browse View</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar a vista de exploración</translation>
     </message>
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="461"/>
@@ -220,7 +211,7 @@
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="465"/>
         <source>Update Site Maps</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizar mapas de sitio</translation>
     </message>
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="466"/>
@@ -231,7 +222,7 @@
         <location filename="../mythnetvision/nettree.cpp" line="467"/>
         <source>Manage Site Subscriptions</source>
         <translatorcomment>Site = Sitios ?</translatorcomment>
-        <translation type="unfinished">Administrar Suscripciones de Sitios</translation>
+        <translation>Administrar Suscripciones de Sitios</translation>
     </message>
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="468"/>
@@ -241,12 +232,12 @@
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="471"/>
         <source>Enable Automatic Site Updates</source>
-        <translation type="unfinished">Activar Actualización Automática de Sitios</translation>
+        <translation>Activar actualización automática de sitios</translation>
     </message>
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="476"/>
         <source>Disable Automatic Site Updates</source>
-        <translation type="unfinished">Desactivar Actualización Automática de Sitios</translation>
+        <translation>Desactivar actualización automática de sitios</translation>
     </message>
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="533"/>
@@ -255,11 +246,7 @@
         <location filename="../mythnetvision/nettree.cpp" line="618"/>
         <source>Back</source>
         <translatorcomment>Retroceder o Atrás?</translatorcomment>
-        <translation type="unfinished">Retroceder</translation>
-    </message>
-    <message>
-        <source>Are you sure you want to delete this file?</source>
-        <translation type="vanished">¿Estás seguro que quieres borrar este archivo?</translation>
+        <translation>Atrás</translation>
     </message>
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="914"/>
@@ -269,7 +256,7 @@
     <message>
         <location filename="../mythnetvision/nettree.cpp" line="928"/>
         <source>Updating Site Maps.  This could take a while...</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizando mapas de sitio.  Esto puede tardar un poco...</translation>
     </message>
 </context>
 <context>
@@ -291,7 +278,7 @@
         <location filename="themestrings.h" line="75"/>
         <source>No search scripts found!  This usually indicates missing prerequisites.</source>
         <translatorcomment>¿Substituir &quot;prerequisitos&quot; por &quot;archivos&quot; o &quot;dependencias&quot; ?</translatorcomment>
-        <translation type="unfinished">¡No se encontraron scripts de búsqueda!  Esto suele indicar que faltan prerequisitos.</translation>
+        <translation>¡No se encontraron guiones de búsqueda!  Esto suele indicar que no se cumplen ciertos requisitos.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="81"/>
@@ -311,353 +298,359 @@
     <message>
         <location filename="themestrings.h" line="60"/>
         <source>Length: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Duración: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="99"/>
         <source>Runtime: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Duración total: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="93"/>
         <source>Rating: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Puntuación: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="5"/>
         <source>%00x00| - %%&quot;|SUBTITLE|&quot;
 %%|RATING| - %%DESCRIPTION%</source>
-        <translation type="unfinished"></translation>
+        <translation>%00x00| - %%&quot;|SUBTITLE|&quot;
+%%|RATING| - %%DESCRIPTION%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="6"/>
         <source>%00x00| - %%&quot;|SUBTITLE|&quot;
 %%|YEARSTARS| - %%DESCRIPTION%</source>
-        <translation type="unfinished"></translation>
+        <translation>%00x00| - %%&quot;|SUBTITLE|&quot;
+%%|YEARSTARS| - %%DESCRIPTION%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="9"/>
         <source>%TITLE%% |SUBTITLE%</source>
-        <translation type="unfinished"></translation>
+        <translation>%TITLE%% |SUBTITLE%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="10"/>
         <source>%TITLE| %%~ |AUTHOR%</source>
-        <translation type="unfinished"></translation>
+        <translation>%TITLE| %%~ |AUTHOR%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="11"/>
         <source>%Userrating: |RATING|
 %%DESCRIPTION%</source>
-        <translation type="unfinished"></translation>
+        <translation>%Puntuación de usuarios: |RATING|
+%%DESCRIPTION%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="12"/>
         <source>%&quot;|SUBTITLE|&quot;
 %%DESCRIPTION%</source>
-        <translation type="unfinished"></translation>
+        <translation>%&quot;|SUBTITLE|&quot;
+%%DESCRIPTION%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="13"/>
         <source>%&quot;|SUBTITLE|&quot;
 
 %%DESCRIPTION%</source>
-        <translation type="unfinished"></translation>
+        <translation>%&quot;|SUBTITLE|&quot;
+
+%%DESCRIPTION%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="14"/>
         <source>%author%%, |date%</source>
-        <translation type="unfinished"></translation>
+        <translation>%author%%, |date%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="15"/>
         <source>%resolution%%, |filesize_str%% (|length|)%</source>
-        <translation type="unfinished"></translation>
+        <translation>%resolution%%, |filesize_str%% (|length|)%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="16"/>
         <source>%resolution|, %%filesize_str| %</source>
-        <translation type="unfinished"></translation>
+        <translation>%resolution|, %%filesize_str| %</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="17"/>
         <source>%|(RATING)%</source>
-        <translation type="unfinished"></translation>
+        <translation>%|(RATING)%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="23"/>
         <source>Browse Internet video</source>
-        <translation type="unfinished"></translation>
+        <translation>Explorar vídeos de Internet</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="28"/>
         <source>Can&apos;t find any search scripts!  This usually indicates missing search script prerequisities.  Try running a script from the command line.</source>
-        <translation type="unfinished"></translation>
+        <translation>¡No se encontró ningún script de búsqueda!  Normalmente esto indica que faltan requisitos previos de los scripts de búsqueda.  Pruebe a ejecutar un script desde la línea de comandos.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="29"/>
         <source>Can&apos;t find any search scripts! This usually indicates missing search script prerequisites. Try running a script from the command line.</source>
-        <translation type="unfinished"></translation>
+        <translation>¡No se encontró ningún script de búsqueda! Normalmente esto indica que faltan requisitos previos de los scripts de búsqueda. Pruebe a ejecutar un script desde la línea de comandos.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="35"/>
         <source>Created by %author%%, |date%</source>
-        <translation type="unfinished"></translation>
+        <translation>Creado por %author%%, |date%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="36"/>
         <source>Date Posted:</source>
-        <translation type="unfinished"></translation>
+        <translation>Fecha de publicación:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="37"/>
         <source>Date:</source>
-        <translation type="unfinished"></translation>
+        <translation>Fecha:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="45"/>
         <source>Edit RSS Subscriptions</source>
-        <translation type="unfinished"></translation>
+        <translation>Editar suscripciones RSS</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="48"/>
         <source>Episode %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Episodio %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="49"/>
         <source>Episode:</source>
-        <translation type="unfinished"></translation>
+        <translation>Episodio:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="51"/>
         <source>Feed Description:</source>
-        <translation type="unfinished"></translation>
+        <translation>Descripción del canal RSS:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="54"/>
         <source>File Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamaño del archivo:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="55"/>
         <source>INTERNET VIDEO BROWSER</source>
-        <translation type="unfinished"></translation>
+        <translation>EXPLORADOR DE VÍDEOS DE INTERNET</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="56"/>
         <source>INTERNET VIDEOS LIST</source>
-        <translation type="unfinished"></translation>
+        <translation>LISTA DE VÍDEOS DE INTERNET</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="57"/>
         <source>Internet Video Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Explorador de vídeos de Internet</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="61"/>
         <source>Manage RSS Subscribtions</source>
-        <translation type="unfinished"></translation>
+        <translation>Gestionar suscripciones RSS</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="68"/>
         <source>Netvision Browse View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista de exploración de Netvision</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="69"/>
         <source>Netvision Gallery View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista de galería de Netvision</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="70"/>
         <source>Netvision List View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista de lista de Netvision</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="71"/>
         <source>Netvision Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Búsqueda de Netvision</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="72"/>
         <source>Netvision Site Grabbers</source>
-        <translation type="unfinished"></translation>
+        <translation>Capturadores de sitios de Netvision</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="76"/>
         <source>No sites configured!</source>
-        <translation type="unfinished"></translation>
+        <translation>¡No hay sitios configurados!</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="77"/>
         <source>Not applicable</source>
-        <translation type="unfinished"></translation>
+        <translation>No aplicable</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="78"/>
         <source>Not available</source>
-        <translation type="unfinished"></translation>
+        <translation>No disponible</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="79"/>
         <source>Ok</source>
-        <translation type="unfinished"></translation>
+        <translation>Ok</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="80"/>
         <source>Page</source>
-        <translation type="unfinished"></translation>
+        <translation>Página</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="82"/>
         <source>Posted:</source>
-        <translation type="unfinished"></translation>
+        <translation>Publicado:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="84"/>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Previsualizar</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="85"/>
         <source>RSS Author:</source>
-        <translation type="unfinished"></translation>
+        <translation>Autor RSS:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="86"/>
         <source>RSS Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Editor RSS</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="87"/>
         <source>RSS Feed Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre del canal RSS:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="88"/>
         <source>RSS Overview</source>
-        <translation type="unfinished"></translation>
+        <translation>Resumen RSS</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="89"/>
         <source>RSS Subscriptions</source>
-        <translation type="unfinished"></translation>
+        <translation>Suscripciones RSS</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="90"/>
         <source>RSS URL:</source>
-        <translation type="unfinished"></translation>
+        <translation>URL RSS:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="92"/>
         <source>Rating:</source>
-        <translation type="unfinished"></translation>
+        <translation>Puntuación:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="95"/>
         <source>Resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Resolución</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="96"/>
         <source>Resolution:</source>
-        <translation type="unfinished"></translation>
+        <translation>Resolución:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="98"/>
         <source>Runtime:</source>
-        <translation type="unfinished"></translation>
+        <translation>Duración:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="100"/>
         <source>SEARCH INTERNET VIDEOS</source>
-        <translation type="unfinished"></translation>
+        <translation>BUSCAR VÍDEOS DE INTERNET</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="103"/>
         <source>Search Internet Videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar vídeos de Internet</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="105"/>
         <source>Search Site:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sitio de búsqueda:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="106"/>
         <source>Search String:</source>
-        <translation type="unfinished"></translation>
+        <translation>Texto de búsqueda:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="111"/>
         <source>Season and Episode:</source>
-        <translation type="unfinished"></translation>
+        <translation>Temporada y episodio:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="112"/>
         <source>Select icon image</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar la imagen del icono</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="116"/>
         <source>Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamaño:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="118"/>
         <source>Stream type:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tipo de flujo:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="122"/>
         <source>Unknown</source>
-        <translation type="unfinished"></translation>
+        <translation>Desconocido</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="125"/>
         <source>VIDEO GALLERY</source>
-        <translation type="unfinished"></translation>
+        <translation>GALERÍA DE VÍDEOS</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="126"/>
         <source>Video Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Explorador de vídeos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="127"/>
         <source>Video Gallery</source>
-        <translation type="unfinished"></translation>
+        <translation>Galería de vídeos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="128"/>
         <source>Video List</source>
-        <translation type="unfinished"></translation>
+        <translation>Lista de vídeos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="129"/>
         <source>Video Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Búsqueda de vídeos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="130"/>
         <source>Video length:</source>
-        <translation type="unfinished"></translation>
+        <translation>Duración del vídeo:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="131"/>
         <source>Videos - Gallery</source>
-        <translation type="unfinished"></translation>
+        <translation>Vídeos - Galería</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="132"/>
         <source>Videos - Tree</source>
-        <translation type="unfinished"></translation>
+        <translation>Vídeos - Árbol</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="136"/>
         <source>rating</source>
-        <translation type="unfinished"></translation>
+        <translation>puntuación</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="47"/>
@@ -670,7 +663,9 @@
         <source>Type the URL to an RSS 2.0 media feed below.  If editing an existing feed, modify any of the values you like.  Press &quot;Save&quot; to save/subscribe.
 
 For new subscriptions, you can simply enter the URL and click &quot;Save.&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Teclee debajo el URL de un canal de medios RSS 2.0. Si está editando un canal ya existente, modifique los valores que desee. Pulse &quot;Guardar&quot; para guardar/suscribirse.
+
+Para nuevas suscripciones, simplemente introduzca el URL y pulse &quot;Guardar&quot;</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="119"/>
@@ -745,60 +740,63 @@ For new subscriptions, you can simply enter the URL and click &quot;Save.&quot;<
     <message>
         <location filename="themestrings.h" line="108"/>
         <source>Search Videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar Vídeos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="30"/>
         <source>Can&apos;t find any search scripts!
 This usually indicates missing search script prerequisities.
 Try running a script from the command line.</source>
-        <translation type="unfinished"></translation>
+        <translation>¡No se encontraron guiones de búsqueda!
+Esto suele indicar que no se cumplen ciertos requisitos para los guiones de búsqueda.
+Intente ejecutar un guión desde la línea de órdenes.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="38"/>
         <source>Delete</source>
-        <translation type="unfinished">Borrar</translation>
+        <translation>Borrar</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="42"/>
         <source>Download this feed automatically:</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargar este canal automáticamente:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="33"/>
         <source>Choose Image:</source>
-        <translation type="unfinished"></translation>
+        <translation>Elegir imagen:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="67"/>
         <source>NetVision Tree</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista NetVision</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="134"/>
         <source>You haven&apos;t added any Sites/RSS Feeds yet! To add a site, press MENU, then choose &quot;Scan/Manage Subscriptions,&quot; then &quot;Manage Site Subscriptions.&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>¡Aún no ha añadido un Sitio/Canal RSS!  Para añadir un sitio, pulse MENU, luego seleccione &quot;Buscar/Gestionar suscripciones,&quot; y luego &quot;Gestionar suscripciones a sitios.&quot;</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="65"/>
         <source>NetVision Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Navegador NetVision</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="135"/>
         <source>You haven&apos;t added any Sites/RSS Feeds yet!
 To add a site, press MENU, then choose &quot;Scan/Manage Subscriptions,&quot; then &quot;Manage Site Subscriptions.&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>¡Aún no ha añadido un Sitio/Canal RSS!
+Para añadir un sitio, pulse MENU, luego seleccione &quot;Buscar/Gestionar suscripciones,&quot; y luego &quot;Gestionar suscripciones a sitios.&quot;</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="66"/>
         <source>NetVision Gallery</source>
-        <translation type="unfinished"></translation>
+        <translation>Galería NetVision</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="104"/>
         <source>Search Net Videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar vídeos en la red</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="107"/>
@@ -819,7 +817,7 @@ To add a site, press MENU, then choose &quot;Scan/Manage Subscriptions,&quot; th
         <location filename="themestrings.h" line="27"/>
         <source>Can&apos;t find any search scripts!  This usually indicates missing search script prerequisites.  Try running a script from the command line.</source>
         <translatorcomment>¿Cambiar prerequisitos por archivo/dependencia/etc.?</translatorcomment>
-        <translation type="unfinished">¡No se encontraron scripts de búsqueda!  Esto suele indicar que faltan prerequisitos para los scripts de búsqueda.  Prueba a ejecutar un script desde la línea de comandos.</translation>
+        <translation>¡No se encontraron guiones de búsqueda!  Esto suele indicar que no se cumplen ciertos requisitos para los guiones de búsqueda.  Intente ejecutar un guión desde la línea de órdenes.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="63"/>
@@ -879,7 +877,7 @@ To add a site, press MENU, then choose &quot;Scan/Manage Subscriptions,&quot; th
     <message>
         <location filename="themestrings.h" line="24"/>
         <source>Browse Net Videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Explorar vídeos en la red</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="83"/>
@@ -889,7 +887,7 @@ To add a site, press MENU, then choose &quot;Scan/Manage Subscriptions,&quot; th
     <message>
         <location filename="themestrings.h" line="97"/>
         <source>Runtime</source>
-        <translation type="unfinished"></translation>
+        <translation>Tiempo de ejecución</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="19"/>
@@ -904,37 +902,37 @@ To add a site, press MENU, then choose &quot;Scan/Manage Subscriptions,&quot; th
     <message>
         <location filename="themestrings.h" line="7"/>
         <source>%1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="102"/>
         <source>Search Internet Video</source>
-        <translation type="unfinished">Buscar Videos de Internet</translation>
+        <translation>Buscar vídeos en Internet</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="113"/>
         <source>Select to change image</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccione para cambiar la imagen</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="59"/>
         <source>Internet Video List</source>
-        <translation type="unfinished"></translation>
+        <translation>Lista de vídeos de Internet</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="124"/>
         <source>User Rating: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Puntuación del usuario: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="26"/>
         <source>By: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Por: %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="58"/>
         <source>Internet Video Gallery</source>
-        <translation type="unfinished"></translation>
+        <translation>Galería de vídeos de Internet</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="18"/>
@@ -943,22 +941,26 @@ To add a site, press MENU, then choose &quot;Scan/Manage Subscriptions,&quot; th
 Part |PARTNUMBER| of %%PARTTOTAL%%
 
 Author: |AUTHOR%</source>
-        <translation type="unfinished"></translation>
+        <translation>%|RATING| %%|(STARS|) %%DESCRIPTION%%
+
+Parte |PARTNUMBER| de %%PARTTOTAL%%
+
+Autor: |AUTHOR%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="109"/>
         <source>Search popular video sites</source>
-        <translation type="unfinished">Buscar sitios populares de videos</translation>
+        <translation>Buscar sitios populares de vídeos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="22"/>
         <source>Browse Internet Video</source>
-        <translation type="unfinished"></translation>
+        <translation>Explorar vídeos de Internet</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="25"/>
         <source>Browse highlights and entire sites</source>
-        <translation type="unfinished"></translation>
+        <translation>Explorar vídeos destacados y sitios completos</translation>
     </message>
 </context>
 </TS>

@@ -722,7 +722,7 @@ possibles sont : GENRE, ARTIST, ALBUM, TRACK, TITLE, YEAR</translation>
         <location filename="../mythmusic/musiccommon.cpp" line="1407"/>
         <location filename="../mythmusic/musiccommon.cpp" line="2303"/>
         <source>Browse Music Library</source>
-        <translation type="unfinished"></translation>
+        <translation>Parcourir la bibliothèque musicale</translation>
     </message>
     <message>
         <location filename="../mythmusic/musiccommon.cpp" line="1418"/>
@@ -842,19 +842,19 @@ possibles sont : GENRE, ARTIST, ALBUM, TRACK, TITLE, YEAR</translation>
         <location filename="../mythmusic/musiccommon.cpp" line="2501"/>
         <location filename="../mythmusic/musiccommon.cpp" line="2509"/>
         <source>Play Now</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire maintenant</translation>
     </message>
     <message>
         <location filename="../mythmusic/musiccommon.cpp" line="1603"/>
         <location filename="../mythmusic/musiccommon.cpp" line="2511"/>
         <source>Prefer Play Now</source>
-        <translation type="unfinished"></translation>
+        <translation>Préférer Lire maintenant</translation>
     </message>
     <message>
         <location filename="../mythmusic/musiccommon.cpp" line="1607"/>
         <location filename="../mythmusic/musiccommon.cpp" line="2504"/>
         <source>Prefer Add Tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Préférer Ajouter les pistes</translation>
     </message>
     <message>
         <location filename="../mythmusic/musiccommon.cpp" line="2194"/>
@@ -1358,17 +1358,9 @@ Annulation et resoumission de votre demande</translation>
         <translation>Configurateur média de MythMusic 1/2</translation>
     </message>
     <message>
-        <source>MythMusic audio CD</source>
-        <translation type="vanished">MythMusic - CD audio</translation>
-    </message>
-    <message>
         <location filename="../mythmusic/mythmusic.cpp" line="871"/>
         <source>MythMusic Media Handler 2/2</source>
         <translation>Configurateur média de MythMusic 2/2</translation>
-    </message>
-    <message>
-        <source>MythMusic audio files</source>
-        <translation type="vanished">MythMusic - Fichiers audio</translation>
     </message>
     <message>
         <location filename="../mythmusic/mythmusic.cpp" line="826"/>
@@ -1557,7 +1549,7 @@ Catégorie : %1 - Nom : %2</translation>
         <location filename="../mythmusic/playlisteditorview.cpp" line="748"/>
         <location filename="../mythmusic/playlisteditorview.cpp" line="754"/>
         <source>Play Now</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire maintenant</translation>
     </message>
     <message>
         <location filename="../mythmusic/playlisteditorview.cpp" line="329"/>
@@ -1693,7 +1685,7 @@ Nom : %1</translation>
         <location filename="../mythmusic/musicbrainz.cpp" line="192"/>
         <location filename="../mythmusic/musicbrainz.cpp" line="200"/>
         <source>Various Artists</source>
-        <translation type="unfinished">Artistes divers</translation>
+        <translation>Artistes divers</translation>
     </message>
 </context>
 <context>
@@ -1927,22 +1919,18 @@ Voulez-vous supprimer définitivement le(s) fichier(s) existant(s) ?</translatio
         <location filename="../mythmusic/searchview.cpp" line="294"/>
         <location filename="../mythmusic/searchview.cpp" line="301"/>
         <source>Play Now</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire maintenant</translation>
     </message>
     <message>
         <location filename="../mythmusic/searchview.cpp" line="193"/>
         <location filename="../mythmusic/searchview.cpp" line="302"/>
         <source>Prefer Play Now</source>
-        <translation type="unfinished"></translation>
+        <translation>Préférer Lire maintenant</translation>
     </message>
     <message>
         <location filename="../mythmusic/searchview.cpp" line="197"/>
         <source>Prefer Add Tracks</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Add To Playlist And Play</source>
-        <translation type="vanished">Ajouter à la liste de lecture et lire</translation>
+        <translation>Préférer Ajouter les pistes</translation>
     </message>
     <message>
         <location filename="../mythmusic/searchview.cpp" line="201"/>
@@ -1958,7 +1946,7 @@ Voulez-vous supprimer définitivement le(s) fichier(s) existant(s) ?</translatio
     <message>
         <location filename="../mythmusic/searchview.cpp" line="296"/>
         <source>Prefer Add To Playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Préférer Ajouter à la liste de lecture</translation>
     </message>
     <message>
         <location filename="../mythmusic/searchview.cpp" line="311"/>
@@ -2951,27 +2939,27 @@ Diffuseur : %1 - Canal : %2</translation>
     <message>
         <location filename="themestrings.h" line="6"/>
         <source>%1 Matches found:</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 correspondances trouvées :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="9"/>
         <source>%ARTIST% ~ %TITLE%</source>
-        <translation type="unfinished"></translation>
+        <translation>%ARTIST% ~ %TITLE%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="10"/>
         <source>%ARTIST% ~ %TITLE% ~ %ALBUM%</source>
-        <translation type="unfinished"></translation>
+        <translation>%ARTIST% ~ %TITLE% ~ %ALBUM%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="12"/>
         <source>%BROADCASTER% ~ %CHANNEL%</source>
-        <translation type="unfinished"></translation>
+        <translation>%BROADCASTER% ~ %CHANNEL%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="13"/>
         <source>%BROADCASTER% ~ %CHANNEL% ~ %GENRE%</source>
-        <translation type="unfinished"></translation>
+        <translation>%BROADCASTER% ~ %CHANNEL% ~ %GENRE%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="14"/>
@@ -2981,237 +2969,237 @@ Diffuseur : %1 - Canal : %2</translation>
     <message>
         <location filename="themestrings.h" line="15"/>
         <source>%CD Track #: |TRACKNUM%%, |YEAR%%, |GENRE%</source>
-        <translation type="unfinished"></translation>
+        <translation>%Piste CD n° : |TRACKNUM%%, |YEAR%%, |GENRE%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="19"/>
         <source>%DISCNUM%.%TRACKNUM%</source>
-        <translation type="unfinished"></translation>
+        <translation>%DISCNUM%.%TRACKNUM%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="20"/>
         <source>%DISCNUM%/%DISCCOUNT%</source>
-        <translation type="unfinished"></translation>
+        <translation>%DISCNUM%/%DISCCOUNT%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="23"/>
         <source>%PLAYCOUNT%x ~ %LASTPLAYED%</source>
-        <translation type="unfinished"></translation>
+        <translation>%PLAYCOUNT%x ~ %LASTPLAYED%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="26"/>
         <source>%STATION% - %Channel%  | %genre%</source>
-        <translation type="unfinished"></translation>
+        <translation>%STATION% - %Channel%  | %genre%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="27"/>
         <source>%STATION% - %Channel% - %genre%</source>
-        <translation type="unfinished"></translation>
+        <translation>%STATION% - %Channel% - %genre%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="28"/>
         <source>%STATION| - %%CHANNEL%</source>
-        <translation type="unfinished"></translation>
+        <translation>%STATION| - %%CHANNEL%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="31"/>
         <source>%TITLE% - %ARTIST% - %ALBUM%</source>
-        <translation type="unfinished"></translation>
+        <translation>%TITLE% - %ARTIST% - %ALBUM%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="32"/>
         <source>%TITLE%  %ARTIST%  %ALBUM%  %TRACKNUM%</source>
-        <translation type="unfinished"></translation>
+        <translation>%TITLE%  %ARTIST%  %ALBUM%  %TRACKNUM%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="34"/>
         <source>%TITLE% by %ARTIST% on %ALBUM% (%length%)</source>
-        <translation type="unfinished"></translation>
+        <translation>%TITLE% par %ARTIST% sur %ALBUM% (%length%)</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="35"/>
         <source>%TITLE% ~ %ARTIST%</source>
-        <translation type="unfinished"></translation>
+        <translation>%TITLE% ~ %ARTIST%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="36"/>
         <source>%TRACKNUM% - %TITLE% %(|LENGTH|)%</source>
-        <translation type="unfinished"></translation>
+        <translation>%TRACKNUM% - %TITLE% %(|LENGTH|)%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="37"/>
         <source>%TRACKNUM% - %TITLE% - %ARTIST% %(|LENGTH|)%</source>
-        <translation type="unfinished"></translation>
+        <translation>%TRACKNUM% - %TITLE% - %ARTIST% %(|LENGTH|)%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="38"/>
         <source>%TRACKNUM%/%TRACKCOUNT%</source>
-        <translation type="unfinished"></translation>
+        <translation>%TRACKNUM%/%TRACKCOUNT%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="39"/>
         <source>%TRACKNUM| %%TITLE% by %ARTIST% of %ALBUM%</source>
-        <translation type="unfinished"></translation>
+        <translation>%TRACKNUM| %%TITLE% par %ARTIST% de %ALBUM%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="42"/>
         <source>%artist| - %%title%</source>
-        <translation type="unfinished"></translation>
+        <translation>%artist| - %%title%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="44"/>
         <source>%genre%</source>
-        <translation type="unfinished"></translation>
+        <translation>%genre%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="45"/>
         <source>%genre%%, |year%</source>
-        <translation type="unfinished"></translation>
+        <translation>%genre%%, |year%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="46"/>
         <source>%lastplayed% (played: %playcount% times)</source>
-        <translation type="unfinished"></translation>
+        <translation>%lastplayed% (lu %playcount% fois)</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="47"/>
         <source>%length%</source>
-        <translation type="unfinished"></translation>
+        <translation>%length%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="48"/>
         <source>%length% minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>%length% minutes</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="50"/>
         <source>%playlistplayedtime% of %playlisttotaltime%</source>
-        <translation type="unfinished"></translation>
+        <translation>%playlistplayedtime% sur %playlisttotaltime%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="51"/>
         <source>%title% - %artist%</source>
-        <translation type="unfinished"></translation>
+        <translation>%title% - %artist%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="52"/>
         <source>%title% by %artist%</source>
-        <translation type="unfinished"></translation>
+        <translation>%title% par %artist%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="53"/>
         <source>%title%% - |artist%% - |album%</source>
-        <translation type="unfinished"></translation>
+        <translation>%title%% - |artist%% - |album%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="54"/>
         <source>%title| - %%artist%</source>
-        <translation type="unfinished"></translation>
+        <translation>%title| - %%artist%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="55"/>
         <source>%track% - %title% - %artist% (%length%)</source>
-        <translation type="unfinished"></translation>
+        <translation>%track% - %title% - %artist% (%length%)</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="57"/>
         <source>+/- Days:</source>
-        <translation type="unfinished"></translation>
+        <translation>+/- jours :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="58"/>
         <source>0</source>
-        <translation type="unfinished"></translation>
+        <translation>0</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="59"/>
         <source>0%</source>
-        <translation type="unfinished"></translation>
+        <translation>0%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="60"/>
         <source>0000</source>
-        <translation type="unfinished"></translation>
+        <translation>0000</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="61"/>
         <source>10</source>
-        <translation type="unfinished"></translation>
+        <translation>10</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="62"/>
         <source>3:45</source>
-        <translation type="unfinished"></translation>
+        <translation>3:45</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="64"/>
         <source>&gt;&gt; %NEXTARTIST% ~ %NEXTTITLE%</source>
-        <translation type="unfinished"></translation>
+        <translation>&gt;&gt; %NEXTARTIST% ~ %NEXTTITLE%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="65"/>
         <source>Action</source>
-        <translation type="unfinished"></translation>
+        <translation>Action</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="66"/>
         <source>Action on Exit:</source>
-        <translation type="unfinished"></translation>
+        <translation>Action à la sortie :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="69"/>
         <source>Actions</source>
-        <translation type="unfinished">Actions</translation>
+        <translation>Actions</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="72"/>
         <source>Add All New files</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter tous les nouveaux fichiers</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="73"/>
         <source>Add Current</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter l&apos;élément actuel</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="74"/>
         <source>Add New</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter nouveau</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="75"/>
         <source>Add file</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un fichier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="82"/>
         <source>Album Image</source>
-        <translation type="unfinished"></translation>
+        <translation>Image de l&apos;album</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="86"/>
         <source>All ready in database</source>
-        <translation type="unfinished"></translation>
+        <translation>Déjà dans la base de données</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="92"/>
         <source>Artist Image</source>
-        <translation type="unfinished"></translation>
+        <translation>Image de l&apos;artiste</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="98"/>
         <source>Automatically eject CD after Ripping:</source>
-        <translation type="unfinished"></translation>
+        <translation>Éjecter automatiquement le CD après l&apos;extraction :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="103"/>
         <source>Automatically play CDs:</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire automatiquement les CD :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="104"/>
         <source>Bitte Warten ...</source>
-        <translation type="unfinished"></translation>
+        <translation>Veuillez patienter ...</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="106"/>
@@ -3221,122 +3209,122 @@ Diffuseur : %1 - Canal : %2</translation>
     <message>
         <location filename="themestrings.h" line="107"/>
         <source>Buffer:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mémoire-tampon :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="112"/>
         <source>CD</source>
-        <translation type="unfinished">CD</translation>
+        <translation>CD</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="117"/>
         <source>CD burning options</source>
-        <translation type="unfinished"></translation>
+        <translation>Options de gravure de CD</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="125"/>
         <source>Channel Logo:</source>
-        <translation type="unfinished"></translation>
+        <translation>Logo de la chaîne :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="129"/>
         <source>Comp. Artist</source>
-        <translation type="unfinished"></translation>
+        <translation>Artiste comp.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="134"/>
         <source>Configure CD copying options</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les options de copie de CD</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="135"/>
         <source>Configure Music Burn options</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les options de gravure de musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="136"/>
         <source>Configure Music folders and general options</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les répertoires de musique et les options générales</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="137"/>
         <source>Configure Music playback options</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les options de lecture de musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="138"/>
         <source>Configure Music rating options</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les options d&apos;évaluation de la musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="139"/>
         <source>Configure Music visualization options</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les options de visualisation de la musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="141"/>
         <source>Configure settings for</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer les réglages de</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="142"/>
         <source>Configure your CD</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer votre CD</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="146"/>
         <source>Copy your CD into the Music Library</source>
-        <translation type="unfinished"></translation>
+        <translation>Copier votre CD dans la bibliothèque musicale</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="150"/>
         <source>Covert Art</source>
-        <translation type="unfinished"></translation>
+        <translation>Pochette</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="151"/>
         <source>Create playlists with favorite music</source>
-        <translation type="unfinished"></translation>
+        <translation>Créer des listes de lecture avec vos musiques favorites</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="152"/>
         <source>Create your</source>
-        <translation type="unfinished"></translation>
+        <translation>Créer votre</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="153"/>
         <source>Criteria:</source>
-        <translation type="unfinished"></translation>
+        <translation>Critères :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="154"/>
         <source>Current Play List View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vue de la liste de lecture actuelle</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="155"/>
         <source>Current Playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste de lecture actuelle</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="156"/>
         <source>Current Streamlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste de flux actuelle</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="160"/>
         <source>Day:</source>
-        <translation type="unfinished"></translation>
+        <translation>Jour :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="161"/>
         <source>Decrease</source>
-        <translation type="unfinished"></translation>
+        <translation>Diminuer</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="163"/>
         <source>Default Rip quality:</source>
-        <translation type="unfinished"></translation>
+        <translation>Qualité d&apos;extraction par défaut :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="166"/>
@@ -3346,835 +3334,835 @@ Diffuseur : %1 - Canal : %2</translation>
     <message>
         <location filename="themestrings.h" line="169"/>
         <source>Disc No.:</source>
-        <translation type="unfinished"></translation>
+        <translation>N° de disque :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="170"/>
         <source>Disc:</source>
-        <translation type="unfinished"></translation>
+        <translation>Disque :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="173"/>
         <source>Duration</source>
-        <translation type="unfinished"></translation>
+        <translation>Durée</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="175"/>
         <source>Edit Album Art</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer la pochette de l&apos;album</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="178"/>
         <source>Edit Metadata</source>
-        <translation type="unfinished">Editer les métadonnées</translation>
+        <translation>Éditer les métadonnées</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="179"/>
         <source>Edit Order</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer l&apos;ordre</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="181"/>
         <source>Edit meta data of your music</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer les métadonnées de votre musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="182"/>
         <source>Edit meta data of your radio streams</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer les métadonnées de vos flux radio</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="183"/>
         <source>Edit metadata of the radio stream</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer les métadonnées du flux radio</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="184"/>
         <source>Edit your playlists with your favorite music</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer vos listes de lecture avec vos musiques favorites</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="185"/>
         <source>Edit your smart playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer votre liste de lecture intelligente</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="188"/>
         <source>Eject your</source>
-        <translation type="unfinished"></translation>
+        <translation>Éjecter votre</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="196"/>
         <source>Enter:</source>
-        <translation type="unfinished"></translation>
+        <translation>Saisir :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="197"/>
         <source>Field:</source>
-        <translation type="unfinished"></translation>
+        <translation>Champ :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="198"/>
         <source>Fields:</source>
-        <translation type="unfinished"></translation>
+        <translation>Champs :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="199"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="200"/>
         <source>File Already Exists</source>
-        <translation type="unfinished">Le fichier existe déjà</translation>
+        <translation>Le fichier existe déjà</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="201"/>
         <source>File Information</source>
-        <translation type="unfinished"></translation>
+        <translation>Informations sur le fichier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="202"/>
         <source>File Storage location:</source>
-        <translation type="unfinished"></translation>
+        <translation>Emplacement de stockage des fichiers :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="205"/>
         <source>Filename</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom de fichier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="208"/>
         <source>Files</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichiers</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="209"/>
         <source>Find Location</source>
-        <translation type="unfinished"></translation>
+        <translation>Chercher l&apos;emplacement</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="210"/>
         <source>Find your radio streams</source>
-        <translation type="unfinished"></translation>
+        <translation>Trouver vos flux radio</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="211"/>
         <source>Finish</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminer</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="212"/>
         <source>First Value</source>
-        <translation type="unfinished"></translation>
+        <translation>Première valeur</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="213"/>
         <source>First Value:</source>
-        <translation type="unfinished"></translation>
+        <translation>Première valeur :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="215"/>
         <source>Fixed Date:</source>
-        <translation type="unfinished"></translation>
+        <translation>Date fixe :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="217"/>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>Général</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="219"/>
         <source>General music</source>
-        <translation type="unfinished"></translation>
+        <translation>Musique - général</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="221"/>
         <source>Genre Image</source>
-        <translation type="unfinished"></translation>
+        <translation>Image du genre</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="228"/>
         <source>Hit M (Menu) to add and play tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Appuyez sur M (Menu) pour ajouter et lire des pistes</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="232"/>
         <source>Image selected:</source>
-        <translation type="unfinished"></translation>
+        <translation>Image sélectionnée :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="233"/>
         <source>Imagetype:</source>
-        <translation type="unfinished"></translation>
+        <translation>Type d&apos;image :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="234"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="237"/>
         <source>Import Coverart</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer des pochettes</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="238"/>
         <source>Import Coverart into your Library</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer des pochettes dans votre bibliothèque</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="241"/>
         <source>Import Music files into your Library</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer des fichiers musicaux dans votre bibliothèque</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="242"/>
         <source>Import Music into your library</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer de la musique dans votre bibliothèque</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="243"/>
         <source>Import music</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer de la musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="245"/>
         <source>Import your</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer votre</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="246"/>
         <source>Import your CD into the music library</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer votre CD dans la bibliothèque musicale</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="247"/>
         <source>Import your Cover Art into the music library</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer vos pochettes dans la bibliothèque musicale</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="248"/>
         <source>Import your Music</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer votre musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="249"/>
         <source>Import your music into the music library</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer votre musique dans la bibliothèque musicale</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="252"/>
         <source>Increase</source>
-        <translation type="unfinished"></translation>
+        <translation>Augmenter</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="253"/>
         <source>Information about your music Track</source>
-        <translation type="unfinished"></translation>
+        <translation>Informations sur votre piste musicale</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="254"/>
         <source>Intelligent</source>
-        <translation type="unfinished"></translation>
+        <translation>Intelligent</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="257"/>
         <source>Last</source>
-        <translation type="unfinished"></translation>
+        <translation>Dernier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="260"/>
         <source>Last Played</source>
-        <translation type="unfinished"></translation>
+        <translation>Dernière lecture</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="263"/>
         <source>Last played Weight:</source>
-        <translation type="unfinished"></translation>
+        <translation>Poids de la dernière lecture :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="274"/>
         <source>Lyrics View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vue des paroles</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="276"/>
         <source>MUSIC PLAYER</source>
-        <translation type="unfinished"></translation>
+        <translation>LECTEUR DE MUSIQUE</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="277"/>
         <source>MUSIC Playlist Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditeur de liste de lecture MUSIQUE</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="282"/>
         <source>Matches: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Correspondances : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="283"/>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Support</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="287"/>
         <source>Month:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mois :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="290"/>
         <source>Multi Artist:</source>
-        <translation type="unfinished"></translation>
+        <translation>Artistes multiples :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="293"/>
         <source>Music</source>
-        <translation type="unfinished"></translation>
+        <translation>Musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="294"/>
         <source>Music Directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>Répertoire de musique :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="295"/>
         <source>Music Playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste de lecture musicale</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="297"/>
         <source>Music Stream Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche de flux musicaux</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="298"/>
         <source>Music Stream Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages des flux musicaux</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="299"/>
         <source>Music Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Outils Musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="304"/>
         <source>Mute:</source>
-        <translation type="unfinished"></translation>
+        <translation>Muet :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="306"/>
         <source>Navigation</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigation</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="307"/>
         <source>New Field:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouveau champ :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="308"/>
         <source>Next</source>
-        <translation type="unfinished"></translation>
+        <translation>Suivant</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="310"/>
         <source>Next Playing</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture suivante</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="311"/>
         <source>Next new file</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouveau fichier suivant</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="313"/>
         <source>Next: %NEXTTITLE%  %NEXTARTIST%  %NEXTALBUM%  %NEXTTRACKNUM%</source>
-        <translation type="unfinished"></translation>
+        <translation>Suivant : %NEXTTITLE%  %NEXTARTIST%  %NEXTALBUM%  %NEXTTRACKNUM%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="316"/>
         <source>No Album Art Found!</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune pochette d&apos;album trouvée !</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="317"/>
         <source>No volume control configured</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun contrôle du volume configuré</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="319"/>
         <source>Not muted</source>
-        <translation type="unfinished"></translation>
+        <translation>Son activé</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="320"/>
         <source>Now Playing</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture en cours</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="321"/>
         <source>Now Playing:</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture en cours :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="322"/>
         <source>Now Playing: %TITLE%  %ARTIST%  %ALBUM%  %TRACKNUM%</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture en cours : %TITLE%  %ARTIST%  %ALBUM%  %TRACKNUM%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="324"/>
         <source>Now playing</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecture en cours</translation>
     </message>
     <message numerus="yes">
         <location filename="themestrings.h" line="325"/>
         <source>Number of songs found: %n</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Nombre de chansons trouvées : %n</numerusform>
+            <numerusform>Nombre de chansons trouvées : %n</numerusform>
         </translation>
     </message>
     <message>
         <location filename="themestrings.h" line="328"/>
         <source>Of The Following Conditions:</source>
-        <translation type="unfinished"></translation>
+        <translation>Des conditions suivantes :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="332"/>
         <source>Operator:</source>
-        <translation type="unfinished"></translation>
+        <translation>Opérateur :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="335"/>
         <source>Order by Fields</source>
-        <translation type="unfinished"></translation>
+        <translation>Champs de tri</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="336"/>
         <source>Order by:</source>
-        <translation type="unfinished"></translation>
+        <translation>Trier par :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="337"/>
         <source>Overall Progress</source>
-        <translation type="unfinished"></translation>
+        <translation>Progression globale</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="338"/>
         <source>PAUSED</source>
-        <translation type="unfinished"></translation>
+        <translation>EN PAUSE</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="339"/>
         <source>PLAYING</source>
-        <translation type="unfinished"></translation>
+        <translation>EN LECTURE</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="341"/>
         <source>Paused</source>
-        <translation type="unfinished"></translation>
+        <translation>En pause</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="345"/>
         <source>Play Internet Radio</source>
-        <translation type="unfinished"></translation>
+        <translation>Écouter la radio par Internet</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="350"/>
         <source>Play List Editor Gallery View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vue galerie de l&apos;éditeur de liste de lecture</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="351"/>
         <source>Play List Editor Tree View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vue arborescente de l&apos;éditeur de liste de lecture</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="355"/>
         <source>Play count</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de lectures</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="356"/>
         <source>Play count Weight:</source>
-        <translation type="unfinished"></translation>
+        <translation>Poids du nombre de lectures :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="357"/>
         <source>Play file</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire le fichier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="359"/>
         <source>Play radio streams</source>
-        <translation type="unfinished"></translation>
+        <translation>Jouer des stations radio diffusées sur Internet</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="360"/>
         <source>Playcount:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de lectures :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="362"/>
         <source>Played track:</source>
-        <translation type="unfinished"></translation>
+        <translation>Piste lue :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="365"/>
         <source>Player</source>
-        <translation type="unfinished"></translation>
+        <translation>Lecteur</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="367"/>
         <source>Playing</source>
-        <translation type="unfinished"></translation>
+        <translation>En lecture</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="369"/>
         <source>Playlist Editor</source>
-        <translation type="unfinished">Éditeur de liste</translation>
+        <translation>Éditeur de liste</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="370"/>
         <source>Playlist Editor Gallery</source>
-        <translation type="unfinished"></translation>
+        <translation>Galerie de l&apos;éditeur de liste de lecture</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="371"/>
         <source>Playlist Editor Tree</source>
-        <translation type="unfinished"></translation>
+        <translation>Arborescence de l&apos;éditeur de liste de lecture</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="372"/>
         <source>Playlist Gallery</source>
-        <translation type="unfinished"></translation>
+        <translation>Galerie de la liste de lecture</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="374"/>
         <source>Playlist Position:</source>
-        <translation type="unfinished"></translation>
+        <translation>Position dans la liste de lecture :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="375"/>
         <source>Playlist Tree</source>
-        <translation type="unfinished"></translation>
+        <translation>Arborescence de la liste de lecture</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="379"/>
         <source>Playlists</source>
-        <translation type="unfinished">Listes de lecture</translation>
+        <translation>Listes de lecture</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="380"/>
         <source>Please Wait ...</source>
-        <translation type="unfinished"></translation>
+        <translation>Veuillez patienter ...</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="382"/>
         <source>Position</source>
-        <translation type="unfinished"></translation>
+        <translation>Position</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="384"/>
         <source>Position: %position%</source>
-        <translation type="unfinished"></translation>
+        <translation>Position : %position%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="385"/>
         <source>Post processing scripts:</source>
-        <translation type="unfinished"></translation>
+        <translation>Scripts de post-traitement :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="386"/>
         <source>Press M (Menu) to add and play tracks</source>
-        <translation type="unfinished"></translation>
+        <translation>Appuyez sur M (Menu) pour ajouter et lire des pistes</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="388"/>
         <source>Previous</source>
-        <translation type="unfinished"></translation>
+        <translation>Précédent</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="389"/>
         <source>Quality   :</source>
-        <translation type="unfinished"></translation>
+        <translation>Qualité   :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="391"/>
         <source>RADIO STREAM PLAYER</source>
-        <translation type="unfinished"></translation>
+        <translation>LECTEUR DE FLUX RADIO</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="397"/>
         <source>Rating</source>
-        <translation type="unfinished"></translation>
+        <translation>Évaluation</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="401"/>
         <source>Ratings</source>
-        <translation type="unfinished">Évaluations</translation>
+        <translation>Évaluations</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="413"/>
         <source>Result:</source>
-        <translation type="unfinished"></translation>
+        <translation>Résultat :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="414"/>
         <source>Results of the smartplaylist criteria</source>
-        <translation type="unfinished"></translation>
+        <translation>Résultats des critères de la liste de lecture intelligente</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="415"/>
         <source>Resume Mode:</source>
-        <translation type="unfinished"></translation>
+        <translation>Mode de reprise :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="422"/>
         <source>Rip quality:</source>
-        <translation type="unfinished"></translation>
+        <translation>Qualité d&apos;extraction :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="423"/>
         <source>Ripper</source>
-        <translation type="unfinished"></translation>
+        <translation>Extracteur</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="426"/>
         <source>Runtime:</source>
-        <translation type="unfinished"></translation>
+        <translation>Durée :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="427"/>
         <source>STOPPED</source>
-        <translation type="unfinished"></translation>
+        <translation>ARRÊTÉ</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="431"/>
         <source>Scan Location</source>
-        <translation type="unfinished"></translation>
+        <translation>Analyser l&apos;emplacement</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="432"/>
         <source>Scan current location</source>
-        <translation type="unfinished"></translation>
+        <translation>Analyser l&apos;emplacement actuel</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="434"/>
         <source>Scan for new</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher la nouvelle</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="435"/>
         <source>Scan for new Music</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher la nouvelle musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="438"/>
         <source>Search Album</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher un album</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="439"/>
         <source>Search Artist</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher un artiste</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="440"/>
         <source>Search Category</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher une catégorie</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="441"/>
         <source>Search Comp Artist</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher un artiste de compilation</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="442"/>
         <source>Search First Value</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher la première valeur</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="444"/>
         <source>Search Genre</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher un genre</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="445"/>
         <source>Search Music</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher de la musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="446"/>
         <source>Search Order</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher l&apos;ordre</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="448"/>
         <source>Search Second Value</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher la seconde valeur</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="449"/>
         <source>Search Stream</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher un flux</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="450"/>
         <source>Search String</source>
-        <translation type="unfinished"></translation>
+        <translation>Texte à rechercher</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="454"/>
         <source>Search for Music Streams</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher des flux musicaux</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="455"/>
         <source>Search for Radio Streams</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher des flux radio</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="457"/>
         <source>Search for:</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="458"/>
         <source>Search library for your favorite music</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher vos musiques favorites dans la bibliothèque</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="459"/>
         <source>Search string</source>
-        <translation type="unfinished"></translation>
+        <translation>Texte à rechercher</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="460"/>
         <source>Second Value</source>
-        <translation type="unfinished"></translation>
+        <translation>Seconde valeur</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="461"/>
         <source>Second Value:</source>
-        <translation type="unfinished"></translation>
+        <translation>Seconde valeur :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="463"/>
         <source>Select folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner un dossier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="464"/>
         <source>Select tracks to rip:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner les pistes à extraire :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="465"/>
         <source>Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélection</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="466"/>
         <source>Selected Field:</source>
-        <translation type="unfinished"></translation>
+        <translation>Champ sélectionné :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="467"/>
         <source>Selected Image</source>
-        <translation type="unfinished"></translation>
+        <translation>Image sélectionnée</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="468"/>
         <source>Set</source>
-        <translation type="unfinished"></translation>
+        <translation>Définir</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="469"/>
         <source>Set the quality and then edit the artist,album,genre and year if needed. Then select the tracks below to rip.</source>
-        <translation type="unfinished"></translation>
+        <translation>Définissez la qualité, puis modifiez l&apos;artiste, l&apos;album, le genre et l&apos;année si nécessaire. Sélectionnez ensuite ci-dessous les pistes à extraire.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="470"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="471"/>
         <source>Setup you music</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer votre musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="472"/>
         <source>Setup your music</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurer votre musique</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="486"/>
         <source>Smart Playlist</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste de lecture intelligente</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="489"/>
         <source>Smart Playlist Results</source>
-        <translation type="unfinished"></translation>
+        <translation>Résultats de la liste de lecture intelligente</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="490"/>
         <source>Smartlist order fields:</source>
-        <translation type="unfinished"></translation>
+        <translation>Champs de tri de la liste intelligente :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="491"/>
         <source>Song title</source>
-        <translation type="unfinished"></translation>
+        <translation>Titre de la chanson</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="494"/>
         <source>Stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêté</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="495"/>
         <source>Stream Metadata</source>
-        <translation type="unfinished"></translation>
+        <translation>Métadonnées du flux</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="496"/>
         <source>Streaming Radio</source>
-        <translation type="unfinished"></translation>
+        <translation>Radio en streaming</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="497"/>
         <source>Switch Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Changer de titre</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="506"/>
         <source>Track Info</source>
-        <translation type="unfinished"></translation>
+        <translation>Infos de la piste</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="509"/>
         <source>Track NO</source>
-        <translation type="unfinished"></translation>
+        <translation>N° de piste</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="511"/>
         <source>Track Number:</source>
-        <translation type="unfinished"></translation>
+        <translation>Numéro de piste :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="512"/>
         <source>Track:</source>
-        <translation type="unfinished"></translation>
+        <translation>Piste :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="514"/>
         <source>Tracks Lyrics View</source>
-        <translation type="unfinished"></translation>
+        <translation>Vue des paroles des pistes</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="516"/>
@@ -4204,7 +4192,7 @@ Diffuseur : %1 - Canal : %2</translation>
     <message>
         <location filename="themestrings.h" line="545"/>
         <source>storage location:</source>
-        <translation type="unfinished"></translation>
+        <translation>emplacement de stockage :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="148"/>
@@ -4249,7 +4237,7 @@ Diffuseur : %1 - Canal : %2</translation>
     <message>
         <location filename="themestrings.h" line="521"/>
         <source>URL Logo:</source>
-        <translation type="unfinished"></translation>
+        <translation>URL du logo :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="522"/>
@@ -4549,7 +4537,7 @@ Diffuseur : %1 - Canal : %2</translation>
     <message>
         <location filename="themestrings.h" line="111"/>
         <source>By the artist “%ARTIST%” from the album “%ALBUM%”</source>
-        <translation type="unfinished"></translation>
+        <translation>Par l&apos;artiste « %ARTIST% », de l&apos;album « %ALBUM% »</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="113"/>
@@ -4564,12 +4552,12 @@ Diffuseur : %1 - Canal : %2</translation>
     <message>
         <location filename="themestrings.h" line="528"/>
         <source>Unknown</source>
-        <translation type="unfinished">Inconnu</translation>
+        <translation>Inconnu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="530"/>
         <source>Use Current Date:</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser la date actuelle :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="533"/>
@@ -4579,12 +4567,12 @@ Diffuseur : %1 - Canal : %2</translation>
     <message>
         <location filename="themestrings.h" line="535"/>
         <source>Visualizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Visualiseur</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="538"/>
         <source>Volume:</source>
-        <translation type="unfinished"></translation>
+        <translation>Volume :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="539"/>
@@ -4707,10 +4695,6 @@ Diffuseur : %1 - Canal : %2</translation>
         <translation>%TITLE%</translation>
     </message>
     <message>
-        <source>From the album %ALBUM% by the artist %ARTIST%</source>
-        <translation type="vanished">De l&apos;album %ALBUM% par l&apos;artiste %ARTIST%</translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="264"/>
         <source>Last played: %1</source>
         <translation>Dernière piste lue : %1</translation>
@@ -4749,10 +4733,6 @@ Diffuseur : %1 - Canal : %2</translation>
         <location filename="themestrings.h" line="542"/>
         <source>Year: %1</source>
         <translation>Année : %1</translation>
-    </message>
-    <message>
-        <source>Track Count:</source>
-        <translation type="vanished">Compteur de piste :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="158"/>
@@ -4917,12 +4897,12 @@ Diffuseur : %1 - Canal : %2</translation>
     <message>
         <location filename="../mythmusic/visualize.cpp" line="937"/>
         <source>WaveForm</source>
-        <translation type="unfinished"></translation>
+        <translation>Forme d&apos;onde</translation>
     </message>
     <message>
         <location filename="../mythmusic/visualize.cpp" line="1360"/>
         <source>Spectrogram</source>
-        <translation type="unfinished"></translation>
+        <translation>Spectrogramme</translation>
     </message>
     <message>
         <location filename="../mythmusic/visualize.cpp" line="1384"/>
@@ -4932,7 +4912,7 @@ Diffuseur : %1 - Canal : %2</translation>
     <message>
         <location filename="../mythmusic/visualize.cpp" line="1639"/>
         <source>SpectrumBars</source>
-        <translation type="unfinished"></translation>
+        <translation>Barres de spectre</translation>
     </message>
     <message>
         <location filename="../mythmusic/visualize.cpp" line="1728"/>

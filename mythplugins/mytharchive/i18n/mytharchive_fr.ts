@@ -374,24 +374,12 @@ Suppression du fichier verrou.</translation>
     <message>
         <location filename="../mytharchive/archivesettings.cpp" line="441"/>
         <source>MythArchive External Commands</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>MythArchive Settings (2)</source>
-        <translation type="vanished">Réglages de MythArchive (2)</translation>
+        <translation>Commandes externes de MythArchive</translation>
     </message>
     <message>
         <location filename="../mytharchive/archivesettings.cpp" line="433"/>
         <source>DVD Menu Settings</source>
         <translation>Réglages de menu DVD</translation>
-    </message>
-    <message>
-        <source>MythArchive External Commands (1)</source>
-        <translation type="vanished">MythArchive - Commandes externes  (1)</translation>
-    </message>
-    <message>
-        <source>MythArchive External Commands (2)</source>
-        <translation type="vanished">MythArchive - Commandes externes  (2)</translation>
     </message>
 </context>
 <context>
@@ -877,683 +865,684 @@ Veuillez patienter...</translation>
     <message>
         <location filename="themestrings.h" line="6"/>
         <source>%SIZE% ~ %PROFILE%</source>
-        <translation type="unfinished"></translation>
+        <translation>%SIZE% ~ %PROFILE%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="9"/>
         <source>%size% (%profile%)</source>
         <oldsource>%date% / %profile%</oldsource>
-        <translation type="unfinished"></translation>
+        <translation>%size% (%profile%)</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="13"/>
         <source>0.00Gb</source>
-        <translation type="unfinished"></translation>
+        <translation>0.00Gb</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="17"/>
         <source>12.34GB</source>
-        <translation type="unfinished"></translation>
+        <translation>12.34GB</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="18"/>
         <source>&lt;-- Details</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;-- Détails</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="19"/>
         <source>&lt;-- Main Menu</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;-- Menu principal</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="26"/>
         <source>Add Recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter des enregistrements</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="28"/>
         <source>Add Videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter des vidéos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="29"/>
         <source>Add a recording or video to archive.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un enregistrement ou une vidéo à archiver.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="30"/>
         <source>Add a recording, video or file to archive.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouter un enregistrement, une vidéo ou un fichier à archiver.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="32"/>
         <source>Archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Archive</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="37"/>
         <source>Archive Item Details</source>
         <oldsource>Archive Callsign:</oldsource>
-        <translation type="unfinished">Détails de l&apos;archive</translation>
+        <translation>Détails de l&apos;élément d&apos;archive</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="39"/>
         <source>Archive Items</source>
         <oldsource>Archive Chan ID:</oldsource>
-        <translation type="unfinished">Archiver des données</translation>
+        <translation>Éléments à archiver</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="40"/>
         <source>Archive Items to DVD</source>
         <oldsource>Archive Chan No:</oldsource>
-        <translation type="unfinished"></translation>
+        <translation>Archiver les éléments sur DVD</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="36"/>
         <source>Archive Files</source>
-        <translation type="unfinished"></translation>
+        <translation>Archiver des fichiers</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="45"/>
         <source>Archived Channel</source>
         <oldsource>Archive Item:</oldsource>
-        <translation type="unfinished">Chaîne archivée</translation>
+        <translation>Chaîne archivée</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="41"/>
         <source>Archive Log Viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Visionneuse du journal d&apos;archivage</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="46"/>
         <source>Associate Channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Associer la chaîne</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="49"/>
         <source>Burn</source>
-        <translation type="unfinished"></translation>
+        <translation>Graver</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="50"/>
         <source>Burn Created DVD</source>
-        <translation type="unfinished"></translation>
+        <translation>Graver le DVD créé</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="51"/>
         <source>Burn the last created archive to DVD</source>
-        <translation type="unfinished"></translation>
+        <translation>Graver sur DVD la dernière archive créée</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="53"/>
         <source>Burn to DVD:</source>
-        <translation type="unfinished"></translation>
+        <translation>Graver sur DVD :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="54"/>
         <source>CUTLIST</source>
-        <translation type="unfinished"></translation>
+        <translation>LISTE DE COUPURE</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="57"/>
         <source>Callsign:  %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Indicatif :  %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="59"/>
         <source>Cancel Job</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler la tâche</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="61"/>
         <source>Chan. Id:</source>
-        <translation type="unfinished"></translation>
+        <translation>Id. chaîne :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="63"/>
         <source>Change</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="67"/>
         <source>Channel ID:  %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Identifiant de chaîne :  %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="71"/>
         <source>Channel Number:  %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Numéro de chaîne :  %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="74"/>
         <source>Chapter Menu --&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>Menu des chapitres --&gt;</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="76"/>
         <source>Chapters</source>
-        <translation type="unfinished"></translation>
+        <translation>Chapitres</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="82"/>
         <source>Create ISO Image:</source>
-        <translation type="unfinished"></translation>
+        <translation>Créer une image ISO :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="83"/>
         <source>Create a</source>
-        <translation type="unfinished"></translation>
+        <translation>Créer un</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="84"/>
         <source>Create a DVD of your videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Créer un DVD de vos vidéos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="87"/>
         <source>Current Position:</source>
-        <translation type="unfinished"></translation>
+        <translation>Position actuelle :</translation>
     </message>
     <message numerus="yes">
         <location filename="themestrings.h" line="91"/>
         <source>Current: %n</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Actuel : %n</numerusform>
+            <numerusform>Actuel : %n</numerusform>
         </translation>
     </message>
     <message>
         <location filename="themestrings.h" line="92"/>
         <source>DVD</source>
-        <translation type="unfinished"></translation>
+        <translation>DVD</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="93"/>
         <source>DVD Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Support DVD</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="94"/>
         <source>DVD Menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Menu du DVD</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="96"/>
         <source>Date (time)</source>
-        <translation type="unfinished"></translation>
+        <translation>Date (heure)</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="99"/>
         <source>Destination Free Space:</source>
-        <translation type="unfinished"></translation>
+        <translation>Espace libre de la destination :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="105"/>
         <source>Edit Archive item Information</source>
-        <translation type="unfinished"></translation>
+        <translation>Éditer les informations de l&apos;élément d&apos;archive</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="106"/>
         <source>Edit Details</source>
-        <translation type="unfinished">Éditer les détails</translation>
+        <translation>Éditer les détails</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="107"/>
         <source>Edit Thumbnails</source>
-        <translation type="unfinished">Éditer les miniatures</translation>
+        <translation>Éditer les miniatures</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="108"/>
         <source>Eject your</source>
-        <translation type="unfinished"></translation>
+        <translation>Éjecter votre</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="110"/>
         <source>Encode your video</source>
-        <translation type="unfinished"></translation>
+        <translation>Encoder votre vidéo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="111"/>
         <source>Encode your video to a file</source>
-        <translation type="unfinished"></translation>
+        <translation>Encoder votre vidéo dans un fichier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="112"/>
         <source>Encoded Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille encodée :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="114"/>
         <source>Encoding Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Profil d&apos;encodage</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="116"/>
         <source>Error: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Erreur : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="118"/>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>Exporter</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="119"/>
         <source>Export your</source>
-        <translation type="unfinished"></translation>
+        <translation>Exporter vos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="120"/>
         <source>Export your videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Exporter vos vidéos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="121"/>
         <source>File</source>
-        <translation type="unfinished">Fichier</translation>
+        <translation>Fichier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="122"/>
         <source>File Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigateur de fichiers</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="126"/>
         <source>File...</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier...</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="157"/>
         <source>Main Menu</source>
         <oldsource>Filename:</oldsource>
-        <translation type="unfinished">Menu principal</translation>
+        <translation>Menu principal</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="128"/>
         <source>Filesize</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille du fichier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="8"/>
         <source>%date% / %profile%</source>
-        <translation type="unfinished"></translation>
+        <translation>%date% / %profile%</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="33"/>
         <source>Archive Callsign:</source>
-        <translation type="unfinished"></translation>
+        <translation>Indicatif de l&apos;archive :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="34"/>
         <source>Archive Chan ID:</source>
-        <translation type="unfinished"></translation>
+        <translation>Id. chaîne de l&apos;archive :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="35"/>
         <source>Archive Chan No:</source>
-        <translation type="unfinished"></translation>
+        <translation>N° chaîne de l&apos;archive :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="38"/>
         <source>Archive Item:</source>
-        <translation type="unfinished"></translation>
+        <translation>Élément d&apos;archive :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="42"/>
         <source>Archive Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Support d&apos;archivage</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="43"/>
         <source>Archive Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom de l&apos;archive :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="47"/>
         <source>Associated Channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Chaîne associée</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="55"/>
         <source>Callsign</source>
-        <translation type="unfinished"></translation>
+        <translation>Indicatif</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="65"/>
         <source>Channel ID</source>
-        <translation type="unfinished"></translation>
+        <translation>Identifiant de chaîne</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="68"/>
         <source>Channel Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom de chaîne :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="69"/>
         <source>Channel No</source>
-        <translation type="unfinished"></translation>
+        <translation>N° de chaîne</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="75"/>
         <source>Chapter Menu:</source>
-        <translation type="unfinished"></translation>
+        <translation>Menu des chapitres :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="85"/>
         <source>Current Destination:</source>
-        <translation type="unfinished"></translation>
+        <translation>Destination actuelle :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="88"/>
         <source>Current Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille actuelle :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="89"/>
         <source>Current selected item size: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille de l&apos;élément sélectionné : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="90"/>
         <source>Current size: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille actuelle : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="98"/>
         <source>Destination</source>
-        <translation type="unfinished"></translation>
+        <translation>Destination</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="103"/>
         <source>Details:</source>
-        <translation type="unfinished"></translation>
+        <translation>Détails :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="104"/>
         <source>Done</source>
-        <translation type="unfinished"></translation>
+        <translation>Valider</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="113"/>
         <source>Encoder Profile:</source>
-        <translation type="unfinished"></translation>
+        <translation>Profil d&apos;encodage :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="125"/>
         <source>File browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigateur de fichiers</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="127"/>
         <source>Filename:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom de fichier :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="132"/>
         <source>Find Location</source>
-        <translation type="unfinished"></translation>
+        <translation>Chercher l&apos;emplacement</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="134"/>
         <source>First, select the thumb image you want to change from the overview. Second, press the &apos;tab&apos; key to move to the select thumb frame button to change the image.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionnez d&apos;abord dans la vue d&apos;ensemble la vignette que vous voulez changer. Appuyez ensuite sur la touche « tab » pour passer au bouton de sélection d&apos;image et changer la vignette.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="136"/>
         <source>Force Overwrite of DVD-RW Media:</source>
-        <translation type="unfinished"></translation>
+        <translation>Forcer l&apos;écrasement du support DVD-RW :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="140"/>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="142"/>
         <source>Import an</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer une</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="143"/>
         <source>Import recordings from a native archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer des enregistrements depuis une archive native</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="144"/>
         <source>Import videos from an Archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Importer des vidéos depuis une archive</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="146"/>
         <source>Intro --&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>Introduction --&gt;</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="147"/>
         <source>Intro:</source>
-        <translation type="unfinished"></translation>
+        <translation>Introduction :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="148"/>
         <source>Local Callsign:</source>
-        <translation type="unfinished"></translation>
+        <translation>Indicatif local :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="149"/>
         <source>Local Chan ID:</source>
-        <translation type="unfinished"></translation>
+        <translation>Id. chaîne locale :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="150"/>
         <source>Local Chan No:</source>
-        <translation type="unfinished"></translation>
+        <translation>N° chaîne locale :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="152"/>
         <source>Local Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom local :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="153"/>
         <source>Log</source>
-        <translation type="unfinished"></translation>
+        <translation>Journal</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="155"/>
         <source>Log viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Visionneuse du journal</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="156"/>
         <source>MENU changes focus. Numbers 0-9 jump to that thumb image.
 When the preview image has focus, UP/DOWN changes the seek amount, LEFT/RIGHT jumps forward/backward by the seek amount, and SELECT chooses the current preview image for the selected thumb image.</source>
-        <translation type="unfinished"></translation>
+        <translation>MENU change le focus. Les chiffres 0 à 9 sautent à la vignette correspondante.
+Lorsque l&apos;aperçu a le focus, HAUT/BAS change le pas de déplacement, GAUCHE/DROITE recule/avance d&apos;un pas et SELECT choisit l&apos;aperçu actuel pour la vignette sélectionnée.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="158"/>
         <source>Main Menu:</source>
-        <translation type="unfinished"></translation>
+        <translation>Menu principal :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="159"/>
         <source>Main menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Menu principal</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="161"/>
         <source>Make ISO image</source>
-        <translation type="unfinished"></translation>
+        <translation>Créer une image ISO</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="162"/>
         <source>Make ISO image:</source>
-        <translation type="unfinished"></translation>
+        <translation>Créer une image ISO :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="163"/>
         <source>Media</source>
-        <translation type="unfinished"></translation>
+        <translation>Support</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="165"/>
         <source>Metadata</source>
-        <translation type="unfinished"></translation>
+        <translation>Métadonnées</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="166"/>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="168"/>
         <source>Name:  %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Nom :  %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="169"/>
         <source>Navigation</source>
-        <translation type="unfinished"></translation>
+        <translation>Navigation</translation>
     </message>
     <message numerus="yes">
         <location filename="themestrings.h" line="172"/>
         <source>New: %n</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Nouveau : %n</numerusform>
+            <numerusform>Nouveau : %n</numerusform>
         </translation>
     </message>
     <message>
         <location filename="themestrings.h" line="174"/>
         <source>No files are selected for DVD</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun fichier n&apos;est sélectionné pour le DVD</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="177"/>
         <source>Not Applicable</source>
-        <translation type="unfinished"></translation>
+        <translation>Sans objet</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="178"/>
         <source>Not Available in this Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Non disponible dans ce thème</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="179"/>
         <source>Not available in this theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Non disponible dans ce thème</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="184"/>
         <source>Original Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille d&apos;origine :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="186"/>
         <source>Overwrite DVD-RW Media:</source>
-        <translation type="unfinished"></translation>
+        <translation>Écraser le support DVD-RW :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="188"/>
         <source>Parental Level</source>
-        <translation type="unfinished"></translation>
+        <translation>Niveau parental</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="189"/>
         <source>Parental Level:</source>
-        <translation type="unfinished"></translation>
+        <translation>Niveau parental :</translation>
     </message>
     <message numerus="yes">
         <location filename="themestrings.h" line="191"/>
         <source>Parental Level: %n</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Niveau parental : %n</numerusform>
+            <numerusform>Niveau parental : %n</numerusform>
         </translation>
     </message>
     <message>
         <location filename="themestrings.h" line="194"/>
         <source>Play the last created archive DVD</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire le DVD de la dernière archive créée</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="195"/>
         <source>Position View:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vue de la position :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="196"/>
         <source>Press &apos;left&apos; and &apos;right&apos; arrows to move through the frames. Press &apos;up&apos; and &apos;down&apos; arrows to change seek amount. Press &apos;select&apos; or &apos;enter&apos; key to lock the selected thumb image.</source>
-        <translation type="unfinished"></translation>
+        <translation>Utilisez les flèches « gauche » et « droite » pour parcourir les images. Utilisez les flèches « haut » et « bas » pour changer le pas de déplacement. Appuyez sur « select » ou « entrée » pour verrouiller la vignette sélectionnée.</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="198"/>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Aperçu</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="201"/>
         <source>Read video from data dvd or file</source>
-        <translation type="unfinished"></translation>
+        <translation>Lire une vidéo depuis un DVD de données ou un fichier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="203"/>
         <source>Recordings</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrements</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="204"/>
         <source>Recordings group:</source>
-        <translation type="unfinished"></translation>
+        <translation>Groupe d&apos;enregistrements :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="206"/>
         <source>Save recordings and videos to a native archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarder les enregistrements et vidéos dans une archive native</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="207"/>
         <source>Save recordings and videos to video DVD</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarder les enregistrements et vidéos sur un DVD vidéo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="209"/>
         <source>Search Chan ID</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher l&apos;id. de chaîne</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="210"/>
         <source>Search Chan NO</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechercher le n° de chaîne</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="212"/>
         <source>Search Local</source>
-        <translation type="unfinished"></translation>
+        <translation>Recherche locale</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="216"/>
         <source>Seek Amount:</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas de déplacement :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="217"/>
         <source>Seek amount:</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas de déplacement :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="220"/>
         <source>Select Channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner une chaîne</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="224"/>
         <source>Select Files</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner des fichiers</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="226"/>
         <source>Select Recordings for your archive or image</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner les enregistrements de votre archive ou image</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="227"/>
@@ -1563,155 +1552,155 @@ When the preview image has focus, UP/DOWN changes the seek amount, LEFT/RIGHT ju
     <message>
         <location filename="themestrings.h" line="228"/>
         <source>Select a destination for your archive or image</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner une destination pour votre archive ou image</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="233"/>
         <source>Select thumb image:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner la vignette :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="234"/>
         <source>Select your DVD menu theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Sélectionner le thème de votre menu DVD</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="235"/>
         <source>Selected Items to be archived</source>
-        <translation type="unfinished"></translation>
+        <translation>Éléments sélectionnés à archiver</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="236"/>
         <source>Selected Items to be burned</source>
-        <translation type="unfinished"></translation>
+        <translation>Éléments sélectionnés à graver</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="237"/>
         <source>Selected recording item size: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille de l&apos;enregistrement sélectionné : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="238"/>
         <source>Selected video item size: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille de la vidéo sélectionnée : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="239"/>
         <source>Sep 13, 2004 11:00 pm (1h 15m)</source>
-        <translation type="unfinished"></translation>
+        <translation>13 sept. 2004 23:00 (1h 15m)</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="240"/>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation>Émission</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="242"/>
         <source>Show Videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher les vidéos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="243"/>
         <source>Show log with archive activities</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher le journal des activités d&apos;archivage</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="244"/>
         <source>Show the Archive Log Viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Afficher la visionneuse du journal d&apos;archivage</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="245"/>
         <source>Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Taille :</translation>
     </message>
     <message numerus="yes">
         <location filename="themestrings.h" line="246"/>
         <source>Size: %n</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Taille : %n</numerusform>
+            <numerusform>Taille : %n</numerusform>
         </translation>
     </message>
     <message>
         <location filename="themestrings.h" line="249"/>
         <source>Start Time: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Heure de début : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="250"/>
         <source>Start to</source>
-        <translation type="unfinished"></translation>
+        <translation>Commencer à</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="251"/>
         <source>Start to Burn your archive to DVD</source>
-        <translation type="unfinished"></translation>
+        <translation>Commencer à graver votre archive sur DVD</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="253"/>
         <source>Subtitle: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sous-titre : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="254"/>
         <source>Test</source>
-        <translation type="unfinished"></translation>
+        <translation>Test</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="255"/>
         <source>Test created</source>
-        <translation type="unfinished"></translation>
+        <translation>Tester la création</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="256"/>
         <source>Test created DVD</source>
-        <translation type="unfinished"></translation>
+        <translation>Tester le DVD créé</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="257"/>
         <source>Theme description</source>
-        <translation type="unfinished"></translation>
+        <translation>Description du thème</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="258"/>
         <source>Theme for the DVD menu:</source>
-        <translation type="unfinished"></translation>
+        <translation>Thème du menu DVD :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="259"/>
         <source>Theme preview:</source>
-        <translation type="unfinished"></translation>
+        <translation>Aperçu du thème :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="264"/>
         <source>Title: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Titre : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="265"/>
         <source>Tools and Utilities for archives</source>
-        <translation type="unfinished"></translation>
+        <translation>Outils et utilitaires pour les archives</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="268"/>
         <source>Use archive</source>
-        <translation type="unfinished"></translation>
+        <translation>Utiliser l&apos;archive</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="269"/>
         <source>Used: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Utilisé : %1</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="270"/>
         <source>Utilities</source>
-        <translation type="unfinished"></translation>
+        <translation>Utilitaires</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="271"/>
         <source>Utilities for MythArchive</source>
-        <translation type="unfinished"></translation>
+        <translation>Utilitaires pour MythArchive</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="272"/>
@@ -1721,59 +1710,59 @@ When the preview image has focus, UP/DOWN changes the seek amount, LEFT/RIGHT ju
     <message>
         <location filename="themestrings.h" line="274"/>
         <source>Video category:</source>
-        <translation type="unfinished"></translation>
+        <translation>Catégorie de vidéo :</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="275"/>
         <source>Videos</source>
-        <translation type="unfinished"></translation>
+        <translation>Vidéos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="276"/>
         <source>View progress of your archive or image</source>
-        <translation type="unfinished"></translation>
+        <translation>Voir la progression de votre archive ou image</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="277"/>
         <source>Write video to data dvd or file</source>
-        <translation type="unfinished"></translation>
+        <translation>Écrire une vidéo sur un DVD de données ou dans un fichier</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="278"/>
         <source>XML File to Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier XML à importer</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="279"/>
         <source>decrease seek amount</source>
-        <translation type="unfinished"></translation>
+        <translation>diminuer le pas de déplacement</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="281"/>
         <source>frame</source>
-        <translation type="unfinished"></translation>
+        <translation>image</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="282"/>
         <source>increase seek amount</source>
-        <translation type="unfinished"></translation>
+        <translation>augmenter le pas de déplacement</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="283"/>
         <source>move left</source>
-        <translation type="unfinished"></translation>
+        <translation>aller à gauche</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="284"/>
         <source>move right</source>
-        <translation type="unfinished"></translation>
+        <translation>aller à droite</translation>
     </message>
     <message numerus="yes">
         <location filename="themestrings.h" line="285"/>
         <source>profile: %n</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>profil : %n</numerusform>
+            <numerusform>profil : %n</numerusform>
         </translation>
     </message>
     <message>
@@ -1784,7 +1773,7 @@ When the preview image has focus, UP/DOWN changes the seek amount, LEFT/RIGHT ju
     <message>
         <location filename="themestrings.h" line="288"/>
         <source>to</source>
-        <translation type="unfinished"></translation>
+        <translation>vers</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="290"/>
@@ -1794,7 +1783,7 @@ When the preview image has focus, UP/DOWN changes the seek amount, LEFT/RIGHT ju
     <message>
         <location filename="themestrings.h" line="293"/>
         <source>~</source>
-        <translation type="unfinished"></translation>
+        <translation>~</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="187"/>
@@ -2017,17 +2006,9 @@ When the preview image has focus, UP/DOWN changes the seek amount, LEFT/RIGHT ju
         <translation>Utilitaires d&apos;archivage</translation>
     </message>
     <message>
-        <source>Show Log Viewer</source>
-        <translation type="vanished">Afficher le journal</translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="193"/>
         <source>Play Created DVD</source>
         <translation>Lire le DVD créé</translation>
-    </message>
-    <message>
-        <source>Burn DVD</source>
-        <translation type="vanished">Graver un DVD</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="131"/>

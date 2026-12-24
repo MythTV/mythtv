@@ -14,10 +14,6 @@
         <translation>Introducir Detalles del Favorito</translation>
     </message>
     <message>
-        <source>Cancel</source>
-        <translation type="obsolete">Cancelar</translation>
-    </message>
-    <message>
         <location filename="../mythbrowser/bookmarkeditor.cpp" line="129"/>
         <source>Select a category</source>
         <translation>Selecciona una categoría</translation>
@@ -42,7 +38,7 @@ Use la opción &quot;Añadir Favorito&quot; del menú para añadir nuevos favori
     <message>
         <location filename="../mythbrowser/bookmarkmanager.cpp" line="269"/>
         <source>Set Homepage</source>
-        <translation type="unfinished"></translation>
+        <translation>Establecer página de inicio</translation>
     </message>
     <message>
         <location filename="../mythbrowser/bookmarkmanager.cpp" line="270"/>
@@ -82,29 +78,17 @@ Use la opción &quot;Añadir Favorito&quot; del menú para añadir nuevos favori
     <message>
         <location filename="../mythbrowser/bookmarkmanager.cpp" line="286"/>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración</translation>
     </message>
     <message>
         <location filename="../mythbrowser/bookmarkmanager.cpp" line="499"/>
         <source>Are you sure you want to delete the selected bookmark?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Seguro que desea eliminar el marcador seleccionado?</translation>
     </message>
     <message>
         <location filename="../mythbrowser/bookmarkmanager.cpp" line="543"/>
         <source>Are you sure you want to delete the marked bookmarks?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation type="vanished">Cancelar</translation>
-    </message>
-    <message>
-        <source>Are you sure you want to delete the selected bookmark</source>
-        <translation type="vanished">Está seguro que quiere borrar el favorito seleccionado</translation>
-    </message>
-    <message>
-        <source>Are you sure you want to delete the marked bookmarks</source>
-        <translation type="vanished">Esta usted seguro que quiere borrar los favoritos marcados</translation>
+        <translation>¿Seguro que desea eliminar los marcadores indicados?</translation>
     </message>
 </context>
 <context>
@@ -113,10 +97,6 @@ Use la opción &quot;Añadir Favorito&quot; del menú para añadir nuevos favori
         <location filename="../mythbrowser/bookmarkmanager.cpp" line="37"/>
         <source>MythBrowser Settings</source>
         <translation>Configuración de MythBrowser</translation>
-    </message>
-    <message>
-        <source>Cancel</source>
-        <translation type="obsolete">Cancelar</translation>
     </message>
     <message>
         <location filename="../mythbrowser/bookmarkmanager.cpp" line="109"/>
@@ -131,7 +111,7 @@ Use la opción &quot;Añadir Favorito&quot; del menú para añadir nuevos favori
     <message>
         <location filename="../mythbrowser/bookmarkmanager.cpp" line="122"/>
         <source>If checked this will enable browser plugins if the &apos;Internal&apos; browser is being used.</source>
-        <translation type="unfinished"></translation>
+        <translation>Al marcarlo se activarán los complementos del navegador si se usa el interno.</translation>
     </message>
     <message>
         <location filename="../mythbrowser/bookmarkmanager.cpp" line="127"/>
@@ -197,10 +177,6 @@ Use la opción &quot;Añadir Favorito&quot; del menú para añadir nuevos favori
         <source>Add Bookmark</source>
         <translation>Añadir Favorito</translation>
     </message>
-    <message>
-        <source>Cancel</source>
-        <translation type="vanished">Cancelar</translation>
-    </message>
 </context>
 <context>
     <name>MythControls</name>
@@ -217,12 +193,12 @@ Use la opción &quot;Añadir Favorito&quot; del menú para añadir nuevos favori
     <message>
         <location filename="../mythbrowser/libmythbrowser.cpp" line="111"/>
         <source>Show the bookmark manager</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar el gestor de favoritos</translation>
     </message>
     <message>
         <location filename="../mythbrowser/libmythbrowser.cpp" line="113"/>
         <source>Show the webbrowser homepage</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar la página de inicio del navegador</translation>
     </message>
     <message>
         <location filename="../mythbrowser/libmythbrowser.cpp" line="116"/>
@@ -245,17 +221,17 @@ Use la opción &quot;Añadir Favorito&quot; del menú para añadir nuevos favori
     <message>
         <location filename="themestrings.h" line="60"/>
         <source>Website Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre del sitio web</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="61"/>
         <source>Website URL</source>
-        <translation type="unfinished"></translation>
+        <translation>URL del sitio web</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="63"/>
         <source>Zoom:</source>
-        <translation type="unfinished"></translation>
+        <translation>Zoom:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="64"/>
@@ -280,135 +256,135 @@ Use la opción &quot;Añadir Favorito&quot; del menú para añadir nuevos favori
     <message>
         <location filename="themestrings.h" line="38"/>
         <source>Homepage:</source>
-        <translation type="unfinished"></translation>
+        <translation>Página de inicio:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="33"/>
         <source>Enable plugins:</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar complementos:</translation>
     </message>
     <message numerus="yes">
         <location filename="themestrings.h" line="6"/>
         <source>%name% (%url%)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%name% (%url%)</numerusform>
+            <numerusform>%name% (%url%)</numerusform>
         </translation>
     </message>
     <message>
         <location filename="themestrings.h" line="8"/>
         <source>Bookmark Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre del marcador:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="9"/>
         <source>Bookmark URL:</source>
-        <translation type="unfinished"></translation>
+        <translation>URL del marcador:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="11"/>
         <source>Browse the web</source>
-        <translation type="unfinished"></translation>
+        <translation>Navegue por la web</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="13"/>
         <source>Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Navegador</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="16"/>
         <source>Browser command:</source>
-        <translation type="unfinished"></translation>
+        <translation>Comando del navegador:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="21"/>
         <source>Choose a bookmark to open in the webbrowser</source>
-        <translation type="unfinished"></translation>
+        <translation>Elegir un marcador para abrirlo en el navegador web</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="23"/>
         <source>Command:</source>
-        <translation type="unfinished"></translation>
+        <translation>Orden:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="25"/>
         <source>Configure web browser settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurar los ajustes del navegador web</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="27"/>
         <source>Edit your bookmarks</source>
-        <translation type="unfinished"></translation>
+        <translation>Editar sus marcadores</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="28"/>
         <source>Enable Plugins:</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar complementos:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="31"/>
         <source>Enable browser plugins:</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar complementos del navegador:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="32"/>
         <source>Enable plugins</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar complementos</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="35"/>
         <source>Find category</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar categoría</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="39"/>
         <source>Myth Web Browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Navegador web Myth</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="46"/>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="47"/>
         <source>Select bookmark</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar marcador</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="48"/>
         <source>Select bookmark or add a new one</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar un marcador o añadir uno nuevo</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="49"/>
         <source>Select bookmark:</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar marcador:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="51"/>
         <source>Text size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamaño del texto:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="53"/>
         <source>URL Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de la URL:</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="56"/>
         <source>WEB BROWSER</source>
-        <translation type="unfinished"></translation>
+        <translation>NAVEGADOR WEB</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="58"/>
         <source>Web Page</source>
-        <translation type="unfinished"></translation>
+        <translation>Página web</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="44"/>
         <source>Rating Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración de la puntuación</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="5"/>
@@ -433,42 +409,42 @@ Use la opción &quot;Añadir Favorito&quot; del menú para añadir nuevos favori
     <message>
         <location filename="themestrings.h" line="59"/>
         <source>Webbrowser</source>
-        <translation type="unfinished"></translation>
+        <translation>Navegador web</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="10"/>
         <source>Bookmarks</source>
-        <translation type="unfinished"></translation>
+        <translation>Marcadores</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="55"/>
         <source>Url</source>
-        <translation type="unfinished"></translation>
+        <translation>Url</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="37"/>
         <source>Homepage</source>
-        <translation type="unfinished"></translation>
+        <translation>Página de inicio</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="26"/>
         <source>Edit Bookmark</source>
-        <translation type="unfinished">Editar Favorito</translation>
+        <translation>Editar Favorito</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="45"/>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="15"/>
         <source>Browser Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración del navegador</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="29"/>
         <source>Enable browser plugins (Flash, etc)</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar complementos del navegador (Flash, etc.)</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="42"/>
@@ -478,7 +454,7 @@ Use la opción &quot;Añadir Favorito&quot; del menú para añadir nuevos favori
     <message>
         <location filename="themestrings.h" line="30"/>
         <source>Enable browser plugins (Flash, etc):</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar complementos del navegador (Flash, etc.):</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="24"/>
@@ -495,14 +471,10 @@ When you have finished editing, select &quot;OK&quot; or &quot;Cancel&quot; to c
 Cuando haya terminado de editar, seleccione &quot;OK&quot; o &quot;Cancelar&quot; para continuar.</translation>
     </message>
     <message>
-        <source>Genre:</source>
-        <translation type="vanished">Género:</translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="18"/>
         <source>Cancel</source>
         <oldsource>Channel:</oldsource>
-        <translation type="unfinished">Canal:</translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <location filename="themestrings.h" line="22"/>
