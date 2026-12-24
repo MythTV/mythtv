@@ -982,11 +982,6 @@ Kustutada andmebaasist?</translation>
         <translation type="unfinished">ROM-i nimi:</translation>
     </message>
     <message>
-        <location filename="themestrings.h" line="84"/>
-        <source>ROM Path:</source>
-        <translation>ROM-i asukoht:</translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="65"/>
         <source>Game:</source>
         <translation>Mäng:</translation>

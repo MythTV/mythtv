@@ -982,11 +982,6 @@ Poistetaanko se tietokannasta?</translation>
         <translation type="unfinished">ROM:in nimi:</translation>
     </message>
     <message>
-        <location filename="themestrings.h" line="84"/>
-        <source>ROM Path:</source>
-        <translation>ROM:in polku:</translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="65"/>
         <source>Game:</source>
         <translation>Peli:</translation>

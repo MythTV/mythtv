@@ -1069,11 +1069,6 @@ zeker dat u dit wil?</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="themestrings.h" line="84"/>
-        <source>ROM Path:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="65"/>
         <source>Game:</source>
         <translation>Spel:</translation>

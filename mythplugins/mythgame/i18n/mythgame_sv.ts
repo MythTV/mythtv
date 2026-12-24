@@ -962,11 +962,6 @@ Ta bort det från databasen?</translation>
         <translation type="unfinished">ROM-namn:</translation>
     </message>
     <message>
-        <location filename="themestrings.h" line="84"/>
-        <source>ROM Path:</source>
-        <translation>ROM-sökväg:</translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="65"/>
         <source>Game:</source>
         <translation>Spel:</translation>

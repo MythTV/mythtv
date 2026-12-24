@@ -1309,11 +1309,6 @@ di volerlo fare?</translation>
         <translation type="unfinished">Nome ROM:</translation>
     </message>
     <message>
-        <location filename="themestrings.h" line="84"/>
-        <source>ROM Path:</source>
-        <translation>Percorso ROM:</translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="55"/>
         <source>Game Information</source>
         <translation>Informazioni gioco</translation>

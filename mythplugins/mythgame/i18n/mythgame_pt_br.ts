@@ -1061,11 +1061,6 @@ Remove-lo do banco-de-dados?</translation>
         <translation type="unfinished">Nome da ROM:</translation>
     </message>
     <message>
-        <location filename="themestrings.h" line="84"/>
-        <source>ROM Path:</source>
-        <translation>Caminho da ROM:</translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="12"/>
         <source>/path/to/the/thing.jpg</source>
         <translation>/caminho/para/a/coisa.jpg</translation>

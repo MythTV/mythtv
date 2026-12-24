@@ -877,11 +877,6 @@ Fjerne den fra databasen?</translation>
         <translation type="unfinished">ROM navn:</translation>
     </message>
     <message>
-        <location filename="themestrings.h" line="84"/>
-        <source>ROM Path:</source>
-        <translation>ROM sti:</translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="65"/>
         <source>Game:</source>
         <translation>Spill:</translation>

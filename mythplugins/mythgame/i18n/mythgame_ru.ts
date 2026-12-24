@@ -1165,11 +1165,6 @@ Remove it from the database?</source>
         <translation type="unfinished">Название ROM:</translation>
     </message>
     <message>
-        <location filename="themestrings.h" line="84"/>
-        <source>ROM Path:</source>
-        <translation>Путь к ROM:</translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="12"/>
         <source>/path/to/the/thing.jpg</source>
         <translation>/path/to/the/thing.jpg</translation>

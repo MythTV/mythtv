@@ -1102,11 +1102,6 @@ quer fazer isso?</translation>
         <translation type="unfinished">Nome da ROM:</translation>
     </message>
     <message>
-        <location filename="themestrings.h" line="84"/>
-        <source>ROM Path:</source>
-        <translation>Caminho para a ROM:</translation>
-    </message>
-    <message>
         <source>Video Manager</source>
         <translation type="vanished">Gestor de Vídeo</translation>
     </message>

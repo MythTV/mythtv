@@ -1283,11 +1283,6 @@ want to do this?</source>
         <translation type="unfinished">Nazwa ROM:</translation>
     </message>
     <message>
-        <location filename="themestrings.h" line="84"/>
-        <source>ROM Path:</source>
-        <translation>Scieżka ROM:</translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="12"/>
         <source>/path/to/the/thing.jpg</source>
         <translation>/ścieżka/do/plik.jpg</translation>

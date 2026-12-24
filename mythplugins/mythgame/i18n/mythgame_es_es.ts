@@ -1002,11 +1002,6 @@ Remove it from the database?</source>
         <translation type="unfinished">Nombre de la ROM:</translation>
     </message>
     <message>
-        <location filename="themestrings.h" line="84"/>
-        <source>ROM Path:</source>
-        <translation>Ruta de las ROM:</translation>
-    </message>
-    <message>
         <location filename="themestrings.h" line="65"/>
         <source>Game:</source>
         <translation>Juego:</translation>
