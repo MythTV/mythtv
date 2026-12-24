@@ -31,6 +31,7 @@ jobs:
           import json, os, smtplib, ssl, subprocess
           from datetime import datetime
           from email.message import EmailMessage
+          from email.utils import formataddr, formatdate, make_msgid
 
           env = os.environ
           with open(env["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:
@@ -73,11 +74,14 @@ jobs:
               body.append(f"Compare: {event['compare']}")
 
               first = commits[0]
+              head = event.get("head_commit") or commits[-1]
               title = (first["message"].splitlines() or ["(no message)"])[0]
               extra = f" (+{len(commits) - 1} more)" if len(commits) > 1 else ""
               m = EmailMessage()
-              m["From"] = env["MAIL_FROM"]
+              m["From"] = formataddr((head["author"]["name"], env["MAIL_FROM"]))
               m["To"] = env["MAIL_TO"]
+              m["Date"] = formatdate(localtime=True)
+              m["Message-ID"] = make_msgid(domain="mythtv.org")
               m["Subject"] = (
                   f"[{env['GITHUB_REPOSITORY']}] {first['id'][:6]}: {title}{extra}"
               )
