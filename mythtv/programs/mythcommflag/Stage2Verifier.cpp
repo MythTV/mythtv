@@ -1217,8 +1217,13 @@ bool Stage2Verifier::verify(const QString &inputUrl,
             return;
         const double inner0 = g0 + kGapMarginSecs;
         const double inner1 = g1 - kGapMarginSecs;
-        for (double t = inner0; t <= inner1; t += kProbeStepSecs)
+        // The kMinGapSecs check above guarantees inner1 > inner0.
+        const int numProbes =
+            static_cast<int>((inner1 - inner0) / kProbeStepSecs) + 1;
+        probeSecs.reserve(probeSecs.size() + static_cast<size_t>(numProbes));
+        for (int i = 0; i < numProbes; ++i)
         {
+            const double t = inner0 + (i * kProbeStepSecs);
             // Pick the brightest non-cut frame within +/-10s of t so the VLM
             // sees clear scene content rather than a fade-to-black.
             double bestSec  = t;
