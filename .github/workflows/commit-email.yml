@@ -1,0 +1,90 @@
+# yamllint disable rule:line-length
+---
+name: commit-email
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  mail:
+    if: ${{ !github.event.deleted }}
+    runs-on: [self-hosted, linux, mail]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Send push summary
+        shell: python
+        env:
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          MAIL_TO: ${{ vars.MAIL_TO }}
+        run: |
+          import json, os, smtplib, ssl, subprocess
+          from datetime import datetime
+          from email.message import EmailMessage
+
+          env = os.environ
+          with open(env["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:
+              event = json.load(fh)
+
+          commits = [c for c in event["commits"] if c["distinct"]]
+          if commits:
+              body = [
+                  f"  Branch: {event['ref']}",
+                  f"  Home:   {event['repository']['html_url']}",
+              ]
+              for c in commits:
+                  d = datetime.fromisoformat(c["timestamp"])
+                  a = c["author"]
+                  out = subprocess.run(
+                      ["git", "-c", "core.quotePath=false", "diff-tree", "-r",
+                       "--root", "-M", "--no-commit-id", "--name-status", c["id"]],
+                      check=True, capture_output=True,
+                      encoding="utf-8", errors="replace",
+                  ).stdout
+                  paths = []
+                  for ln in out.splitlines():
+                      fld = ln.split("\t")
+                      paths.append(f"    {fld[0][0]} {' -> '.join(fld[1:])}")
+                  body += [
+                      f"  Commit: {c['id']}",
+                      f"      {c['url']}",
+                      f"  Author: {a['name']} <{a['email']}>",
+                      f"  Date:   {d:%Y-%m-%d} ({d:%a, %d %b %Y})",
+                      "",
+                      "  Changed paths:",
+                      *paths,
+                      "",
+                      "  Log Message:",
+                      "  -----------",
+                      *(f"  {ln}" for ln in c["message"].splitlines()),
+                      "",
+                      "",
+                  ]
+              body.append(f"Compare: {event['compare']}")
+
+              first = commits[0]
+              title = (first["message"].splitlines() or ["(no message)"])[0]
+              extra = f" (+{len(commits) - 1} more)" if len(commits) > 1 else ""
+              m = EmailMessage()
+              m["From"] = env["MAIL_FROM"]
+              m["To"] = env["MAIL_TO"]
+              m["Subject"] = (
+                  f"[{env['GITHUB_REPOSITORY']}] {first['id'][:6]}: {title}{extra}"
+              )
+              m.set_content("\n".join(body) + "\n")
+
+              port = int(env.get("SMTP_PORT") or 25)
+              with smtplib.SMTP(env["SMTP_HOST"], port, timeout=30) as s:
+                  s.ehlo()
+                  if s.has_extn("starttls"):
+                      s.starttls(context=ssl.create_default_context())
+                      s.ehlo()
+                  s.send_message(m)
