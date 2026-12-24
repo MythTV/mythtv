@@ -16,10 +16,12 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github
           persist-credentials: false
 
       - name: Send push summary
-        shell: python
+        shell: python3 {0}
         env:
           SMTP_HOST: ${{ vars.SMTP_HOST }}
           SMTP_PORT: ${{ vars.SMTP_PORT }}
