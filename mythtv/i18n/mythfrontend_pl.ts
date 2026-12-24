@@ -74,27 +74,27 @@
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="642"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="428"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="417"/>
         <source>Entertainment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="382"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="387"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="376"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="378"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="381"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="385"/>
         <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="389"/>
         <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="392"/>
         <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="396"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="400"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="399"/>
         <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="403"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="407"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="410"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="414"/>
         <source>Movie</source>
         <translation type="unfinished">Film</translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="538"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="418"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="407"/>
         <source>News</source>
         <translation type="unfinished"></translation>
     </message>
@@ -106,7 +106,7 @@
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="384"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="437"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="426"/>
         <source>Sports</source>
         <translation type="unfinished"></translation>
     </message>
@@ -142,7 +142,7 @@
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="444"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="401"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="390"/>
         <source>Comedy</source>
         <translation type="unfinished"></translation>
     </message>
@@ -163,13 +163,13 @@
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="460"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="423"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="412"/>
         <source>Documentary</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="462"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="565"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="554"/>
         <source>Drama</source>
         <translation type="unfinished"></translation>
     </message>
@@ -185,7 +185,7 @@
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="470"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="512"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="501"/>
         <source>Fashion</source>
         <translation type="unfinished"></translation>
     </message>
@@ -283,7 +283,7 @@
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="552"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="408"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="397"/>
         <source>Romance</source>
         <translation type="unfinished"></translation>
     </message>
@@ -389,7 +389,7 @@
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="418"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="487"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="476"/>
         <source>Ballet</source>
         <translation type="unfinished"></translation>
     </message>
@@ -455,7 +455,7 @@
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="450"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="550"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="539"/>
         <source>Cooking</source>
         <translation type="unfinished"></translation>
     </message>
@@ -771,7 +771,7 @@
     </message>
     <message>
         <location filename="../libs/libmythtv/mpeg/dishdescriptors.cpp" line="646"/>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="458"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="447"/>
         <source>Equestrian</source>
         <translation type="unfinished"></translation>
     </message>
@@ -911,350 +911,350 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="384"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="373"/>
         <source>%1 - %2</source>
         <comment>Category with subcategory display</comment>
         <extracomment>%1 is the main category, %2 is the subcategory</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="390"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="379"/>
         <source>Detective/Thriller</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="393"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="382"/>
         <source>Adventure/Western/War</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="397"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="386"/>
         <source>Science Fiction/Fantasy/Horror</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="411"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="400"/>
         <source>Serious/Classical/Religious/Historical Movie/Drama</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="415"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="404"/>
         <source>Adult</source>
         <comment>Adult Movie</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="404"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="393"/>
         <source>Soap/Melodrama/Folkloric</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="419"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="408"/>
         <source>News/Weather Report</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="421"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="410"/>
         <source>News Magazine</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="425"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="414"/>
         <source>Intelligent Programs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="430"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="419"/>
         <source>Game Show</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="432"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="421"/>
         <source>Variety Show</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="434"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="423"/>
         <source>Talk Show</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="439"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="428"/>
         <source>Special Events (World Cup, World Series, etc)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="441"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="430"/>
         <source>Sports Magazines</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="443"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="432"/>
         <source>Football (Soccer)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="445"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="434"/>
         <source>Tennis/Squash</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="447"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="436"/>
         <source>Misc. Team Sports</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="450"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="439"/>
         <source>Athletics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="452"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="441"/>
         <source>Motor Sport</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="454"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="443"/>
         <source>Water Sport</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="456"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="445"/>
         <source>Winter Sports</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="460"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="449"/>
         <source>Martial Sports</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="463"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="452"/>
         <source>Kids</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="464"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="453"/>
         <source>Pre-School Children&apos;s Programs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="466"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="455"/>
         <source>Entertainment Programs for 6 to 14</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="468"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="457"/>
         <source>Entertainment Programs for 10 to 16</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="470"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="459"/>
         <source>Informational/Educational</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="472"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="461"/>
         <source>Cartoons/Puppets</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="475"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="464"/>
         <source>Music/Ballet/Dance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="477"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="466"/>
         <source>Rock/Pop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="479"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="468"/>
         <source>Classical Music</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="481"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="470"/>
         <source>Folk Music</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="483"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="472"/>
         <source>Jazz</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="485"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="474"/>
         <source>Musical/Opera</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="490"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="479"/>
         <source>Arts/Culture</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="492"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="481"/>
         <source>Performing Arts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="494"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="483"/>
         <source>Fine Arts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="496"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="485"/>
         <source>Religion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="498"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="487"/>
         <source>Popular Culture/Traditional Arts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="500"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="489"/>
         <source>Literature</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="502"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="491"/>
         <source>Film/Cinema</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="504"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="493"/>
         <source>Experimental Film/Video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="506"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="495"/>
         <source>Broadcasting/Press</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="508"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="497"/>
         <source>New Media</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="510"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="499"/>
         <source>Arts/Culture Magazines</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="514"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="503"/>
         <source>Social/Political/Economics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="525"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="514"/>
         <source>Nature/Animals/Environment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="516"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="505"/>
         <source>Magazines/Reports/Documentary</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="518"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="507"/>
         <source>Economics/Social Advisory</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="520"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="509"/>
         <source>Remarkable People</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="523"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="512"/>
         <source>Education/Science/Factual</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="527"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="516"/>
         <source>Technology/Natural Sciences</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="529"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="518"/>
         <source>Medicine/Physiology/Psychology</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="531"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="520"/>
         <source>Foreign Countries/Expeditions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="533"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="522"/>
         <source>Social/Spiritual Sciences</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="535"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="524"/>
         <source>Further Education</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="537"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="526"/>
         <source>Languages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="540"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="529"/>
         <source>Leisure/Hobbies</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="542"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="531"/>
         <source>Tourism/Travel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="544"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="533"/>
         <source>Handicraft</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="546"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="535"/>
         <source>Motoring</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="548"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="537"/>
         <source>Fitness &amp; Health</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="551"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="540"/>
         <source>Advertizement/Shopping</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="553"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="542"/>
         <source>Gardening</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="556"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="545"/>
         <source>Original Language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="558"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="547"/>
         <source>Black &amp; White</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="560"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="549"/>
         <source>&quot;Unpublished&quot; Programs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="562"/>
+        <location filename="../libs/libmythtv/mpeg/dvbdescriptors.cpp" line="551"/>
         <source>Live Broadcast</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1697,7 +1697,7 @@
         <translation>%1 %2</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythnotificationcenter.cpp" line="1494"/>
+        <location filename="../libs/libmythui/mythnotificationcenter.cpp" line="1486"/>
         <source>MythTV</source>
         <translation>MythTV</translation>
     </message>
@@ -1958,7 +1958,7 @@
         <translation>Ładuję filmy ...</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1435"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1434"/>
         <source>Failed to open 
  &apos;%1&apos; in %2 
 Check if the video exists</source>
@@ -1967,17 +1967,17 @@ Check if the video exists</source>
 Sprwdź czy plik istnieje</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1470"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1469"/>
         <source>DVD Failure</source>
         <translation>Błąd napędu DVD</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1495"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1494"/>
         <source>BD Failure</source>
         <translation>Błąd dysku BD</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="2207"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="2202"/>
         <source>MythTV Frontend</source>
         <comment>Main window title</comment>
         <translation>MythTV Frontend</translation>
@@ -3557,7 +3557,7 @@ Urządzenie wspiera do %1</translation>
         <translation>Pozwalaj na połączenia z dowolnego IP. Zalecane dla większości użytkowników z powodu prostoty i uniwersalności.</translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="946"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="943"/>
         <source>Host Address Backend Setup</source>
         <translation>Ustawienie Nazwa/IP dla MythTV Backend</translation>
     </message>
@@ -11044,7 +11044,6 @@ Proszę Czekać...</translation>
     <name>MediaMonitor</name>
     <message>
         <location filename="../libs/libmythui/mediamonitor.cpp" line="223"/>
-        <location filename="../libs/libmythui/mediamonitor.cpp" line="769"/>
         <source>Cancel</source>
         <translation>Anuluj</translation>
     </message>
@@ -11082,27 +11081,27 @@ Proszę Czekać...</translation>
         <translation type="vanished">Medium zawiera treści które mogą być wyświetlane w różny sposób. Wybierz sposób.</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mediamonitor.cpp" line="990"/>
+        <location filename="../libs/libmythui/mediamonitor.cpp" line="899"/>
         <source>Select a CD drive</source>
         <translation>Wybierz napęd CD</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mediamonitor.cpp" line="999"/>
+        <location filename="../libs/libmythui/mediamonitor.cpp" line="908"/>
         <source>Select a VCD drive</source>
         <translation>Wybierz napęd VCD</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mediamonitor.cpp" line="1008"/>
+        <location filename="../libs/libmythui/mediamonitor.cpp" line="917"/>
         <source>Select a DVD drive</source>
         <translation>Wybierz napęd DVD</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mediamonitor.cpp" line="1029"/>
+        <location filename="../libs/libmythui/mediamonitor.cpp" line="938"/>
         <source>Select a DVD writer</source>
         <translation>Wybierz nagrywarkę DVD</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mediamonitor.cpp" line="1017"/>
+        <location filename="../libs/libmythui/mediamonitor.cpp" line="926"/>
         <source>Select a CD writer</source>
         <translation>Wybierz nagrywarkę CD</translation>
     </message>
@@ -12854,27 +12853,27 @@ Proszę Czekać...</translation>
         <translation>Pytaj o potwierdzenie przy wyjściu do systemu</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1679"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1678"/>
         <source>Reload Theme</source>
         <translation>Przeładuj skórkę</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1681"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1680"/>
         <source>Main Menu</source>
         <translation>Menu Główne</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1683"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1682"/>
         <source>Program Guide</source>
         <translation>Program TV</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1685"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1684"/>
         <source>Program Finder</source>
         <translation>Wyszukiwarka Programów</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1689"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1688"/>
         <source>Manage Recordings / Fix Conflicts</source>
         <translation>Zarządzanie Nagraniami / Usuwanie konfliktów</translation>
     </message>
@@ -12883,17 +12882,17 @@ Proszę Czekać...</translation>
         <translation type="obsolete">Priorytery Nagrywania</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1691"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1690"/>
         <source>Manage Recording Rules</source>
         <translation>Zarządzanie Regułami Nagrywania</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1693"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1692"/>
         <source>Channel Recording Priorities</source>
         <translation>Priorytety Nagrywania związane z kanałami</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1695"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1694"/>
         <source>TV Recording Playback</source>
         <translation>Odtwarzanie Nagrań TV</translation>
     </message>
@@ -12902,7 +12901,7 @@ Proszę Czekać...</translation>
         <translation type="obsolete">Kasowanie nagrań TV</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1697"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1696"/>
         <source>Live TV</source>
         <translation>TV na żywo</translation>
     </message>
@@ -12911,42 +12910,42 @@ Proszę Czekać...</translation>
         <translation type="vanished">TV na Żywo w przewodniku EPG</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1699"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1698"/>
         <source>Status Screen</source>
         <translation>Ekran ze Statusem Systemu</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1701"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1700"/>
         <source>Previously Recorded</source>
         <translation>Poprzednie</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1704"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1703"/>
         <source>Standby Mode</source>
         <translation>Tryb Uśpienia</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1709"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1708"/>
         <source>The Video Default View</source>
         <translation>Domyśny Widok Wideo</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1711"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1710"/>
         <source>The Video Manager</source>
         <translation>Zarządzanie Biblioteką</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1713"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1712"/>
         <source>The Video Browser</source>
         <translation>Przeglądanie Kolekcji</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1715"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1714"/>
         <source>The Video Listings</source>
         <translation>Lista Wideo</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1717"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1716"/>
         <source>The Video Gallery</source>
         <translation>Galeria Wideo</translation>
     </message>
@@ -12967,97 +12966,96 @@ Proszę Czekać...</translation>
         <translation type="vanished">Zarzymaj Pokaz</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1761"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1760"/>
         <source>Start/Stop Slideshow</source>
         <translation>Startuj/Zakończ Pokaz</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1763"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1762"/>
         <source>Start Recursive Slideshow</source>
         <translation>Rozpocznij Pokaz z Podkatalogów</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1765"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1764"/>
         <source>Rotate image right 90 degrees</source>
         <translation>Obróć 90 w prawo</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1767"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1766"/>
         <source>Rotate image left 90 degrees</source>
         <translation>Obróć 90 w lewo</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1769"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1768"/>
         <source>Flip image horizontally</source>
         <translation>Odwróć Poziomo</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1771"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1770"/>
         <source>Flip image vertically</source>
         <translation>Odwróć Pionowo</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1773"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1772"/>
         <source>Zoom image out</source>
         <translation>Zmniejsz</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1775"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1774"/>
         <source>Zoom image in</source>
         <translation>Powiększ</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1777"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1776"/>
         <source>Full-size (un-zoom) image</source>
         <translation>Pełny rozmiar</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1779"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1778"/>
         <source>Mark image</source>
         <translation>Zaznacz Zdjęcie</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1781"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1780"/>
         <source>Scroll image up</source>
         <translation>Przesuń do góry</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1783"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1782"/>
         <source>Scroll image left</source>
         <translation>Przesuń w lewo</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1785"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1784"/>
         <source>Scroll image right</source>
         <translation>Przesuń w prawo</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1787"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1786"/>
         <source>Scroll image down</source>
         <translation>Przesuń w dół</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1789"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1788"/>
         <source>Recenter image</source>
         <translation>Centruj</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1791"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1790"/>
         <source>Set or clear cover image</source>
         <translation>Ustaw lub skasuj okładkę</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1853"/>
         <source>MythDVD media</source>
-        <translation>DVD Media</translation>
+        <translation type="vanished">DVD Media</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1856"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1854"/>
         <source>MythImage Media Handler 1/2</source>
         <translation>Obsługa Mediów 1/2</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1863"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1861"/>
         <source>MythImage Media Handler 2/2</source>
         <translation>Obsługa Mediów 2/2</translation>
     </message>
@@ -13082,32 +13080,32 @@ Proszę Czekać...</translation>
         <translation type="obsolete">Galeria Video</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1719"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1718"/>
         <source>Play an Optical Disc</source>
         <translation>Dyski Optyczne</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1724"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1723"/>
         <source>Image Gallery</source>
         <translation>Zdjęcia</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1727"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1726"/>
         <source>Toggle Show Widget Borders</source>
         <translation>Wyświetlanie brzegów dla Widget</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1729"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1728"/>
         <source>Toggle Show Widget Names</source>
         <translation>Wyświetlanie Nazw dla Widget</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1731"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1730"/>
         <source>Reset All Keys</source>
         <translation>Wyzeruj wszystkie skojarzenia</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1732"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1731"/>
         <source>Reset all keys to defaults</source>
         <translation>Wróc do ustawień domyślnych</translation>
     </message>
@@ -13116,7 +13114,7 @@ Proszę Czekać...</translation>
         <translation type="obsolete">Zrzut z ekranu</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1850"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1849"/>
         <source>MythTV&apos;s native media player.</source>
         <translation>Wbudowany odtwarzacz MythTV.</translation>
     </message>
@@ -13174,12 +13172,12 @@ Proszę Czekać...</translation>
         <translation type="obsolete">Galeria filmów w MythVideo</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1745"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1744"/>
         <source>Play selected item in alternate player</source>
         <translation>Odtwarzaj alternatywnym odtwarzaczu</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1747"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1746"/>
         <source>Open video filter dialog</source>
         <translation>Filtr wyboru filmów</translation>
     </message>
@@ -13188,27 +13186,27 @@ Proszę Czekać...</translation>
         <translation type="vanished">Przeglądanie w przeglądarce fimów video</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1749"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1748"/>
         <source>Increase Parental Level</source>
         <translation>Podnieś poziom kontroli rodzicielskiej</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1751"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1750"/>
         <source>Decrease Parental Level</source>
         <translation>Obniż poziom kontroli rodzicielskiej</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1753"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1752"/>
         <source>Show Incremental Search Dialog</source>
         <translation>Pokaż okienko wyszukiwania</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1755"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1754"/>
         <source>Download metadata for current item</source>
         <translation>Pobierz metadane</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1757"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1756"/>
         <source>Display Item Detail Popup</source>
         <translation>Pokaż szczegóły</translation>
     </message>
@@ -13225,7 +13223,7 @@ Proszę Czekać...</translation>
         <translation type="obsolete">Odtwarzaj DVD</translation>
     </message>
     <message>
-        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1852"/>
+        <location filename="../programs/mythfrontend/mythfrontend.cpp" line="1851"/>
         <source>MythDVD DVD Media Handler</source>
         <translation>Autoobsługa mediów</translation>
     </message>
@@ -13345,32 +13343,32 @@ Proszę Czekać...</translation>
         <translation>Dostępne tryby:</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="899"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="895"/>
         <source>Video mode override</source>
         <translation>Nadpisz tryb</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="912"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="908"/>
         <source>Override</source>
         <translation>Nadpisanie</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="922"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="918"/>
         <source>Multiscreen estimate</source>
         <translation>Estymacja multi-screen</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="937"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="933"/>
         <source>Square pixels</source>
         <translation>Square pixels</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="945"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="941"/>
         <source>Detected</source>
         <translation>Wykryty</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="950"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="946"/>
         <source>Guessed</source>
         <translation>Estymowany</translation>
     </message>
@@ -13785,37 +13783,37 @@ Proszę Czekać...</translation>
         <translation>Poważny błąd podsystemu Video</translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mythplayerui.cpp" line="974"/>
+        <location filename="../libs/libmythtv/mythplayerui.cpp" line="973"/>
         <source>Error opening remote stream buffer</source>
         <translation>Problem z otworzeniem bufora danych</translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mythplayerui.cpp" line="988"/>
+        <location filename="../libs/libmythtv/mythplayerui.cpp" line="987"/>
         <source>Error opening remote stream</source>
         <translation>Problem z otworzeniem strumienia</translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mythplayerui.cpp" line="1068"/>
+        <location filename="../libs/libmythtv/mythplayerui.cpp" line="1067"/>
         <source>Error opening switch program buffer</source>
         <translation>Błąd bufora przy przejściu na nowy program</translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mythplayerui.cpp" line="1093"/>
+        <location filename="../libs/libmythtv/mythplayerui.cpp" line="1092"/>
         <source>Error opening switch program file</source>
         <translation>Błąd otwierania bufora przy przejściu na nowy program</translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mythplayerui.cpp" line="1189"/>
+        <location filename="../libs/libmythtv/mythplayerui.cpp" line="1188"/>
         <source>Error opening jump program file buffer</source>
         <translation>Błąd bufora przy skoku do nowego programu</translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mythplayerui.cpp" line="1201"/>
+        <location filename="../libs/libmythtv/mythplayerui.cpp" line="1200"/>
         <source>Error opening jump program file</source>
         <translation>Błąd otwierania bufora przy skoku do nowego programu</translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/mythplayerui.cpp" line="1212"/>
+        <location filename="../libs/libmythtv/mythplayerui.cpp" line="1211"/>
         <source>Error reopening video decoder</source>
         <translation>Problem z otworzeniem dekodera video</translation>
     </message>
@@ -14321,8 +14319,9 @@ gałąź: %2
 <context>
     <name>MythUDPListener</name>
     <message>
+        <location filename="../libs/libmythui/mythudplistener.cpp" line="168"/>
         <source>UDP Listener</source>
-        <translation type="vanished">UDP Listener</translation>
+        <translation>UDP Listener</translation>
     </message>
 </context>
 <context>
@@ -14843,7 +14842,7 @@ gałąź: %2
 <context>
     <name>NetworkControl</name>
     <message>
-        <location filename="../programs/mythfrontend/networkcontrol.cpp" line="1625"/>
+        <location filename="../programs/mythfrontend/networkcontrol.cpp" line="1579"/>
         <source>Network Control</source>
         <translation>Zdalne Sterowanie</translation>
     </message>
@@ -18444,8 +18443,8 @@ name cannot be blank.</source>
         <translation type="vanished">Hasło</translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="475"/>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="496"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="472"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="493"/>
         <source>Wake command</source>
         <translation>Rozkaz wybudzenia</translation>
     </message>
@@ -20808,67 +20807,67 @@ Most DVB-C transports transmit at 6.9 or 6.875 million symbols per second.</sour
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="466"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="463"/>
         <source>Number of times the frontend will try to wake up the master backend.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="477"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="474"/>
         <source>The command used to wake up your master backend server (e.g. wakeonlan 00:00:00:00:00:00).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="542"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="539"/>
         <source>The number of minutes the master backend waits for a recording. If the backend is idle but a recording starts within this time period, it won&apos;t shut down.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="562"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="559"/>
         <source>Wakeup time format</source>
         <translation type="unfinished">Format czasu budzenia</translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="584"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="581"/>
         <source>Server halt command</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="586"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="583"/>
         <source>The command used to halt the backends.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="606"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="603"/>
         <source>Block shutdown before client connected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="616"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="613"/>
         <source>Startup command</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="618"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="615"/>
         <source>This command is executed right after starting the BE. As a parameter &apos;$status&apos; is replaced by either &apos;auto&apos; if the machine was started automatically or &apos;user&apos; if a user switched it on.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="628"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="625"/>
         <source>Maximum simultaneous jobs on this backend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="629"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="626"/>
         <source>The Job Queue will be limited to running this many simultaneous jobs on this backend.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="649"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="646"/>
         <source>Low</source>
         <translation type="unfinished">Niska</translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="650"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="647"/>
         <source>Medium</source>
         <translation type="unfinished">Średnia</translation>
     </message>
@@ -20876,7 +20875,7 @@ Most DVB-C transports transmit at 6.9 or 6.875 million symbols per second.</sour
         <location filename="../libs/libmythtv/channelscan/frequencytablesetting.cpp" line="41"/>
         <location filename="../libs/libmythtv/channelscan/frequencytablesetting.cpp" line="43"/>
         <location filename="../libs/libmythtv/channelscan/frequencytablesetting.cpp" line="45"/>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="651"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="648"/>
         <source>High</source>
         <translation type="unfinished">Wysoka</translation>
     </message>
@@ -20889,7 +20888,7 @@ Most DVB-C transports transmit at 6.9 or 6.875 million symbols per second.</sour
         <translation type="obsolete">Kiedy ustawione, jeżeli zarówno automatczyna rekompresja jak i automatyczne oznaczanie reklam  są włączone, pierwsza będzie uruchomiona rekompresja, inaczej pierwsze uruchomione zostanie oznaczanie reklam.</translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="721"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="718"/>
         <source>The command to run whenever this User Job number is scheduled.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -20898,17 +20897,17 @@ Most DVB-C transports transmit at 6.9 or 6.875 million symbols per second.</sour
         <translation type="obsolete">Zezwalaj na zadania rekompresji</translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1008"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1005"/>
         <source>Shutdown/Wakeup Options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1061"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1058"/>
         <source>Job Queue (Global)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1071"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1068"/>
         <source>Job Queue (Job Commands)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -20933,12 +20932,12 @@ Most DVB-C transports transmit at 6.9 or 6.875 million symbols per second.</sour
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="779"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="776"/>
         <source>Transcoder command</source>
         <translation>Polecenie transkodera</translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="781"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="778"/>
         <source>The program used to transcode recordings. The default is &apos;mythtranscode&apos; if this setting is empty.</source>
         <translation>Program używany do rekompresji. Domyślnie jest to &apos;mythtranscode&apos;, jeżeli nie ustawiono.</translation>
     </message>
@@ -20948,7 +20947,7 @@ Most DVB-C transports transmit at 6.9 or 6.875 million symbols per second.</sour
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/eithelper.cpp" line="719"/>
+        <location filename="../libs/libmythtv/eithelper.cpp" line="702"/>
         <source>Sports</source>
         <translation>Sporty</translation>
     </message>
@@ -20957,7 +20956,7 @@ Most DVB-C transports transmit at 6.9 or 6.875 million symbols per second.</sour
         <translation type="obsolete">Informacje</translation>
     </message>
     <message>
-        <location filename="../programs/mythbackend/upnpcdsmusic.cpp" line="67"/>
+        <location filename="../programs/mythbackend/upnpcdsmusic.cpp" line="65"/>
         <source>Music</source>
         <translation type="unfinished">Narzędzia dla Muzyki</translation>
     </message>
@@ -21095,72 +21094,72 @@ Most DVB-C transports transmit at 6.9 or 6.875 million symbols per second.</sour
         <translation type="obsolete">^(The |A |An )</translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="824"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="821"/>
         <source>If enabled, the master backend will include the list of recorded shows in the list of videos.  This is mainly to accommodate UPnP players which do not allow more than 1 video section.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="839"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="836"/>
         <source>Which tree to show a Windows Media Player client when it requests a list of videos.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="847"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="844"/>
         <source>Automatically update program listings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="849"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="846"/>
         <source>If enabled, the guide data program will be run automatically.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="857"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="854"/>
         <source>Guide data program execution start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="859"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="856"/>
         <source>This setting and the following one define a time period when the guide data program is allowed to run. For example, setting start to 11 and end to 13 would mean that the program would only run between 11:00 AM and 1:59 PM.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="870"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="867"/>
         <source>Guide data program execution end</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="872"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="869"/>
         <source>This setting and the preceding one define a time period when the guide data program is allowed to run. For example, setting start to 11 and end to 13 would mean that the program would only run between 11:00 AM and 1:59 PM.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="883"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="880"/>
         <source>Run guide data program at time suggested by the grabber.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="896"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="893"/>
         <source>Guide data program</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="908"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="905"/>
         <source>Guide data arguments</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="910"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="907"/>
         <source>Any arguments you want passed to the guide data program.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="920"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="917"/>
         <source>Program Schedule Downloading Options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="999"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="996"/>
         <source>EIT Scanner Options</source>
         <translation type="unfinished"></translation>
     </message>
@@ -21815,7 +21814,7 @@ Your grabber does not provide channel numbers, so you have to set them manually.
         <translation type="unfinished">Zawsze</translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="898"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="895"/>
         <source>Use &apos;mythfilldatabase&apos; or the name of a custom script that will populate the program guide info for all your video sources.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -21883,7 +21882,7 @@ Your grabber does not provide channel numbers, so you have to set them manually.
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/tv_rec.cpp" line="3913"/>
+        <location filename="../libs/libmythtv/tv_rec.cpp" line="3764"/>
         <source>On known multiplex...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22139,17 +22138,17 @@ Your grabber does not provide channel numbers, so you have to set them manually.
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="453"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="450"/>
         <source>Delay between wake attempts (secs)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="529"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="526"/>
         <source>Idle shutdown timeout (secs)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="576"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="573"/>
         <source>The command used to set the wakeup time (passed as $time) for the Master Backend</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22339,216 +22338,221 @@ Your grabber does not provide channel numbers, so you have to set them manually.
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="411"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="398"/>
+        <source>The minimum number of seconds after a recorder becomes idle to wait before MythTV begins collecting EIT listings data.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="408"/>
         <source>EIT scan period (mins)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="413"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="410"/>
         <source>Time to do EIT scanning on one capture card before moving to the next capture card in the same input group that is configured for EIT scanning. This can happen with multiple satellite LNBs connected via a DiSEqC switch.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="425"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="422"/>
         <source>EIT event chunk size</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="427"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="424"/>
         <source>Maximum number of DB inserts per ProcessEvents call. This limits the rate at which EIT events are processed in the backend so that there is always enough processing capacity for the other backend tasks.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="439"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="436"/>
         <source>EIT cache persistent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="441"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="438"/>
         <source>Save the content of the EIT cache in the database and use that at the next start of the backend. This reduces EIT event processing at a restart of the backend but at the cost of updating the copy of the EIT cache in the database continuously.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="455"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="452"/>
         <source>Length of time the frontend waits between tries to wake up the master backend. This should be the time your master backend needs to startup. Set to 0 to disable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="465"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="462"/>
         <source>Wake attempts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="485"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="482"/>
         <source>Sleep command</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="498"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="495"/>
         <source>The command used to wake up this slave from sleep. This setting is not used on the master backend.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="507"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="504"/>
         <source>Backend stop command</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="509"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="506"/>
         <source>The command used to stop the backend when running on the master backend server (e.g. sudo /etc/init.d/mythtv-backend stop)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="518"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="515"/>
         <source>Backend start command</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="520"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="517"/>
         <source>The command used to start the backend when running on the master backend server (e.g. sudo /etc/init.d/mythtv-backend start).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="531"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="528"/>
         <source>The number of seconds the master backend idles before it shuts down all other backends. Set to 0 to disable automatic shutdown.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="540"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="537"/>
         <source>Maximum wait for recording (mins)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="552"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="549"/>
         <source>Startup before recording (secs)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="554"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="551"/>
         <source>The number of seconds the master backend will be woken up before a recording starts.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="564"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="561"/>
         <source>The format of the time string passed to the &apos;Command to set wakeup time&apos; as $time. See QT::QDateTime.toString() for details. Set to &apos;time_t&apos; for seconds since epoch.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="574"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="571"/>
         <source>Command to set wakeup time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="593"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="590"/>
         <source>Pre-shutdown-check command</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="608"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="605"/>
         <source>If enabled, the automatic shutdown routine will be disabled until a client connects.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="638"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="635"/>
         <source>Job Queue check frequency (secs)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="639"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="636"/>
         <source>When looking for new jobs to process, the Job Queue will wait this many seconds between checks.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="648"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="645"/>
         <source>CPU usage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="652"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="649"/>
         <source>This setting controls approximately how much CPU jobs in the queue may consume. On &apos;High&apos;, all available CPU time may be used, which could cause problems on slower systems.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="662"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="659"/>
         <source>Job Queue start time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="663"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="660"/>
         <source>This setting controls the start of the Job Queue time window, which determines when new jobs will be started.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="672"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="669"/>
         <source>Job Queue end time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="673"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="670"/>
         <source>This setting controls the end of the Job Queue time window, which determines when new jobs will be started.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="682"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="679"/>
         <source>Run jobs only on original recording backend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="684"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="681"/>
         <source>If enabled, jobs in the queue will be required to run on the backend that made the original recording.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="693"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="690"/>
         <source>Run transcode jobs before auto commercial detection</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="696"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="693"/>
         <source>If enabled, and if both auto-transcode and commercial detection are turned ON for a recording, transcoding will run first; otherwise, commercial detection runs first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="706"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="703"/>
         <source>Start auto-commercial-detection jobs when the recording starts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="709"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="706"/>
         <source>If enabled, and Auto Commercial Detection is ON for a recording, the flagging job will be started as soon as the recording starts. NOT recommended on underpowered systems.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="719"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="716"/>
         <source>User Job #%1 command</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="730"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="727"/>
         <source>User Job #%1 description</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="731"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="728"/>
         <source>User Job #%1</source>
         <translation type="unfinished">Zadanie użytkownika #%1</translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="732"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="729"/>
         <source>The description for this User Job.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="749"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="746"/>
         <source>Allow commercial-detection jobs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="741"/>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="751"/>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="761"/>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="771"/>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="813"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="738"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="748"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="758"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="768"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="810"/>
         <source>If enabled, allow jobs of this type to run on this backend.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22578,92 +22582,87 @@ Your grabber does not provide channel numbers, so you have to set them manually.
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="398"/>
-        <source>The number of seconds for idle recorders when collecting EIT listings begins. If this value is higher than 3600 sec, MythTV will switch to schedulled mode where collecting starts this number of seconds after midnight and will go for EITCrawlDuration or - if not defined, 4h time window.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="739"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="736"/>
         <source>Allow metadata lookup jobs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="759"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="756"/>
         <source>Allow transcoding jobs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="769"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="766"/>
         <source>Allow preview jobs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="789"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="786"/>
         <source>Commercial-detection command</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="791"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="788"/>
         <source>The program used to detect commercials in a recording. The default is &apos;mythcommflag&apos; if this setting is empty.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="801"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="798"/>
         <source>Allow %1 jobs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="822"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="819"/>
         <source>Include recordings in video list</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="835"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="832"/>
         <source>Video content to show a WMP client</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="886"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="883"/>
         <source>If enabled, allow a guide data provider to specify the next download time in order to distribute load on their servers. Guide data program execution start/end times are also ignored.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1024"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1021"/>
         <source>Master Backend</source>
         <translation type="unfinished">Główny Server (Master Backend)</translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="971"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="968"/>
         <source>Locale Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="978"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="975"/>
         <source>Miscellaneous Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="981"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="978"/>
         <source>File Management Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1021"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1018"/>
         <source>Backend Wakeup settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1031"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1028"/>
         <source>Slave Backends</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1044"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1041"/>
         <source>Job Queue (Backend-Specific)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="989"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="986"/>
         <source>UPnP Server Settings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -23334,19 +23333,19 @@ Your grabber does not provide channel numbers, so you have to set them manually.
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="595"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="592"/>
         <source>A command executed before the backend would shutdown. The return value determines if the backend can shutdown. 0 - yes, 1 - restart idling, 2 - reset the backend to wait for a frontend.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../programs/mythbackend/upnpcdstv.cpp" line="137"/>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="836"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="833"/>
         <source>Recordings</source>
         <translation>Nagrania</translation>
     </message>
     <message>
         <location filename="../programs/mythbackend/upnpcdsvideo.cpp" line="31"/>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="837"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="834"/>
         <source>Videos</source>
         <translation type="unfinished">Filmy</translation>
     </message>
@@ -23469,7 +23468,7 @@ Your grabber does not provide channel numbers, so you have to set them manually.
         <translation>Rozciągnij pionowo</translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="487"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="484"/>
         <source>The command used to put this slave to sleep. If set, the master backend will use this command to put this slave to sleep when it is not needed for recording.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -23527,7 +23526,7 @@ Your grabber does not provide channel numbers, so you have to set them manually.
         </translation>
     </message>
     <message>
-        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1038"/>
+        <location filename="../programs/mythtv-setup/backendsettings.cpp" line="1035"/>
         <source>Backend Control</source>
         <translation type="unfinished"></translation>
     </message>
@@ -24452,27 +24451,22 @@ http://localhost:6544/setupwizard</source>
         <translation type="unfinished">Error: stream handler died</translation>
     </message>
     <message>
-        <location filename="../programs/mythbackend/upnpcdsmusic.cpp" line="113"/>
+        <location filename="../programs/mythbackend/upnpcdsmusic.cpp" line="110"/>
         <source>All Tracks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythbackend/upnpcdsmusic.cpp" line="127"/>
-        <source>Playlist</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../programs/mythbackend/upnpcdsmusic.cpp" line="141"/>
+        <location filename="../programs/mythbackend/upnpcdsmusic.cpp" line="124"/>
         <source>Artist</source>
         <translation type="unfinished">Artysta</translation>
     </message>
     <message>
-        <location filename="../programs/mythbackend/upnpcdsmusic.cpp" line="155"/>
+        <location filename="../programs/mythbackend/upnpcdsmusic.cpp" line="138"/>
         <source>Album</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../programs/mythbackend/upnpcdsmusic.cpp" line="169"/>
+        <location filename="../programs/mythbackend/upnpcdsmusic.cpp" line="152"/>
         <location filename="../programs/mythbackend/upnpcdstv.cpp" line="232"/>
         <location filename="../programs/mythbackend/upnpcdsvideo.cpp" line="121"/>
         <source>Genre</source>
@@ -28360,13 +28354,13 @@ Select a Current Recording</source>
 <context>
     <name>TVRec</name>
     <message>
-        <location filename="../libs/libmythtv/tv_rec.cpp" line="4130"/>
+        <location filename="../libs/libmythtv/tv_rec.cpp" line="3981"/>
         <source>Good signal seen after %1 ms</source>
         <translation>Strojenie zakończone po %1ms</translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/tv_rec.cpp" line="4139"/>
-        <location filename="../libs/libmythtv/tv_rec.cpp" line="4194"/>
+        <location filename="../libs/libmythtv/tv_rec.cpp" line="3990"/>
+        <location filename="../libs/libmythtv/tv_rec.cpp" line="4045"/>
         <source>See &apos;Tuning timeout&apos; in mythtv-setup for this input.</source>
         <translation>Sprawdź Parametry Kanału lub Antenę.</translation>
     </message>
@@ -28375,7 +28369,7 @@ Select a Current Recording</source>
         <translation type="vanished">Sprawdź Parametry Kanału lub Antenę.</translation>
     </message>
     <message>
-        <location filename="../libs/libmythtv/tv_rec.cpp" line="4186"/>
+        <location filename="../libs/libmythtv/tv_rec.cpp" line="4037"/>
         <source>Taking more than %1 ms to get a lock.</source>
         <translation>Strojenie dłuższe niż %1ms.</translation>
     </message>

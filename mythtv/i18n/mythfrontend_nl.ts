@@ -11602,32 +11602,32 @@ Fout: %1</translation>
         <translation>Beschikbare modes:</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="890"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="895"/>
         <source>Video mode override</source>
         <translation>Videomodus overschrijven</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="903"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="908"/>
         <source>Override</source>
         <translation>Overschrijven</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="913"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="918"/>
         <source>Multiscreen estimate</source>
         <translation>Schatting meerdere schermen</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="928"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="933"/>
         <source>Square pixels</source>
         <translation>Vierkante pixels</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="936"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="941"/>
         <source>Detected</source>
         <translation>Gedetecteerd</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="941"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="946"/>
         <source>Guessed</source>
         <translation>Geraden</translation>
     </message>

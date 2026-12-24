@@ -13061,32 +13061,32 @@ Fehler: %1</translation>
         <translation>Verfügbare Modi:</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="890"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="895"/>
         <source>Video mode override</source>
         <translation>Erzwungener Video-Modus</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="903"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="908"/>
         <source>Override</source>
         <translation>Erzwungen</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="913"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="918"/>
         <source>Multiscreen estimate</source>
         <translation>Mehrfach-Bildschirm Schätzung</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="928"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="933"/>
         <source>Square pixels</source>
         <translation>Quadratische Pixel</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="936"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="941"/>
         <source>Detected</source>
         <translation>Erkannt</translation>
     </message>
     <message>
-        <location filename="../libs/libmythui/mythdisplay.cpp" line="941"/>
+        <location filename="../libs/libmythui/mythdisplay.cpp" line="946"/>
         <source>Guessed</source>
         <translation>Geraten</translation>
     </message>
