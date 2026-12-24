@@ -7,12 +7,14 @@
 // Qt headers
 #include <QString>
 #include <QMap>
+#include <QMetaObject>
 #include <QMutex>
 #include <QMutexLocker>
 #include <QUdpSocket>
 
 // MythTV headers
 #include "libmythbase/mythlogging.h"
+#include "libmythbase/mthread.h"
 
 #include "cardutil.h"
 #include "dtvsignalmonitor.h"
@@ -117,26 +119,33 @@ SatIPStreamHandler::SatIPStreamHandler(const QString &device, int inputid)
     LOG(VB_RECORD, LOG_DEBUG, LOC +
         QString("ctor for %2").arg(device));
 
-    // Find the port to use for receiving the RTP data.
-    // First try a fixed even port number outside the range of dynamically allocated ports.
-    // If this fails try to get a dynamically allocated port.
+    // Create both UDP sockets in the read thread so their readyRead
+    // notifications and packet processing use its event loop.
     uint preferred_port = 26420 + (2*inputid);
-    m_dsocket = new QUdpSocket(nullptr);
-    if (m_dsocket->bind(QHostAddress::AnyIPv4,
-                        preferred_port,
-                        QAbstractSocket::DefaultForPlatform))
+    const uint desiredsize = 4*1000*1000;
+    m_readThread = new MThread("SatIPRead");
+    m_dataReadHelper = new SatIPDataReadHelper(this);
+    m_controlReadHelper = new SatIPControlReadHelper(this);
+    m_dataReadHelper->moveToThread(m_readThread->qthread());
+    m_controlReadHelper->moveToThread(m_readThread->qthread());
+    QObject::connect(m_readThread->qthread(), &QThread::finished,
+                     m_dataReadHelper,        &QObject::deleteLater);
+    QObject::connect(m_readThread->qthread(), &QThread::finished,
+                     m_controlReadHelper,     &QObject::deleteLater);
+    m_readThread->start();
+
+    uint dataPort = 0;
+    if (!QMetaObject::invokeMethod(m_dataReadHelper, "Initialize",
+                                   Qt::BlockingQueuedConnection,
+                                   Q_RETURN_ARG(uint, dataPort),
+                                   Q_ARG(uint, preferred_port),
+                                   Q_ARG(uint, desiredsize)))
     {
-        m_dport = m_dsocket->localPort();
+        LOG(VB_GENERAL, LOG_ERR, LOC + "Failed to initialize RTP data reader");
+        return;
     }
-    else
-    {
-        if (m_dsocket->bind(QHostAddress::AnyIPv4,
-                            0,
-                            QAbstractSocket::DefaultForPlatform))
-        {
-            m_dport = m_dsocket->localPort();
-        }
-    }
+    m_dport = static_cast<ushort>(dataPort);
+    m_dsocket = m_dataReadHelper->Socket();
 
     // Messages
     if (m_dport == preferred_port)
@@ -157,28 +166,20 @@ SatIPStreamHandler::SatIPStreamHandler(const QString &device, int inputid)
         return;
     }
 
-    // ------------------------------------------------------------------------
-
-    // Control socket is next higher port; if we cannot bind do this port
-    // then try to bind to a port from the dynamic range
+    // The control socket is next higher port; the helper falls back to a
+    // dynamically allocated port if that one is unavailable.
     preferred_port = m_dport + 1;
-    m_csocket = new QUdpSocket(nullptr);
-
-    if (m_csocket->bind(QHostAddress::AnyIPv4,
-                       preferred_port,
-                       QAbstractSocket::DefaultForPlatform))
+    uint controlPort = 0;
+    if (!QMetaObject::invokeMethod(m_controlReadHelper, "Initialize",
+                                   Qt::BlockingQueuedConnection,
+                                   Q_RETURN_ARG(uint, controlPort),
+                                   Q_ARG(uint, preferred_port)))
     {
-        m_cport = m_csocket->localPort();
+        LOG(VB_GENERAL, LOG_ERR, LOC + "Failed to initialize RTCP control reader");
+        return;
     }
-    else
-    {
-        if (m_csocket->bind(QHostAddress::AnyIPv4,
-                            0,
-                            QAbstractSocket::DefaultForPlatform))
-        {
-            m_cport = m_csocket->localPort();
-        }
-    }
+    m_cport = static_cast<ushort>(controlPort);
+    m_csocket = m_controlReadHelper->Socket();
 
     // Messages
     if (m_cport == preferred_port)
@@ -196,38 +197,11 @@ SatIPStreamHandler::SatIPStreamHandler(const QString &device, int inputid)
     {
         LOG(VB_GENERAL, LOG_ERR, LOC +
             QString("Failed to bind RTCP socket"));
+        return;
     }
 
     // If the second port is not one more than the first port we are violating the SatIP standard.
     // Possibly we should then redo the complete port binding.
-
-    // Increase receive packet buffer size for the RTP data stream to prevent packet loss
-    // Set UDP socket buffer size big enough to avoid buffer overrun.
-    // Buffer size can be reduced if and when the readhelper is running on a separate thread.
-    const uint desiredsize = 8*1000*1000;
-    const uint newsize = SatIPStreamHandler::SetUDPReceiveBufferSize(m_dsocket, desiredsize);
-    if (newsize < desiredsize)
-    {
-        static bool msgdone = false;
-
-        if (!msgdone)
-        {
-            LOG(VB_GENERAL, LOG_INFO, LOC + "RTP UDP socket receive buffer too small\n" +
-                QString("\tRTP UDP socket receive buffer size set to %1 but requested %2\n").arg(newsize).arg(desiredsize) +
-                QString("\tTo prevent UDP packet loss increase net.core.rmem_max e.g. with this command:\n") +
-                QString("\tsudo sysctl -w net.core.rmem_max=%1\n").arg(desiredsize) +
-                QString("\tand restart mythbackend."));
-            msgdone = true;
-        }
-    }
-    else
-    {
-        LOG(VB_RECORD, LOG_INFO, LOC + QString("RTP UDP socket receive buffer size is %1").arg(newsize));
-    }
-
-    // Create the read helpers
-    m_dataReadHelper = new SatIPDataReadHelper(this);
-    m_controlReadHelper = new SatIPControlReadHelper(this);
 
     // Create the RTSP handler
     m_rtsp = new SatIPRTSP(m_inputId);
@@ -237,8 +211,17 @@ SatIPStreamHandler::~SatIPStreamHandler()
 {
     LOG(VB_RECORD, LOG_DEBUG, LOC +
         QString("dtor for %2").arg(m_device));
-    delete m_controlReadHelper;
-    delete m_dataReadHelper;
+    if (m_readThread)
+    {
+        m_readThread->exit();
+        m_readThread->wait();
+        delete m_readThread;
+        m_readThread = nullptr;
+        m_dataReadHelper = nullptr;
+        m_controlReadHelper = nullptr;
+        m_dsocket = nullptr;
+        m_csocket = nullptr;
+    }
 }
 
 bool SatIPStreamHandler::UpdateFilters(void)
@@ -533,24 +516,19 @@ void SatIPStreamHandler::SetSigmonValues(bool lock, int level)
 // Read RTP stream data from the UDP socket and store it in the packet buffer
 // and write the packets immediately to the listeners.
 //
-// TODO
-// This has to be created in a separate thread to achieve minimum
-// minimum latency and so to avoid overflow of the UDP input buffers.
-// N.B. Then also with the socket that is now in the streamhandler.
+// The SatIPDataReadHelper is created in the SatIPStreamHandler constructor
+// and moved to the read thread. It is connected to the readyRead
+// signal of the RTP UDP socket and reads the incoming RTP packets in its
+// ReadPending() slot.
 // ---------------------------------------------------------------------------
 
 #define LOC_DRH QString("SH_DRH[%1]: ").arg(m_streamHandler->m_inputId)
 
 SatIPDataReadHelper::SatIPDataReadHelper(SatIPStreamHandler* handler)
     : m_streamHandler(handler)
-    , m_socket(handler->m_dsocket)
 {
     LOG(VB_RECORD, LOG_INFO, LOC_DRH +
         QString("Starting data read helper for RTP UDP socket"));
-
-    // Call ReadPending when there are RTP data packets received on m_socket
-    connect(m_socket, &QIODevice::readyRead,
-            this,     &SatIPDataReadHelper::ReadPending);
 
     // Number of RTP packets to discard at start.
     // This is to flush the RTP packets that might still be in transit
@@ -561,11 +539,59 @@ SatIPDataReadHelper::SatIPDataReadHelper(SatIPStreamHandler* handler)
     LOG(VB_RECORD, LOG_DEBUG, LOC_DRH + QString("Init flush count to %1").arg(m_count));
 }
 
+uint SatIPDataReadHelper::Initialize(uint preferredPort, uint desiredSize)
+{
+    m_socket = new QUdpSocket(this);
+
+    if (!m_socket->bind(QHostAddress::AnyIPv4, preferredPort,
+                        QAbstractSocket::DefaultForPlatform) &&
+        !m_socket->bind(QHostAddress::AnyIPv4, 0,
+                        QAbstractSocket::DefaultForPlatform))
+    {
+        return 0;
+    }
+
+    uint dataPort = m_socket->localPort();
+    if (dataPort == preferredPort)
+    {
+        LOG(VB_GENERAL, LOG_INFO, LOC_DRH +
+            QString("RTP socket bound to requested port %1").arg(dataPort));
+    }
+    else
+    {
+        LOG(VB_GENERAL, LOG_WARNING, LOC_DRH +
+            QString("Requested port %1 but RTP socket bound to port %2")
+                .arg(preferredPort).arg(dataPort));
+    }
+
+    uint newSize = SatIPStreamHandler::SetUDPReceiveBufferSize(m_socket, desiredSize);
+    if (newSize < desiredSize)
+    {
+        LOG(VB_GENERAL, LOG_INFO, LOC_DRH + "RTP UDP socket receive buffer too small\n" +
+            QString("\tRTP UDP socket receive buffer size set to %1 but requested %2\n").arg(newSize).arg(desiredSize) +
+            QString("\tTo prevent UDP packet loss increase net.core.rmem_max e.g. with this command:\n") +
+            QString("\tsudo sysctl -w net.core.rmem_max=%1\n").arg(desiredSize) +
+            QString("\tand restart mythbackend."));
+    }
+    else
+    {
+        LOG(VB_RECORD, LOG_INFO, LOC_DRH +
+            QString("RTP UDP socket receive buffer size is %1").arg(newSize));
+    }
+
+    connect(m_socket, &QIODevice::readyRead,
+            this,     &SatIPDataReadHelper::ReadPending);
+    return dataPort;
+}
+
 SatIPDataReadHelper::~SatIPDataReadHelper()
 {
     LOG(VB_RECORD, LOG_INFO, LOC_DRH + QString("%1").arg(__func__));
-    disconnect(m_socket, &QIODevice::readyRead,
-               this,     &SatIPDataReadHelper::ReadPending);
+    if (m_socket)
+    {
+        disconnect(m_socket, &QIODevice::readyRead,
+                   this,     &SatIPDataReadHelper::ReadPending);
+    }
 }
 
 void SatIPDataReadHelper::ReadPending()
@@ -661,21 +687,48 @@ void SatIPDataReadHelper::ReadPending()
 
 SatIPControlReadHelper::SatIPControlReadHelper(SatIPStreamHandler *handler)
     : m_streamHandler(handler)
-    , m_socket(handler->m_csocket)
 {
     LOG(VB_RECORD, LOG_INFO, LOC_CRH +
         QString("Starting read helper for RTCP UDP socket"));
+}
 
-    // Call ReadPending when there is a message received on m_socket
+uint SatIPControlReadHelper::Initialize(uint preferredPort)
+{
+    m_socket = new QUdpSocket(this);
+    if (!m_socket->bind(QHostAddress::AnyIPv4, preferredPort,
+                        QAbstractSocket::DefaultForPlatform) &&
+        !m_socket->bind(QHostAddress::AnyIPv4, 0,
+                        QAbstractSocket::DefaultForPlatform))
+    {
+        return 0;
+    }
+
+    uint controlPort = m_socket->localPort();
+    if (controlPort == preferredPort)
+    {
+        LOG(VB_GENERAL, LOG_INFO, LOC_CRH +
+            QString("RTCP socket bound to requested port %1").arg(controlPort));
+    }
+    else
+    {
+        LOG(VB_GENERAL, LOG_WARNING, LOC_CRH +
+            QString("Requested port %1 but RTCP socket bound to port %2")
+                .arg(preferredPort).arg(controlPort));
+    }
+
     connect(m_socket, &QUdpSocket::readyRead,
             this,     &SatIPControlReadHelper::ReadPending);
+    return controlPort;
 }
 
 SatIPControlReadHelper::~SatIPControlReadHelper()
 {
     LOG(VB_RECORD, LOG_INFO, LOC_CRH + QString("%1").arg(__func__));
-    disconnect(m_socket, &QIODevice::readyRead,
-               this,     &SatIPControlReadHelper::ReadPending);
+    if (m_socket)
+    {
+        disconnect(m_socket, &QIODevice::readyRead,
+                   this,     &SatIPControlReadHelper::ReadPending);
+    }
 }
 
 // Process a RTCP packet received on m_socket

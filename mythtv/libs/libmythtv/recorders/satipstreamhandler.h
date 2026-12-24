@@ -18,6 +18,7 @@
 
 class SatIPDataReadHelper;
 class SatIPControlReadHelper;
+class MThread;
 
 class SatIPStreamHandler : public StreamHandler
 {
@@ -76,6 +77,7 @@ class SatIPStreamHandler : public StreamHandler
 
   public:
     SatIPRTSP               *m_rtsp               {nullptr};
+    MThread                 *m_readThread         {nullptr};
     SatIPDataReadHelper     *m_dataReadHelper     {nullptr};
     SatIPControlReadHelper  *m_controlReadHelper  {nullptr};
 
@@ -103,8 +105,10 @@ class SatIPDataReadHelper : public QObject
   public:
     explicit SatIPDataReadHelper(SatIPStreamHandler *handler);
     ~SatIPDataReadHelper() override;
+    QUdpSocket *Socket() const { return m_socket; }
 
   public slots:
+    uint Initialize(uint preferredPort, uint desiredSize);
     void ReadPending(void);
 
   private:
@@ -124,8 +128,10 @@ class SatIPControlReadHelper : public QObject
   public:
     explicit SatIPControlReadHelper(SatIPStreamHandler *handler);
     ~SatIPControlReadHelper() override;
+    QUdpSocket *Socket() const { return m_socket; }
 
   public slots:
+    uint Initialize(uint preferredPort);
     void ReadPending(void);
 
   private:
