@@ -224,7 +224,7 @@ static int temporal_luma_motion_vector(const HEVCContext *s, const HEVCSPS *sps,
     const MvField *tab_mvf;
     MvField temp_col;
     int x, y, x_pu, y_pu;
-    int min_pu_width = sps->min_pu_width;
+    int min_pu_width, log2_min_pu_size;
     int availableFlagLXCol = 0;
     int colPic;
 
@@ -237,6 +237,8 @@ static int temporal_luma_motion_vector(const HEVCContext *s, const HEVCSPS *sps,
 
     tab_mvf = ref->tab_mvf;
     colPic  = ref->poc;
+    min_pu_width     = ref->pps->sps->min_pu_width;
+    log2_min_pu_size = ref->pps->sps->log2_min_pu_size;
 
     //bottom right collocated motion vector
     x = x0 + nPbW;
@@ -250,8 +252,8 @@ static int temporal_luma_motion_vector(const HEVCContext *s, const HEVCSPS *sps,
         y                 &= ~15;
         if (s->avctx->active_thread_type == FF_THREAD_FRAME)
             ff_progress_frame_await(&ref->tf, y);
-        x_pu               = x >> sps->log2_min_pu_size;
-        y_pu               = y >> sps->log2_min_pu_size;
+        x_pu               = x >> log2_min_pu_size;
+        y_pu               = y >> log2_min_pu_size;
         temp_col           = TAB_MVF(x_pu, y_pu);
         availableFlagLXCol = DERIVE_TEMPORAL_COLOCATED_MVS;
     }
@@ -264,8 +266,8 @@ static int temporal_luma_motion_vector(const HEVCContext *s, const HEVCSPS *sps,
         y                 &= ~15;
         if (s->avctx->active_thread_type == FF_THREAD_FRAME)
             ff_progress_frame_await(&ref->tf, y);
-        x_pu               = x >> sps->log2_min_pu_size;
-        y_pu               = y >> sps->log2_min_pu_size;
+        x_pu               = x >> log2_min_pu_size;
+        y_pu               = y >> log2_min_pu_size;
         temp_col           = TAB_MVF(x_pu, y_pu);
         availableFlagLXCol = DERIVE_TEMPORAL_COLOCATED_MVS;
     }
@@ -488,7 +490,7 @@ void ff_hevc_luma_mv_merge_mode(HEVCLocalContext *lc, const HEVCPPS *pps,
     const HEVCContext *const s = lc->parent;
     int singleMCLFlag = 0;
     int nCS = 1 << log2_cb_size;
-    MvField mergecand_list[MRG_MAX_NUM_CANDS];
+    MvField mergecand_list[MRG_MAX_NUM_CANDS] = { 0 };
     int nPbW2 = nPbW;
     int nPbH2 = nPbH;
 

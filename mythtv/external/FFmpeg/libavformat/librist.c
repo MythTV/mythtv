@@ -117,7 +117,10 @@ static int librist_close(URLContext *h)
         ret = rist_destroy(s->ctx);
     s->ctx = NULL;
 
-    return risterr2ret(ret);
+    if (ret < 0)
+        return risterr2ret(ret);
+
+    return 0;
 }
 
 static int librist_open(URLContext *h, const char *uri, int flags)
@@ -226,7 +229,7 @@ static int librist_read(URLContext *h, uint8_t *buf, int size)
         }
     }
 
-    size = data_block->payload_len;
+    size = FFMIN(data_block->payload_len, size);
     memcpy(buf, data_block->payload, size);
 out_free:
     rist_receiver_data_block_free2(&data_block);
