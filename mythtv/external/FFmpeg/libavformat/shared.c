@@ -26,23 +26,30 @@
 #include "libavutil/avstring.h"
 #include "libavutil/crc.h"
 #include "libavutil/error.h"
+#include "libavutil/file.h"
 #include "libavutil/hash.h"
 #include "libavutil/file_open.h"
 #include "libavutil/mem.h"
 #include "libavutil/opt.h"
 #include "libavutil/time.h"
 
+#include "internal.h"
+#include "os_support.h"
 #include "url.h"
 
+#include <assert.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <inttypes.h>
 #include <stdatomic.h>
 #include <string.h>
-#include <sys/file.h>
-#include <sys/mman.h>
 #include <sys/stat.h>
+#if HAVE_UNISTD_H
 #include <unistd.h>
+#endif
+#ifndef _WIN32
+#include <sys/file.h>
+#endif
 
 /**
  * This hash should be resistant against collision attacks, so that an
@@ -59,6 +66,14 @@
  */
 #define HASH_METHOD    "SHA512/256"
 #define HASH_SIZE      32
+#define HEADER_MAGIC   MKTAG(u'\xFF', 'S', 'h', '$')
+#define HEADER_VERSION 3
+
+/**
+ * Hard watershed of consecutive failed blocks before we give up on the cache
+ * file altogether and assume it's entirely lost to us.
+ **/
+#define MAX_CORRUPT_BLOCKS 10
 
 static int hash_uri(uint8_t hash[HASH_SIZE], const char *uri)
 {
@@ -67,8 +82,10 @@ static int hash_uri(uint8_t hash[HASH_SIZE], const char *uri)
     if (ret < 0)
         return ret;
 
+    const int16_t version = HEADER_VERSION;
     av_assert0(av_hash_get_size(ctx) == HASH_SIZE);
     av_hash_init(ctx);
+    av_hash_update(ctx, (const uint8_t *) &version, sizeof(version));
     av_hash_update(ctx, (const uint8_t *) uri, strlen(uri));
     av_hash_final(ctx, hash);
     av_hash_freep(&ctx);
@@ -77,9 +94,6 @@ static int hash_uri(uint8_t hash[HASH_SIZE], const char *uri)
         hash[i] = hash[i] ? hash[i] : ~hash[i]; /* prevent zero bytes */
     return 0;
 }
-
-#define HEADER_MAGIC   MKTAG(u'\xFF', 'S', 'h', '$')
-#define HEADER_VERSION 2
 
 enum BlockState {
     /* Reserved block state values */
@@ -93,9 +107,9 @@ enum BlockState {
      */
 };
 
-static uint16_t get_block_crc(const uint8_t *block, size_t block_size)
+static uint32_t get_block_crc(const uint8_t *block, size_t block_size)
 {
-    uint16_t crc = av_crc(av_crc_get_table(AV_CRC_16_ANSI), 0, block, block_size);
+    uint32_t crc = av_crc(av_crc_get_table(AV_CRC_32_IEEE), 0, block, block_size);
     switch (crc) {
     case BLOCK_NONE:
     case BLOCK_FAILED:
@@ -107,7 +121,7 @@ static uint16_t get_block_crc(const uint8_t *block, size_t block_size)
 }
 
 typedef struct Block {
-    atomic_ushort state; /* enum BlockState */
+    atomic_uint state; /* enum BlockState */
 } Block;
 
 typedef struct Spacemap {
@@ -116,10 +130,13 @@ typedef struct Spacemap {
     atomic_ushort block_shift;
     atomic_ullong filesize; /* byte offset of true EOF, or 0 if unknown */
     atomic_uchar hash[HASH_SIZE]; /* hash of resource URI / filename */
-    char reserved[80];
+    atomic_ullong blocks_cached; /* (lower bound on) the number of blocks cached */
+    char reserved[72];
 
     Block blocks[];
 } Spacemap;
+
+static_assert(offsetof(Spacemap, blocks) == 128, "Spacemap header layout mismatch");
 
 /* Set to value iff the current value is unset (zero) */
 #define DEF_SET_ONCE(ctype, atype)                                              \
@@ -148,22 +165,27 @@ typedef struct SharedContext {
 
     /* options */
     char *cache_dir;
-    int block_shift; ///< requested shift; may disagree with actual
+    char *metadata_dir;
+    int block_shift; ///< requested shift; updated on init if it disagrees
     int read_only;
     int64_t timeout;
+    int ignore_errors;
     int retry_errors;
+    int retry_corrupt;
     int verify;
+    int64_t cache_size_max;
 
     /* misc state */
     int64_t pos; ///< current logical position
     uint8_t *tmp_buf;
     int block_size;
     int write_err; ///< write error occurred
+    int num_corrupt;
+    int64_t filesize; ///< once known
+    int64_t blocks_max; ///< maximum number of blocks to cache
 
     /* cache file */
-    uint8_t *cache_data; ///< optional mmap of the cache file
     char *cache_path;
-    off_t cache_size; ///< size of mapped memory region (for munmap)
     int fd;
 
     /* space map */
@@ -182,10 +204,7 @@ static int shared_close(URLContext *h)
     SharedContext *s = h->priv_data;
 
     ffurl_close(s->inner);
-    if (s->cache_data)
-        munmap(s->cache_data, s->cache_size);
-    if (s->spacemap)
-        munmap(s->spacemap, s->map_size);
+    av_file_unmap_shared(s->spacemap, s->map_size);
     if (s->fd != -1)
         close(s->fd);
     if (s->mapfd != -1)
@@ -199,14 +218,21 @@ static int shared_close(URLContext *h)
     return 0;
 }
 
-static int cache_map(URLContext *h, int64_t filesize);
 static int spacemap_init(URLContext *h, const uint8_t hash[HASH_SIZE]);
 static int spacemap_grow(URLContext *h, int64_t block);
 
 static int64_t get_filesize(URLContext *h)
 {
     SharedContext *s = h->priv_data;
-    return atomic_load_explicit(&s->spacemap->filesize, memory_order_relaxed);
+    if (!s->filesize) {
+        uint64_t size = atomic_load_explicit(&s->spacemap->filesize, memory_order_relaxed);
+        if (size > INT64_MAX)
+            return AVERROR(EINVAL);
+        else if (size)
+            s->filesize = size;
+    }
+
+    return s->filesize;
 }
 
 static int set_filesize(URLContext *h, int64_t new_size)
@@ -223,13 +249,24 @@ static int set_filesize(URLContext *h, int64_t new_size)
                 "%"PRId64", got: %"PRIu64"!\n", new_size,
                 (uint64_t) atomic_load(&s->spacemap->filesize));
         return ret;
-    } else if (ret) {
-        /* Opportunistically map the file; this also sets the correct filesize.
-         * Ignore errors as this is not critical to the cache logic. */
-        cache_map(h, new_size);
     }
 
     return ret;
+}
+
+static int is_ignorable_error(int64_t err)
+{
+    switch (err) {
+    case AVERROR_EXIT:
+    case AVERROR_EOF:
+    case AVERROR_BUG:
+    case AVERROR(EAGAIN):
+    case AVERROR(ENOSYS):
+    case AVERROR(EINVAL):
+        return 0;
+    default:
+        return err < 0;
+    }
 }
 
 static int shared_open(URLContext *h, const char *arg, int flags, AVDictionary **options)
@@ -243,14 +280,20 @@ static int shared_open(URLContext *h, const char *arg, int flags, AVDictionary *
         return AVERROR(EINVAL);
     }
 
+    const char *spacemap_dir = s->cache_dir;
+    if (s->metadata_dir && s->metadata_dir[0])
+        spacemap_dir = s->metadata_dir;
+
     s->fd = s->mapfd = -1; /* Set these early for shared_close() failure path */
 
     /* Open underlying protocol */
     av_strstart(arg, "shared:", &arg);
     ret = ffurl_open_whitelist(&s->inner, arg, flags, &h->interrupt_callback,
                                options, h->protocol_whitelist, h->protocol_blacklist, h);
-
-    if (ret < 0)
+    if (is_ignorable_error(ret) && s->ignore_errors) {
+        av_log(h, AV_LOG_WARNING, "Underlying URL failed to open: %s. "
+               "Continuing with cache file only.\n", av_err2str(ret));
+    } else if (ret < 0)
         goto fail;
 
     uint8_t hash[HASH_SIZE];
@@ -261,20 +304,20 @@ static int shared_open(URLContext *h, const char *arg, int flags, AVDictionary *
     /* 128 bits is enough for collision resistance; we already store the full
      * hash inside the header for verification */
     char filename[2 * 16 + 1];
-    for (int i = 0; i < FF_ARRAY_ELEMS(filename) / 2; i++)
-        sprintf(&filename[i * 2], "%02X", hash[i]);
+    ff_data_to_hex(filename, hash, sizeof(filename)/2, 0);
     s->cache_path = av_asprintf("%s/%s.cache",    s->cache_dir, filename);
-    s->map_path   = av_asprintf("%s/%s.spacemap", s->cache_dir, filename);
+    s->map_path   = av_asprintf("%s/%s.spacemap", spacemap_dir, filename);
     if (!s->cache_path || !s->map_path) {
         ret = AVERROR(ENOMEM);
         goto fail;
     }
 
     av_log(h, AV_LOG_VERBOSE, "Opening cache file '%s' for URI: '%s'\n",
-           s->cache_path, s->inner->filename);
+           s->cache_path, s->inner ? s->inner->filename : arg);
 
-    s->fd    = avpriv_open(s->cache_path, O_RDWR | O_CREAT, 0660);
-    s->mapfd = avpriv_open(s->map_path,   O_RDWR | O_CREAT, 0660);
+    const int mode = O_RDWR | O_BINARY | (s->inner ? O_CREAT : 0);
+    s->fd    = avpriv_open(s->cache_path, mode, 0660);
+    s->mapfd = s->fd >= 0 ? avpriv_open(s->map_path, mode, 0660) : -1;
     if (s->fd < 0 || s->mapfd < 0) {
         ret = AVERROR(errno);
         av_log(h, AV_LOG_ERROR, "Failed to open '%s': %s\n",
@@ -286,36 +329,30 @@ static int shared_open(URLContext *h, const char *arg, int flags, AVDictionary *
     if (ret < 0)
         goto fail;
 
-    s->block_size = 1 << atomic_load(&s->spacemap->block_shift);
+    /* s->block_shift is fully settled after spacemap_init() */
+    s->block_size = 1 << s->block_shift;
+    s->blocks_max = s->cache_size_max >> s->block_shift;
 
     int64_t filesize = get_filesize(h);
-    if (!filesize) {
-        /* Filesize is not yet known, try to get it from the underlying URL */
-        filesize = ffurl_size(s->inner);
+    if (filesize < 0) {
+        ret = (int) filesize;
+        goto fail;
+    } else if (!filesize) {
+        /* Filesize is not yet known, try to get it from the underlying URL;
+         * go through our own seek function to handle errors and updates */
+        filesize = ffurl_size(h);
         if (filesize < 0 && filesize != AVERROR(ENOSYS)) {
             ret = (int) filesize;
             goto fail;
-        } else if (filesize > 0) {
-            ret = set_filesize(h, filesize);
-            if (ret < 0)
-                goto fail;
         }
     }
 
     if (filesize > 0) {
         int64_t last_pos = filesize - 1;
-        int64_t last_block = last_pos >> atomic_load(&s->spacemap->block_shift);
+        int64_t last_block = last_pos >> s->block_shift;
         ret = spacemap_grow(h, last_block);
         if (ret < 0)
             goto fail;
-
-        /* If filesize is known, we can directly mmap() the cache file */
-        ret = cache_map(h, filesize);
-        if (ret < 0) {
-            av_log(h, AV_LOG_WARNING, "Failed to map cache file: %s. Falling "
-                   "back to normal read/write\n", av_err2str(ret));
-            ret = 0;
-        }
     }
 
     /* Temporary buffer needed for pread/pwrite() fallback */
@@ -333,42 +370,6 @@ fail:
     if (ret < 0)
         shared_close(h);
     return ret;
-}
-
-static int cache_map(URLContext *h, int64_t filesize)
-{
-    SharedContext *s = h->priv_data;
-    if (s->cache_size >= filesize || filesize > SIZE_MAX)
-        return 0;
-
-    if (s->cache_data) {
-        munmap(s->cache_data, s->cache_size);
-        s->cache_data = NULL;
-        s->cache_size = 0;
-    }
-
-    struct stat st;
-    int ret = fstat(s->fd, &st);
-    if (ret < 0)
-        return AVERROR(errno);
-
-    if (st.st_size != filesize) {
-        /* Ensure the file size is correct before mapping; this can happen if
-         * another process wrote the correct filesize to the header but
-         * crashed right before actually successfully resizing the file. */
-        ret = ftruncate(s->fd, filesize);
-        if (ret < 0)
-            return AVERROR(errno);
-    }
-
-    s->cache_data = mmap(NULL, filesize, PROT_READ | PROT_WRITE, MAP_SHARED, s->fd, 0);
-    if (s->cache_data == MAP_FAILED) {
-        s->cache_data = NULL;
-        return AVERROR(errno);
-    }
-
-    s->cache_size = filesize;
-    return 0;
 }
 
 static int spacemap_remap(URLContext *h, size_t map_size)
@@ -407,25 +408,22 @@ static int spacemap_remap(URLContext *h, size_t map_size)
     if (st.st_size >= map_size)
         goto skip_resize;
 
-    ret = ftruncate(s->mapfd, map_size);
-    if (ret < 0) {
-        ret = AVERROR(errno);
-        goto fail;
-    }
+    /* The new mapping extends the file */
     st.st_size = map_size;
     did_grow = 1;
 
 skip_resize:
-    if (s->spacemap)
-        munmap(s->spacemap, s->map_size);
+    av_file_unmap_shared(s->spacemap, s->map_size);
+    s->spacemap = NULL;
     s->map_size = st.st_size;
-    s->spacemap = mmap(NULL, s->map_size, PROT_READ | PROT_WRITE, MAP_SHARED, s->mapfd, 0);
-    if (s->spacemap == MAP_FAILED) {
-        s->spacemap = NULL; /* for munmap check */
+
+    void *map;
+    ret = av_file_map_shared(s->mapfd, s->map_size, &map);
+    if (ret < 0) {
         s->map_size = 0;
-        ret = AVERROR(errno);
         goto fail;
     }
+    s->spacemap = map;
 
     if (locked) {
         flock(s->mapfd, LOCK_UN);
@@ -449,7 +447,10 @@ static int spacemap_grow(URLContext *h, int64_t block)
 
     /* When streaming files without known size, round up the number of blocks
      * to the nearest multiple of the block size to reduce the rate of resizes */
-    if (!get_filesize(h)) {
+    int64_t filesize = get_filesize(h);
+    if (filesize < 0)
+        return (int) filesize;
+    else if (!filesize) {
         av_assert0(s->block_size > 0);
         map_bytes = FFALIGN(map_bytes, (int64_t) s->block_size);
     }
@@ -466,7 +467,7 @@ static int spacemap_grow(URLContext *h, int64_t block)
     if (s->map_size > old_size) {
         num_blocks = (s->map_size - sizeof(Spacemap)) / sizeof(Block);
         av_log(h, AV_LOG_DEBUG,
-               "%s %zu bytes, capacity: %"PRId64" blocks = %zu MB\n",
+               "%s %zu bytes, capacity: %"PRId64" blocks = %"PRId64" MB\n",
                ret ? "Resized spacemap to" : "Mapped spacemap with",
                (size_t) s->map_size, num_blocks,
                (num_blocks * (int64_t) s->block_size) >> 20);
@@ -504,19 +505,21 @@ static int spacemap_init(URLContext *h, const uint8_t hash[HASH_SIZE])
             av_log(h, AV_LOG_ERROR, "Invalid block shift %d in cache file!\n", shift);
             return AVERROR(EINVAL);
         }
+        s->block_shift = shift;
     }
 
     for (int i = 0; i < HASH_SIZE; i++) {
         ret = set_once_uchar(&s->spacemap->hash[i], hash[i]);
         if (ret < 0) {
             av_log(h, AV_LOG_ERROR, "Shared cache spacemap hash mismatch!\n");
-            av_log(h, AV_LOG_ERROR, "  Expected hash: ");
-            for (int j = 0; j < 32; j++)
-                av_log(h, AV_LOG_ERROR, "%02X", hash[j]);
-            av_log(h, AV_LOG_ERROR, "\n  Got      hash: ");
-            for (int j = 0; j < 32; j++)
-                av_log(h, AV_LOG_ERROR, "%02X", atomic_load(&s->spacemap->hash[j]));
-            av_log(h, AV_LOG_ERROR, "\n");
+            char hash_hex[2 * HASH_SIZE + 1];
+            ff_data_to_hex(hash_hex, hash, HASH_SIZE, 0);
+            av_log(h, AV_LOG_ERROR, "  Expected hash: %s\n", hash_hex);
+            uint8_t hash2[HASH_SIZE];
+            for (int j = 0; j < HASH_SIZE; ++j)
+                hash2[j] = atomic_load_explicit(&s->spacemap->hash[j], memory_order_relaxed);
+            ff_data_to_hex(hash_hex, hash2, HASH_SIZE, 0);
+            av_log(h, AV_LOG_ERROR, "  Got      hash: %s\n", hash_hex);
             return ret;
         }
     }
@@ -529,16 +532,10 @@ static int spacemap_init(URLContext *h, const uint8_t hash[HASH_SIZE])
 
 static int read_cache(SharedContext *s, uint8_t *buf, size_t size, off_t offset)
 {
-    if (s->cache_data) {
-        av_assert1(offset + size <= s->cache_size);
-        memcpy(buf, s->cache_data + offset, size);
-        return 0;
-    }
-
     while (size) {
         ssize_t ret = pread(s->fd, buf, size, offset);
         if (ret <= 0)
-            return ret ? AVERROR(errno) : AVERROR(EIO);
+            return ret ? AVERROR(errno) : AVERROR_EOF;
         buf    += ret;
         offset += ret;
         size   -= ret;
@@ -549,12 +546,6 @@ static int read_cache(SharedContext *s, uint8_t *buf, size_t size, off_t offset)
 
 static int write_cache(SharedContext *s, const uint8_t *buf, size_t size, off_t offset)
 {
-    if (s->cache_data) {
-        av_assert1(offset + size <= s->cache_size);
-        memcpy(s->cache_data + offset, buf, size);
-        return 0;
-    }
-
     while (size) {
         ssize_t ret = pwrite(s->fd, buf, size, offset);
         if (ret <= 0)
@@ -567,9 +558,8 @@ static int write_cache(SharedContext *s, const uint8_t *buf, size_t size, off_t 
     return 0;
 }
 
-static size_t clamp_size(URLContext *h, size_t size, int64_t pos)
+static int clamp_size(URLContext *h, int size, int64_t pos, int64_t filesize)
 {
-    const int64_t filesize = get_filesize(h);
     if (!filesize)
         return size;
     else if (pos > filesize)
@@ -583,55 +573,77 @@ static int shared_read(URLContext *h, unsigned char *buf, int size)
     SharedContext *s = h->priv_data;
     uint8_t *tmp;
     int ret;
+    if (!s->spacemap)
+        return AVERROR(EIO);
 
     if (size <= 0)
         return 0;
 
-    size = clamp_size(h, size, s->pos);
+    int64_t filesize = get_filesize(h);
+    if (filesize < 0)
+        return (int) filesize;
+
+    size = clamp_size(h, size, s->pos, filesize);
     if (size <= 0)
         return AVERROR_EOF;
 
-    const int shift = atomic_load_explicit(&s->spacemap->block_shift, memory_order_relaxed);
-    const int64_t block_id = s->pos >> shift;
+    const int64_t block_id = s->pos >> s->block_shift;
     const int64_t offset = s->pos & (s->block_size - 1);
     const int64_t block_pos = block_id * s->block_size;
-    int block_size = clamp_size(h, s->block_size, block_pos);
+    int block_size = clamp_size(h, s->block_size, block_pos, filesize);
     ret = spacemap_grow(h, block_id);
     if (ret < 0)
         return ret;
 
     Block *const block = &s->spacemap->blocks[block_id];
-    unsigned short state = atomic_load_explicit(&block->state, memory_order_acquire);
+    unsigned state = atomic_load_explicit(&block->state, memory_order_acquire);
     int64_t pending_since = 0;
-    int verify_read = 0, is_race = 0;
+    int verify_read = 0, acquired = 0, allocated = 0;
 
 retry:
     switch (state) {
     default:
+        if (s->num_corrupt >= MAX_CORRUPT_BLOCKS)
+            goto read_block; /* assume broken cache file */
+
+        /* filesize may have become known in the meantime */
+        filesize = get_filesize(h);
+        if (filesize < 0)
+            return (int) filesize;
+
         /* We always need to read the entire block to verify integrity */
-        block_size = clamp_size(h, block_size, block_pos); /* filesize may have changed */
-        if (s->cache_data) {
-            av_assert1(block_pos + block_size <= s->cache_size);
-            tmp = s->cache_data + block_pos;
-        } else {
-            tmp = s->tmp_buf;
-            ret = read_cache(s, tmp, block_size, block_pos);
-            if (ret < 0) {
-                av_log(h, AV_LOG_ERROR, "Failed to read from cache file: %s\n", av_err2str(ret));
-                return ret;
+        block_size = clamp_size(h, block_size, block_pos, filesize);
+        tmp = s->tmp_buf;
+        ret = read_cache(s, tmp, block_size, block_pos);
+        if (ret < 0) {
+            av_log(h, AV_LOG_ERROR, "Failed to read from cache file: %s\n", av_err2str(ret));
+            if (ret == AVERROR_EOF) { /* e.g. cache appears truncated? */
+                if (s->retry_corrupt) {
+                    s->num_corrupt++;
+                    goto read_block;
+                }
+                ret = AVERROR(EIO); /* don't propagate EOF to caller */
             }
+            return ret;
         }
 
-        uint16_t crc = get_block_crc(tmp, block_size);
+        uint32_t crc = get_block_crc(tmp, block_size);
         if (crc != state) {
             av_log(h, AV_LOG_ERROR, "Cache corruption detected for block 0x%"PRIx64" at "
-                   "offset 0x%"PRIx64": expected CRC: 0x%04X, got: 0x%04X\n",
+                   "offset 0x%"PRIx64": expected CRC: 0x%08X, got: 0x%08X\n",
                    block_id, block_pos, state, crc);
+            if (s->retry_corrupt) {
+                s->num_corrupt++;
+                goto read_block;
+            }
             return AVERROR(EIO);
-        }
+        } else
+            s->num_corrupt = 0; /* reset corrupt block count on success */
 
         tmp += (ptrdiff_t) offset;
         size = FFMIN(size, block_size - offset);
+        if (size <= 0)
+            return AVERROR_EOF;
         if (s->verify) {
             verify_read = 1;
             break; /* fall through to the cache miss logic */
@@ -643,18 +655,41 @@ retry:
         return size;
 
     case BLOCK_FAILED:
-        if (!s->retry_errors)
-            return AVERROR(EIO);
+        if (s->retry_errors)
+            goto read_block;
+        return AVERROR(EIO);
+
+read_block:
+        if (s->num_corrupt == MAX_CORRUPT_BLOCKS) {
+            av_log(h, AV_LOG_ERROR, "Too many consecutive corrupt blocks; "
+                   "assuming cache file is completely broken.\n");
+            s->num_corrupt++; /* silence this log on subsequent reads */
+        }
         av_fallthrough;
+
     case BLOCK_NONE:
-        if (s->read_only)
+        if (s->read_only || s->write_err || !s->inner)
             break; /* don't mark block as pending */
-        if (atomic_compare_exchange_weak_explicit(&block->state, &state,
-                                                  BLOCK_PENDING,
-                                                  memory_order_acquire,
-                                                  memory_order_acquire))
+        else if (s->cache_size_max) {
+            int64_t cached = atomic_load_explicit(&s->spacemap->blocks_cached,
+                                                  memory_order_relaxed);
+            if (cached >= s->blocks_max) {
+                av_log(h, AV_LOG_WARNING, "Cache size limit reached (%"PRId64" "
+                       "blocks = %"PRId64" bytes), switching to read-only mode.\n",
+                       s->blocks_max, s->blocks_max << s->block_shift);
+                s->read_only = 1;
+                break;
+            }
+        }
+
+        if (atomic_compare_exchange_strong_explicit(&block->state, &state,
+                                                    BLOCK_PENDING,
+                                                    memory_order_acquire,
+                                                    memory_order_acquire))
         {
             /* Acquired pending state, proceed to fetch the block */
+            acquired = 1;
+            allocated = (state == BLOCK_NONE || state == BLOCK_FAILED);
             state = BLOCK_PENDING;
             break;
         }
@@ -664,26 +699,48 @@ retry:
     case BLOCK_PENDING:
         /* Another thread is busy fetching this block, wait for it to finish */
         if (!s->timeout) {
-            is_race = 1;
             break; /* no timeout requested, immediately race to fetch block */
         } else if (pending_since) {
             int64_t new = av_gettime_relative();
-            if (new - pending_since >= s->timeout) {
-                is_race = 1;
+            if (new - pending_since >= s->timeout)
                 break; /* timeout expired, try to fetch the block ourselves */
-            }
         } else {
             pending_since = av_gettime_relative();
         }
 
+        if (h->flags & AVIO_FLAG_NONBLOCK)
+            return AVERROR(EAGAIN);
+
         /* Make sure we try a few times before giving up */
-        av_usleep(s->timeout >> 4);
+        av_usleep(FFMIN(s->timeout >> 4, 10000));
+        if (ff_check_interrupt(&h->interrupt_callback))
+            return AVERROR_EXIT;
+
         state = atomic_load_explicit(&block->state, memory_order_acquire);
         goto retry;
     }
 
+    /* Release pending state on failure to avoid stalling other threads */
+#define RELEASE_PENDING(block, state)                                          \
+    do {                                                                       \
+        if (acquired) {                                                        \
+            av_assert1(state == BLOCK_PENDING);                                \
+            atomic_compare_exchange_strong_explicit(                           \
+                &block->state, &state, BLOCK_NONE, memory_order_relaxed,       \
+                memory_order_relaxed);                                         \
+        }                                                                      \
+    } while (0)
+
     /* Cache miss, fetch this block from underlying protocol */
     s->nb_miss++;
+
+    if (!s->inner) {
+        av_log(h, AV_LOG_ERROR, "Cache miss for block 0x%"PRIx64" at offset "
+               "0x%"PRIx64", but underlying protocol is not available!\n",
+               block_id, block_pos);
+        av_assert0(!acquired);
+        return AVERROR(EIO);
+    }
 
     const int read_only = s->read_only || s->write_err || verify_read;
     int64_t inner_pos = read_only ? s->pos : block_pos;
@@ -692,15 +749,7 @@ retry:
         if (inner_pos < 0) {
             av_log(h, AV_LOG_ERROR, "Failed to seek underlying protocol: %s\n",
                    av_err2str(inner_pos));
-            if (!read_only) {
-                /* Release pending state to avoid stalling other threads. Don't
-                 * mark this as failed, since the seek error may be unrelated to
-                 * the block and should probably be tried again. */
-                atomic_compare_exchange_strong_explicit(&block->state, &state,
-                                                        BLOCK_NONE,
-                                                        memory_order_relaxed,
-                                                        memory_order_relaxed);
-            }
+            RELEASE_PENDING(block, state);
             return inner_pos;
         }
 
@@ -711,26 +760,27 @@ retry:
     if (read_only) {
         /* Directly defer to the underlying protocol */
         ret = ffurl_read(s->inner, buf, size);
-        if (ret < 0)
+        if (ret < 0) {
+            av_assert1(!acquired);
             return ret;
+        } else {
+            s->inner_pos = inner_pos + ret;
+        }
 
         /* Verify the read data against the cached data if requested */
         if (verify_read && memcmp(buf, tmp, ret)) {
             av_log(h, AV_LOG_ERROR, "Cache verification failed for %d bytes "
                    "in block 0x%"PRIx64" at offset 0x%"PRIx64" + %"PRId64"!\n",
                    ret, block_id, block_pos, offset);
+            return AVERROR(EIO);
         }
 
-        s->pos = s->inner_pos = inner_pos + ret;
+        s->pos = s->inner_pos;
         return ret;
     }
 
     int write_back = 1;
-    if (s->cache_data && !is_race) {
-        /* Read directly into memory mapped cache file */
-        tmp = s->cache_data + block_pos;
-        write_back = 0;
-    } else if (size >= block_size && !offset) {
+    if (size >= block_size && !offset) {
         /* Read directly into output buffer if aligned and large enough */
         tmp = buf;
     } else {
@@ -748,15 +798,16 @@ retry:
         else if (ret < 0) {
             av_log(h, AV_LOG_ERROR, "Failed to read block 0x%"PRIx64": %s\n",
                    block_id, av_err2str(ret));
-            int new_state = BLOCK_FAILED;
-            if (ret == AVERROR(EAGAIN) || ret == AVERROR_EXIT)
-                new_state = BLOCK_NONE; /* transient error, allow retries */
+            if (ret == AVERROR(EAGAIN) || ret == AVERROR_EXIT) {
+                RELEASE_PENDING(block, state);
+                return ret; /* transient error, allow retries */
+            }
 
             /* Try to mark block as failed; ignore errors - any mismatch
              * here will mean that either another thread already marked it
              * as failed, or successfully cached it in the meantime */
             atomic_compare_exchange_strong_explicit(&block->state, &state,
-                                                    new_state,
+                                                    BLOCK_FAILED,
                                                     memory_order_relaxed,
                                                     memory_order_relaxed);
             return ret;
@@ -769,30 +820,32 @@ retry:
     if (bytes_read < block_size) {
         /* Learned location of true EOF, update filesize */
         ret = set_filesize(h, inner_pos + bytes_read);
-        if (ret < 0)
+        if (ret < 0) {
+            RELEASE_PENDING(block, state);
             return ret;
+        }
     }
 
     if (bytes_read > 0) {
         ret = write_back ? write_cache(s, tmp, bytes_read, block_pos) : 0;
         if (ret < 0) {
-            av_log(h, AV_LOG_ERROR, "Failed to write to cache file: %s\n",
-                   av_err2str(ret));
-            s->write_err = 1;
-            /* Mark as NONE, not FAILED, since the block itself is fine -
-             * just absent from the cache. */
-            atomic_compare_exchange_strong_explicit(&block->state, &state,
-                                                    BLOCK_NONE,
-                                                    memory_order_relaxed,
-                                                    memory_order_relaxed);
+            if (ret != AVERROR(EINTR)) {
+                av_log(h, AV_LOG_ERROR, "Failed to write to cache file: %s\n",
+                    av_err2str(ret));
+                s->write_err = 1;
+            }
+            RELEASE_PENDING(block, state);
         } else {
-            uint16_t crc = get_block_crc(tmp, bytes_read);
+            uint32_t crc = get_block_crc(tmp, bytes_read);
             av_log(h, AV_LOG_TRACE, "Cached %d bytes to block 0x%"PRIx64" at "
-                   "offset 0x%"PRIx64", CRC 0x%04X\n", bytes_read, block_id,
+                   "offset 0x%"PRIx64", CRC 0x%08X\n", bytes_read, block_id,
                    block_pos, crc);
             atomic_store_explicit(&block->state, crc, memory_order_release);
+            if (allocated)
+                atomic_fetch_add_explicit(&s->spacemap->blocks_cached, 1, memory_order_release);
         }
     } else {
+        RELEASE_PENDING(block, state);
         return AVERROR_EOF;
     }
 
@@ -808,17 +861,27 @@ retry:
 static int64_t shared_seek(URLContext *h, int64_t pos, int whence)
 {
     SharedContext *s = h->priv_data;
-    const int64_t filesize = get_filesize(h);
     int64_t res;
+    if (!s->spacemap)
+        return AVERROR(EIO);
+
+    const int64_t filesize = get_filesize(h);
+    if (filesize < 0)
+        return filesize;
 
     switch (whence) {
     case AVSEEK_SIZE:
         if (filesize)
             return filesize;
-        res = ffurl_seek(s->inner, pos, whence);
+        res = s->inner ? ffurl_seek(s->inner, pos, whence) : AVERROR(ENOSYS);
         if (res > 0) {
             if (set_filesize(h, res) < 0)
                 return AVERROR(EINVAL);
+        } else if (is_ignorable_error(res) && s->ignore_errors) {
+            av_log(h, AV_LOG_WARNING, "Underlying URL failed to get size: %s. "
+                   "Continuing with cache file only.\n", av_err2str(res));
+            ffurl_closep(&s->inner);
+            res = AVERROR(ENOSYS);
         }
         return res;
     case SEEK_SET:
@@ -831,10 +894,17 @@ static int64_t shared_seek(URLContext *h, int64_t pos, int whence)
             pos += filesize;
             break;
         }
+
         /* Defer to underlying protocol if filesize is unknown */
-        res = ffurl_seek(s->inner, pos, whence);
-        if (res < 0)
+        res = s->inner ? ffurl_seek(s->inner, pos, whence) : AVERROR(ENOSYS);
+        if (is_ignorable_error(res) && s->ignore_errors) {
+            av_log(h, AV_LOG_WARNING, "Underlying URL failed to seek: %s. "
+                   "Continuing with cache file only.\n", av_err2str(res));
+            ffurl_closep(&s->inner);
+            return AVERROR(ENOSYS);
+        } else if (res < 0)
             return res;
+
         /* Opportunistically update known filesize */
         if (set_filesize(h, res - pos) < 0)
             return AVERROR(EINVAL);
@@ -854,13 +924,13 @@ static int64_t shared_seek(URLContext *h, int64_t pos, int whence)
 static int shared_get_file_handle(URLContext *h)
 {
     SharedContext *s = h->priv_data;
-    return ffurl_get_file_handle(s->inner);
+    return s->inner ? ffurl_get_file_handle(s->inner) : -1;
 }
 
 static int shared_get_short_seek(URLContext *h)
 {
     SharedContext *s = h->priv_data;
-    int ret = ffurl_get_short_seek(s->inner);
+    int ret = s->inner ? ffurl_get_short_seek(s->inner) : 0;
     return ret > 0 ? FFMAX(ret, s->block_size) : s->block_size;
 }
 
@@ -869,11 +939,16 @@ static int shared_get_short_seek(URLContext *h)
 
 static const AVOption options[] = {
     { "cache_dir",      "Directory path for shared file cache",             OFFSET(cache_dir),      AV_OPT_TYPE_STRING, {.str = NULL}, .flags = D },
+    { "metadata_dir",   "Directory path for shared file cache metadata",    OFFSET(metadata_dir),   AV_OPT_TYPE_STRING, {.str = NULL}, .flags = D },
     { "block_shift",    "Set the base 2 logarithm of the block size",       OFFSET(block_shift),    AV_OPT_TYPE_INT, {.i64 = 15}, 9, 30, .flags = D },
-    { "read_only",      "Don't write data to the cache, only read from it", OFFSET(read_only),      AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, .flags = D },
+    { "cache_read_only","Don't write data to the cache, only read from it", OFFSET(read_only),      AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, .flags = D },
+    { "read_only",      "Deprecated, use cache_read_only",                  OFFSET(read_only),      AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, .flags = D|AV_OPT_FLAG_DEPRECATED },
     { "cache_verify",   "Verify correctness of the cache against the source",   OFFSET(verify),     AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, .flags = D },
     { "cache_timeout",  "Time in us to wait before re-fetching pending blocks", OFFSET(timeout),    AV_OPT_TYPE_INT64, {.i64 = 10000}, 0, INT64_MAX, .flags = D },
+    { "ignore_errors",  "Continue even if the inner URL failed",            OFFSET(ignore_errors),  AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, .flags = D },
     { "retry_errors",   "Re-request blocks even if they previously failed", OFFSET(retry_errors),   AV_OPT_TYPE_BOOL, {.i64 = 1}, 0, 1, .flags = D },
+    { "retry_corrupt",  "Re-request blocks that fail the CRC check",        OFFSET(retry_corrupt),  AV_OPT_TYPE_BOOL, {.i64 = 1}, 0, 1, .flags = D },
+    { "cache_size_max", "Limit the maximum amount of data cached",          OFFSET(cache_size_max), AV_OPT_TYPE_INT64, {.i64 = 0}, 0, INT64_MAX, .flags = D },
     {0},
 };
 

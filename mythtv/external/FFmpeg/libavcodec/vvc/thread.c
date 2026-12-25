@@ -233,11 +233,10 @@ static void frame_thread_add_score(VVCContext *s, VVCFrameThread *ft,
 
 static void sheduled_done(VVCFrameThread *ft, atomic_int *scheduled)
 {
-    if (atomic_fetch_sub(scheduled, 1) == 1) {
-        ff_mutex_lock(&ft->lock);
+    ff_mutex_lock(&ft->lock);
+    if (atomic_fetch_sub(scheduled, 1) == 1)
         ff_cond_signal(&ft->cond);
-        ff_mutex_unlock(&ft->lock);
-    }
+    ff_mutex_unlock(&ft->lock);
 }
 
 static void progress_done(VVCProgressListener *_l, const int type)
@@ -646,11 +645,7 @@ static void task_run_stage(VVCTask *t, VVCContext *s, VVCLocalContext *lc)
 
     if (!atomic_load(&ft->ret)) {
         if ((ret = run[stage](s, lc, t)) < 0) {
-#ifdef COMPAT_ATOMICS_WIN32_STDATOMIC_H
-            intptr_t zero = 0;
-#else
             int zero = 0;
-#endif
             atomic_compare_exchange_strong(&ft->ret, &zero, ret);
             av_log(s->avctx, AV_LOG_ERROR,
                 "frame %5d, %s(%3d, %3d) failed with %d\r\n",
@@ -711,7 +706,7 @@ void ff_vvc_frame_thread_free(VVCFrameContext *fc)
     ff_cond_destroy(&ft->cond);
     av_freep(&ft->rows);
     av_freep(&ft->tasks);
-    av_freep(&ft);
+    av_freep(&fc->ft);
 }
 
 static void frame_thread_init_score(VVCFrameContext *fc)
