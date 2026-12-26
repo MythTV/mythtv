@@ -414,28 +414,81 @@ export class ChannelscanComponent implements OnInit, AfterViewInit {
         this.scanSubType = this.cardSubType.InputType;
         const types: Sel[] = [];
         switch (this.cardSubType.InputType) {
-            // ... replace this.scanTypes.push(...) with types.push(...)
-            case 'EXTERNAL':
-                types.push({
-                    label: 'settings.channelscan.type.mpts',
-                    value: 'MPTS'
-                });
-                types.push({
-                    label: 'settings.channelscan.type.externimport',
-                    value: 'EXTIMPORT'
-                });
+            case 'V4L':
+            case 'MPEG':
+                types.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
+                types.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
                 break;
-            // ...
+            case 'DVBT':
+            case 'DVBT2':
+                types.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
+                types.push({ label: 'settings.channelscan.type.fulltuned', value: 'FULLTUNED' });
+                types.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
+                this.helpText = 'settings.channelscan.scantype_dvbt_desc';
+                transp = true;
+                break;
+            case 'DVBC':  // AKA QAM
+                types.push({ label: 'settings.channelscan.type.fulltuned', value: 'FULLTUNED' });
+                types.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
+                types.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
+                transp = true;
+                break;
+            case 'DVBS':
+            case 'DVBS2':
+                types.push({ label: 'settings.channelscan.type.fulltuned', value: 'FULLTUNED' });
+                types.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
+                transp = true;
+                break;
+            case 'ATSC':
+                types.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
+                types.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
+                transp = true;
+                break;
+            case 'HDHOMERUN':
+                if (this.cardSubType.HDHRdoesDVBC) {
+                    this.scanSubType = 'DVBC';
+                    types.push({ label: 'settings.channelscan.type.fulltuned', value: 'FULLTUNED' });
+                    types.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
+                    types.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
+                }
+                else if (this.cardSubType.HDHRdoesDVB) {
+                    this.scanSubType = 'DVBT';
+                    types.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
+                    types.push({ label: 'settings.channelscan.type.fulltuned', value: 'FULLTUNED' });
+                    this.helpText = 'settings.channelscan.scantype_dvbt_desc';
+                }
+                else {
+                    this.scanSubType = 'ATSC';
+                    types.push({ label: 'settings.channelscan.type.full', value: 'FULL' });
+                }
+                types.push({ label: 'settings.channelscan.type.import', value: 'IMPORT' });
+                types.push({ label: 'settings.channelscan.type.hdhrimport', value: 'HDHRIMPORT' });
+                transp = true;
+                break;
+            case 'VBOX':
+                types.push({ label: 'settings.channelscan.type.vboximport', value: 'VBOXIMPORT' });
+                break;
+            case 'FREEBOX':
+                types.push({ label: 'settings.channelscan.type.m3umpts', value: 'MPTSIMPORT' });
+                types.push({ label: 'settings.channelscan.type.m3u', value: 'M3UIMPORT' });
+                break;
+            case 'ASI':
+                types.push({ label: 'settings.channelscan.type.asi', value: 'ASI' });
+                break;
+            case 'EXTERNAL':
+                types.push({ label: 'settings.channelscan.type.mpts', value: 'MPTS' });
+                types.push({ label: 'settings.channelscan.type.externimport', value: 'EXTIMPORT' });
+                break;
+            case 'ERROR_PROBE':
+                types.push({ label: 'settings.channelscan.type.errorprobe', value: 'ERROR' });
+                break;
+            default:
+                types.push({ label: 'settings.channelscan.type.erroropen', value: 'ERROR' });
+                break;
         }
         if (transp) {
-            types.push({
-                label: 'settings.channelscan.type.alltransport',
-                value: 'ALLTRANSPORT'
-            });
-            types.push({
-                label: 'settings.channelscan.type.onetransport',
-                value: 'ONETRANSPORT'
-            });
+            types.push({ label: 'settings.channelscan.type.alltransport', value: 'ALLTRANSPORT' });
+            types.push({ label: 'settings.channelscan.type.onetransport', value: 'ONETRANSPORT' });
         }
         this.scanTypes = types;
         this.scanRequest.ScanType = this.scanTypes[0]?.value ?? '';
