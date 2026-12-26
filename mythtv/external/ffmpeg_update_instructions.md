@@ -2,9 +2,9 @@
 
 # FFmpeg Update Instructions
 
-FFmpeg was last updated to FFmpeg 9.0 `d32b387f2b0a484599d4587d651891f0c63c4238`
-on 2026-03-18, which branched from FFmpeg master at
-`47e9d68e203fc5e1ecec0607f39ecfcecce14296`.
+FFmpeg was last updated to FFmpeg 9.1 `c04ebf51dcbb8beff62a6e8d2d7b309522a4bdf8`
+on 2026-12-25, which branched from FFmpeg master at
+`aecf409c184e013989348865cd2c4a0bb8830641`.
 
 MythTV's changes are currently being maintained at
 [ulmus-scott/FFmpeg](https://github.com/ulmus-scott/FFmpeg), not
@@ -114,6 +114,11 @@ git push
 git checkout -b release/mythtv/x.y
 # cherry-pick the commits from ffmpeg/release/x.y into release/mythtv/x.y
 git cherry-pick ..ffmpeg/release/x.y
+# try this instead?
+git cherry-pick $(git rev-list --reverse --no-merges ..ffmpeg/release/x.y)
+# or this?
+git cherry-pick -m 1 ..ffmpeg/release/x.y
+
 git push
 ```
 

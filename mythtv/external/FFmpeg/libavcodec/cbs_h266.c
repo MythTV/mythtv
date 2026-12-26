@@ -143,7 +143,7 @@ static int FUNC_H266(name) args
                                         AV_INPUT_BUFFER_PADDING_SIZE); \
         if (!name ## _ref) \
             return AVERROR(ENOMEM); \
-        name = name ## _ref->data; \
+        name = (void *)name ## _ref->data; \
     } while (0)
 
 #define FUNC(name) FUNC_H266(name)
@@ -260,6 +260,7 @@ static int cbs_h266_split_fragment(CodedBitstreamContext *ctx,
     int err;
 
     av_assert0(frag->data && frag->nb_units == 0);
+    h2645->nb_sei_messages = 0;
     if (frag->data_size == 0)
         return 0;
 
@@ -731,6 +732,7 @@ static av_cold void cbs_h266_flush(CodedBitstreamContext *ctx)
     for (int i = 0; i < FF_ARRAY_ELEMS(h266->pps); i++)
         av_refstruct_unref(&h266->pps[i]);
     av_refstruct_unref(&h266->ph_ref);
+    h266->ph = NULL;
 }
 
 static av_cold void cbs_h266_close(CodedBitstreamContext *ctx)
@@ -760,7 +762,17 @@ static void cbs_h266_free_sei(AVRefStructOpaque unused, void *content)
 static CodedBitstreamUnitTypeDescriptor cbs_h266_unit_types[] = {
     CBS_UNIT_TYPE_INTERNAL_REF(VVC_DCI_NUT, H266RawDCI, extension_data.data),
     CBS_UNIT_TYPE_INTERNAL_REF(VVC_OPI_NUT, H266RawOPI, extension_data.data),
-    CBS_UNIT_TYPE_INTERNAL_REF(VVC_VPS_NUT, H266RawVPS, extension_data.data),
+    {
+        .nb_unit_types     = 1,
+        .unit_type.list[0] = VVC_VPS_NUT,
+        .content_type      = CBS_CONTENT_TYPE_INTERNAL_REFS,
+        .content_size      = sizeof(H266RawVPS),
+        .type.ref          = {
+            .nb_offsets = 2,
+            .offsets    = { offsetof(H266RawVPS, vps_profile_tier_level),
+                            offsetof(H266RawVPS, extension_data.data) }
+        },
+    },
     {
         .nb_unit_types     = 1,
         .unit_type.list[0] = VVC_SPS_NUT,
