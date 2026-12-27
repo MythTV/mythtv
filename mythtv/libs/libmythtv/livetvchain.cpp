@@ -93,7 +93,7 @@ void LiveTVChain::AppendNewProgram(ProgramInfo *pginfo, const QString& channum,
     query.bindValue(":WATCHING", 0);
     query.bindValue(":PREFIX", m_hostPrefix);
     query.bindValue(":INPUTTYPE", m_inputType);
-    query.bindValue(":CHANNAME", channum);
+    query.bindValueNoNull(":CHANNAME", channum);
     query.bindValue(":INPUT", inputname);
 
     if (!query.exec() || !query.isActive())
