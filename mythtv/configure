@@ -5199,6 +5199,15 @@ else
     qt_libs="-L$(${qmake} -query QT_INSTALL_LIBS)"
 fi
 
+# MythTV exits if Qt can't find its MySQL driver, which most distros package
+# separately from Qt. The file extension varies by platform.
+if ! enabled cross_compile ; then
+    qt_sqldrivers="$(${qmake} -query QT_INSTALL_PLUGINS)/sqldrivers"
+    ls "$qt_sqldrivers"/*qsqlmysql.* >/dev/null 2>&1 ||
+        die "ERROR! The Qt MySQL driver was not found in $qt_sqldrivers.
+It is usually packaged separately from Qt: qt6-qtbase-mysql on Fedora/RHEL, libqt6sql6-mysql on Debian/Ubuntu."
+fi
+
 qt_compiler_check() {
     log "qt_compiler_check $@"
     "qt_compiler_check $@" >> $logfile 2>&1

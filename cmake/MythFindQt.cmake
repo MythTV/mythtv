@@ -138,6 +138,27 @@ else()
 endif()
 
 #
+# MythTV exits if Qt can't find its MySQL driver, which most distros package
+# separately from Qt.  Don't test for the Qt6::QMYSQLDriverPlugin target, as
+# Debian ships the files defining it in qt6-base-dev and not with the driver.
+#
+if(NOT CMAKE_CROSSCOMPILING)
+  execute_process(
+    COMMAND ${QMAKE_EXECUTABLE} -query QT_INSTALL_PLUGINS
+    OUTPUT_VARIABLE _QT_PLUGINS_DIR
+    OUTPUT_STRIP_TRAILING_WHITESPACE)
+  file(GLOB _QT_MYSQL_DRIVER "${_QT_PLUGINS_DIR}/sqldrivers/*qsqlmysql.*")
+  if(NOT _QT_MYSQL_DRIVER)
+    message(
+      FATAL_ERROR
+        "The Qt MySQL driver was not found in ${_QT_PLUGINS_DIR}/sqldrivers.  "
+        "It is usually packaged separately from Qt: qt6-qtbase-mysql on "
+        "Fedora/RHEL, libqt6sql6-mysql on Debian/Ubuntu.")
+  endif()
+  message(STATUS "  MySQL driver: ${_QT_MYSQL_DRIVER}")
+endif()
+
+#
 # Figure out if Qt was build with GLES enabled.
 #
 message(STATUS "Checking for OpenGL ES")
