@@ -42,7 +42,7 @@ class TeletextSubPage
     int subpagenum;           ///< the wanted subpage
     int lang;                 ///< language code
     int flags;                ///< misc flags
-    std::array<tt_line_array,25> data;   ///< page data
+    std::array<tt_line_array,26> data;   ///< page data
     int flof;                 ///< page has FastText links
     std::array<int,6> floflink; ///< FastText links (FLOF)
     bool subtitle;            ///< page is subtitle page
