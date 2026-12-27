@@ -13,15 +13,16 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QTextStream>
 
 // MythTV headers
+#include "libmythbase/mythversion.h"
 #include "libmythbase/mythcorecontext.h"
 #include "libmythbase/mythdate.h"
 #include "libmythbase/mythlogging.h"
 #include "libmythtv/programinfo.h"
 #include "libmythtv/channelinfo.h"
 #include "libmythtv/tv_play.h"
-
 #include "Stage2Verifier.h"
 
 #ifdef USING_OPENVINO
@@ -152,6 +153,109 @@ QString distroOpenVinoGpuHint()
     return QStringLiteral(
         "Install OpenVINO development headers, the OpenVINO Intel GPU plugin, "
         "Intel Compute Runtime (Level Zero / OpenCL), TBB, and pugixml");
+}
+
+QString fmtReportTime(double sec)
+{
+    const auto totalMs =
+        std::max<int64_t>(0, static_cast<int64_t>(std::llround(sec * 1000.0)));
+    const int64_t ms   = totalMs % 1000;
+    const int64_t s    = (totalMs / 1000) % 60;
+    const int64_t m    = (totalMs / 60000) % 60;
+    const int64_t h    = totalMs / 3600000;
+    if (h > 0)
+    {
+        return QString("%1:%2:%3.%4")
+            .arg(h)
+            .arg(m, 2, 10, QChar('0'))
+            .arg(s, 2, 10, QChar('0'))
+            .arg(ms, 3, 10, QChar('0'));
+    }
+    return QString("%1:%2.%3")
+        .arg(m, 2, 10, QChar('0'))
+        .arg(s, 2, 10, QChar('0'))
+        .arg(ms, 3, 10, QChar('0'));
+}
+
+void writeBreakReport(const QString &inputUrl,
+                      double fps,
+                      uint64_t totalFrames,
+                      double elapsedSecs,
+                      bool bugLearned,
+                      const std::vector<CandidateBreak> &stage1Candidates,
+                      const std::vector<CandidateBreak> &finalCandidates,
+                      bool stage2Ran)
+{
+    const QString envVal = qEnvironmentVariable("AICOMMFLAG_REPORT").trimmed();
+    if (envVal.isEmpty())
+        return;
+
+    QString outPath = envVal;
+    const QString low = envVal.toLower();
+    if (low == "1" || low == "true" || low == "yes")
+    {
+        if (inputUrl.startsWith("myth://", Qt::CaseInsensitive))
+        {
+            outPath = QFileInfo(inputUrl).completeBaseName() + ".commflag.txt";
+        }
+        else
+        {
+            outPath = inputUrl + ".commflag.txt";
+        }
+    }
+    else if (QFileInfo(envVal).isDir() || envVal.endsWith('/'))
+    {
+        QDir dir(envVal);
+        if (!dir.exists())
+            dir.mkpath(".");
+        outPath = dir.filePath(QFileInfo(inputUrl).completeBaseName() + ".txt");
+    }
+
+    QFile outFile(outPath);
+    if (!outFile.open(QIODevice::WriteOnly | QIODevice::Text |
+                      QIODevice::Truncate))
+    {
+        LOG(VB_COMMFLAG, LOG_WARNING, LOC +
+            QString("Unable to open AICOMMFLAG_REPORT file '%1': %2")
+                .arg(outPath, outFile.errorString()));
+        return;
+    }
+
+    QTextStream ts(&outFile);
+    ts << "MythTV Version: " << GetMythSourceVersion() << '\n';
+    ts << "MythTV Branch: " << GetMythSourcePath() << '\n';
+    ts << "File: " << inputUrl << '\n';
+    ts << QString("FPS: %1\n").arg(fps, 0, 'f', 3);
+    ts << "Total frames: " << totalFrames << '\n';
+    ts << QString("Elapsed: %1s\n").arg(elapsedSecs, 0, 'f', 2);
+    ts << "Bug learned: " << (bugLearned ? "yes" : "no") << '\n';
+
+    auto writeSection = [&](const QString &title,
+                            const std::vector<CandidateBreak> &breaks) {
+        ts << '\n' << title << '\n';
+        ts << "Breaks: " << breaks.size() << '\n';
+        for (size_t i = 0; i < breaks.size(); ++i)
+        {
+            const auto &brk = breaks[i];
+            const double dur = std::max(0.0, brk.endSecs - brk.startSecs);
+            ts << QString("Break #%1 (%2s)\n")
+                      .arg(i + 1)
+                      .arg(dur, 0, 'f', 1);
+            ts << QString("  %1  frame %2 - comm starts\n")
+                      .arg(fmtReportTime(brk.startSecs), -12)
+                      .arg(brk.startFrame, 7);
+            ts << QString("  %1  frame %2 - comm ends\n")
+                      .arg(fmtReportTime(brk.endSecs), -12)
+                      .arg(brk.endFrame, 7);
+        }
+    };
+
+    writeSection(QStringLiteral("[Stage 1]"), stage1Candidates);
+    if (stage2Ran)
+        writeSection(QStringLiteral("[Stage 2]"), finalCandidates);
+
+    LOG(VB_COMMFLAG, LOG_INFO, LOC +
+        QString("Wrote commercial break report to '%1'").arg(outPath));
 }
 } // namespace
 
@@ -450,8 +554,10 @@ bool AICommDetector::go()
         m_candidates = m_stage1.finalize(m_stage1.inferredFps(),
                                          m_totalDecodedFrames, m_breakMap,
                                          /*isFinal=*/true, useOllama);
+        const auto stage1Candidates = m_candidates;
+        const bool ranStage2 = useOllama && !inputUrl.isEmpty();
 
-        if (useOllama && !inputUrl.isEmpty())
+        if (ranStage2)
         {
             Stage2Verifier::verify(inputUrl, s2Cfg, m_stage1.inferredFps(),
                             m_totalDecodedFrames, m_stage1.hasLearnedBug(),
@@ -462,6 +568,13 @@ bool AICommDetector::go()
             QString("Replay completed in %1 ms (%2 breaks)")
                 .arg(replayTimer.elapsed())
                 .arg(m_candidates.size()));
+
+        writeBreakReport(inputUrl.isEmpty() ? replayPath : inputUrl,
+                         m_stage1.inferredFps(), m_totalDecodedFrames,
+                         replayTimer.elapsed() / 1000.0,
+                         m_stage1.hasLearnedBug(),
+                         stage1Candidates, m_candidates, ranStage2);
+
         return true;
     }
 
@@ -671,6 +784,7 @@ bool AICommDetector::go()
     m_candidates = m_stage1.finalize(reader.frameRate(),
                                      m_totalDecodedFrames, m_breakMap,
                                      /*isFinal=*/true, useOllama);
+    const auto stage1Candidates = m_candidates;
 
     if (m_bStop)
     {
@@ -723,6 +837,11 @@ bool AICommDetector::go()
         if (m_useDB)
             emit gotNewCommercialBreakList();
     }
+
+    writeBreakReport(inputUrl, reader.frameRate(), m_totalDecodedFrames,
+                     timer.elapsed() / 1000.0,
+                     m_stage1.hasLearnedBug(),
+                     stage1Candidates, m_candidates, useOllama);
 
     return true;
 }

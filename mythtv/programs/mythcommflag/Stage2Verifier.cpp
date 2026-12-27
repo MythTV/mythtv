@@ -844,10 +844,35 @@ int findTransitionTile(const std::vector<int> &tileClass,
 
     // Require >=75% agreement (3/4 of classified tiles) with the step
     // function; ties prefer the split closest to the sheet midpoint.
-    if (bestSplit <= 0 || (bestScore * 4) < (classified * 3))
-        return 0;
+    if (bestSplit > 0 && (bestScore * 4) >= (classified * 3))
+        return bestSplit + 1;
 
-    return bestSplit + 1;
+    // Unanimous 1-tile edge fallback: when edgeMargin > 1 and all tiles are
+    // classified with zero contradictions (e.g. [ad, program x 7] on a break
+    // end), accept the clean 1-tile boundary.
+    if (edgeMargin > 1 && n >= 6 && classified == n)
+    {
+        auto allMatch = [&](int from, int to, int want) {
+            for (int i = from; i < to; ++i)
+            {
+                if (tileClass[static_cast<size_t>(i)] != want)
+                    return false;
+            }
+            return true;
+        };
+
+        if (tileClass[0] == leftWant && allMatch(1, n, rightWant))
+            return 2; // transition between tile #1 and tile #2
+
+        // For break ends, skip pushing the boundary later on a single tile.
+        if (isStart && allMatch(0, n - 1, leftWant) &&
+            tileClass[static_cast<size_t>(n - 1)] == rightWant)
+        {
+            return n; // transition between tile #(n-1) and tile #n
+        }
+    }
+
+    return 0;
 }
 
 struct PromptTemplates
@@ -1253,6 +1278,174 @@ bool Stage2Verifier::verify(const QString &inputUrl,
         collectGapProbes(prevEnd, totalSecs);
     }
 
+    // Stage 1.5 tail/head-plateau probes: catch long, low-cut commercials or
+    // channel promos sitting immediately before/after a partial Stage 1 break
+    // that are bounded by another deep black+silence fade.
+    if (hasLearnedBug)
+    {
+        auto pickBrightSec = [&](double center) {
+            double bestSec  = center;
+            float  bestLuma = -1.0F;
+            auto mit = std::ranges::lower_bound(
+                telemetry, center - 10.0, {}, &SampleTelemetry::ptsSeconds);
+            for (; mit != telemetry.end() && mit->ptsSeconds <= center + 10.0;
+                 ++mit)
+            {
+                if (mit->cutProb < 0.35F && mit->lumaMean > bestLuma)
+                {
+                    bestLuma = mit->lumaMean;
+                    bestSec  = mit->ptsSeconds;
+                }
+            }
+            return bestSec;
+        };
+
+        for (size_t i = 0; i < candidates.size(); ++i)
+        {
+            const auto &brk = candidates[i];
+            const double podDur = brk.endSecs - brk.startSecs;
+            if (brk.startSecs <= 5.0 || brk.endSecs >= totalSecs - 60.0 ||
+                podDur >= 240.0)
+            {
+                continue;
+            }
+
+            // --- Tail-plateau / rating-fade probe ---
+            const double nextLimit =
+                (i + 1 < candidates.size())
+                    ? std::min(candidates[i + 1].startSecs - 10.0,
+                               brk.endSecs + 180.0)
+                    : std::min(totalSecs - 10.0, brk.endSecs + 180.0);
+            const double scanStart = brk.endSecs + 45.0;
+            if (nextLimit > scanStart)
+            {
+                // Find the last deep black+silence fade in [end+45s .. nextLimit]
+                // that keeps total pod length <= 360s.
+                double nextFade = -1.0;
+                auto it = std::ranges::lower_bound(telemetry, scanStart, {},
+                                                   &SampleTelemetry::ptsSeconds);
+                for (; it != telemetry.end() && it->ptsSeconds <= nextLimit; ++it)
+                {
+                    if (it->lumaMean < 19.5F && it->audioRmsDb < -62.0F &&
+                        (it->ptsSeconds - brk.startSecs) <= 360.0)
+                    {
+                        nextFade = it->ptsSeconds;
+                    }
+                }
+
+                if (nextFade >= 0.0)
+                {
+                    const double p0 = brk.endSecs + 3.0;
+                    const double p1 = nextFade - 3.0;
+                    double logoSum  = 0.0;
+                    int    samples  = 0;
+                    int    cuts     = 0;
+                    bool   prevCut  = false;
+                    auto pit = std::ranges::lower_bound(
+                        telemetry, p0, {}, &SampleTelemetry::ptsSeconds);
+                    for (; pit != telemetry.end() && pit->ptsSeconds <= p1;
+                         ++pit)
+                    {
+                        logoSum += static_cast<double>(pit->logoScore);
+                        ++samples;
+                        const bool isCut = (pit->cutProb >= 0.40F);
+                        if (isCut && !prevCut)
+                            ++cuts;
+                        prevCut = isCut;
+                    }
+
+                    if (samples >= 30)
+                    {
+                        const double meanLogo = logoSum / samples;
+                        const double cutRate  = cuts / std::max(1.0, p1 - p0);
+                        const double tailGap  = nextFade - brk.endSecs;
+
+                        // Also probe short 45..95s tails ending in a deep
+                        // black+silence fade that carries a TV-* rating badge
+                        // burst right at nextFade.
+                        float fadeMaxRating = 0.0F;
+                        if (tailGap >= 45.0 && tailGap <= 95.0)
+                        {
+                            auto rit = std::ranges::lower_bound(
+                                telemetry, nextFade - 2.0, {},
+                                &SampleTelemetry::ptsSeconds);
+                            for (; rit != telemetry.end() &&
+                                   rit->ptsSeconds <= nextFade + 2.0; ++rit)
+                            {
+                                fadeMaxRating =
+                                    std::max(fadeMaxRating, rit->ratingScore);
+                            }
+                        }
+
+                        const bool isPlateau =
+                            (meanLogo < 0.52 && cutRate < 0.15);
+                        const bool isRatingFadeTail =
+                            (tailGap >= 45.0 && tailGap <= 95.0 &&
+                             fadeMaxRating >= 0.65F);
+
+                        if (isPlateau || isRatingFadeTail)
+                        {
+                            probeSecs.push_back(
+                                pickBrightSec(0.5 * (brk.endSecs + nextFade)));
+                        }
+                    }
+                }
+            }
+
+            // --- Symmetric head-plateau probe ---
+            // Catch promo/ad runs (45..185s) immediately before a short/partial
+            // Stage 1 break where an earlier deep black+silence fade marks the
+            // real act-out and the station bug averages < 0.52 across the gap.
+            const double prevLimit =
+                (i > 0)
+                    ? std::max(candidates[i - 1].endSecs + 10.0,
+                               brk.startSecs - 185.0)
+                    : std::max(10.0, brk.startSecs - 185.0);
+            const double headScanEnd = brk.startSecs - 45.0;
+            if (headScanEnd > prevLimit)
+            {
+                // Find the earliest deep black+silence fade in
+                // [prevLimit .. start-45s] that keeps total pod <= 360s.
+                double prevFade = -1.0;
+                auto hit = std::ranges::lower_bound(
+                    telemetry, prevLimit, {}, &SampleTelemetry::ptsSeconds);
+                for (; hit != telemetry.end() &&
+                       hit->ptsSeconds <= headScanEnd; ++hit)
+                {
+                    if (hit->lumaMean < 19.5F && hit->audioRmsDb < -62.0F &&
+                        (brk.endSecs - hit->ptsSeconds) <= 360.0)
+                    {
+                        prevFade = hit->ptsSeconds;
+                        break;
+                    }
+                }
+
+                if (prevFade >= 0.0)
+                {
+                    const double h0 = prevFade + 3.0;
+                    const double h1 = brk.startSecs - 3.0;
+                    double hLogoSum = 0.0;
+                    int    hSamples = 0;
+                    auto hpit = std::ranges::lower_bound(
+                        telemetry, h0, {}, &SampleTelemetry::ptsSeconds);
+                    for (; hpit != telemetry.end() &&
+                           hpit->ptsSeconds <= h1; ++hpit)
+                    {
+                        hLogoSum += static_cast<double>(hpit->logoScore);
+                        ++hSamples;
+                    }
+                    if (hSamples >= 30 && (hLogoSum / hSamples) < 0.52)
+                    {
+                        probeSecs.push_back(
+                            pickBrightSec(0.5 * (prevFade + brk.startSecs)));
+                    }
+                }
+            }
+        }
+        if (!probeSecs.empty())
+            std::ranges::sort(probeSecs);
+    }
+
     if (!probeSecs.empty() && ensureGrabberOpen())
     {
         std::vector<double> hitSecs;
@@ -1541,21 +1734,50 @@ bool Stage2Verifier::verify(const QString &inputUrl,
             continue;
         }
 
-        // Bridge isolated <=32s promo/trailer islands sandwiched between
-        // confirmed ad runs (require >=2 ad blocks after the island so a
-        // single stray post-break banner tile cannot drag the break end
-        // into the resumed program).
-        for (size_t i = 1; i + 2 < blocks.size(); ++i)
+        // Bridge short non-ad islands sandwiched between confirmed ad runs
+        // (require >=2 ad blocks after the island so a single stray post-break
+        // banner tile cannot drag the break end into the resumed program).
+        // For multi-block islands (e.g. 2-3 overlay-free broadcast ad frames
+        // before DAI kicks in), require a learned bug to stay OFF (< 0.35)
+        // across every block in the gap.
+        for (size_t i = 1; i + 2 < blocks.size(); )
         {
-            const double bDur = blocks[i].s1 - blocks[i].s0;
-            const bool bugMissing = hasLearnedBug &&
-                                    (blocks[i].meanLogo < 0.45F);
-            if (!blocks[i].isAd && blocks[i - 1].isAd &&
-                blocks[i + 1].isAd && blocks[i + 2].isAd &&
-                (bDur <= 32.0 || (bugMissing && bDur <= 45.0)))
+            if (blocks[i].isAd || !blocks[i - 1].isAd)
             {
-                blocks[i].isAd = true;
+                ++i;
+                continue;
             }
+
+            size_t j = i;
+            while (j < blocks.size() && !blocks[j].isAd)
+                ++j;
+
+            if (j + 1 < blocks.size() && blocks[j].isAd && blocks[j + 1].isAd)
+            {
+                const double gapDur = blocks[j - 1].s1 - blocks[i].s0;
+                const size_t gapCnt = j - i;
+
+                bool allBugOff = hasLearnedBug;
+                const float logoLimit = (gapCnt == 1) ? 0.45F : 0.35F;
+                for (size_t k = i; k < j && allBugOff; ++k)
+                {
+                    if (blocks[k].meanLogo >= logoLimit)
+                        allBugOff = false;
+                }
+
+                const bool bridgeSingle =
+                    (gapCnt == 1) && (gapDur <= 32.0 ||
+                                      (allBugOff && gapDur <= 45.0));
+                const bool bridgeMulti =
+                    (gapCnt >= 2) && allBugOff && (gapDur <= 65.0);
+
+                if (bridgeSingle || bridgeMulti)
+                {
+                    for (size_t k = i; k < j; ++k)
+                        blocks[k].isAd = true;
+                }
+            }
+            i = j;
         }
 
         size_t i = 0;
@@ -1773,7 +1995,7 @@ bool Stage2Verifier::verify(const QString &inputUrl,
         // Merge adjacent verified breaks separated by <=15s (e.g. a brief
         // station bumper between two ad runs).
         if (!candidates.empty() &&
-            brk.startSecs <= candidates.back().endSecs + 15.0)
+            brk.startSecs <= candidates.back().endSecs + 18.0)
         {
             if (brk.endFrame > candidates.back().endFrame)
             {
@@ -1822,7 +2044,21 @@ void Stage2Verifier::dumpSheetDebug(const QString &tag,
     if (!dir.exists() && !dir.mkpath("."))
         return;
 
-    const QString base = dir.filePath(tag);
+    const int tot = std::max(0, static_cast<int>(std::llround(origSec)));
+    const int h   = tot / 3600;
+    const int m   = (tot / 60) % 60;
+    const int s   = tot % 60;
+    const QString ts = (h > 0)
+        ? QString("%1h%2m%3s")
+              .arg(h)
+              .arg(m, 2, 10, QChar('0'))
+              .arg(s, 2, 10, QChar('0'))
+        : QString("%1m%2s")
+              .arg(m, 2, 10, QChar('0'))
+              .arg(s, 2, 10, QChar('0'));
+
+    const QString base = dir.filePath(QString("%1_%2").arg(tag, ts));
+
     QFile imgFile(base + ".jpg");
     if (imgFile.open(QIODevice::WriteOnly))
         imgFile.write(jpegBytes);

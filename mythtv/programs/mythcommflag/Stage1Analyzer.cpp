@@ -479,6 +479,34 @@ void Stage1Analyzer::computeLogoScores(bool quiet)
     size_t bestHighLogoCount = 0;
     std::array<uint8_t, 36> bestMask {};
 
+    // Suppress horizontal letterbox bar edges that span both corners of a
+    // top (0/1) or bottom (2/3) pair on the same grid row.
+    for (int pair = 0; pair < 2; ++pair)
+    {
+        const int cL = pair * 2;
+        const int cR = cL + 1;
+        for (int gy = 0; gy < 12; ++gy)
+        {
+            int hitsL = 0;
+            int hitsR = 0;
+            for (int gx = 0; gx < 24; ++gx)
+            {
+                const int b = (gy * 24) + gx;
+                if (freq[cL][b] >= minHits) ++hitsL;
+                if (freq[cR][b] >= minHits) ++hitsR;
+            }
+            if (hitsL >= 18 && hitsR >= 18)
+            {
+                for (int gx = 0; gx < 24; ++gx)
+                {
+                    const int b = (gy * 24) + gx;
+                    freq[cL][b] = 0;
+                    freq[cR][b] = 0;
+                }
+            }
+        }
+    }
+
     for (int c = 0; c < 4; ++c)
     {
         uint32_t thresh = minHits;
@@ -1035,15 +1063,29 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
         // 1B) Extend sp.s1 up to +50s (+65s bug-less) if a slow trailing spot
         // ended the span early, stopping if the bug returns for 3s (unless a
         // deep black+silence + TV rating-badge show return sits further ahead)
-        // or total pod length exceeds 320s. If baseS1 was already dark+silence,
-        // require >=0.20 cuts/s in the extension so calm show scenes are not
-        // swallowed.
+        // or total pod length exceeds 320s. Never extend past a dark+silence
+        // fade already followed by a TV rating badge; if baseS1 was already
+        // dark+silence, require genuine commercial pacing (and logo-off when
+        // learned) so resumed show scenes are not swallowed.
         if (!isPreRollCand && !isPostRollCand &&
             (!isDarkSilenceSec(sp.s1) || (sp.s1 - sp.s0) < 245))
         {
             const int baseS1 = sp.s1;
+            const bool baseIsDark = isDarkSilenceSec(baseS1);
             const int maxExt = std::min(numSec - 5,
                                         baseS1 + (m_hasLearnedBug ? 50 : 65));
+
+            auto hasRatingAfter = [&](int edgeSec) -> bool
+            {
+                int ratSec = 0;
+                const int ratHi = std::min(numSec - 1, edgeSec + 15);
+                for (int r = edgeSec + 1; r <= ratHi; ++r)
+                {
+                    if (secRating[r] >= 0.65F)
+                        ++ratSec;
+                }
+                return ratSec >= 3;
+            };
 
             auto hasRatingReturnAhead = [&](int fromSec) -> bool
             {
@@ -1054,37 +1096,47 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                     if (l2 >= 18.5F || d2 >= -75.0F)
                         continue;
 
-                    int ratSec = 0;
-                    const int ratHi = std::min(numSec - 1, k + 15);
-                    for (int r = k + 1; r <= ratHi; ++r)
-                    {
-                        if (secRating[r] >= 0.65F)
-                            ++ratSec;
-                    }
-                    if (ratSec >= 3)
+                    if (hasRatingAfter(k))
                         return true;
                 }
                 return false;
             };
 
-            for (int cand = baseS1 + 1; cand <= maxExt; ++cand)
+            if (!(baseIsDark && hasRatingAfter(baseS1)))
             {
-                if (m_hasLearnedBug && cand + 2 < numSec &&
-                    secLogo[cand] > 0.55F && secLogo[cand + 1] > 0.55F &&
-                    secLogo[cand + 2] > 0.55F &&
-                    !hasRatingReturnAhead(cand))
+                for (int cand = baseS1 + 1; cand <= maxExt; ++cand)
                 {
-                    break;
-                }
-                if (isDarkSilenceSec(cand) && (cand - sp.s0) <= 320)
-                {
-                    int extCuts = 0;
-                    for (int k = baseS1 + 1; k < cand; ++k)
-                        extCuts += secCuts[k];
-                    if (!isDarkSilenceSec(baseS1) ||
-                        (extCuts / std::max(1.0, double(cand - baseS1))) >= 0.20)
+                    if (m_hasLearnedBug && cand + 2 < numSec &&
+                        secLogo[cand] > 0.55F && secLogo[cand + 1] > 0.55F &&
+                        secLogo[cand + 2] > 0.55F &&
+                        !hasRatingReturnAhead(cand))
                     {
-                        sp.s1 = cand;
+                        break;
+                    }
+                    if (isDarkSilenceSec(cand) && (cand - sp.s0) <= 320)
+                    {
+                        int extCuts = 0;
+                        double extLogoSum = 0.0;
+                        for (int k = baseS1 + 1; k < cand; ++k)
+                        {
+                            extCuts    += secCuts[k];
+                            extLogoSum += static_cast<double>(secLogo[k]);
+                        }
+                        const double extDur =
+                            std::max(1.0, static_cast<double>(cand - baseS1));
+                        const double extRate = extCuts / extDur;
+                        const double extLogo = extLogoSum / extDur;
+                        const bool looksLikeAds =
+                            m_hasLearnedBug
+                            ? (extLogo < 0.25 && extRate >= 0.28)
+                            : (extRate >= 0.30);
+
+                        if (!baseIsDark || looksLikeAds)
+                        {
+                            sp.s1 = cand;
+                            if (hasRatingAfter(cand))
+                                break;
+                        }
                     }
                 }
             }
@@ -1334,7 +1386,19 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                 const int cand = sp.s1 - back;
                 if (endAlreadyDark && !isDarkSilenceSec(cand))
                     continue;
-                if (cand <= 0 || !isPodTransitionSec(cand))
+                if (cand <= 0)
+                    continue;
+
+                const float candDbCheck = (cand + 1 < numSec)
+                                          ? std::min(secMinDb[cand],
+                                                     secMinDb[cand + 1])
+                                          : secMinDb[cand];
+                const bool podTrans = isPodTransitionSec(cand);
+                const bool softHotSwitch =
+                    !podTrans && !isPreRollCand && !isPostRollCand &&
+                    !endAlreadyDark && secMaxCut[cand] >= 0.70F &&
+                    secMinLuma[cand] < 26.0F && candDbCheck < -45.0F;
+                if (!podTrans && !softHotSwitch)
                     continue;
 
                 int tailDarkTrans = 0;
@@ -1380,8 +1444,11 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                                            ? darkTailRate
                                            : 0.28;
                 const bool allowRateRewind =
-                    (isDarkSilenceSec(cand) || bugConfirmsShow || back <= 15) &&
-                    (tailRate < maxTailRate);
+                    softHotSwitch
+                    ? (tailRate < 0.22)
+                    : ((isDarkSilenceSec(cand) || bugConfirmsShow ||
+                        back <= 15) &&
+                       (tailRate < maxTailRate));
                 const bool deepDarkFade =
                     (candLuma2 < 18.5F) && (candDb2 < -75.0F);
                 const bool ratingConfirmsShow =
@@ -1389,7 +1456,9 @@ std::vector<CandidateBreak> Stage1Analyzer::finalize(double fps,
                     (m_hasLearnedBug
                      ? ((ratingSec >= 3 && tailLogoOn >= 3 && tailRate < 0.45) ||
                         (deepDarkFade && tailRate < 0.45 &&
-                         (ratingSec >= 3 || (ratingSec >= 2 && maxRating >= 0.80F))))
+                         (ratingSec >= 3 || (ratingSec >= 2 && maxRating >= 0.80F))) ||
+                        (isDarkSilenceSec(cand) && ratingSec >= 4 &&
+                         maxRating >= 0.85F && tailRate < 0.35))
                      : (ratingSec >= 3 && tailRate < 0.28));
                 const bool confirmedRecapStart =
                     isPreRollCand && deepShowStart &&

@@ -60,7 +60,9 @@ SOURCES += Stage1Analyzer.cpp Stage2Verifier.cpp
 
 CONFIG += link_pkgconfig
 aiscripts.path = $${PREFIX}/bin
-aiscripts.files = scripts/export_transnetv2.py scripts/inspect_aicommflag.py
+aiscripts.files = scripts/export_transnetv2.py
+aiscripts.files += scripts/inspect_aicommflag.py
+aiscripts.files += scripts/aicommflag-test.py
 aiscripts.CONFIG += executable no_strip
 aiexamples.path = $${PREFIX}/share/mythtv/commflag/example
 aiexamples.files = Example/OllamaPrompt.ini Example/OllamaPrompt-YTTV.ini
