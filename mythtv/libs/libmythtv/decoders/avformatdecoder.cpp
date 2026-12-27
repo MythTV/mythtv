@@ -261,6 +261,10 @@ static bool StreamHasRequiredParameters(AVCodecContext *Context, AVStream *Strea
             if (Stream->codecpar->codec_id == AV_CODEC_ID_NONE)
                 return true;
             break;
+        case AVMEDIA_TYPE_UNKNOWN:
+            if (Stream->codecpar->codec_id == AV_CODEC_ID_NONE)
+                return true;
+            break;
         default:
             break;
     }
@@ -975,7 +979,8 @@ int AvFormatDecoder::OpenFile(MythMediaBuffer *Buffer, bool novideo,
                 if (remainingscans)
                 {
                     CloseContext();
-                    LOG(VB_PLAYBACK, LOG_INFO, LOC + "Stream scan incomplete - retrying");
+                    LOG(VB_GENERAL, LOG_INFO, LOC +
+                        QString("Stream scan incomplete - retrying %1").arg(remainingscans));
                     std::this_thread::sleep_for(250ms);
                 }
                 break;
