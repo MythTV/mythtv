@@ -350,12 +350,15 @@ AVCodecContext *MythCodecMap::GetCodecContext(const AVStream* Stream,
         }
         else if (Codec == nullptr)
         {
-            Codec = avcodec_find_decoder(Stream->codecpar->codec_id);
+            auto codec_id = Stream->codecpar->codec_id;
+            Codec = avcodec_find_decoder(codec_id);
             if (Codec == nullptr)
             {
+                auto codec_type = Stream->codecpar->codec_type;
                 LOG(VB_GENERAL, LOG_WARNING,
-                    QString("avcodec_find_decoder fail for %1")
-                    .arg(Stream->codecpar->codec_id));
+                    QString("avcodec_find_decoder fail for codec_type %1 (%2) codec_id %3 (%4)")
+                    .arg(codec_type).arg(av_get_media_type_string(codec_type))
+                    .arg(codec_id).arg(avcodec_get_name(codec_id)));
                 return nullptr;
             }
         }
