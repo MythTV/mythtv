@@ -31,7 +31,9 @@ do
     COVGCNO=`$BASENAME $TEST | $SED -e 's/test_//' | $SED -e 's/\.pro/.gcno/'`
     RUNNABLE=$FPATH/$EXEC
     if test -x $RUNNABLE -a -f $RUNNABLE ; then
-        if ./$RUNNABLE ; then
+        ./$RUNNABLE
+        RESULT=$?
+        if test $RESULT -eq 0 ; then
             if test -x "$GCOV" -a -f $FPATH/$COVGCNO ; then
                 P=`pwd` ; cd $FPATH # pushd==
                 LINES=`$GCOV $COV | $GREP Lines | $SED -e 's/Lines//'`
@@ -40,7 +42,7 @@ do
             fi
             echo
         else
-            echo "error: A unit test failed."
+            echo "error: Unit test $EXEC failed with exit code $RESULT."
             TEST_FAILED=1
         fi
     else
