@@ -23,6 +23,7 @@ void MythPlayerAVSync::InitAVSync(void)
     m_shortFrameDeltas = 0us;
     m_audioDiscStart = 0us;
     m_audioDiscHold = 0ms;
+    m_audioSynced = false;
     LOG(VB_PLAYBACK | VB_TIMESTAMP, LOG_INFO, LOC + "Reset");
 }
 
@@ -184,21 +185,31 @@ std::chrono::microseconds MythPlayerAVSync::AVSync(AudioPlayer *Audio, MythVideo
             // up to a full buffer before it is audible. Ignore a large
             // offset for that long; video will reach the same jump.
             // If it persists beyond that, it is a real offset.
+            //
+            // This only applies once audio and video have been in step.
+            // After a start or seek the buffer holds nothing from before
+            // the jump, so the offset is real (broadcast streams carry
+            // audio later in the file than the matching video) and has to
+            // be corrected now, not after the new audio is audible.
             bool bigOffset = audio_adjustment > AVSYNC_DISCONTINUITY ||
                              audio_adjustment < -AVSYNC_DISCONTINUITY;
             if (!bigOffset)
             {
+                m_audioSynced = true;
                 m_audioDiscStart = 0us;
             }
-            else if (m_audioDiscStart == 0us)
+            else if (m_audioSynced)
             {
-                m_audioDiscStart = unow;
-                m_audioDiscHold = Audio->GetAudioBufferedTime() + AVSYNC_DISCONTINUITY;
-                LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Audio timecode jump %1 ms, holding for %2 ms")
-                    .arg(audio_adjustment.count()).arg(m_audioDiscHold.count()));
+                if (m_audioDiscStart == 0us)
+                {
+                    m_audioDiscStart = unow;
+                    m_audioDiscHold = Audio->GetAudioBufferedTime() + AVSYNC_DISCONTINUITY;
+                    LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Audio timecode jump %1 ms, holding for %2 ms")
+                        .arg(audio_adjustment.count()).arg(m_audioDiscHold.count()));
+                }
+                if ((unow - m_audioDiscStart) < m_audioDiscHold)
+                    audio_adjustment = 0ms;
             }
-            if (bigOffset && (unow - m_audioDiscStart) < m_audioDiscHold)
-                audio_adjustment = 0ms;
 
             // If there is excess audio - throw it away.
             if (audio_adjustment < -200ms
