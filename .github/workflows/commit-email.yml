@@ -10,15 +10,16 @@ permissions:
 
 jobs:
   mail:
-    if: ${{ !github.event.deleted }}
+    if: ${{ github.repository == 'MythTV/mythtv' && !github.event.deleted }}
     runs-on: [self-hosted, linux, mail]
     steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          filter: blob:none
-          sparse-checkout: .github
-          persist-credentials: false
+      - name: Fetch pushed commits
+        run: |
+          set -eu
+          [ -d .git ] || git init -q
+          git remote get-url origin >/dev/null 2>&1 \
+              || git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git fetch -q --no-tags --filter=blob:none origin "${GITHUB_REF}"
 
       - name: Send push summary
         shell: python3 {0}
