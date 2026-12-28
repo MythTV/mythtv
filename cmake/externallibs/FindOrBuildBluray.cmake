@@ -37,7 +37,7 @@ function(find_or_build_libbluray)
   ExternalProject_Add(
     libbluray
     DOWNLOAD_DIR ${TARBALL_DIR}
-    URL ftp://ftp.videolan.org/pub/videolan/libbluray/${LIBBLURAY_VERSION}/${LIBBLURAY_PREFIX}.tar.bz2
+    URL http://ftp.videolan.org/pub/videolan/libbluray/${LIBBLURAY_VERSION}/${LIBBLURAY_PREFIX}.tar.bz2
     URL_HASH SHA256=${LIBBLURAY_${LIBBLURAY_VERSION}_SHA256}
     CONFIGURE_COMMAND
       ${CMAKE_COMMAND} -E env ${LIBBLURAY_CONFIGURE_ENV} <SOURCE_DIR>/configure
