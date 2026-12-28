@@ -1,11 +1,14 @@
 #ifndef LIBMYTHUI_TEST_LIRC_H
 #define LIBMYTHUI_TEST_LIRC_H
 
+#include <atomic>
+
 #include <QChar>     // Fix Qt6 GCC SFINAE warning
 #include <QBitArray> // Fix Qt6 GCC SFINAE warning
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QObject>
+#include <QSemaphore>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryFile>
@@ -22,7 +25,8 @@ class TestLirc: public QObject
 {
     Q_OBJECT;
 
-    static bool            s_shutting_down;
+    static std::atomic<bool> s_shutting_down;
+    static QSemaphore      s_unix_ready;
 
     static uint16_t      s_tcp_port;
     static QThread      *s_tcp_thread;

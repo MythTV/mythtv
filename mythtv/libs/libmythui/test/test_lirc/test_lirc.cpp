@@ -13,7 +13,8 @@
 
 static constexpr int SERVER_TIMEOUT { 50 }; //milliseconds
 
-bool            TestLirc::s_shutting_down { false };
+std::atomic<bool> TestLirc::s_shutting_down { false };
+QSemaphore      TestLirc::s_unix_ready;
 
 uint16_t        TestLirc::s_tcp_port      { 0 };
 QThread        *TestLirc::s_tcp_thread    { nullptr };
@@ -55,8 +56,11 @@ void TestLirc::fakeUnixServer(void)
         std::cerr << "QLocalServer listen() call failed: ("
                   << server->serverError() << ") "
                   << qPrintable(server->errorString()) << "\n";
+        delete server;
+        s_unix_ready.release();
         return;
     }
+    s_unix_ready.release();
     while (!s_shutting_down)
     {
         server->waitForNewConnection(SERVER_TIMEOUT);
@@ -146,20 +150,25 @@ void TestLirc::init(void)
     m_state = nullptr;
     m_config = nullptr;
 
-    // Allow the server to start
-    QTest::qWait(1);
+    // Wait until the server's call to listen() has finished.
+    s_unix_ready.acquire();
 }
 
 // Called for every test case
 void TestLirc::cleanup(void)
 {
-    // Shutdown the server and wait for it to exit.
+    // Shutdown the server and wait for it to exit.  The threads don't
+    // run an event loop, so they must be joined.  Otherwise a slow
+    // thread can outlive this test and interfere with the next one.
     s_shutting_down = true;
-    QTest::qWait(SERVER_TIMEOUT * 1.1);
 #ifdef INCLUDE_TCP_SERVER
-    s_tcp_thread->quit();
+    s_tcp_thread->wait();
+    delete s_tcp_thread;
+    s_tcp_thread = nullptr;
 #endif
-    s_unix_thread->quit();
+    s_unix_thread->wait();
+    delete s_unix_thread;
+    s_unix_thread = nullptr;
     QFile::remove(s_unix_sockname);
 
     // Cleanup
