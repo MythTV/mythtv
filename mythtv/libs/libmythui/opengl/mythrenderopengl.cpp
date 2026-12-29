@@ -683,7 +683,13 @@ MythGLTexture* MythRenderOpenGL::CreateTextureFromQImage(QImage *Image)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, rgba.width(), rgba.height(), 0,
+#ifdef GL_RGBA8
+    GLint internalFormat = isOpenGLES() ? GL_RGBA : GL_RGBA8;
+#else
+    GLint internalFormat = GL_RGBA;
+#endif
+    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat,
+                 rgba.width(), rgba.height(), 0,
                  GL_RGBA, GL_UNSIGNED_BYTE, rgba.constBits());
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
