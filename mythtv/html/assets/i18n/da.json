@@ -107,6 +107,7 @@
             "color_expl": "Viser med kategorier, der ikke har en Kategori-farve, bruger Kategoritype-farven.",
             "color_includes": "Denne liste indeholder kun farver til programmer på den aktuelle side i vejledningen. Den fulde liste over farver er i filen nævnt nedenfor.",
             "colors": "Farver",
+            "dropdown_channel": "Vælg en kanal fra listen",
             "full_search": "Fuld søgning",
             "group_by": "Grupper efter",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Film",
             "new": "Ny",
             "new_search": "Nye titler",
+            "next_channel": "Næste kanal",
             "people_search": "People Search",
+            "previous_channel": "Forrige kanal",
             "retgrid": "Vend tilbage til gittervisning",
             "subtitle_search": "Undertekstsøgning",
             "title_search": "Titelsøgning",

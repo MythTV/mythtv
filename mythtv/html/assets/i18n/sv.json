@@ -107,6 +107,7 @@
             "color_expl": "Program med kategorier som inte har en kategorifärg använder färgen kategorityp.",
             "color_includes": "Denna lista innehåller endast färger för program på den aktuella sidan i guiden. Den fullständiga listan över färger finns i filen som nämns nedan.",
             "colors": "Färger",
+            "dropdown_channel": "Välj en kanal från listan",
             "full_search": "Fullständig sökning",
             "group_by": "Gruppera efter",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Filmer",
             "new": "Ny",
             "new_search": "Nya titlar",
+            "next_channel": "Nästa kanal",
             "people_search": "People Search",
+            "previous_channel": "Föregående kanal",
             "retgrid": "Återgå till Grid Display",
             "subtitle_search": "Undertextsökning",
             "title_search": "Titelsökning",

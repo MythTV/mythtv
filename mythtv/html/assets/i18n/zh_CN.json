@@ -107,6 +107,7 @@
             "color_expl": "没有类别颜色的类别的显示使用类别类型颜色。",
             "color_includes": "此列表仅包含指南当前页面上的程序的颜色。完整的颜色列表位于下面提到的文件中。",
             "colors": "颜色",
+            "dropdown_channel": "从列表中选择一个频道",
             "full_search": "完整搜索",
             "group_by": "分组依据",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "电影",
             "new": "新的",
             "new_search": "新标题",
+            "next_channel": "下一个频道",
             "people_search": "人物搜索",
+            "previous_channel": "上一个频道",
             "retgrid": "返回网格显示",
             "subtitle_search": "字幕搜索",
             "title_search": "标题搜索",

@@ -22,16 +22,50 @@
         }
         <div class="flex items-center">
             <p-datePicker [(ngModel)]="m_pickerDate" [showTime]="true" [stepMinute]="30" [dateFormat]="'yy/mm/dd'"
-                (onClose)="onDateChange()" 
+                (onClose)="onDateChange()"
                 [selectOtherMonths]="true" [showIcon]="true" [showOnFocus]="true" [showButtonBar]="true"
                 [clearButtonStyleClass]="'hidden'" pTooltip="{{ 'dashboard.guide.calendar_tip' | translate }}"
                 tooltipPosition="top">
             </p-datePicker>
         </div>
         @if (displayType == CHANNEL) {
-        <div class="flex items-center p-4">
-            <b> {{ 'dashboard.guide.channel' | translate }} {{channel.ChanNum}} {{channel.CallSign}}
-                {{channel.ChannelName}}</b>
+        <div class="flex items-center pl-3 pr-0 py-3">
+          <b>{{ 'dashboard.guide.channel' | translate }}</b>
+          <p-select
+            [options]="m_channelData"
+            [ngModel]="channel"
+            optionLabel="ChannelName"
+            [disabled]="refreshing || !m_channelData || m_channelData.length === 0"
+            [showClear]="false"
+            placeholder="Select a channel"
+            [style]="{ width: channelDropdownWidth }"
+            (onChange)="onChannelChange($event)"
+            [pTooltip]="'dashboard.guide.dropdown_channel' | translate"
+            tooltipPosition="top"
+            class="ml-2">
+            <ng-template let-value pTemplate="selectedItem">
+              @if (value && value.ChanNum) {
+              <div>{{value.ChanNum}} - {{value.CallSign}} - {{value.ChannelName}}</div>
+              } @else {
+              <div>Select a channel</div>
+              }
+            </ng-template>
+            <ng-template let-ch pTemplate="item">
+              @if (ch && ch.ChanNum) {
+              <div>{{ch.ChanNum}} - {{ch.CallSign}} - {{ch.ChannelName}}</div>
+              }
+            </ng-template>
+          </p-select>
+          <button pButton pRipple type="button" icon="pi pi-angle-double-left"
+            class="p-button-text ml-2 channel-nav-btn" (click)="previousChannel()"
+            [disabled]="!loaded || !m_channelData || m_channelData.length < 2"
+            [pTooltip]="'dashboard.guide.previous_channel' | translate"
+            tooltipPosition="top"></button>
+          <button pButton pRipple type="button" icon="pi pi-angle-double-right"
+            class="p-button-text ml-1 channel-nav-btn" (click)="nextChannel()"
+            [disabled]="!loaded || !m_channelData || m_channelData.length < 2"
+            [pTooltip]="'dashboard.guide.next_channel' | translate"
+            tooltipPosition="top"></button>
         </div>
         }
         @if (displayType == PEOPLESEARCH) {

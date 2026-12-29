@@ -107,6 +107,7 @@
             "color_expl": "沒有類別顏色的類別的顯示使用類別類型顏色。",
             "color_includes": "此清單僅包含指南目前頁面上的程式的顏色。完整的顏色清單位於下面提到的文件中。",
             "colors": "顏色",
+            "dropdown_channel": "從清單中選擇一個頻道",
             "full_search": "完整搜尋",
             "group_by": "分組依據",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "電影",
             "new": "新的",
             "new_search": "新標題",
+            "next_channel": "下一個頻道",
             "people_search": "人物搜索",
+            "previous_channel": "上一個頻道",
             "retgrid": "返回網格顯示",
             "subtitle_search": "字幕搜索",
             "title_search": "標題搜索",

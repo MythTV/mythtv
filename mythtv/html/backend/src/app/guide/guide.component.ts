@@ -81,6 +81,7 @@ export class GuideComponent implements OnInit, SchedulerSummary {
     ];
     groupBy = this.groupByList[0];
     runningTime: Date = new Date(0);
+  channelDropdownWidth = '20ch';
 
     constructor(private guideService: GuideService, private route: ActivatedRoute,
         private translate: TranslateService) {
@@ -150,7 +151,8 @@ export class GuideComponent implements OnInit, SchedulerSummary {
         this.guideService.GetProgramGuide(reqDate, this.channelGroup.GroupId).subscribe(data => {
             this.m_programGuide = data;
             this.m_startDate = new Date(data.ProgramGuide.StartTime);
-            this.m_pickerDate = new Date(this.m_startDate);
+      // Keep the time the user picked; fall back to the guide start when no date was chosen
+      this.m_pickerDate = reqDate ? new Date(reqDate) : new Date(this.m_startDate);
             this.m_endDate = new Date(data.ProgramGuide.EndTime);
             this.m_channelData = data.ProgramGuide.Channels;
             this.m_channelTotal = data.ProgramGuide.TotalAvailable;
@@ -178,15 +180,15 @@ export class GuideComponent implements OnInit, SchedulerSummary {
     }
 
     fetchDetails() {
-        // Ask for a time 1 second after selected time
-        // Otherwise gives you shows that end at at that time also
-        let millisecs = this.m_startDate.getTime();
-        let startDate = new Date(millisecs + 1000);
+    const { windowStart, windowEnd } = this.getWindow();
+
         let request: GetProgramListRequest = {
             Details: true,
-            StartTime: startDate.toISOString(),
+      StartTime: new Date(windowStart.getTime() + 1000).toISOString(),
+      EndTime: windowEnd.toISOString(),
             GroupBy: this.groupBy.Value
         };
+
         if (this.searchValue == "") {
             if (this.onlyMovies || this.onlyNew)
                 this.displayType = this.ANYSEARCH
@@ -216,7 +218,7 @@ export class GuideComponent implements OnInit, SchedulerSummary {
         request.Count = 10000;
         this.listPrograms = [];
         this.guideService.GetProgramList(request).subscribe(data => {
-            this.listPrograms = data.ProgramList.Programs;
+      this.listPrograms = this.filterToWindow(data.ProgramList.Programs, windowStart, windowEnd);
             this.loaded = true;
             this.refreshing = false;
         });
@@ -355,4 +357,89 @@ export class GuideComponent implements OnInit, SchedulerSummary {
             this.anySearch();
     }
 
+  private getWindow(): { windowStart: Date; windowEnd: Date } {
+    // Keep the selected time as the start of the window
+    const windowStart = new Date(this.m_pickerDate);
+
+    // End at midnight at the end of the selected day
+    const windowEnd = new Date(this.m_pickerDate);
+    windowEnd.setHours(24, 0, 0, 0);
+
+    return { windowStart, windowEnd };
+  }
+
+  private filterToWindow(programs: any[], windowStart: Date, windowEnd: Date): any[] {
+    return programs.filter(p => {
+      const start = new Date(p.StartTime).getTime();
+      const end = new Date(p.EndTime).getTime();
+      // Keep programs that overlap the window
+      return end > windowStart.getTime() && start < windowEnd.getTime();
+    });
+  }
+
+  onChannelChange(event: any): void {
+    this.channel = event.value;
+    this.loaded = false;
+    this.refreshing = true;
+    this.listPrograms = [];
+
+    const { windowStart, windowEnd } = this.getWindow();
+
+    let request: GetProgramListRequest = {
+      Details: true,
+      // 1 second after the selected time, matching the backend's expected behaviour
+      StartTime: new Date(windowStart.getTime() + 1000).toISOString(),
+      EndTime: windowEnd.toISOString(),
+      GroupBy: this.groupBy.Value,
+      ChanId: this.channel.ChanId,
+      Count: 10000,
+      OnlyNew: this.onlyNew
+    };
+
+    if (this.onlyMovies)
+      request.CatType = 'movie';
+
+    this.guideService.GetProgramList(request).subscribe(data => {
+      const programs = this.filterToWindow(data.ProgramList.Programs, windowStart, windowEnd);
+
+      this.listPrograms = programs;
+
+      if (this.m_programGuide?.ProgramGuide?.Channels) {
+        const selectedChannel = this.m_programGuide.ProgramGuide.Channels.find(
+          ch => ch.ChanId === this.channel.ChanId
+        );
+
+        if (selectedChannel) {
+          selectedChannel.Programs = programs;
+        }
+      }
+
+      this.loaded = true;
+      this.refreshing = false;
+    });
+  }
+
+  channelList(): any[] {
+    return this.m_programGuide?.ProgramGuide?.Channels ?? [];
+  }
+
+  nextChannel(): void {
+    const channels = this.channelList();
+    if (!this.channel || channels.length < 2) {
+      return;
+    }
+    const index = channels.findIndex(ch => ch.ChanId === this.channel.ChanId);
+    const next = channels[(index + 1) % channels.length];
+    this.onChannelChange({ value: next });
+  }
+
+  previousChannel(): void {
+    const channels = this.channelList();
+    if (!this.channel || channels.length < 2) {
+      return;
+    }
+    const index = channels.findIndex(ch => ch.ChanId === this.channel.ChanId);
+    const previous = channels[(index - 1 + channels.length) % channels.length];
+    this.onChannelChange({ value: previous });
+  }
 }

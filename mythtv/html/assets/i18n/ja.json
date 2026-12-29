@@ -107,6 +107,7 @@
             "color_expl": "カテゴリの色を持たないカテゴリを含む番組では、カテゴリ タイプの色が使用されます。",
             "color_includes": "このリストには、ガイドの現在のページにあるプログラムの色のみが含まれています。色の完全なリストは、以下のファイルにあります。",
             "colors": "色",
+            "dropdown_channel": "リストからチャンネルを選択します",
             "full_search": "全検索",
             "group_by": "グループ化",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "映画",
             "new": "新しい",
             "new_search": "新しいタイトル",
+            "next_channel": "次のチャンネル",
             "people_search": "人物検索",
+            "previous_channel": "前のチャンネル",
             "retgrid": "グリッド表示に戻る",
             "subtitle_search": "字幕検索",
             "title_search": "タイトル検索",

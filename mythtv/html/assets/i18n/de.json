@@ -107,6 +107,7 @@
             "color_expl": "Shows mit Kategorien, die keine Kategoriefarbe haben, verwenden die Kategorietypfarbe.",
             "color_includes": "Diese Liste enthält nur Farben für Programme auf der aktuellen Seite des Handbuchs. Die vollständige Liste der Farben finden Sie in der unten genannten Datei.",
             "colors": "Farben",
+            "dropdown_channel": "Wählen Sie einen Kanal aus der Liste aus",
             "full_search": "Volle Suche",
             "group_by": "Gruppieren nach",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Filme",
             "new": "Neu",
             "new_search": "Neue Titel",
+            "next_channel": "Nächster Kanal",
             "people_search": "Personensuche",
+            "previous_channel": "Vorheriger Kanal",
             "retgrid": "Zurück zur Rasteranzeige",
             "subtitle_search": "Untertitelsuche",
             "title_search": "Titelsuche",

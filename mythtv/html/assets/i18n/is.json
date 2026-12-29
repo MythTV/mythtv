@@ -107,6 +107,7 @@
             "color_expl": "Sýningar með flokkum sem hafa ekki flokkslit nota flokkategund litinn.",
             "color_includes": "Þessi listi inniheldur aðeins liti fyrir forrit á núverandi síðu handbókarinnar. Allur listi yfir liti er í skránni sem nefnd er hér að neðan.",
             "colors": "Litir",
+            "dropdown_channel": "Veldu rás af listanum",
             "full_search": "Full leit",
             "group_by": "Hópur eftir",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Kvikmyndir",
             "new": "Nýtt",
             "new_search": "Nýir titlar",
+            "next_channel": "Næsta rás",
             "people_search": "Fólksleit",
+            "previous_channel": "Fyrri rás",
             "retgrid": "Fara aftur í Grid Display",
             "subtitle_search": "Texti leit",
             "title_search": "Titilleit",

@@ -107,6 +107,7 @@
             "color_expl": "Les émissions comportant des catégories qui n'ont pas de couleur de catégorie utilisent la couleur Type de catégorie.",
             "color_includes": "Cette liste comprend uniquement les couleurs des programmes de la page actuelle du guide. La liste complète des couleurs se trouve dans le fichier mentionné ci-dessous.",
             "colors": "Couleurs",
+            "dropdown_channel": "Sélectionnez une chaîne dans la liste",
             "full_search": "Recherche complète",
             "group_by": "Regrouper par",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Films",
             "new": "Nouveau",
             "new_search": "Nouveaux titres",
+            "next_channel": "Chaîne suivante",
             "people_search": "Recherche de personnes",
+            "previous_channel": "Chaîne précédente",
             "retgrid": "Revenir à l'affichage de la grille",
             "subtitle_search": "Recherche de sous-titre",
             "title_search": "Recherche de titre",

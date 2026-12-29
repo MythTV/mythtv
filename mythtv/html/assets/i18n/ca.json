@@ -107,6 +107,7 @@
             "color_expl": "Els programes amb categories que no tenen un color de categoria utilitzen el color de tipus de categoria.",
             "color_includes": "Aquesta llista només inclou els colors dels programes de la pàgina actual de la guia. La llista completa de colors es troba al fitxer esmentat a continuació.",
             "colors": "Colors",
+            "dropdown_channel": "Seleccioneu un canal de la llista",
             "full_search": "Cerca completa",
             "group_by": "Grup Per",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Pel·lícules",
             "new": "Nou",
             "new_search": "Nous Títols",
+            "next_channel": "Següent canal",
             "people_search": "Cerca de persones",
+            "previous_channel": "Canal anterior",
             "retgrid": "Torna a la pantalla de quadrícula",
             "subtitle_search": "Cerca de subtítols",
             "title_search": "Cerca de títols",
