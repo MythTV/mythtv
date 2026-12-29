@@ -3295,7 +3295,8 @@ void AvFormatDecoder::HEVCPreProcessPkt(AVCodecContext* context, AVPacket* pkt)
 
     if (pkt->flags & AV_PKT_FLAG_KEY)
     {
-        HandleGopStart(pkt, false);
+        m_nextDecodedFrameIsKeyFrame = true;
+        HandleGopStart(pkt, pkt->pos >= 0);
         m_seenGop = true;
     }
     else
