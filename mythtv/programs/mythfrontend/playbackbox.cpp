@@ -388,7 +388,8 @@ static void push_onto_del(QStringList &list, const ProgramInfo &pginfo)
     list.push_back(QString()); /* forget history */
 }
 
-static bool extract_one_del(QStringList &list, uint &recordingID)
+static bool extract_one_del(QStringList &list, uint &recordingID,
+                            bool *forgetHistory = nullptr)
 {
     if (list.size() < 3)
     {
@@ -397,6 +398,8 @@ static bool extract_one_del(QStringList &list, uint &recordingID)
     }
 
     recordingID = list[0].toUInt();
+    if (forgetHistory)
+        *forgetHistory = (list[2].toUInt() != 0U);
 
     list.pop_front();
     list.pop_front();
@@ -3625,12 +3628,15 @@ void PlaybackBox::Undelete(void)
 void PlaybackBox::Delete(DeleteFlags flags)
 {
     uint recordingID = 0;
-    while (extract_one_del(m_delList, recordingID))
+    bool forgetHistory = false;
+    while (extract_one_del(m_delList, recordingID, &forgetHistory))
     {
         if (flags & kIgnore)
             continue;
 
-        RemoveProgram(recordingID, (flags & kForgetHistory) != 0, (flags & kForce) != 0);
+        RemoveProgram(recordingID,
+                      forgetHistory || ((flags & kForgetHistory) != 0),
+                      (flags & kForce) != 0);
 
         if (!(flags & kAllRemaining))
             break;
@@ -3786,7 +3792,8 @@ void PlaybackBox::togglePlayListTitle(void)
     // clazy:exclude-next-line=detaching-member (can't reference temporary)
     for (auto *pl : std::as_const(m_progLists[groupname]))
     {
-        if (pl && (pl->GetAvailableStatus() == asAvailable))
+        if (pl && (pl->GetAvailableStatus() != asPendingDelete) &&
+            (pl->GetAvailableStatus() != asDeleted))
             togglePlayListItem(pl);
     }
 }
