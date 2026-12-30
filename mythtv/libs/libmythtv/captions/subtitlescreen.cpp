@@ -2589,7 +2589,7 @@ void SubtitleScreen::ResizeAssRenderer(void)
     ass_set_frame_size(m_assRenderer, m_safeArea.width(), m_safeArea.height());
     ass_set_margins(m_assRenderer, 0, 0, 0, 0);
     ass_set_use_margins(m_assRenderer, static_cast<int>(true));
-    ass_set_font_scale(m_assRenderer, 1.0);
+    ass_set_font_scale(m_assRenderer, m_textFontZoom / 100.0);
 }
 
 void SubtitleScreen::RenderAssTrack(std::chrono::milliseconds timecode, bool force)
@@ -2603,8 +2603,13 @@ void SubtitleScreen::RenderAssTrack(std::chrono::milliseconds timecode, bool for
 
     QRect oldscreen = m_safeArea;
     m_safeArea = vo->GetDisplayVideoRect();
-    if (oldscreen != m_safeArea)
+    bool zoomChanged = (m_textFontZoom != m_textFontZoomPrev);
+    if (oldscreen != m_safeArea || zoomChanged)
+    {
         ResizeAssRenderer();
+        if (zoomChanged)
+            force = true;
+    }
 
     int changed = 0;
     ASS_Image *images = ass_render_frame(m_assRenderer, m_assTrack, timecode.count(), &changed);
