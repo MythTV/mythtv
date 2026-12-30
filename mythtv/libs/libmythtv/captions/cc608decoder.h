@@ -93,14 +93,11 @@ class CC608Decoder
     CC608Decoder(const CC608Decoder& rhs);
     ~CC608Decoder();
 
-    void FormatCC(std::chrono::milliseconds tc, int code1, int code2);
     void FormatCCField(std::chrono::milliseconds tc, size_t field, int data);
-    bool FalseDup(std::chrono::milliseconds tc, size_t field, int data);
+    bool FalseDup(size_t field, int data);
 
     void DecodeVPS(const unsigned char *buf);
     void DecodeWSS(const unsigned char *buf);
-
-    void SetIgnoreTimecode(bool val) { m_ignoreTimeCode = val; }
 
     uint    GetRatingSystems(bool future) const;
     uint    GetRating(uint i, bool future) const;
@@ -120,7 +117,7 @@ class CC608Decoder
     void BufferCC(size_t mode, size_t len, int clr);
     size_t NewRowCC(size_t mode, size_t len);
 
-    void FormatTextCode(std::chrono::milliseconds tc, size_t field, size_t mode, size_t len, int b1, int b2);
+    void FormatTextCode(std::chrono::milliseconds tc, size_t mode, size_t len, int b1, int b2);
     void FormatControlCode(std::chrono::milliseconds tc, size_t field, int b1, int b2);
     QString XDSDecodeString(const std::vector<unsigned char>&buf,
                             uint start, uint end) const;
@@ -134,15 +131,11 @@ class CC608Decoder
 
     CC608Input     *m_reader                {nullptr};
 
-    bool            m_ignoreTimeCode        {false};
-
     std::array<SystemTime,4> m_lastSeen     {};
 
     // per-field
     CC608PerField   m_badVbi                { 0,  0};
-    CC608PerFieldTc m_lastTc                { 0ms,  0ms};
     CC608PerField   m_lastCode              {-1, -1};
-    CC608PerFieldTc m_lastCodeTc            { 0ms,  0ms};
     CC608PerField   m_ccMode                {-1, -1}; // 0=cc1/txt1, 1=cc2/txt2
     CC608PerField   m_xds                   { 0,  0};
     std::array<int,4> m_txtMode             { 0,  0,  0,  0};
@@ -159,7 +152,6 @@ class CC608Decoder
     CC608PerMode    m_style                 {0};
     CC608PerMode    m_lineCont              {0};
     CC608PerMode    m_resumeText            {0};
-    CC608PerModeTc  m_lastClr               {0ms};
     std::array<QString,8> m_ccBuf;
 
     // translation table
