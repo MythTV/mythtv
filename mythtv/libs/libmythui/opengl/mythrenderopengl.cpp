@@ -537,6 +537,13 @@ void MythRenderOpenGL::SetWidget(QWidget *Widget)
         return;
     }
 
+#ifdef Q_OS_ANDROID
+    // Ensure surface type is always OpenGL
+    m_window->setSurfaceType(QWindow::OpenGLSurface);
+    if (native && native->windowHandle())
+        native->windowHandle()->setSurfaceType(QWindow::OpenGLSurface);
+#endif
+
 #ifdef CONFIG_QTWEBENGINE
     auto * globalcontext = QOpenGLContext::globalShareContext();
     if (globalcontext)
@@ -1564,16 +1571,19 @@ std::tuple<int, int, int> MythRenderOpenGL::GetGPUMemory()
 
 /*! \brief Check for 16bit framebufferobject support
  *
- * We don't restrict this test based on OpenGL type or version to try and give as
- * much support as possible. It will likely fail on all GL/ES 2.X versions.
+ * On OpenGL ES, GL_RGBA16 is not a core format and requires the
+ * GL_EXT_texture_norm16 extension, so skip the probe when it is absent to
+ * avoid spurious OpenGL and Qt framebuffer errors.
  *
- * \note Qt support for 16bit framebuffers is broken until Qt5.12 on OpenGL ES3.X.
  * \note Qt only supports GL_RGBA16, GL_RGB16, GL_RGB10_A2 and GL_RGB10 but we
  * only test for RGBA16 as it should be widely supported and will not restrict
  * the use of alpha blending.
-*/
+ */
 void MythRenderOpenGL::Check16BitFBO(void)
 {
+    if (isOpenGLES() && !hasExtension("GL_EXT_texture_norm16"))
+        return;
+
     OpenGLLocker locker(this);
     QSize size{256, 256};
     QOpenGLFramebufferObject *fbo = CreateFramebuffer(size, true);
