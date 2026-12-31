@@ -40,7 +40,6 @@ void MythVideoOutputVulkan::GetRenderOptions(RenderOptions& Options)
             if (!Options.renderers->contains(VULKAN_PL_HW_RENDERER))
             {
                 Options.renderers->append(VULKAN_PL_HW_RENDERER);
-                (*Options.safe_renderers)["dummy"].append(VULKAN_PL_HW_RENDERER);
                 Options.priorities->insert(VULKAN_PL_HW_RENDERER, 120);
             }
             (*Options.safe_renderers)[hwdec].append(VULKAN_PL_HW_RENDERER);

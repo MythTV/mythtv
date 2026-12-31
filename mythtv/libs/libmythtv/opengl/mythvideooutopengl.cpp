@@ -69,7 +69,7 @@ void MythVideoOutputOpenGL::GetRenderOptions(RenderOptions& Options)
 
 #if CONFIG_LIBPLACEBO
     Options.renderers->append("opengl-pl");
-    Options.priorities->insert("opengl-pl", 60);
+    Options.priorities->insert("opengl-pl", 70);
 #endif
 
 #if CONFIG_VAAPI || CONFIG_VIDEOTOOLBOX || CONFIG_MEDIACODEC || CONFIG_VDPAU || CONFIG_NVDEC || CONFIG_MMAL || CONFIG_V4L2PRIME || CONFIG_EGL

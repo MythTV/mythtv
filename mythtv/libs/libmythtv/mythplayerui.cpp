@@ -903,7 +903,7 @@ void MythPlayerUI::GetCodecDescription(InfoMap& Map)
                   (Map["colortransfer"].contains("PQ", Qt::CaseInsensitive) ||
                    Map["colortransfer"].contains("HLG", Qt::CaseInsensitive));
 
-    if (height > 2100)
+    if (width >= 3840 || height > 2100)
     {
         if (is_hdr)
             Map["videodescrip"] = interlaced ? "UHD_4K_I_HDR" : "UHD_4K_P_HDR";
