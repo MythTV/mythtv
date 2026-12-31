@@ -378,13 +378,52 @@ bool MythDisplayWayland::SwitchToVideoMode(QSize Size, double DesiredRate)
         return false;
     }
 
+    auto verifySwitched = [&]() -> bool
+    {
+        bool queried = false;
+        if (m_backend == Backend::Sway)
+            queried = QuerySway(false);
+        else if (m_backend == Backend::KScreen)
+            queried = QueryKScreen(false);
+        else if (m_backend == Backend::Gdctl)
+            queried = QueryGdctl(false);
+        return queried && m_resolution == Size &&
+               std::fabs(m_refreshRate - rate) < 0.05;
+    };
+
     QProcess proc;
     proc.start(prog, args);
-    if (!proc.waitForFinished(3000) ||
-        proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0)
+    if (!proc.waitForFinished(8000))
     {
         LOG(VB_GENERAL, LOG_ERR,
-            LOC + QString("Mode switch '%1' failed").arg(token));
+            LOC + QString("Mode switch '%1' timed out (%2)")
+            .arg(token, proc.errorString()));
+        proc.kill();
+        proc.waitForFinished(500);
+        if (verifySwitched())
+        {
+            LOG(VB_GENERAL, LOG_WARNING,
+                LOC + QString("Output '%1' switched to %2 despite timeout")
+                .arg(m_outputName, token));
+            return true;
+        }
+        return false;
+    }
+    if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0)
+    {
+        const QString errOut = QString::fromUtf8(
+            proc.readAllStandardError() +
+            proc.readAllStandardOutput()).trimmed();
+        LOG(VB_GENERAL, LOG_ERR,
+            LOC + QString("Mode switch '%1' failed (exit %2): %3")
+            .arg(token).arg(proc.exitCode()).arg(errOut));
+        if (verifySwitched())
+        {
+            LOG(VB_GENERAL, LOG_WARNING,
+                LOC + QString("Output '%1' switched to %2 despite exit %3")
+                .arg(m_outputName, token).arg(proc.exitCode()));
+            return true;
+        }
         return false;
     }
 
