@@ -398,31 +398,6 @@ bool MythVideoColourSpace::UpdateColourSpace(const MythVideoFrame *Frame)
     if (!Frame)
         return false;
 
-    if (VERBOSE_LEVEL_CHECK(VB_PLAYBACK, LOG_DEBUG))
-    {
-        LOG(VB_PLAYBACK, LOG_INFO, LOC +
-            QString("FLOW [UpdateColourSpace] Called: Width:%1 Height:%2 Type:%3 FormatDesc:%4")
-            .arg(Frame->m_width).arg(Frame->m_height).arg(Frame->m_type)
-            .arg(MythVideoFrame::FormatDescription(Frame->m_type)));
-
-        LOG(VB_PLAYBACK, LOG_INFO, LOC +
-            QString("FLOW [UpdateColourSpace] FFmpeg Props: swPixFmt:%1 Colorspace:%2 ColorRange:%3")
-            .arg(Frame->m_swPixFmt).arg(Frame->m_colorspace).arg(Frame->m_colorrange));
-
-        const AVPixFmtDescriptor *test_desc = av_pix_fmt_desc_get(static_cast<AVPixelFormat>(Frame->m_swPixFmt));
-        if (test_desc && test_desc->nb_components > 0)
-        {
-            LOG(VB_PLAYBACK, LOG_INFO, LOC +
-                QString("FLOW [UpdateColourSpace] Descriptor Match: Name:%1 Components:%2 Depth:%3")
-                .arg(test_desc->name).arg(test_desc->nb_components).arg((*(test_desc->comp + 0)).depth));
-        }
-        else
-        {
-            LOG(VB_PLAYBACK, LOG_INFO, LOC +
-                "FLOW [UpdateColourSpace] Descriptor Match: FAILED (Null Descriptor pointer)");
-        }
-    }
-
     int csp       = Frame->m_colorspace;
     int primary   = Frame->m_colorprimaries;
     int transfer  = Frame->m_colortransfer;
@@ -514,6 +489,31 @@ bool MythVideoColourSpace::UpdateColourSpace(const MythVideoFrame *Frame)
         (chroma == m_chromaLocation))
     {
         return false;
+    }
+
+    if (VERBOSE_LEVEL_CHECK(VB_PLAYBACK, LOG_DEBUG))
+    {
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("FLOW [UpdateColourSpace] Called: Width:%1 Height:%2 Type:%3 FormatDesc:%4")
+            .arg(Frame->m_width).arg(Frame->m_height).arg(Frame->m_type)
+            .arg(MythVideoFrame::FormatDescription(Frame->m_type)));
+
+        LOG(VB_PLAYBACK, LOG_INFO, LOC +
+            QString("FLOW [UpdateColourSpace] FFmpeg Props: swPixFmt:%1 Colorspace:%2 ColorRange:%3")
+            .arg(Frame->m_swPixFmt).arg(Frame->m_colorspace).arg(Frame->m_colorrange));
+
+        const AVPixFmtDescriptor *test_desc = av_pix_fmt_desc_get(static_cast<AVPixelFormat>(Frame->m_swPixFmt));
+        if (test_desc && test_desc->nb_components > 0)
+        {
+            LOG(VB_PLAYBACK, LOG_INFO, LOC +
+                QString("FLOW [UpdateColourSpace] Descriptor Match: Name:%1 Components:%2 Depth:%3")
+                .arg(test_desc->name).arg(test_desc->nb_components).arg((*(test_desc->comp + 0)).depth));
+        }
+        else
+        {
+            LOG(VB_PLAYBACK, LOG_INFO, LOC +
+                "FLOW [UpdateColourSpace] Descriptor Match: FAILED (Null Descriptor pointer)");
+        }
     }
 
     m_colourSpace      = csp;
