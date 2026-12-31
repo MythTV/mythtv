@@ -258,9 +258,6 @@ static bool StreamHasRequiredParameters(AVCodecContext *Context, AVStream *Strea
                 FAIL("Unspecified subtitle size");
             break;
         case AVMEDIA_TYPE_DATA:
-            if (Stream->codecpar->codec_id == AV_CODEC_ID_NONE)
-                return true;
-            break;
         case AVMEDIA_TYPE_UNKNOWN:
             if (Stream->codecpar->codec_id == AV_CODEC_ID_NONE)
                 return true;

@@ -425,10 +425,7 @@ bool Stage2Verifier::needsDeepScan(const CandidateBreak &brk,
 
     const bool startOk = isHead || isDeepBlackSilence(brk.startSecs, tel);
     const bool endOk   = isTail || isDeepBlackSilence(brk.endSecs, tel);
-    if (!startOk || !endOk)
-        return true;
-
-    return false;
+    return !startOk || !endOk;
 }
 
 QByteArray
