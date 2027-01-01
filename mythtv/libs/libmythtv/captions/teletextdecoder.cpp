@@ -132,6 +132,12 @@ void TeletextDecoder::Decode(const unsigned char *buf, int vbimode)
                 return; // error in vbimode
         }
 
+        // Skip all pages with page number digits not in range 0 to 9.
+        // Note that page numbers are hexadecimal values, but only decimal digits are valid.
+        // See also ETSI EN 300 706 V1.2.1 (2003-04) paragraph 7.2.2.
+        if ((b1 & 0x0F) > 0x9 || (b1 >> 4) > 0x9)
+            return;
+
         subpagenum= (b2 + (b3 * 256)) & 0x3f7f;
         pagenum = ((magazine ? magazine : 8)*256) + b1;
 
