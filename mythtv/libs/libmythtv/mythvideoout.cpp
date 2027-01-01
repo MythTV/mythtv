@@ -394,6 +394,21 @@ QRect MythVideoOutput::GetSafeRect()
 }
 
 /**
+ * \brief Returns a QRect describing an area of the screen on which it is
+ *        'safe' to render the On Screen Display.
+ *        Adjust the width of the rectangle to get 4:3 aspect ratio.
+ */
+QRect MythVideoOutput::GetSafeRect43()
+{
+    QRect result = GetSafeRect();
+    int width = std::min(result.width(), static_cast<int>(result.height() * 4.0F / 3.0F));
+    int delta = result.width() - width;
+    result.setLeft(result.left() + delta / 2);
+    result.setWidth(width);
+    return result;
+}
+
+/**
  * \brief Blocks until it is possible to return a frame for decoding onto.
  */
 MythVideoFrame* MythVideoOutput::GetNextFreeFrame()

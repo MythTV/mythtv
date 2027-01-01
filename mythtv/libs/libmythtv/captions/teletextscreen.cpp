@@ -178,7 +178,7 @@ void TeletextScreen::Pulse()
     {
         static const float kTextPadding = 0.96F;
         QRect oldsafe = m_safeArea;
-        m_safeArea = m_player->GetVideoOutput()->GetSafeRect();
+        m_safeArea = m_player->GetVideoOutput()->GetSafeRect43();
         m_colWidth = (int)((float)m_safeArea.width() / (float)kTeletextColumns);
         m_rowHeight = (int)((float)m_safeArea.height() / (float)kTeletextRows);
 

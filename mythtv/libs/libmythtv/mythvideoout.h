@@ -85,6 +85,7 @@ class MythVideoOutput : public MythVideoBounds
     QString      GetFrameStatus() const;
     QRect        GetImageRect(QRect Rect, QRect* DisplayRect = nullptr);
     QRect        GetSafeRect();
+    QRect        GetSafeRect43();
 
     // These methods are only required by MythPlayerUI
     PictureAttributeSupported GetSupportedPictureAttributes();
