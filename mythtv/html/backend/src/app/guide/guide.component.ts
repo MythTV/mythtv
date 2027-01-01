@@ -81,6 +81,7 @@ export class GuideComponent implements OnInit, SchedulerSummary {
     ];
     groupBy = this.groupByList[0];
     runningTime: Date = new Date(0);
+    channelDropdownWidth = '20ch';
 
     constructor(private guideService: GuideService, private route: ActivatedRoute,
         private translate: TranslateService) {
@@ -187,6 +188,7 @@ export class GuideComponent implements OnInit, SchedulerSummary {
             StartTime: startDate.toISOString(),
             GroupBy: this.groupBy.Value
         };
+
         if (this.searchValue == "") {
             if (this.onlyMovies || this.onlyNew)
                 this.displayType = this.ANYSEARCH
@@ -355,4 +357,68 @@ export class GuideComponent implements OnInit, SchedulerSummary {
             this.anySearch();
     }
 
+    onChannelChange(event: any): void {
+        this.channel = event.value;
+        this.loaded = false;
+        this.refreshing = true;
+        this.listPrograms = [];
+
+        // 1 second after the selected time, matching the backend's expected behaviour
+        const startDate = new Date(this.m_startDate.getTime() + 1000);
+
+        let request: GetProgramListRequest = {
+            Details: true,
+            StartTime: startDate.toISOString(),
+            GroupBy: this.groupBy.Value,
+            ChanId: this.channel.ChanId,
+            Count: 10000,
+            OnlyNew: this.onlyNew
+        };
+
+        if (this.onlyMovies)
+            request.CatType = 'movie';
+
+        this.guideService.GetProgramList(request).subscribe(data => {
+            const programs = data.ProgramList.Programs;
+
+            this.listPrograms = programs;
+
+            if (this.m_programGuide?.ProgramGuide?.Channels) {
+                const selectedChannel = this.m_programGuide.ProgramGuide.Channels.find(
+                    ch => ch.ChanId === this.channel.ChanId
+                );
+
+                if (selectedChannel) {
+                    selectedChannel.Programs = programs;
+                }
+            }
+
+            this.loaded = true;
+            this.refreshing = false;
+        });
+    }
+
+    channelList(): any[] {
+        return this.m_programGuide?.ProgramGuide?.Channels ?? [];
+    }
+
+    nextChannel(): void {
+        const channels = this.channelList();
+        if (!this.channel || channels.length < 2) {
+            return;
+        }
+        const index = channels.findIndex(ch => ch.ChanId === this.channel.ChanId);
+        const next = channels[(index + 1) % channels.length];
+        this.onChannelChange({ value: next });
+    }
+
+    previousChannel(): void {
+        const channels = this.channelList();
+        if (!this.channel || channels.length < 2) {
+            return;
+        }
+        const index = channels.findIndex(ch => ch.ChanId === this.channel.ChanId);
+        const previous = channels[(index - 1 + channels.length) % channels.length];
+        this.onChannelChange({ value: previous });
+    }
 }
