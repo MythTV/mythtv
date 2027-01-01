@@ -29,6 +29,8 @@ bool TeletextReader::KeyPress(const QString &Key, bool& Exit)
     int newSubPage     = m_cursubpage;
     bool numeric_input = false;
 
+    LOG(VB_VBI, LOG_INFO, QString("Key:%1").arg(Key));
+
     if (Key == "MENU" || Key == ACTION_TOGGLETT || Key == "ESCAPE")
     {
         Exit = true;
@@ -261,6 +263,8 @@ QString TeletextReader::GetPage(void)
 
 void TeletextReader::SetPage(int page, int subpage)
 {
+    LOG(VB_VBI, LOG_INFO, QString("page:%1 subpage:%2").arg(page).arg(subpage));
+
     if (page < 0x100 || page > 0x899)
         return;
 
@@ -341,7 +345,7 @@ void TeletextReader::AddPageHeader(int page, int subpage, const uint8_t *buf,
         LOG(VB_VBI, LOG_DEBUG,
             QString("AddPageHeader(p %1, sp %2, lang %3, mag %4, lp %5, lsp %6"
                     " sm %7)")
-            .arg(page).arg(subpage).arg(lang).arg(m).arg(lastPage)
+            .arg(page,3,16).arg(subpage).arg(lang).arg(m).arg(lastPage,3,16)
             .arg(lastSubPage).arg(isMagazineSerialMode));
 
         if ((page != lastPage || subpage != lastSubPage) &&
@@ -543,6 +547,8 @@ const TeletextPage *TeletextReader::FindPageInternal(
     if (mag > 8 || mag < 1)
         return nullptr;
 
+    LOG(VB_VBI, LOG_INFO, QString("page:%1, direction:%2").arg(page,3,16).arg(direction));
+
     QMutexLocker lock(m_magazines[mag - 1].lock);
 
     int_to_page_t::const_iterator pageIter;
@@ -586,6 +592,9 @@ const TeletextPage *TeletextReader::FindPageInternal(
 const TeletextSubPage *TeletextReader::FindSubPageInternal(
                                 int page, int subpage, int direction) const
 {
+    LOG(VB_VBI, LOG_INFO, QString("page:%1 subpage:%2 direction:%3")
+        .arg(page,3,16).arg(subpage).arg(direction));
+
     int mag = MAGAZINE(page);
 
     if (mag > 8 || mag < 1)
