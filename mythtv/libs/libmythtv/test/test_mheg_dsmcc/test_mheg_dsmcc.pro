@@ -23,6 +23,7 @@ LIBS += -L../../../../external/FFmpeg/libavformat -lmythavformat-$$LIBVERSION
 LIBS += -L../../../../external/FFmpeg/libavutil -lmythavutil-$$LIBVERSION
 LIBS += -L../../../../external/FFmpeg/libswresample -lmythswresample-$$LIBVERSION
 LIBS += -L../../../../external/FFmpeg/libavfilter -lmythavfilter-$$LIBVERSION
+LIBS += -L../../../libmythavplusplus -lmythavplusplus-$$LIBVERSION
 using_mheg:LIBS += -L../../../libmythfreemheg -lmythfreemheg-$$LIBVERSION
 LIBS += -L../.. -lmythtv-$$LIBVERSION
 LIBS += -L../../../../external/libmythdvdnav
@@ -35,9 +36,11 @@ QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../../external/FFmpeg/libavformat
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../../external/FFmpeg/libavcodec
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../../external/FFmpeg/libavfilter
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../../external/FFmpeg/libswresample
+QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../libmythavplusplus
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../libmythbase
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../libmythui
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../libmythupnp
+QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../libmythavplusplus
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../libmythfreemheg
 
 # Input

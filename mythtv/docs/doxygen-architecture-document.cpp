@@ -119,6 +119,11 @@ There are also a few simple \ref testing "testing shortcuts".
       ProgramInfo) or to the protocol itself require the protocol version
       number to be incremented.
 
+  <dt>\ref libmythavplusplus "libmythavplusplus"
+      <dd>C++ wrapper around FFmpeg's libraries.
+
+      This library depends on \ref libmythbase "libmythbase".
+
   <dt>libavcodec/libavformat/libavutil/libswscale
       <dd>These together form the FFmpeg A/V decoding library (aka avlib).
       <a href="https://ffmpeg.org/documentation.html">

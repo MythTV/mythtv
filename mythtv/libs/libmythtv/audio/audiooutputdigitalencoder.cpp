@@ -12,10 +12,10 @@ extern "C" {
 // MythTV headers
 #include "libmythbase/compat.h"
 #include "libmythbase/mythlogging.h"
+#include "libmythavplusplus/error.h"
 
 #include "audiooutputdigitalencoder.h"
 #include "audioconvert.h"
-#include "libmythtv/mythaverror.h"
 
 #define LOC QString("DEnc: ")
 
@@ -286,10 +286,9 @@ int AudioOutputDigitalEncoder::Encode(void *input, int len, AudioFormat format)
 
         if (ret < 0)
         {
-            std::string error;
             LOG(VB_GENERAL, LOG_ERR, LOC +
                 QString("audio encode error: %1 (%2)")
-                .arg(av_make_error_stdstring(error, ret))
+                .arg(QString::fromStdString(AVpp::Error{ret}.toString()))
                 .arg(got_packet));
             av_packet_free(&pkt);
             return ret;

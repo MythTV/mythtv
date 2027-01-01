@@ -18,13 +18,13 @@
  *   Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA
  */
 
+#include "libmythavplusplus/bytereader.h"
 #include "libmythbase/mythcorecontext.h"
 #include "libmythbase/mythlogging.h"
 #ifndef __cpp_size_t_suffix
 #include "libmythbase/sizetliteral.h"
 #endif
 
-#include "bytereader.h"
 #include "dtvrecorder.h"
 #include "io/mythmediabuffer.h"
 #include "mpeg/AVCParser.h"
@@ -205,7 +205,7 @@ void DTVRecorder::ClearStatistics(void)
     m_totalDuration              = 0;
     m_tdBase                     = 0;
     m_tdTickCount                = 0;
-    m_tdTickFramerate            = MythAVRational(0);
+    m_tdTickFramerate            = AVpp::Rational(0);
 
 }
 
@@ -376,13 +376,13 @@ static QDateTime ts_to_qdatetime(
     return dt.addMSecs((pts - pts_first)/90);
 }
 
-static const std::array<const MythAVRational,16> frameRateMap = {
-    MythAVRational(0),  MythAVRational(24000, 1001), MythAVRational(24),
-    MythAVRational(25), MythAVRational(30000, 1001), MythAVRational(30),
-    MythAVRational(50), MythAVRational(60000, 1001), MythAVRational(60),
-    MythAVRational(0),  MythAVRational(0),           MythAVRational(0),
-    MythAVRational(0),  MythAVRational(0),           MythAVRational(0),
-    MythAVRational(0),
+static const std::array<const AVpp::Rational,16> frameRateMap = {
+    AVpp::Rational(0),  AVpp::Rational(24000, 1001), AVpp::Rational(24),
+    AVpp::Rational(25), AVpp::Rational(30000, 1001), AVpp::Rational(30),
+    AVpp::Rational(50), AVpp::Rational(60000, 1001), AVpp::Rational(60),
+    AVpp::Rational(0),  AVpp::Rational(0),           AVpp::Rational(0),
+    AVpp::Rational(0),  AVpp::Rational(0),           AVpp::Rational(0),
+    AVpp::Rational(0),
 };
 
 /** \fn DTVRecorder::FindMPEG2Keyframes(const TSPacket* tspacket)
@@ -433,7 +433,7 @@ bool DTVRecorder::FindMPEG2Keyframes(const TSPacket* tspacket)
     uint aspectRatio = 0;
     uint height = 0;
     uint width = 0;
-    MythAVRational frameRate {0};
+    AVpp::Rational frameRate {0};
 
     // Scan for PES header codes; specifically picture_start
     // sequence_start (SEQ) and group_start (GOP).
@@ -904,7 +904,7 @@ bool DTVRecorder::FindH2645Keyframes(const TSPacket *tspacket)
     uint aspectRatio = 0;
     uint height = 0;
     uint width = 0;
-    MythAVRational frameRate {0};
+    AVpp::Rational frameRate {0};
     SCAN_t scantype(SCAN_t::UNKNOWN_SCAN);
 
     bool hasFrame = false;
@@ -1152,7 +1152,7 @@ void DTVRecorder::FindPSKeyFrames(const uint8_t *buffer, uint len)
     uint aspectRatio = 0;
     uint height = 0;
     uint width = 0;
-    MythAVRational frameRate {0};
+    AVpp::Rational frameRate {0};
 
     uint skip = std::max(m_audioBytesRemaining, m_otherBytesRemaining);
     while (bufptr + skip < bufend)

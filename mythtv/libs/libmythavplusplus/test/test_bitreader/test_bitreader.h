@@ -26,14 +26,14 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 For more information, please refer to <https://unlicense.org>
 */
-#ifndef LIBMYTHTV_TEST_BITREADER_H
-#define LIBMYTHTV_TEST_BITREADER_H
+#ifndef TEST_BITREADER_H
+#define TEST_BITREADER_H
 
 #include <QChar>     // Fix Qt6 GCC SFINAE warning
 #include <QBitArray> // Fix Qt6 GCC SFINAE warning
 #include <QTest>
 
-#include "libmythtv/bitreader.h"
+#include "libmythavplusplus/bitreader.h"
 
 class TestBitReader : public QObject
 {
@@ -50,4 +50,4 @@ class TestBitReader : public QObject
     static void get_se_golomb2();
 };
 
-#endif // LIBMYTHTV_TEST_BITREADER_H
+#endif // TEST_BITREADER_H

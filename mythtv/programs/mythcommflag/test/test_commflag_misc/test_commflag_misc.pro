@@ -16,6 +16,7 @@ LIBS += -L../../../../libs/libmythupnp -lmythupnp-$$LIBVERSION
 LIBS += -L../../../../libs/libmyth -lmyth-$$LIBVERSION
 LIBS += -L../../../../libs/libmythtv -lmythtv-$$LIBVERSION
 LIBS += -L../../../../libs/libmythmetadata -lmythmetadata-$$LIBVERSION
+LIBS += -L../../../../libs/libmythavplusplus -lmythavplusplus-$$LIBVERSION
 # Add FFMpeg for libmythtv
 LIBS += -L../../../../external/FFmpeg/libswresample -lmythswresample-$$LIBVERSION
 LIBS += -L../../../../external/FFmpeg/libavutil -lmythavutil-$$LIBVERSION
@@ -35,6 +36,7 @@ QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../../libs/libmyth
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../../libs/libmythupnp
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../../libs/libmythui
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../../libs/libmythbase
+QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../../libs/libmythavplusplus
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../../external/FFmpeg/libavutil
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../../external/FFmpeg/libswscale
 QMAKE_LFLAGS += -Wl,$$_RPATH_$(PWD)/../../../../external/FFmpeg/libavformat

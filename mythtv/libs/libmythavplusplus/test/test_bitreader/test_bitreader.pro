@@ -6,7 +6,7 @@ QT += testlib
 TEMPLATE = app
 TARGET = test_bitreader
 INCLUDEPATH += ../../..
-#LIBS += -L../.. -lmythtv-$$LIBVERSION
+#LIBS += -L../.. -lmythavplusplus-$$LIBVERSION
 #LIBS += -Wl,$$_RPATH_$${PWD}/../..
 
 # Input

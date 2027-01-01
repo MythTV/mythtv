@@ -27,6 +27,7 @@ LIBS += -lmythavfilter-$$LIBVERSION
 LIBS += -lz
 LIBS += -lmythtv-$$LIBVERSION
 # libmythtv dependencies
+LIBS += -lmythavplusplus-$$LIBVERSION
 using_mheg: LIBS += -lmythfreemheg-$$LIBVERSION
 using_hdhomerun: LIBS += -lhdhomerun
 

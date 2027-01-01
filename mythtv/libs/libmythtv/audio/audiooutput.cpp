@@ -51,8 +51,9 @@
 extern "C" {
 #include "libavcodec/avcodec.h"  // to get codec id
 }
+#include "libmythavplusplus/error.h"
+
 #include "audioconvert.h"
-#include "libmythtv/mythaverror.h"
 #include "pink.h"
 
 #define LOC QString("AO: ")
@@ -610,10 +611,9 @@ int AudioOutput::DecodeAudio(AVCodecContext *ctx,
     }
     else if (ret < 0)
     {
-        std::string error;
         LOG(VB_AUDIO, LOG_ERR, LOC +
             QString("audio decode error: %1 (%2)")
-            .arg(av_make_error_stdstring(error, ret))
+            .arg(QString::fromStdString(AVpp::Error{ret}.toString()))
             .arg(got_frame));
         return ret;
     }

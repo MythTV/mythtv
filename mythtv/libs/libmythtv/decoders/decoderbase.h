@@ -8,6 +8,7 @@ using namespace std::chrono_literals;
 #include <vector>
 
 #include "libmythbase/mythdbcon.h"
+#include "libmythavplusplus/rational.h"
 #include "libmythtv/io/mythmediabuffer.h"
 #include "libmythtv/mythavutil.h"
 #include "libmythtv/mythcodecid.h"

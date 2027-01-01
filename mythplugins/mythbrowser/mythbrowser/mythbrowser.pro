@@ -3,6 +3,7 @@ include (../../settings.pro )
 include (../../programs-libs.pro )
 
 LIBS += -lmythtv-$$LIBVERSION
+LIBS += -lmythavplusplus-$$LIBVERSION
 
 QT += network xml sql opengl widgets webenginewidgets
 

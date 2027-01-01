@@ -208,7 +208,7 @@ class DTVRecorder :
           m_tdTickFramerate.
     */
     uint64_t                 m_tdTickCount                {0};
-    MythAVRational           m_tdTickFramerate            {0};
+    AVpp::Rational           m_tdTickFramerate            {0};
     SCAN_t                   m_scanType                   {SCAN_t::UNKNOWN_SCAN};
 
     // Music Choice

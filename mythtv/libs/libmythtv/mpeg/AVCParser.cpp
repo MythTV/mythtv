@@ -7,8 +7,8 @@
 #include <cmath>
 #include <strings.h>
 
-#include "bitreader.h"
-#include "bytereader.h"
+#include "libmythavplusplus/bitreader.h"
+#include "libmythavplusplus/bytereader.h"
 
 /*
   Most of the comments below were cut&paste from ITU-T Rec. H.264
@@ -1070,11 +1070,11 @@ double AVCParser::frameRate(void) const
     return fps;
 }
 
-MythAVRational AVCParser::getFrameRate() const
+AVpp::Rational AVCParser::getFrameRate() const
 {
     if (m_unitsInTick == 0)
-        return MythAVRational(0);
+        return AVpp::Rational(0);
     if (m_timeScale & 0x1)
-        return MythAVRational(m_timeScale, m_unitsInTick * 2);
-    return MythAVRational(m_timeScale / 2, m_unitsInTick);
+        return AVpp::Rational(m_timeScale, m_unitsInTick * 2);
+    return AVpp::Rational(m_timeScale / 2, m_unitsInTick);
 }

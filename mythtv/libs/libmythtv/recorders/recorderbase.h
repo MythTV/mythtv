@@ -13,9 +13,9 @@
 #include <QMap>
 
 #include "libmythbase/mythtimer.h"
+#include "libmythavplusplus/rational.h"
 
 #include "libmythtv/mythtvexp.h"
-#include "libmythtv/mythavrational.h"
 #include "libmythtv/programtypes.h" // for MarkTypes, frm_pos_map_t
 #include "libmythtv/recordingfile.h"
 #include "libmythtv/recordingquality.h"
@@ -60,7 +60,7 @@ class MTV_PUBLIC RecorderBase : public QRunnable
     {
         m_videoFrameRate = rate;
         m_ntscFrameRate = (29.96 <= rate && 29.98 >= rate);
-        m_frameRate = MythAVRational(lround(rate * 100), 100);
+        m_frameRate = AVpp::Rational(lround(rate * 100), 100);
     }
 
     /** \brief Changes the Recording from the one set initially with
@@ -307,7 +307,7 @@ class MTV_PUBLIC RecorderBase : public QRunnable
     uint           m_videoHeight          {0};
     uint           m_videoWidth           {0};
     uint16_t       m_hdrFlags             {0};
-    MythAVRational m_frameRate            {0};
+    AVpp::Rational m_frameRate            {0};
 
     RecordingInfo *m_curRecording         {nullptr};
 

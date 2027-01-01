@@ -23,6 +23,7 @@ LIBS += -lmythavutil-$$LIBVERSION
 LIBS += -ltag -logg -lvorbisfile -lvorbis -lvorbisenc -lFLAC -lmp3lame
 LIBS += -lmythmetadata-$$LIBVERSION
 LIBS += -lmythtv-$$LIBVERSION
+LIBS += -lmythavplusplus-$$LIBVERSION
 
 # Input
 HEADERS += constants.h

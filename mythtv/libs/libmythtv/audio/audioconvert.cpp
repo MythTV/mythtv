@@ -37,9 +37,9 @@ extern "C" {
 #include <QtProcessorDetection>
 #endif
 
+#include "libmythavplusplus/error.h"
 #include "libmythbase/mythlogging.h"
 
-#include "libmythtv/mythaverror.h"
 #include "libmythtv/sse2.h"
 
 #define LOC QString("AudioConvert: ")
@@ -564,20 +564,18 @@ public:
                                    0, nullptr);
         if (!m_swr || ret < 0)
         {
-            std::string error;
             LOG(VB_AUDIO, LOG_ERR, LOC +
                 QString("error allocating resampler context (%1)")
-                .arg(av_make_error_stdstring(error, ret)));
+                .arg(QString::fromStdString(AVpp::Error{ret}.toString())));
             return;
         }
         /* initialize the resampling context */
         ret = swr_init(m_swr);
         if (ret < 0)
         {
-            std::string error;
             LOG(VB_AUDIO, LOG_ERR, LOC +
                 QString("error initializing resampler context (%1)")
-                .arg(av_make_error_stdstring(error, ret)));
+                .arg(QString::fromStdString(AVpp::Error{ret}.toString())));
             swr_free(&m_swr);
             return;
         }

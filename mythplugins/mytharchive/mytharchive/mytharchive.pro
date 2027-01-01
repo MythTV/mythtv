@@ -9,6 +9,7 @@ LIBS += -lmythavutil-$$LIBVERSION
 LIBS += -lmythmetadata-$$LIBVERSION
 LIBS += -lmythtv-$$LIBVERSION
 # libmythtv dependencies
+LIBS += -lmythavplusplus-$$LIBVERSION
 using_mheg: LIBS += -lmythfreemheg-$$LIBVERSION
 using_hdhomerun: LIBS += -lhdhomerun
 

@@ -8,8 +8,8 @@
 #include <cstring>
 #include <strings.h>
 
-#include "bitreader.h"
-#include "bytereader.h"
+#include "libmythavplusplus/bitreader.h"
+#include "libmythavplusplus/bytereader.h"
 
 static const QString LOC { QStringLiteral("HEVCParser ") };
 
@@ -2169,8 +2169,8 @@ uint HEVCParser::pictureHeightCropped(void) const
                            m_frameCropBottomOffset * crop_unit_y);
 }
 
-MythAVRational HEVCParser::getFrameRate() const
+AVpp::Rational HEVCParser::getFrameRate() const
 {
-    return (m_unitsInTick == 0) ? MythAVRational(0) :
-             MythAVRational(m_timeScale, m_unitsInTick);
+    return (m_unitsInTick == 0) ? AVpp::Rational(0) :
+             AVpp::Rational(m_timeScale, m_unitsInTick);
 }

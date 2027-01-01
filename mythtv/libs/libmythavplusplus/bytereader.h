@@ -32,15 +32,7 @@ For more information, please refer to <https://unlicense.org>
 
 #include <cstdint>
 
-#include "mythtvexp.h"
-
-/**
-@file
-@ingroup libmythtv
-
-This is in libmythtv because that is where the parsers, which are its main users,
-are.
-*/
+#include "libavplusplusexport.h"
 
 /**
 These functions are rewritten copies from FFmpeg's libavcodec, where
@@ -82,7 +74,7 @@ inline bool start_code_is_valid(uint32_t start_code)
  * @return A pointer to the memory address following the found start code, or <b>@p end</b>
  *         if no start code was found.
  */
-MTV_PUBLIC
+AVPP_PUBLIC
 const uint8_t* find_start_code(const uint8_t *p,
                                const uint8_t *end,
                                uint32_t *start_code);
@@ -101,7 +93,7 @@ const uint8_t* find_start_code(const uint8_t *p,
  *
  * @sa find_start_code()
  */
-MTV_PUBLIC
+AVPP_PUBLIC
 const uint8_t *find_start_code_truncated(const uint8_t * p,
                                          const uint8_t * end,
                                          uint32_t * start_code);

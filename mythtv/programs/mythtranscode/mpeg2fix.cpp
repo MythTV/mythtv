@@ -29,7 +29,6 @@ using namespace std::chrono_literals;
 #include "libmythbase/mythcorecontext.h"
 #include "libmythbase/mythdate.h"
 #include "libmythbase/mythlogging.h"
-#include "libmythtv/mythavrational.h"
 
 extern "C" {
 #include "libavutil/cpu.h"
@@ -811,8 +810,6 @@ bool MPEG2fixup::InitAV(const QString& inputfile, const char *type, int64_t offs
             QString("Couldn't open input file, error #%1").arg(ret));
         return false;
     }
-
-    m_mkvFile = m_inputFC->iformat && strcmp(m_inputFC->iformat->name, "mkv") == 0;
 
     if (offset)
         av_seek_frame(m_inputFC, m_vidId, offset, AVSEEK_FLAG_BYTE);
@@ -2909,75 +2906,6 @@ int main(int argc, char **argv)
     return m2f.Start();
 }
 #endif
-
-int MPEG2fixup::BuildKeyframeIndex(const QString &file,
-                                   frm_pos_map_t &posMap,
-                                   frm_pos_map_t &durMap)
-{
-    LOG(VB_GENERAL, LOG_INFO, "Generating Keyframe Index");
-
-    int count = 0;
-
-    /*============ initialise AV ===============*/
-    m_vidId = -1;
-    if (!InitAV(file, nullptr, 0))
-        return GENERIC_EXIT_NOT_OK;
-
-    if (m_mkvFile)
-    {
-        LOG(VB_GENERAL, LOG_INFO, "Seek tables are not required for MKV");
-        return GENERIC_EXIT_NOT_OK;
-    }
-
-    AVPacket *pkt = av_packet_alloc();
-    if (pkt == nullptr)
-    {
-        LOG(VB_GENERAL, LOG_ERR, "packet allocation failed");
-        return GENERIC_EXIT_NOT_OK;
-    }
-
-    std::chrono::nanoseconds duration {0};
-    while (av_read_frame(m_inputFC, pkt) >= 0)
-    {
-        if (pkt->stream_index == m_vidId)
-        {
-            if (pkt->flags & AV_PKT_FLAG_KEY)
-            {
-                posMap[count] = pkt->pos;
-                durMap[count] = duration_cast<std::chrono::milliseconds>(duration).count();
-            }
-
-            // XXX totalDuration untested.  Results should be the same
-            // as from mythcommflag --rebuild.
-
-            // totalDuration calculation based on
-            // AvFormatDecoder::PreProcessVideoPacket()
-            // The ffmpeg libraries represent a frame interval of a
-            // 59.94fps video as 1501/90000 seconds, when it should
-            // actually be 1501.5/90000 seconds.
-            MythAVRational pkt_dur {static_cast<int>(pkt->duration)};
-            pkt_dur *= MythAVRational(m_inputFC->streams[pkt->stream_index]->time_base);
-            if (pkt_dur == MythAVRational(1501, 90000))
-            {
-                pkt_dur = MythAVRational(1001, 60000); // 1501.5/90000
-            }
-            constexpr std::chrono::nanoseconds k_s_in_ns {1s};
-            duration += std::chrono::nanoseconds{pkt_dur.toFixed(k_s_in_ns.count())};
-            count++;
-        }
-        av_packet_unref(pkt);
-    }
-
-    // Close input file
-    av_packet_free(&pkt);
-    avformat_close_input(&m_inputFC);
-    m_inputFC = nullptr;
-
-    LOG(VB_GENERAL, LOG_NOTICE, "Transcode Completed");
-
-    return REENCODE_OK;
-}
-
 /*
  * vim:ts=4:sw=4:ai:et:si:sts=4
  */

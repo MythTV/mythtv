@@ -22,6 +22,7 @@
 #include <iostream>
 
 // MythTV headers
+#include "libmythavplusplus/bytereader.h"
 #include "libmythbase/exitcodes.h"
 #include "libmythbase/mythlogging.h"
 #include "libmythtv/io/mythmediabuffer.h"
@@ -31,7 +32,6 @@
 #include "libmythtv/mpeg/scanstreamdata.h"
 #include "libmythtv/mpeg/sctetables.h"
 #include "libmythtv/mpeg/streamlisteners.h"
-#include "libmythtv/bytereader.h"
 
 
 // Application local headers

@@ -74,11 +74,13 @@ enum V4L2_MPEG_LINE_TYPES : std::uint8_t {
 #endif
 
 // MythTV headers
+#include "libmythavplusplus/bufferref.h"
+#include "libmythavplusplus/bytereader.h"
+#include "libmythavplusplus/error.h"
+#include "libmythavplusplus/rational.h"
 #include "libmythtv/audio/audiooutput.h"
 #include "libmythtv/audio/audiooutputsettings.h"
-#include "libmythtv/mythaverror.h"
 #include "libmythtv/mythavframe.h"
-#include "libmythtv/mythavrational.h"
 #include "libmythbase/iso639.h"
 #include "libmythbase/lcddevice.h"
 #include "libmythbase/mythchrono.h"
@@ -103,8 +105,6 @@ enum V4L2_MPEG_LINE_TYPES : std::uint8_t {
 #include "mpeg/atscdescriptors.h"
 #include "mpeg/dvbdescriptors.h"
 #include "mpeg/mpegtables.h"
-#include "bytereader.h"
-#include "mythavbufferref.h"
 #include "mythavutil.h"
 #include "mythframe.h"
 #include "mythhdrvideometadata.h"
@@ -593,7 +593,7 @@ bool AvFormatDecoder::do_av_seek(long long desiredFrame, bool discardFrames, int
             QString("av_seek_frame(m_ic, -1, %1, 0b%2) error: %3").arg(
                 QString::number(ts),
                 QString::number(flags, 2),
-                QString::fromStdString(av_make_error_stdstring(ret))
+                QString::fromStdString(AVpp::Error{ret}.toString())
                 )
             );
         return false;
@@ -920,9 +920,8 @@ int AvFormatDecoder::OpenFile(MythMediaBuffer *Buffer, bool novideo,
             err = avformat_open_input(&m_ic, filename, fmt, nullptr);
             if (err < 0)
             {
-                std::string error;
                 LOG(VB_PLAYBACK, LOG_INFO, LOC + QString("Failed to open input ('%1')")
-                    .arg(av_make_error_stdstring(error, err)));
+                    .arg(QString::fromStdString(AVpp::Error{err}.toString())));
 
                 // note - m_ic (AVFormatContext) is freed on failure
                 if (retries > 2)
@@ -1556,7 +1555,7 @@ void AvFormatDecoder::ScanATSCCaptionStreams(int av_index)
     m_pmtTrackTypes.clear();
 
     // Figure out languages of ATSC captions
-    MythAVBufferRef pmt_buffer {get_pmt_section_for_AVStream_index(m_ic, av_index)};
+    AVpp::BufferRef pmt_buffer {get_pmt_section_for_AVStream_index(m_ic, av_index)};
     if (!pmt_buffer.has_buffer())
     {
         LOG(VB_GENERAL, LOG_DEBUG, LOC +
@@ -1779,7 +1778,7 @@ void AvFormatDecoder::ScanDSMCCStreams(AVBufferRef* pmt_section)
     if (m_itv == nullptr)
         return;
 
-    MythAVBufferRef pmt_buffer {pmt_section};
+    AVpp::BufferRef pmt_buffer {pmt_section};
     if (!pmt_buffer.has_buffer())
     {
         return;
@@ -2459,13 +2458,12 @@ bool AvFormatDecoder::OpenAVCodec(AVCodecContext *avctx, const AVCodec *codec)
     m_avCodecLock.unlock();
     if (ret < 0)
     {
-        std::string error;
         LOG(VB_GENERAL, LOG_ERR, LOC +
             QString("Could not open codec 0x%1, id(%2) type(%3) "
                     "ignoring. reason %4").arg((uint64_t)avctx,0,16)
             .arg(avcodec_get_name(avctx->codec_id),
                  AVMediaTypeToString(avctx->codec_type),
-                 av_make_error_stdstring(error, ret)));
+                 QString::fromStdString(AVpp::Error{ret}.toString())));
         return false;
     }
 
@@ -3353,10 +3351,10 @@ bool AvFormatDecoder::PreProcessVideoPacket(AVCodecContext* context, AVStream *c
         // The ffmpeg libraries represent a frame interval of a
         // 59.94fps video as 1501/90000 seconds, when it should
         // actually be 1501.5/90000 seconds.
-        MythAVRational pkt_dur {static_cast<int>(pkt->duration)};
-        pkt_dur *= MythAVRational(curstream->time_base);
-        if (pkt_dur == MythAVRational(1501, 90000))
-            pkt_dur = MythAVRational(1001, 60000); // 1501.5/90000
+        AVpp::Rational pkt_dur {static_cast<int>(pkt->duration)};
+        pkt_dur *= AVpp::Rational(curstream->time_base);
+        if (pkt_dur == AVpp::Rational(1501, 90000))
+            pkt_dur = AVpp::Rational(1001, 60000); // 1501.5/90000
         constexpr std::chrono::nanoseconds k_s_in_ns {1s};
         m_totalDuration += std::chrono::nanoseconds{pkt_dur.toFixed(k_s_in_ns.count())};
     }
@@ -3425,7 +3423,7 @@ int AvFormatDecoder::receiveVideoFrame(AVCodecContext* codecContext, AVStream *s
     {
         LOG(VB_GENERAL, LOG_ERR, LOC +
             QString("video avcodec_receive_frame error: %1 (%2)")
-            .arg(QString::fromStdString(av_make_error_stdstring(ret)), QString::number(ret))
+            .arg(QString::fromStdString(AVpp::Error{ret}.toString()), QString::number(ret))
             );
         incrementAVErrorCount(ret, codecContext);
     }
@@ -3451,7 +3449,7 @@ int AvFormatDecoder::ProcessVideoPacket(AVCodecContext* context, AVPacket *pkt)
     {
         LOG(VB_GENERAL, LOG_ERR, LOC +
             QString("video avcodec_send_packet error: %1 (%2)")
-            .arg(QString::fromStdString(av_make_error_stdstring(ret)), QString::number(ret))
+            .arg(QString::fromStdString(AVpp::Error{ret}.toString()), QString::number(ret))
             );
         incrementAVErrorCount(ret, context);
     }
@@ -4873,7 +4871,7 @@ bool AvFormatDecoder::GetFrame(DecodeType decodetype, bool &Retry)
                 else
                 {
                     LOG(VB_GENERAL, LOG_ERR, QString("decoding error %1 (%2)")
-                        .arg(QString::fromStdString(av_make_error_stdstring_unknown(retval)),
+                        .arg(QString::fromStdString(AVpp::Error{retval}.toString()),
                             QString::number(retval)));
                 }
                 return false;
@@ -5129,7 +5127,7 @@ int AvFormatDecoder::ReadPacket(AVFormatContext *ctx, AVPacket *pkt, bool &/*sto
 
 bool AvFormatDecoder::HasVideo()
 {
-    MythAVBufferRef pmt_buffer {get_pmt_section_from_AVProgram(get_current_AVProgram())};
+    AVpp::BufferRef pmt_buffer {get_pmt_section_from_AVProgram(get_current_AVProgram())};
     if (pmt_buffer.has_buffer())
     {
         const ProgramMapTable pmt(PSIPTable(pmt_buffer.data()));

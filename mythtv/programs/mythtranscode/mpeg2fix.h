@@ -129,7 +129,6 @@ class MPEG2fixup
     int Start();
     void AddRangeList(const QStringList& rangelist, int type);
     static void ShowRangeMap(frm_dir_map_t *mapPtr, QString msg);
-    int BuildKeyframeIndex(const QString &file, frm_pos_map_t &posMap, frm_pos_map_t &durMap);
 
     void SetAllAudio(bool keep) { m_allAudio = keep; }
 
@@ -246,7 +245,6 @@ class MPEG2fixup
     int             m_extCount      {0};
     QMap <int, int> m_audMap;
     int64_t         m_ptsIncrement  {0};
-    bool            m_mkvFile       {false};
 
     bool            m_discard       {false};
     //control options

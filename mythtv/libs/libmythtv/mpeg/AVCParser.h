@@ -115,7 +115,7 @@ class AVCParser : public H2645Parser
     uint pictureHeightCropped(void) const override;
 
     double frameRate(void) const;
-    MythAVRational getFrameRate() const override;
+    AVpp::Rational getFrameRate() const override;
 
     void set_AU_pending(void)
         {

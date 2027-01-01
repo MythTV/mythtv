@@ -22,7 +22,7 @@
 //
 //////////////////////////////////////////////////////////////////////////////
 
-#include "libmythtv/mythaverror.h"
+#include "libmythavplusplus/error.h"
 #include "libmythbase/mythconfig.h"
 #include "libmythbase/mythcorecontext.h"
 #include "libmythbase/mythlogging.h"
@@ -680,12 +680,11 @@ AVBufferRef* MythCodecContext::CreateDevice(AVHWDeviceType Type,
         return result;
     }
 
-    std::string error;
     LOG(VB_PLAYBACK, LOG_ERR, LOC +
         QString("Failed to create hardware device '%1'%2 Error '%3'")
         .arg(av_hwdevice_get_type_name(Type),
              Device.isEmpty() ? "" : QString(" (%1)").arg(Device),
-             av_make_error_stdstring(error, res)));
+             QString::fromStdString(AVpp::Error{res}.toString())));
     return nullptr;
 }
 
