@@ -107,6 +107,7 @@
             "color_expl": "W programach z kategoriami, które nie mają koloru kategorii, używany jest kolor typu kategorii.",
             "color_includes": "Ta lista zawiera tylko kolory programów znajdujących się na bieżącej stronie przewodnika. Pełna lista kolorów znajduje się w pliku wymienionym poniżej.",
             "colors": "Zabarwienie",
+            "dropdown_channel": "Wybierz kanał z listy",
             "full_search": "Pełne wyszukiwanie",
             "group_by": "Grupuj według",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Kino",
             "new": "Nowy",
             "new_search": "Nowe tytuły",
+            "next_channel": "Następny kanał",
             "people_search": "Ludzie szukają",
+            "previous_channel": "Poprzedni kanał",
             "retgrid": "Powrót do wyświetlania siatki",
             "subtitle_search": "Wyszukiwanie napisów",
             "title_search": "Wyszukiwanie tytułów",

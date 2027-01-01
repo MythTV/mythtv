@@ -107,6 +107,7 @@
             "color_expl": "Esitykset, joissa on luokkia, joilla ei ole Luokka-väriä, käyttävät Luokkatyyppi-väriä.",
             "color_includes": "Tämä luettelo sisältää vain oppaan nykyisen sivun ohjelmien värit. Täydellinen väriluettelo on alla mainitussa tiedostossa.",
             "colors": "värit",
+            "dropdown_channel": "Valitse kanava luettelosta",
             "full_search": "Täysi haku",
             "group_by": "Ryhmäperuste",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Elokuvat",
             "new": "Uusi",
             "new_search": "Uudet otsikot",
+            "next_channel": "Seuraava kanava",
             "people_search": "Ihmiset haku",
+            "previous_channel": "Edellinen kanava",
             "retgrid": "Palaa ruudukkonäyttöön",
             "subtitle_search": "Tekstityshaku",
             "title_search": "Otsikkohaku",

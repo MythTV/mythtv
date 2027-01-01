@@ -107,6 +107,7 @@
             "color_expl": "A Kategória színnel nem rendelkező kategóriákkal rendelkező műsorok a Kategória típusa színt használják.",
             "color_includes": "Ez a lista csak az útmutató aktuális oldalán található programok színeit tartalmazza. A színek teljes listája az alábbi fájlban található.",
             "colors": "Színek",
+            "dropdown_channel": "Válasszon ki egy csatornát a listából",
             "full_search": "Teljes keresés",
             "group_by": "Csoportosítás szerint",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Filmek",
             "new": "Új",
             "new_search": "Új címek",
+            "next_channel": "Következő csatorna",
             "people_search": "Emberek keresése",
+            "previous_channel": "Előző csatorna",
             "retgrid": "Visszatérés a Rács megjelenítéséhez",
             "subtitle_search": "Feliratkeresés",
             "title_search": "Cím keresése",

@@ -107,6 +107,7 @@
             "color_expl": "Pořady s kategoriemi, které nemají barvu Kategorie, používají barvu Typ kategorie.",
             "color_includes": "Tento seznam obsahuje pouze barvy pro programy na aktuální stránce průvodce. Úplný seznam barev je v souboru uvedeném níže.",
             "colors": "Barvy",
+            "dropdown_channel": "Vyberte kanál ze seznamu",
             "full_search": "Úplné vyhledávání",
             "group_by": "Seskupit podle",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Filmy",
             "new": "Nový",
             "new_search": "Nové tituly",
+            "next_channel": "Další kanál",
             "people_search": "Vyhledávání lidí",
+            "previous_channel": "Předchozí kanál",
             "retgrid": "Návrat k zobrazení mřížky",
             "subtitle_search": "Vyhledávání podtitul",
             "title_search": "Vyhledávání titulů",

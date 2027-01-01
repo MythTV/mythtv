@@ -107,6 +107,7 @@
             "color_expl": "Kategooriatega saated, millel pole kategooria värvi, kasutavad värvi Kategooria tüüp.",
             "color_includes": "See loend sisaldab ainult juhendi praegusel lehel olevate programmide värve. Täielik värvide loend on allpool mainitud failis.",
             "colors": "Värvid",
+            "dropdown_channel": "Valige loendist kanal",
             "full_search": "Täielik otsing",
             "group_by": "Grupeeri",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Filmid",
             "new": "Uus",
             "new_search": "Uued pealkirjad",
+            "next_channel": "Järgmine kanal",
             "people_search": "Inimeste otsing",
+            "previous_channel": "Eelmine kanal",
             "retgrid": "Naaske ruudustiku kuvale",
             "subtitle_search": "Subtiitrite otsing",
             "title_search": "Pealkirja otsing",

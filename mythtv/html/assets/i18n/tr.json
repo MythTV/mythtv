@@ -107,6 +107,7 @@
             "color_expl": "Kategori rengi olmayan kategorilerdeki gösteriler Kategori Türü rengini kullanır.",
             "color_includes": "Bu liste yalnızca kılavuzun geçerli sayfasındaki programların renklerini içerir. Renklerin tam listesi aşağıda belirtilen dosyada bulunmaktadır.",
             "colors": "Renkler",
+            "dropdown_channel": "Listeden bir Kanal seçin",
             "full_search": "Tam arama",
             "group_by": "Gruplandırma Ölçütü",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Filmler",
             "new": "Yeni",
             "new_search": "Yeni Başlıklar",
+            "next_channel": "Sonraki Kanal",
             "people_search": "İnsan arama",
+            "previous_channel": "Önceki Kanal",
             "retgrid": "Izgara Görünümüne Dön",
             "subtitle_search": "Altyazılı arama",
             "title_search": "Başlık arama",

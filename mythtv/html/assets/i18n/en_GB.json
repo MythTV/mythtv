@@ -107,6 +107,7 @@
             "color_expl": "Programmes with categories that do not have a Category colour use the Category Type colour.",
             "color_includes": "This list only includes colours for programmes on the current page of the guide. The full list of colours is in the file mentioned below.",
             "colors": "Colours",
+            "dropdown_channel": "Select a Channel from the list",
             "full_search": "Full Search",
             "group_by": "Group By",
             "groupby": {
@@ -118,7 +119,9 @@
             "movies": "Movies",
             "new": "New",
             "new_search": "New Titles",
+            "next_channel": "Next Channel",
             "people_search": "People Search",
+            "previous_channel": "Previous Channel",
             "retgrid": "Return to Grid Display",
             "subtitle_search": "Subtitle Search",
             "title_search": "Title Search",
