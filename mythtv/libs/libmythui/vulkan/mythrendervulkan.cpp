@@ -257,13 +257,21 @@ void MythRenderVulkan::initResources(void)
 
     // retrieve physical device features and limits
     m_window->vulkanInstance()->functions()
-            ->vkGetPhysicalDeviceFeatures(m_window->physicalDevice(), &m_phyDevFeatures);
+            ->vkGetPhysicalDeviceFeatures(m_window->physicalDevice(),
+                                          &m_phyDevFeatures);
     m_phyDevLimits = m_window->physicalDeviceProperties()->limits;
 
     if (VERBOSE_LEVEL_CHECK(VB_GPU, LOG_INFO))
     {
         MythVulkanObject temp(this);
         m_debugMarker = MythDebugVulkan::Create(&temp);
+    }
+
+    if (!m_drmRenderNode.isEmpty() && HasMythMainWindow())
+    {
+        MythMainWindow* mainWin = MythMainWindow::getMainWindow();
+        QMetaObject::invokeMethod(mainWin, &MythMainWindow::SignalWindowReady,
+                                  Qt::QueuedConnection);
     }
 }
 

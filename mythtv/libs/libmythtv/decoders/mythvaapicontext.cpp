@@ -415,10 +415,18 @@ int MythVAAPIContext::InitialiseContext2(AVCodecContext* Context)
         MythCodecContext::CreateDevice(AV_HWDEVICE_TYPE_VAAPI,
                                        nullptr,
                                        GetVAAPIDevice());
+    if (!device)
+    {
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            "Failed to create VAAPI hardware device context");
+        return -1;
+    }
+
     Context->hw_frames_ctx = av_hwframe_ctx_alloc(device);
     if (!Context->hw_frames_ctx)
     {
-        LOG(VB_GENERAL, LOG_ERR, LOC + "Failed to create VAAPI hardware frames context");
+        LOG(VB_GENERAL, LOG_ERR, LOC +
+            "Failed to create VAAPI hardware frames context");
         av_buffer_unref(&device);
         return -1;
     }
@@ -464,6 +472,22 @@ QString MythVAAPIContext::HaveVAAPI(bool ReCheck /*= false*/)
     if (s_checked && !ReCheck)
         return s_vendor;
     s_checked = true;
+    s_vendor.clear();
+
+#if CONFIG_VULKAN
+    // Under Vulkan, wait until initResources() has resolved the active GPU's
+    // DRM render node rather than probing the system default node.
+    if (gCoreContext->GetSetting("VAAPIDevice").isEmpty())
+    {
+        auto * vkRender = MythRenderVulkan::GetVulkanRender();
+        if (vkRender != nullptr && vkRender->GetDRMRenderNode().isEmpty())
+        {
+            LOG(VB_GENERAL, LOG_INFO, LOC +
+                "Deferring VAAPI probe until Vulkan DRM render node is ready");
+            return s_vendor;
+        }
+    }
+#endif
 
     // On NVIDIA GPUs without an explicit LIBVA_DRIVER_NAME override,
     // probing VAAPI loads and unloads third-party NVDEC/VDPAU wrapper
