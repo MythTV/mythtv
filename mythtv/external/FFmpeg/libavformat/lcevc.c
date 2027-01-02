@@ -83,25 +83,25 @@ static int write_nalu(LCEVCDecoderConfigurationRecord *lvcc, AVIOContext *pb,
         }
 
         switch (payload_type) {
-        case 0:
+        case LCEVC_PAYLOAD_TYPE_SEQUENCE_CONFIG:
             if (sc)
                 break;
 
             lvcc->profile_idc = get_bits(&gb, 4);
             lvcc->level_idc = get_bits(&gb, 4);
+            lvcc->sublevel_idc = get_bits(&gb, 2);
 
             avio_write(pb, raw_gbc.buffer, raw_block_size);
             nalu_length += raw_block_size;
             sc = 1;
             break;
-        case 1: {
+        case LCEVC_PAYLOAD_TYPE_GLOBAL_CONFIG: {
             int resolution_type, bit_depth;
-            int processed_planes_type_flag;
 
             if (gc)
                 break;
 
-            processed_planes_type_flag = get_bits1(&gb);
+            lvcc->processed_planes_type_flag = get_bits1(&gb);
             resolution_type = get_bits(&gb, 6);
 
             skip_bits1(&gb);
@@ -126,11 +126,11 @@ static int write_nalu(LCEVCDecoderConfigurationRecord *lvcc, AVIOContext *pb,
                 skip_bits(&gb, 4);
                 tile_dimensions_type = get_bits(&gb, 2);
                 skip_bits(&gb, 4);
-                if (processed_planes_type_flag)
-                    skip_bits(&gb, 4);
+                if (lvcc->processed_planes_type_flag)
+                    skip_bits(&gb, 8);
                 if (temporal_step_width_modifier_signalled_flag)
                     skip_bits(&gb, 8);
-                if (upsample_type)
+                if (upsample_type == 4)
                     skip_bits_long(&gb, 64);
                 if (level1_filtering_signalled_flag)
                     skip_bits(&gb, 8);
@@ -152,7 +152,20 @@ static int write_nalu(LCEVCDecoderConfigurationRecord *lvcc, AVIOContext *pb,
             gc = 1;
             break;
         }
-        case 5:
+        case LCEVC_PAYLOAD_TYPE_PICTURE_CONFIG: {
+            int no_enhancement_bit_flag = get_bits1(&gb);
+
+            skip_bits(&gb, 4);
+            lvcc->picture_type_bit_flag = get_bits1(&gb);
+            skip_bits(&gb, 2);
+
+            if (!no_enhancement_bit_flag)
+                skip_bits(&gb, 16);
+
+            lvcc->field_type_bit_flag = lvcc->picture_type_bit_flag ? get_bits1(&gb) : 0;
+            break;
+        }
+        case LCEVC_PAYLOAD_TYPE_ADDITIONAL_INFO:
             avio_write(pb, raw_gbc.buffer, raw_block_size);
             nalu_length += raw_block_size;
             break;

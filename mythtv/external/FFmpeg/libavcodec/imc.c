@@ -192,6 +192,11 @@ static av_cold int imc_decode_init(AVCodecContext *avctx)
     static AVOnce init_static_once = AV_ONCE_INIT;
     float scale = 1.0f / (16384);
 
+    if (avctx->sample_rate <= 0) {
+        av_log(avctx, AV_LOG_ERROR, "Invalid sample rate %d\n", avctx->sample_rate);
+        return AVERROR(EINVAL);
+    }
+
     if (avctx->codec_id == AV_CODEC_ID_IAC && avctx->sample_rate > 96000) {
         av_log(avctx, AV_LOG_ERROR,
                "Strange sample rate of %i, file likely corrupt or "
@@ -438,6 +443,9 @@ static int bit_allocation(IMCContext *q, IMCChannel *chctx,
     float workT[32];
     int flg;
     int found_indx = 0;
+
+    if (freebits < 0)
+        return AVERROR_INVALIDDATA;
 
     for (i = 0; i < BANDS; i++)
         highest = FFMAX(highest, chctx->flcoeffs1[i]);

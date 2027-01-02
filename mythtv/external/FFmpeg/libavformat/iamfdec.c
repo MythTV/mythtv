@@ -145,8 +145,8 @@ static int iamf_read_header(AVFormatContext *s)
                     }
                 av_assert0(audio_element);
 
-                for (int l = 0; l < audio_element->nb_streams; l++) {
-                    ret = avformat_stream_group_add_stream(stg, audio_element->streams[l]);
+                for (int l = 0; l < audio_element->nb_entries; l++) {
+                    ret = avformat_stream_group_add_stream(stg, audio_element->entries[l]->stream);
                     if (ret < 0 && ret != AVERROR(EEXIST))
                         return ret;
                 }
@@ -169,7 +169,7 @@ static int iamf_read_packet(AVFormatContext *s, AVPacket *pkt)
     if (ret < 0)
         return ret;
 
-    return 0;
+    return pkt->flags & AV_PKT_FLAG_DISCARD ? FFERROR_REDO : 0;
 }
 
 static int iamf_read_close(AVFormatContext *s)

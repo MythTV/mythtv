@@ -55,9 +55,22 @@ static int audio_frame_obu(AVFormatContext *s, const IAMFDemuxContext *c,
         int64_t pos = avio_tell(pb);
         explicit_audio_substream_id = ffio_read_leb(pb);
         len -= avio_tell(pb) - pos;
+        if (len < 0 || pb->eof_reached)
+            return AVERROR_INVALIDDATA;
         audio_substream_id = explicit_audio_substream_id;
     } else
         audio_substream_id = type - IAMF_OBU_IA_AUDIO_FRAME_ID0;
+
+    /* Test the bitstream ID before any container stream ID offset. */
+    for (int i = 0; i < c->iamf.nb_ignored_substreams; i++) {
+        if (c->iamf.ignored_substreams[i].audio_substream_id == audio_substream_id) {
+            int64_t offset = avio_skip(pb, len);
+            if (offset < 0)
+                return offset == AVERROR_EOF ? AVERROR_INVALIDDATA : offset;
+            pkt->flags |= AV_PKT_FLAG_DISCARD;
+            return 0;
+        }
+    }
 
     st = find_stream_by_id(s, audio_substream_id, stream_id_offset);
     if (!st)
@@ -176,7 +189,7 @@ static int parameter_block_obu(AVFormatContext *s, IAMFDemuxContext *c,
         nb_subblocks = param->nb_subblocks;
     }
 
-    if (nb_subblocks > duration) {
+    if (nb_subblocks > duration || nb_subblocks > len) {
         av_log(s, AV_LOG_ERROR, "Invalid duration or subblock count in parameter_id %u\n", parameter_id);
         ret = AVERROR_INVALIDDATA;
         goto fail;
@@ -201,7 +214,7 @@ static int parameter_block_obu(AVFormatContext *s, IAMFDemuxContext *c,
 
         if (!param_definition->mode && !constant_subblock_duration) {
             subblock_duration = ffio_read_leb(pb);
-            if (duration - total_duration > subblock_duration) {
+            if (subblock_duration > duration - total_duration) {
                 av_log(s, AV_LOG_ERROR, "Invalid subblock durations in parameter_id %u\n", parameter_id);
                 ret = AVERROR_INVALIDDATA;
                 goto fail;
@@ -323,12 +336,13 @@ int ff_iamf_read_packet(AVFormatContext *s, IAMFDemuxContext *c,
         size = avio_read(pb, header, FFMIN(MAX_IAMF_OBU_HEADER_SIZE, max_size));
         if (size < 0)
             return size;
-        if (size != FFMIN(MAX_IAMF_OBU_HEADER_SIZE, max_size))
-            return AVERROR_INVALIDDATA;
 
+        /* Near EOF a complete OBU can be shorter than the lookahead.
+         * Parse the actual header length and read its payload separately. */
         len = ff_iamf_parse_obu_header(header, size, &obu_size, &start_pos, &type,
                                        &skip_samples, &discard_padding);
-        if (len < 0 || obu_size > max_size || len > INT_MAX - read) {
+        if (len < 0 || len > max_size || obu_size > len || start_pos > size ||
+            len > INT_MAX - read) {
             av_log(s, AV_LOG_ERROR, "Failed to read obu\n");
             return len < 0 ? len : AVERROR_INVALIDDATA;
         }

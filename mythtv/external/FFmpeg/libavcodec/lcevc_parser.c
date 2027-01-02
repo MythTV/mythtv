@@ -18,6 +18,7 @@
 
 #include <stdint.h>
 
+#include "libavutil/attributes.h"
 #include "libavutil/mem.h"
 
 #include "avcodec.h"
@@ -51,12 +52,12 @@ static int lcevc_find_frame_end(AVCodecParserContext *s, const uint8_t *buf,
     for (int i = 0; i < buf_size; i++) {
         int nut;
 
-        pc->state = (pc->state << 8) | buf[i];
+        pc->state64 = (pc->state64 << 8) | buf[i];
 
-        if (((pc->state >> 8) & 0xFFFFFF) != START_CODE)
+        if (((pc->state64 >> 24) & 0xFFFFFF) != START_CODE)
             continue;
 
-        nut = (pc->state >> 1) & 0x1F;
+        nut = (pc->state64 >> 17) & 0x1F;
 
         // Beginning of access unit
         if (nut == LCEVC_IDR_NUT || nut == LCEVC_NON_IDR_NUT) {
@@ -64,7 +65,7 @@ static int lcevc_find_frame_end(AVCodecParserContext *s, const uint8_t *buf,
                 pc->frame_start_found = 1;
             else {
                 pc->frame_start_found = 0;
-                return i - 3;
+                return i - (5 + !((pc->state64 >> 48) & 0xFF));
             }
         }
     }
@@ -137,10 +138,10 @@ static int parse_nal_unit(AVCodecParserContext *s, AVCodecContext *avctx,
                 tile_dimensions_type = get_bits(&gb, 2);
                 skip_bits(&gb, 4);
                 if (processed_planes_type_flag)
-                    skip_bits(&gb, 4);
+                    skip_bits(&gb, 8);
                 if (temporal_step_width_modifier_signalled_flag)
                     skip_bits(&gb, 8);
-                if (upsample_type)
+                if (upsample_type == 4)
                     skip_bits_long(&gb, 64);
                 if (level1_filtering_signalled_flag)
                     skip_bits(&gb, 8);
@@ -188,7 +189,7 @@ static int parse_nal_units(AVCodecParserContext *s, const uint8_t *buf,
         switch (nal->type) {
         case LCEVC_IDR_NUT:
             s->key_frame = 1;
-        // fall-through
+            av_fallthrough;
         case LCEVC_NON_IDR_NUT:
             parse_nal_unit(s, avctx, nal);
             break;
